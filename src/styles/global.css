@@ -1,4 +1,5 @@
-@import "tailwindcss" source("..");
+/* Only Tailwind's reset is used. Its utility classes are left out on purpose: they would clash with the plain class names below (a table called "grid" once became a CSS grid). */
+@import "tailwindcss/preflight.css" layer(base);
 
 /* Inter, self-hosted (SIL Open Font Licence, public/fonts/OFL-Inter.txt): one variable file for every weight, Latin only,
    and a 1 KB file for the rupee sign. Nothing is fetched from another host. */

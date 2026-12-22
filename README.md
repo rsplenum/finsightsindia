@@ -14,5 +14,5 @@ npm run dev      # localhost:4321
 npm run verify   # tests, build, page check
 ```
 
-Astro (static), TypeScript, Tailwind as a preprocessor, Vitest. Node 22. The old FinSights India site is
+Astro (static), TypeScript, hand-written CSS on Tailwind's reset, Vitest. Node 22. The old FinSights India site is
 kept whole in `legacy/`.

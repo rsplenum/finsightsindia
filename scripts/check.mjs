@@ -35,12 +35,14 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.right > innerWidth + 1;
       }).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+      const tables = [...document.querySelectorAll('table')].filter((t) => getComputedStyle(t).display !== 'table' || (t.tHead && t.tBodies[0]?.rows[0] && [...t.tHead.rows[0].cells].some((c, i) => Math.abs(c.getBoundingClientRect().right - (t.tBodies[0].rows[0].cells[i]?.getBoundingClientRect().right ?? 0)) > 1))).length;
       const head = document.querySelector('[data-out="answer"] .headline-value');
-      return { over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      return { tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     if (seen.wide.length) fault(`runs past the screen edge: ${seen.wide.join(', ')}`);
+    if (seen.tables) fault(seen.tables + ' table(s) whose headings do not line up with their columns');
     if (seen.h1 !== 1) fault(`has ${seen.h1} main headings`);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
     if (seen.calc) {
