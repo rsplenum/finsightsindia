@@ -12,6 +12,11 @@ export const years = (id: string, label: string, value: number, min: number, max
 export const months = (id: string, label: string, value: number, min: number, max: number, chips?: number[], extra: Partial<Field> = {}): Field =>
   ({ id, label, kind: 'months', value, min, max, step: 1, chips, ...extra });
 
+export const number = (id: string, label: string, value: number, min: number, max: number, step: number, unit: string, chips?: number[], extra: Partial<Field> = {}): Field =>
+  ({ id, label, kind: 'number', value, min, max, step, unit, chips, ...extra });
+export const choice = (id: string, label: string, value: number, options: { value: number; label: string }[], extra: Partial<Field> = {}): Field =>
+  ({ id, label, kind: 'choice', value, min: 0, max: 0, step: 0, options, ...extra });
+
 /** Year rows of money paid in and its growth, as the table and chart want them. */
 export function growthYears(rows: YearRow[], paidLabel = 'Paid in', growthLabel = 'Growth'): NonNullable<Result['years']> {
   return {

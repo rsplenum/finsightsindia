@@ -7,7 +7,9 @@ export type Values = Record<string, number>;
 export interface Field {
   id: string;
   label: string;
-  kind: 'rupees' | 'percent' | 'years' | 'months' | 'choice';
+  kind: 'rupees' | 'percent' | 'years' | 'months' | 'number' | 'choice';
+  /** `number` only: the word after the box ("years old", "days"). */
+  unit?: string;
   value: number;
   min: number;
   max: number;
@@ -70,12 +72,15 @@ export interface Spec {
   related: string[];
   /** The line on the home page card, from the default case. */
   card(r: Result): string;
+  /** Set while a rate or rule on the page is not yet read from its primary source: says what is missing. A held page is
+   * not built, so nothing unverified can go live. */
+  hold?: string;
 }
 
 export const GROUPS: Record<Group, { name: string; blurb: string }> = {
   loans: { name: 'Loans', blurb: 'What a loan costs each month, in all, and what paying early saves.' },
   invest: { name: 'Investing', blurb: 'What regular investing can grow to, and what a goal needs each month.' },
-  save: { name: 'Deposits', blurb: 'What a bank or post office deposit pays at the end.' },
-  tax: { name: 'Tax and salary', blurb: 'What you keep after tax.' },
+  save: { name: 'Deposits and schemes', blurb: 'What a bank deposit, a post office scheme or a provident fund pays at the end.' },
+  tax: { name: 'Tax and salary', blurb: 'What the tax comes to, and what reaches your account each month.' },
   basics: { name: 'Money basics', blurb: 'Growth rates, interest and rising prices, worked plainly.' },
 };

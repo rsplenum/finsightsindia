@@ -69,7 +69,7 @@ export function quickHtml(q: QuickTable): string {
     `</tbody></table></div>` + (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
 
-const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : '');
+const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
 const chipLabel = (f: Field, v: number) => {
   if (f.kind !== 'rupees') return `${v}${f.kind === 'percent' ? '%' : ''}`;
   if (v >= 1e7) return `₹${+(v / 1e7).toFixed(2)} crore`;
