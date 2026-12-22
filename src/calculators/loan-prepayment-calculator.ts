@@ -6,6 +6,7 @@ import { months, percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'loan-prepayment-calculator',
   group: 'loans',
+  rank: 6,
   name: 'Loan prepayment',
   h1: 'Loan prepayment calculator',
   lede: 'What a lump sum paid into your loan saves, in interest and in time.',

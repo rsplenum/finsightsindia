@@ -80,5 +80,6 @@ names live only in sample figures.
 
 - `tsc` reports 18 type errors, all in `engine/deep/` (the old code under stricter settings). The tests pass. Fix them in the row that brings each module to a page.
 - `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
+- Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
 - The page check needs Playwright and runs locally, not yet in CI.

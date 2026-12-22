@@ -10,6 +10,7 @@ const SECTOR: Record<number, NpsSector> = { 1: 'other', 2: 'government' };
 const spec: Spec = {
   slug: 'nps-calculator',
   group: 'save',
+  rank: 9,
   name: 'NPS',
   h1: 'NPS calculator',
   lede: `What the National Pension System builds by ${EXIT_AGE}, and the pension it can buy.`,

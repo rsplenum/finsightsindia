@@ -18,6 +18,7 @@ const per1000 = loanFromEmi({ emi: 1000, ratePct: BASE.rate, months: BASE.years 
 const spec: Spec = {
   slug: 'home-loan-eligibility-calculator',
   group: 'loans',
+  rank: 3,
   name: 'Home loan eligibility',
   h1: 'Home loan eligibility calculator',
   lede: 'The home loan your salary, the home\'s price and your cash allow, and which of the three set it.',

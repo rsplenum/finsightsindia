@@ -89,6 +89,7 @@ const UP = percentChange(40000, 50000)!, DOWN = percentChange(50000, 40000)!, HA
 const spec: Spec = {
   slug: 'percentage-calculator',
   group: 'basics',
+  rank: 2,
   name: 'Percentage',
   h1: 'Percentage calculator',
   lede: 'A percent of a figure, one figure as a percent of another, and the rise or fall between two.',

@@ -6,6 +6,7 @@ import { percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'emi-calculator',
   group: 'loans',
+  rank: 1,
   name: 'EMI',
   h1: 'EMI calculator',
   lede: 'What a home, car or personal loan costs each month, and in all.',

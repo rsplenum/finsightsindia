@@ -12,6 +12,7 @@ const TERMS = [S.termYears, S.termYears + S.extendBlockYears, S.termYears + 2 * 
 const spec: Spec = {
   slug: 'ppf-calculator',
   group: 'save',
+  rank: 2,
   name: 'PPF',
   h1: 'PPF calculator',
   lede: 'What a Public Provident Fund account holds after 15 years or more.',

@@ -14,6 +14,7 @@ const short20 = at(20), long30 = at(30);
 const spec: Spec = {
   slug: 'home-loan-emi-calculator',
   group: 'loans',
+  rank: 2,
   name: 'Home loan EMI',
   h1: 'Home loan EMI calculator',
   lede: 'The EMI of a home loan, what the long tenure costs, and what a rate rise does to it.',

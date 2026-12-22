@@ -10,6 +10,7 @@ const pensionNow = rupee((CEILING * D.epsPctOfEmployer.value) / 100), pensionBef
 const spec: Spec = {
   slug: 'epf-calculator',
   group: 'save',
+  rank: 1,
   name: 'EPF',
   h1: 'EPF calculator',
   lede: 'What a provident fund (PF) account holds when you stop working.',

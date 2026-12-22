@@ -8,6 +8,7 @@ const HOW: Record<number, string> = { 1: 'once a year', 2: 'every six months', 4
 const spec: Spec = {
   slug: 'fd-calculator',
   group: 'save',
+  rank: 4,
   name: 'FD',
   h1: 'FD calculator',
   lede: 'What a fixed deposit pays when it matures.',

@@ -9,6 +9,7 @@ const S = SAVINGS.schemes.scss, TERM = span(S.termMonths), C = S.earlyClosure;
 const spec: Spec = {
   slug: 'scss-calculator',
   group: 'save',
+  rank: 7,
   name: 'SCSS',
   h1: 'SCSS calculator',
   lede: 'What the Senior Citizens\' Savings Scheme pays every quarter.',

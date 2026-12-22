@@ -14,6 +14,7 @@ const simple = work(D)!, paid = work(D, 'paid')!, compound = work(D, 'compound')
 const spec: Spec = {
   slug: 'education-loan-emi-calculator',
   group: 'loans',
+  rank: 7,
   name: 'Education loan EMI',
   h1: 'Education loan EMI calculator',
   lede: 'The EMI after the course, with the interest that builds up while you study.',

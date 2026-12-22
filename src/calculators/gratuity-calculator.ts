@@ -10,6 +10,7 @@ const count = (n: number) => `${+n.toFixed(2)} year${n === 1 ? '' : 's'}`;
 const spec: Spec = {
   slug: 'gratuity-calculator',
   group: 'save',
+  rank: 8,
   name: 'Gratuity',
   h1: 'Gratuity calculator',
   lede: 'The lump sum an employer pays on leaving after long service.',

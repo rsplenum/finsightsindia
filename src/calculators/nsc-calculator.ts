@@ -9,6 +9,7 @@ const S = SAVINGS.schemes.nsc, TERM = span(S.termMonths);
 const spec: Spec = {
   slug: 'nsc-calculator',
   group: 'save',
+  rank: 3,
   name: 'NSC',
   h1: 'NSC calculator',
   lede: 'What a National Savings Certificate pays after five years.',

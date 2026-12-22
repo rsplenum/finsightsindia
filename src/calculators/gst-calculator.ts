@@ -66,6 +66,7 @@ function work(v: Values): Result {
 const spec: Spec = {
   slug: 'gst-calculator',
   group: 'basics',
+  rank: 1,
   name: 'GST',
   h1: 'GST calculator',
   lede: 'Add GST to a price, or take it out of a bill, with the CGST and SGST halves.',

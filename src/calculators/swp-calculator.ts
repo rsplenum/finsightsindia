@@ -6,6 +6,7 @@ import { percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'swp-calculator',
   group: 'invest',
+  rank: 4,
   name: 'SWP',
   h1: 'SWP calculator',
   lede: 'How long a sum lasts when you draw a monthly income from it.',

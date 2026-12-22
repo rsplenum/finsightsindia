@@ -6,6 +6,7 @@ import { rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'cagr-calculator',
   group: 'basics',
+  rank: 4,
   name: 'CAGR',
   h1: 'CAGR calculator',
   lede: 'The steady yearly rate behind a start value and an end value.',

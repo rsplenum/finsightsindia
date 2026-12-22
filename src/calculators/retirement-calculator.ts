@@ -11,6 +11,7 @@ const EG = plan(D), EG_LONGER = plan({ ...D, yearsIn: 30 });
 const spec: Spec = {
   slug: 'retirement-calculator',
   group: 'invest',
+  rank: 6,
   name: 'Retirement',
   h1: 'Retirement calculator',
   lede: 'The monthly SIP that pays for retirement, and the money it has to reach by the day work stops.',

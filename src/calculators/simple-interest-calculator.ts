@@ -6,6 +6,7 @@ import { percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'simple-interest-calculator',
   group: 'basics',
+  rank: 5,
   name: 'Simple interest',
   h1: 'Simple interest calculator',
   lede: 'The same interest every year, on the first amount only.',

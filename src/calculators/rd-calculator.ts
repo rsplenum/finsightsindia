@@ -6,6 +6,7 @@ import { growthYears, months, percent, rupees } from '../kit/parts';
 const spec: Spec = {
   slug: 'rd-calculator',
   group: 'save',
+  rank: 5,
   name: 'RD',
   h1: 'RD calculator',
   lede: 'What a deposit made every month pays at the end.',

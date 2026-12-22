@@ -8,6 +8,7 @@ const HOW: Record<number, string> = { 1: 'once a year', 2: 'every six months', 4
 const spec: Spec = {
   slug: 'compound-interest-calculator',
   group: 'basics',
+  rank: 3,
   name: 'Compound interest',
   h1: 'Compound interest calculator',
   lede: 'Interest that is added to the amount and then earns interest itself.',

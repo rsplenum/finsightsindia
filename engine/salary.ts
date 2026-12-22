@@ -2,11 +2,14 @@
  * From CTC to the amount credited each month.
  *   CTC - employer's provident fund share - gratuity set aside = salary before tax (what payslips add up to)
  *   a month of it - your provident fund - professional tax - a twelfth of the year's income tax = in hand
- * Income tax comes from `income-tax.ts`, the one tax module; provident fund and gratuity rules from `data/salary.json`.
+ * Income tax comes from `income-tax.ts`, the one tax module; provident fund rules from `data/epf.json` and gratuity rules
+ * from `data/gratuity.json`, the same files the EPF and gratuity pages read.
  * Pay that is variable (a yearly bonus inside the CTC) is kept out of the monthly figure and shown on its own, after the
  * extra tax it brings. Pure, no DOM.
  */
 import RULES from './data/salary.json';
+import EPF from './data/epf.json';
+import GRATUITY from './data/gratuity.json';
 import { rules, taxFor, type Age, type Regime, type RegimeTax } from './income-tax';
 
 /** 0: provident fund on the whole basic pay; 1: on the wage ceiling only; 2: no provident fund. */
@@ -26,11 +29,13 @@ export interface SalaryOut {
   variableInHand: number;
 }
 
-export const PF_CEILING_MONTH: number = RULES.epf.wageCeilingMonth;
-export const EMPLOYEE_PF_PCT: number = RULES.epf.employeePct;
-export const EMPLOYER_PF_PCT: number = RULES.epf.employerPct;
+export const PF_CEILING_MONTH: number = EPF.wageCeilingMonth.value;
+export const EMPLOYEE_PF_PCT: number = EPF.employeePct.value;
+export const EMPLOYER_PF_PCT: number = EPF.employerPct.value;
 /** A year's gratuity set aside, as a share of a year's basic pay: 15 days' pay for each year, a month taken as 26 days. */
-export const GRATUITY_SHARE = RULES.gratuity.daysPerYear / RULES.gratuity.daysInMonth / 12;
+export const GRATUITY_SHARE = GRATUITY.daysPerYear.value / GRATUITY.daysInMonth.value / 12;
+/** Years of service before gratuity is payable on leaving. */
+export const GRATUITY_MIN_YEARS: number = GRATUITY.minYears.value;
 
 /** Undefined when the parts taken out of the CTC leave no salary. */
 export function inHand(x: SalaryIn): SalaryOut | undefined {

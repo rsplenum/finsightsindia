@@ -11,6 +11,7 @@ const five = loanAt(5), seven = loanAt(7);
 const spec: Spec = {
   slug: 'car-loan-emi-calculator',
   group: 'loans',
+  rank: 5,
   name: 'Car loan EMI',
   h1: 'Car loan EMI calculator',
   lede: 'The EMI on a car, from its on-road price and your down payment, and what the car costs in all.',

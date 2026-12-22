@@ -6,6 +6,7 @@ import { growthOvertakes, growthYears, percent, rupees, years } from '../kit/par
 const spec: Spec = {
   slug: 'sip-calculator',
   group: 'invest',
+  rank: 1,
   name: 'SIP',
   h1: 'SIP calculator',
   lede: 'What a fixed amount invested every month can grow to.',

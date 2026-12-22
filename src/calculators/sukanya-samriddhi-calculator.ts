@@ -10,6 +10,7 @@ const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3
 const spec: Spec = {
   slug: 'sukanya-samriddhi-calculator',
   group: 'save',
+  rank: 6,
   name: 'Sukanya Samriddhi',
   h1: 'Sukanya Samriddhi Yojana calculator',
   lede: 'What a Sukanya Samriddhi account pays a daughter when it matures.',

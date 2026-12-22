@@ -6,6 +6,7 @@ import { percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'inflation-calculator',
   group: 'basics',
+  rank: 6,
   name: 'Inflation',
   h1: 'Inflation calculator',
   lede: 'What today\'s cost becomes later, and what today\'s money will buy.',

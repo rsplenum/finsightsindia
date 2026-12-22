@@ -1,8 +1,10 @@
 import type { Line, Result, Spec, Values } from '../kit/types';
 import TAX from '../../engine/data/income-tax.json';
 import RULES from '../../engine/data/salary.json';
+import EPF from '../../engine/data/epf.json';
+import GRATUITY from '../../engine/data/gratuity.json';
 import { compare } from '../../engine/income-tax';
-import { EMPLOYEE_PF_PCT, EMPLOYER_PF_PCT, GRATUITY_SHARE, PF_CEILING_MONTH, ctcFor, dip, inHand, usual, type PfMode, type SalaryIn } from '../../engine/salary';
+import { EMPLOYEE_PF_PCT, EMPLOYER_PF_PCT, GRATUITY_MIN_YEARS, GRATUITY_SHARE, PF_CEILING_MONTH, ctcFor, dip, inHand, usual, type PfMode, type SalaryIn } from '../../engine/salary';
 import { pct, rs, short } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 import { REGIME, taxLines } from '../kit/tax-parts';
@@ -103,7 +105,12 @@ const conventions = [
   'The salary left after basic pay is treated as allowances that are taxed in full.',
   'Income tax is the year\'s tax spread evenly over 12 months. With variable pay, the monthly figure bears the tax the fixed pay alone would bring, and the variable pay bears the rest.',
 ];
-const sources = TAX.sources.slice(0, 4).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read }));
+const sources = [
+  ...TAX.sources.slice(0, 4).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
+  { label: `Provident fund at ${EMPLOYEE_PF_PCT}% from each side: Ministry of Labour and Employment`, href: EPF.employeePct.url, date: EPF.readOn },
+  { label: `Provident fund wage ceiling of ${rs(PF_CEILING_MONTH)} a month from 17 September 2026: Press Information Bureau`, href: EPF.wageCeilingMonth.url, date: EPF.readOn },
+  { label: 'Gratuity at 15 days of pay for each year, a month taken as 26 days: Code on Social Security, 2020, section 53', href: GRATUITY.daysPerYear.url, date: GRATUITY.readOn },
+];
 
 // The worked case the main page's words quote.
 const EX = inHand(usual(1200000))!, EX_CEIL = inHand({ ...usual(1200000), pf: 1 })!;
@@ -132,10 +139,10 @@ const spec: Spec = {
     ] },
     { h: 'Provident fund: the same amount from both sides', body: [
       `Each month the employee puts ${EMPLOYEE_PF_PCT}% of basic pay into the provident fund and the employer puts in the same again. Both are the employee's savings, and neither is in-hand pay. Because the employer's share is counted inside the CTC, a larger provident fund lowers the monthly credit from both sides.`,
-      `Some employers pay on the full basic pay and some on ${rs(PF_CEILING_MONTH)} a month only, which is ${rs(EX_CEIL.employeePfMonth)} from each side. At ${short(1200000)} of CTC that choice moves in-hand pay from ${rs(EX.inHandMonth)} to ${rs(EX_CEIL.inHandMonth)} a month, and the provident fund account receives ${rs((EX.employeePfMonth - EX_CEIL.employeePfMonth) * 2)} a month less. A payslip shows which is used; "More options" above switches between them.`,
+      `The contribution is compulsory on pay up to ${rs(PF_CEILING_MONTH)} a month, a ceiling raised from ${rs(EPF.wageCeilingMonth.before)} on 17 September 2026. Some employers pay on the full basic pay and some on that ceiling only, which is ${rs(EX_CEIL.employeePfMonth)} from each side. At ${short(1200000)} of CTC that choice moves in-hand pay from ${rs(EX.inHandMonth)} to ${rs(EX_CEIL.inHandMonth)} a month, and the provident fund account receives ${rs((EX.employeePfMonth - EX_CEIL.employeePfMonth) * 2)} a month less. A payslip shows which is used; "More options" above switches between them. The <a href="/epf-calculator/">EPF calculator</a> shows what the account grows to.`,
     ] },
     { h: 'Gratuity: counted in the CTC, not paid each month', body: [
-      `Gratuity is a sum paid when an employee leaves after long service: 15 days of the last basic pay for each year worked, with a month taken as 26 days. Many employers count each year's share, ${pct(GRATUITY_SHARE * 100)} of basic pay, inside the CTC. It is not part of the monthly salary, and an employee who leaves before qualifying for it does not receive it.`,
+      `Gratuity is a sum paid when an employee leaves after at least ${GRATUITY_MIN_YEARS} years of service: 15 days of the last basic pay for each year worked, with a month taken as 26 days. Many employers count each year's share, ${pct(GRATUITY_SHARE * 100)} of basic pay, inside the CTC. It is not part of the monthly salary, and an employee who leaves before ${GRATUITY_MIN_YEARS} years does not receive it. The <a href="/gratuity-calculator/">gratuity calculator</a> works out the sum itself.`,
     ] },
     { h: `Why a raise from ${short(D.from)} to ${short(D.to)} of CTC adds nothing in hand`, body: [
       `In the new regime no income tax is due while taxable income is within ${short(LINE)}. At the usual split of pay that line is reached at a CTC of about ${short(D.from)}, which pays ${rs(D.inHandAtFrom)} a month in hand.`,

@@ -6,6 +6,7 @@ import { growthYears, percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'sip-goal-calculator',
   group: 'invest',
+  rank: 5,
   name: 'SIP for a goal',
   h1: 'SIP needed for a goal',
   lede: 'The monthly investment that reaches an amount by a date.',

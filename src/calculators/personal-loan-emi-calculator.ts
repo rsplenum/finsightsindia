@@ -13,6 +13,7 @@ const oneYear = feeLoan({ amount: D.amount, ratePct: D.rate, months: 12, feePct:
 const spec: Spec = {
   slug: 'personal-loan-emi-calculator',
   group: 'loans',
+  rank: 4,
   name: 'Personal loan EMI',
   h1: 'Personal loan EMI calculator',
   lede: 'The EMI of a personal loan, what reaches your account after the fee, and what the loan really costs a year.',

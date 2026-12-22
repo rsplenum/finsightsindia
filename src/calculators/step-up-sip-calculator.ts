@@ -6,6 +6,7 @@ import { growthYears, percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'step-up-sip-calculator',
   group: 'invest',
+  rank: 2,
   name: 'Step-up SIP',
   h1: 'Step-up SIP calculator',
   lede: 'A SIP that rises every year, as your pay does.',

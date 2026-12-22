@@ -6,6 +6,7 @@ import { growthYears, percent, rupees, years } from '../kit/parts';
 const spec: Spec = {
   slug: 'lumpsum-calculator',
   group: 'invest',
+  rank: 3,
   name: 'Lump sum',
   h1: 'Lump sum calculator',
   lede: 'What a one-time investment grows to if left alone.',

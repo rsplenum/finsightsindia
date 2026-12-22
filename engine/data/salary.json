@@ -1,34 +1,14 @@
 {
-  "title": "From CTC to in-hand salary: the page's stated assumptions and the rules it leans on",
+  "title": "From CTC to in-hand salary: the page's own stated assumptions. Provident fund rules are in epf.json, gratuity rules in gratuity.json",
   "read": "2026-12-22",
   "assumptions": {
     "basicPctOfCtc": {
       "value": 50,
-      "why": "Basic pay at half the CTC is a common split in offer letters. The figure on your own letter can be typed in its place."
+      "why": "Basic pay at half the CTC is a common split, and under the Code on Social Security the pay that provident fund and gratuity are worked on cannot be less than half of total pay. The figure on your own letter can be typed in its place."
     },
     "profTaxMonth": {
       "value": 200,
       "why": "Professional tax is set by each state: ₹200 a month is a common figure, and some states levy none. Type your own."
     }
-  },
-  "epf": {
-    "employeePct": 12,
-    "employerPct": 12,
-    "wageCeilingMonth": 25000,
-    "wageCeilingFrom": "2026-09-17",
-    "wageCeilingBefore": 15000,
-    "sure": "wage ceiling read from the primary source; the 12% rates to be taken from engine/data/epf.json when it lands",
-    "source": {
-      "label": "Press Information Bureau, Ministry of Labour and Employment, 16 September 2026: \"Cabinet Approves Higher EPFO Wage Ceiling of Rs. 25,000\"",
-      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310973",
-      "words": "Cabinet Approves Higher EPFO Wage Ceiling of Rs. 25,000, Expanding Mandatory Coverage. Decision to take effect from Vishwakarma Jayanti and Sewa Divas on 17 September 2026",
-      "read": "2026-12-22"
-    }
-  },
-  "gratuity": {
-    "daysPerYear": 15,
-    "daysInMonth": 26,
-    "sure": "to be read",
-    "source": "Payment of Gratuity Act, 1972, section 4: to be quoted from the schemes data"
   }
 }
