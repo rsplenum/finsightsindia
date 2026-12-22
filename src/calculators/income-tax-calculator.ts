@@ -123,3 +123,54 @@ const spec: Spec = {
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} in the new regime`,
 };
 export default spec;
+
+/** One salary's own tax page: the same sum opened at that salary, with the words true of that salary alone. */
+const TAX_CASES = [7, 8, 10, 12, 12.75, 13, 14, 15, 16, 18, 20, 22, 25, 30, 35, 40, 50, 60, 75, 100].map((n) => n * 1e5);
+const lakh = (salary: number) => short(salary).replace('₹', '');
+const caseSlug = (salary: number) => `income-tax-on-${lakh(salary).replace('.', '-').replace(' ', '-')}-salary`;
+function caseSpec(salary: number): Spec {
+  const x = plain(salary), c = compare(x), t = c.new, o = c.old, L = DATA.new.rebate.incomeUpTo;
+  const top = [...t.slabs].reverse().find((l) => l.amount > 0)?.ratePct ?? 0;
+  const more = taxFor('new', plain(salary + 100000)), extra = more.tax - t.tax;
+  const with150 = taxFor('old', plain(salary, G.sec80C)), with225 = taxFor('old', plain(salary, G.sec80C + G.sec80CCD1B + G.sec80DSelf));
+  const i = TAX_CASES.indexOf(salary), near = TAX_CASES.slice(Math.max(0, Math.min(i - 2, TAX_CASES.length - 5)), Math.max(5, i + 3));
+  const newWords =
+    t.tax === 0 && t.slabTax === 0 ? `After the ${rs(t.standard)} standard deduction, ${rs(t.taxable)} is taxable. All of it falls in the part of income that is free of tax, so nothing is due.`
+    : t.tax === 0 ? `After the ${rs(t.standard)} standard deduction, ${rs(t.taxable)} is taxable. The slabs alone would bring ${rs(t.slabTax)}, but while taxable income is within ${short(L)} a rebate cancels the whole of it. No income tax is due.`
+    : t.rebateRelief > 0 ? `After the ${rs(t.standard)} standard deduction, ${rs(t.taxable)} is taxable: ${rs(t.taxable - L)} above the ${short(L)} under which no tax is due. Just above that line the tax is held to the income over it, ${rs(t.taxable - L)} plus cess, so ${rs(t.tax)} is due in place of the ${rs(t.slabTax * (1 + DATA.cessPct / 100))} the slabs alone would give.`
+    : `After the ${rs(t.standard)} standard deduction, ${rs(t.taxable)} is taxable. The slabs bring ${rs(t.slabTax)}${t.surcharge > 0 ? `, a ${t.surchargePct}% surcharge adds ${rs(t.surcharge - t.surchargeRelief)}` : ''} and the ${DATA.cessPct}% cess takes the tax to ${rs(t.tax)}. That is ${rs(t.tax / 12)} a month and ${pct((t.tax / salary) * 100)} of the salary${t.surcharge > 0 ? `. Its top part is taxed at ${top}%, before surcharge and cess.` : `, although its top part is taxed at ${top}%.`}`;
+  const oldWords = o.tax === 0
+    ? `After the ${rs(o.standard)} standard deduction, ${rs(o.taxable)} is taxable in the old regime, and its rebate cancels the tax. Both regimes come to nil.`
+    : `The old regime's standard deduction is ${rs(o.standard)}, leaving ${rs(o.taxable)} taxable and ${rs(o.tax)} of tax before any other deduction. With ${short(G.sec80C)} under section 80C it is ${rs(with150.tax)}; with ${rs(G.sec80CCD1B)} of National Pension System and ${rs(G.sec80DSelf)} of health insurance on top, ${rs(with225.tax)}.`;
+  const verdict = t.tax === 0 ? (o.tax === 0 ? '' : ' Deductions can lower the old regime\'s tax, but not below the new regime\'s nil.')
+    : c.breakEven !== undefined ? ` The old regime becomes the lower one only when deductions beyond the standard deduction pass ${rs(c.breakEven)}.` : '';
+  return {
+    slug: caseSlug(salary), under: 'income-tax-calculator', group: 'tax', name: lakh(salary),
+    h1: `Income tax on ${short(salary)} salary, FY 2026-27`,
+    lede: `What a salary of ${short(salary)} a year pays in the new regime and in the old, for the tax year 2026-27.`,
+    fields: spec.fields.map((f) => (f.id === 'salary' ? { ...f, value: salary } : f.id === 'deductions' ? { ...f, value: 0 } : f)),
+    compute: spec.compute,
+    title: () => `Income tax on ${short(salary)} salary: ${t.tax === 0 ? 'nil' : rs(t.tax)} in FY 2026-27 (new regime)`,
+    description: () => `A salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime in FY 2026-27 (AY 2027-28), and ${rs(o.tax)} in the old before deductions. Every slab worked, with the deductions that would tip it.`,
+    capsule: () => `In the tax year 2026-27 a salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the same salary pays ${rs(o.tax)} before any deductions.${verdict}`,
+    quick: () => ({
+      caption: `Income tax near ${short(salary)} of salary`,
+      head: ['Salary a year', 'New regime tax (₹)', 'Old regime tax, no deductions (₹)', 'Tax a month, new regime (₹)'],
+      rows: near.map((s) => { const k = compare(plain(s)); return { cells: [short(s), rs(k.new.tax).slice(1), rs(k.old.tax).slice(1), rs(k.new.tax / 12).slice(1)], set: { salary: s, deductions: 0, other: 0, age: 0 }, href: s === salary ? undefined : `/${caseSlug(s)}/` }; }),
+      note: 'Salary income only, age below 60.',
+    }),
+    sections: [
+      { h: `${short(salary)} in the new regime`, body: [newWords] },
+      { h: `${short(salary)} in the old regime`, body: [oldWords + verdict] },
+      { h: `What the next ${short(100000)} of salary costs in tax`, body: [
+        extra === 0 ? `A salary of ${short(salary + 100000)} still pays no income tax in the new regime.`
+        : `A salary of ${short(salary + 100000)} pays ${rs(more.tax)} in the new regime: ${rs(extra)} more tax on ${rs(100000)} more salary, so ${rs(100000 - extra)} of the raise is kept.${t.tax === 0 ? ` The higher salary passes the ${short(L)} of taxable income under which no tax is due, so tax on the whole income falls due, not only on the raise.` : ''}`,
+        'This page counts salary alone. For other income, a different age or your own deductions, change the figures above. The <a href="/income-tax-calculator/">income tax calculator</a> explains the slabs, the rebate and the relief; the <a href="/salary-calculator/">in-hand salary calculator</a> starts from the CTC.',
+      ] },
+    ],
+    conventions: spec.conventions, sources: spec.sources,
+    related: ['income-tax-calculator', 'salary-calculator', 'epf-calculator', 'ppf-calculator', 'sip-calculator', 'fd-calculator'],
+    card: () => `${t.tax === 0 ? 'No tax' : rs(t.tax)} in the new regime`,
+  };
+}
+export const variants: Spec[] = TAX_CASES.map(caseSpec);
