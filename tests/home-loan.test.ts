@@ -90,6 +90,15 @@ describe('the least of three', () => {
     }
     expect(bad).toEqual([]);
   });
+  it('shows its working: the share of the salary, what ₹1 of EMI repays, RBI\'s share before a band\'s top, the age at the end', () => {
+    // By hand: ₹50,000 × 60% = ₹30,000. ₹35 lakh × 90% = ₹31.5 lakh, held at ₹30 lakh. 38 now and 25 years: 63 at the last EMI, past 60.
+    const a = eligibility({ salary: 50000, years: 25, ratePct: 8.45, foirPct: 60, otherEmi: 4000, value: 3500000, down: 0, age: 38 })!;
+    expect([a.share, a.room, a.rbiShare, a.rbiTop, a.byRbi, a.rbiPct, a.ageAtEnd, a.pastRetire]).toEqual([30000, 26000, 3150000, 3000000, 3000000, 90, 63, true]);
+    expect(Math.floor((a.room * a.perRupee) / 1000) * 1000).toBe(a.bySalary);
+    const young = eligibility({ salary: 50000, years: 30, ratePct: 8.45, foirPct: 60, otherEmi: 0, value: 4000000, down: 0, age: 30 })!;
+    expect([young.ageAtEnd, young.pastRetire, young.rbiTop, young.rbiShare]).toEqual([60, false, undefined, 3200000]);
+    expect(eligibility({ ...rich, value: 4000000, down: 0 })!.ageAtEnd).toBeUndefined();
+  });
   it('gives nothing for figures that are not a case', () => {
     expect(eligibility({ ...rich, value: 0, down: 0 })).toBeUndefined();
     expect(eligibility({ ...rich, salary: 0, value: 100, down: 0 })).toBeUndefined();

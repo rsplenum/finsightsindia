@@ -73,8 +73,10 @@ export function rateFromPayment(x: { amount: number; payment: number; months: nu
 }
 
 export interface FlatLoan {
-  /** The flat interest: the rate on the whole amount for the whole time, to the rupee. */
-  interest: number;
+  /** The flat rate for the whole time (the yearly rate × the years), and the flat interest: that share of the whole amount, to the rupee. */
+  wholePct: number; interest: number;
+  /** How much more that is than the interest of `atQuoted`. */
+  extra: number;
   paid: number;
   /** The instalment, exact (amount plus interest, over the months) and as collected, up to the rupee. */
   exact: number; instalment: number;
@@ -96,11 +98,13 @@ export function flatLoan(x: { amount: number; flatPct: number; months: number })
   const asReducing = repaymentSchedule({ amount, ratePct: truePct, tenureMonths: months, holidayMonths: 0, every: 1, kind: 'emi', exact: true });
   const atQuoted = emiLoan({ amount, ratePct: flatPct, months });
   if (!isSchedule(asReducing) || !atQuoted) return undefined;
-  return { interest, paid, exact, instalment: Math.ceil(exact - 1e-9), truePct, asReducing, atQuoted };
+  return { wholePct: (flatPct * months) / 12, interest, extra: interest - atQuoted.interest, paid, exact, instalment: Math.ceil(exact - 1e-9), truePct, asReducing, atQuoted };
 }
 
 export interface PayDownRow { k: number; opening: number; interest: number; paid: number; closing: number }
-export interface PayDown { rows: PayDownRow[]; months: number; interest: number; paid: number; first: number; last: number }
+/** A year of a pay-down: its interest, its payments and what is owed at its end. */
+export interface PayDownYear { interest: number; paid: number; closing: number }
+export interface PayDown { rows: PayDownRow[]; years: PayDownYear[]; months: number; interest: number; paid: number; first: number; last: number }
 /** A payment that never clears the balance: in month `k` the payment was no more than that month's interest. */
 export interface NeverClears { never: { k: number; interest: number; payment: number } }
 export const clears = (r: PayDown | NeverClears): r is PayDown => !('never' in r);
@@ -122,7 +126,13 @@ export function payDown(x: { balance: number; ratePct: number; payment?: number;
     rows.push({ k, opening: b, interest: i, paid: pays, closing: due - pays });
     interest += i; paid += pays; b = due - pays;
   }
-  return { rows, months: rows.length, interest, paid, first: rows[0]?.paid ?? 0, last: rows[rows.length - 1]?.paid ?? 0 };
+  const years: PayDownYear[] = [];
+  for (const r of rows) {
+    if ((r.k - 1) % 12 === 0) years.push({ interest: 0, paid: 0, closing: 0 });
+    const y = years[years.length - 1]!;
+    y.interest += r.interest; y.paid += r.paid; y.closing = r.closing;
+  }
+  return { rows, years, months: rows.length, interest, paid, first: rows[0]?.paid ?? 0, last: rows[rows.length - 1]?.paid ?? 0 };
 }
 
 export interface RateChange {
@@ -134,6 +144,10 @@ export interface RateChange {
   /** Keeping the EMI: the months the old EMI then takes to clear what is owed, and how many more (or fewer) than planned;
    * none when the old EMI no longer covers a month's interest at the new rate. */
   keepEmi?: PayDown; monthsMore?: number;
+  /** The interest each choice adds over the whole loan (less than nothing when the rate falls). */
+  moreIfEndKept: number; moreIfEmiKept?: number;
+  /** When the old EMI no longer covers it: the first month's interest at the new rate. */
+  monthInterest?: number;
 }
 
 /** A rate that changes after instalment `after`: what it does to the EMI if the end date is kept, and to the end date if the EMI is kept. */
@@ -144,8 +158,11 @@ export function rateChange(x: HomeLoan & { after: number; newPct: number }): Rat
   if (!isSchedule(keepEnd)) return undefined;
   const owed = before.rows[x.after - 1]!.closing;
   const run = payDown({ balance: owed, ratePct: x.newPct, payment: before.first });
-  const kept = clears(run) ? { keepEmi: run, monthsMore: x.after + run.months - before.count } : {};
-  return { before, owed, keepEnd, emiAfter: keepEnd.rows[x.after]!.paid, ...kept };
+  const sofar = before.rows.slice(0, x.after).reduce((a, r) => a + r.interest, 0);
+  const kept = clears(run)
+    ? { keepEmi: run, monthsMore: x.after + run.months - before.count, moreIfEmiKept: sofar + run.interest - before.interest }
+    : { monthInterest: run.never.interest };
+  return { before, owed, keepEnd, emiAfter: keepEnd.rows[x.after]!.paid, moreIfEndKept: keepEnd.interest - before.interest, ...kept };
 }
 
 export interface StudyLoanIn {
@@ -170,6 +187,8 @@ export interface StudyLoan {
   emi: number;
   /** Interest over the holiday and the EMIs together, and all that is paid from first to last. */
   interest: number; paid: number;
+  /** Year by year from the first draw, the holiday and the EMIs in one run. */
+  years: { drawn: number; interest: number; paid: number; closing: number }[];
 }
 
 /** A loan with a study period before its EMIs: the holiday month by month, then an EMI loan on what is owed at its end. */
@@ -193,9 +212,16 @@ export function studyLoan(x: StudyLoanIn): StudyLoan | undefined {
   const base = H === 0 ? amount : balance + accrued;
   const repay = emiLoan({ amount: base, ratePct, months: repayMonths });
   if (!repay) return undefined;
+  const months = [...holiday.map((m) => ({ drawn: m.drawn, interest: m.interest, paid: m.paid, closing: m.closing })), ...repay.rows.map((r) => ({ drawn: 0, interest: r.interest, paid: r.paid, closing: r.closing }))];
+  const years: StudyLoan['years'] = [];
+  months.forEach((m, k) => {
+    if (k % 12 === 0) years.push({ drawn: 0, interest: 0, paid: 0, closing: 0 });
+    const y = years[years.length - 1]!;
+    y.drawn += m.drawn; y.interest += m.interest; y.paid += m.paid; y.closing = m.closing;
+  });
   return {
     holiday, holidayInterest, holidayPaid, added: base - amount, base, repay, emi: repay.first,
-    interest: holidayInterest + repay.interest, paid: holidayPaid + repay.paid,
+    interest: holidayInterest + repay.interest, paid: holidayPaid + repay.paid, years,
   };
 }
 
@@ -233,6 +259,10 @@ export interface PrepayOrInvest {
   invest: Pot;
   /** The yearly return, before tax, at which the two leave the same; none when no return up to 60% does it. */
   evenPct?: number;
+  /** The two pots at that return: level, but for the rupee. */
+  even?: { prepay: Pot; invest: Pot };
+  /** At each year's end, before tax: what is owed and what is put by, on each path. */
+  years: { owedIfPrepaid: number; owedIfInvested: number; potIfPrepaid: number; potIfInvested: number }[];
 }
 
 /**
@@ -267,5 +297,42 @@ export function prepayOrInvest(x: { owed: number; ratePct: number; months: numbe
     for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (ahead(mid) > 0) hi = mid; else lo = mid; }
     evenPct = (lo + hi) / 2;
   }
-  return { effect, ...at(returnPct), ...(evenPct !== undefined ? { evenPct } : {}) };
+  const g = 1 + returnPct / 1200, years: PrepayOrInvest['years'] = [];
+  let a = 0, b = 0;
+  for (let k = 0; k < n; k++) {
+    if (k > 0) { a *= g; b *= g; }
+    a += freed[k]!;
+    if (k === 0) b += lump;
+    if ((k + 1) % 12 === 0 || k === n - 1) years.push({ owedIfPrepaid: effect.withIt.rows[k]?.closing ?? 0, owedIfInvested: effect.without.rows[k]!.closing, potIfPrepaid: Math.round(a), potIfInvested: Math.round(b) });
+  }
+  return { effect, ...at(returnPct), ...(evenPct !== undefined ? { evenPct, even: at(evenPct) } : {}), years };
 }
+
+export interface FeeLoan {
+  schedule: Schedule;
+  /** The fee taken out of the loan before it is paid over, and what then reaches the borrower. */
+  fee: number; inHand: number;
+  /** The instalment before it is rounded up to the rupee. */
+  exact: number;
+  /** The yearly rate those instalments amount to on the money that reached the borrower: the loan's cost with the fee
+   * counted (the annual percentage rate, when the fee is all the charges). Worked on the unrounded instalment, as RBI's own
+   * illustration of the annual percentage rate is (engine/data/loans.json `apr`). */
+  truePct: number;
+}
+
+/** A loan with a fee taken from the amount paid over: the fee as given, or as a share of the loan, to the rupee. */
+export function feeLoan(x: { amount: number; ratePct: number; months: number; feePct?: number; fee?: number }): FeeLoan | undefined {
+  const schedule = emiLoan({ amount: x.amount, ratePct: x.ratePct, months: x.months });
+  const fee = x.fee ?? Math.round((x.amount * (x.feePct ?? 0)) / 100);
+  if (!schedule || !Number.isFinite(fee) || fee < 0 || fee >= x.amount) return undefined;
+  const plain = repaymentSchedule({ ...plan({ amount: x.amount, ratePct: x.ratePct, months: x.months }), exact: true });
+  if (!isSchedule(plain)) return undefined;
+  const truePct = rateFromPayment({ amount: x.amount - fee, payment: plain.first, months: x.months });
+  return truePct === undefined ? undefined : { schedule, fee, inHand: x.amount - fee, exact: plain.first, truePct };
+}
+
+/** What ₹1 a month repays at the rate over the months: the loan an EMI carries is the EMI times this. */
+export const loanPerRupee = (ratePct: number, months: number) => principalFromEmi(1, ratePct, months);
+
+/** A rate charged every month, as the yearly rate it grows to when each month's interest is left to bear interest. */
+export const yearlyOfMonthly = (monthlyPct: number) => (Math.pow(1 + monthlyPct / 100, 12) - 1) * 100;

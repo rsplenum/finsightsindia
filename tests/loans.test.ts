@@ -19,11 +19,17 @@
  *    Illustration (rbi.org.in, BS_ViewMasDirections.aspx?id=13155): "The outstanding amount of a credit card account at the
  *    end of month A is ₹10,000. Interest is calculated at a rate of 2% per month. ... it would require payment of interest
  *    of ₹200 (2% of 10,000)".
+ *  - RBI, Commercial Banks - Responsible Business Conduct Directions, 2025, paragraph 348(3), "Illustration for
+ *    computation of APR for Retail and MSME loans" (rbi.org.in, BS_ViewMasDirections.aspx?id=13140): "Sanctioned Loan amount
+ *    20,000 ... Monthly 970 24 ... Rate of Interest 15% ... Total Interest Amount ... 3,274 ... Fee/ Charges payable 400 ...
+ *    Net disbursed amount 19,600 ... Annual Percentage Rate ... Computed on net disbursed amount using IRR approach and
+ *    reducing balance method 17.07%", and "rounding off the instalment amount of ₹969.73 to ₹970"; its schedule opens
+ *    "1 20,000 720 250 970" and ends "24 958 958 12 970".
  * Those sites round an EMI to the nearest rupee and work interest unrounded; we round the EMI up and each month's interest
  * to the rupee, as a lender does, so an EMI of ours may be ₹1 higher and a total a few rupees apart. Each test says how far.
  */
 import { describe, expect, it } from 'vitest';
-import { balanceTransfer, clears, emiLoan, flatLoan, loanFromEmi, payDown, prepayOrInvest, rateChange, rateFromPayment, studyLoan } from '../engine/loans';
+import { balanceTransfer, clears, emiLoan, feeLoan, flatLoan, loanFromEmi, loanPerRupee, payDown, prepayOrInvest, rateChange, rateFromPayment, studyLoan, yearlyOfMonthly } from '../engine/loans';
 import { isSchedule, repaymentSchedule } from '../engine/schedule';
 
 /** The textbook instalment, unrounded. */
@@ -104,7 +110,8 @@ describe('a flat rate', () => {
   it('charges the rate on the whole amount for the whole time', () => {
     // By hand: ₹5,00,000 at 10% flat for 3 years: 5,00,000 × 10% × 3 = ₹1,50,000 of interest; ₹6,50,000 ÷ 36 = ₹18,055.56.
     const f = flatLoan({ amount: 500000, flatPct: 10, months: 36 })!;
-    expect([f.interest, f.paid, f.instalment]).toEqual([150000, 650000, 18056]);
+    expect([f.wholePct, f.interest, f.paid, f.instalment]).toEqual([30, 150000, 650000, 18056]);
+    expect(f.extra).toBe(150000 - emiLoan({ amount: 500000, ratePct: 10, months: 36 })!.interest);
     expect(f.exact).toBeCloseTo(18055.5556, 3);
   });
   it('the solved rate rebuilds the same loan: run month by month here, the instalments end it at nothing', () => {
@@ -291,6 +298,8 @@ describe('a lump sum: into the loan, or invested', () => {
     const p = prepayOrInvest({ ...x, returnPct: 8.5, taxPct: 0 })!;
     expect(Math.abs(p.prepay.leaves - p.invest.leaves)).toBeLessThan(p.invest.leaves * 1e-4);
     expect(Math.abs(p.evenPct! - 8.5)).toBeLessThan(0.01);
+    // At the return found, the two pots are level to the rupee.
+    for (const taxPct of [0, 12.5, 30]) { const q = prepayOrInvest({ ...x, returnPct: 11, taxPct })!; expect(Math.abs(q.even!.prepay.leaves - q.even!.invest.leaves)).toBeLessThanOrEqual(2); }
   });
   it('each pot, run month by month here, is the engine\'s', () => {
     const p = prepayOrInvest({ ...x, returnPct: 11, taxPct: 12.5 })!, n = p.effect.without.count;
@@ -323,5 +332,80 @@ describe('a lump sum: into the loan, or invested', () => {
   it('gives no answer for a lump sum that closes the loan', () => {
     expect(prepayOrInvest({ ...x, lump: 4000000, returnPct: 10, taxPct: 0 })).toBeUndefined();
     expect(prepayOrInvest({ ...x, lump: 0, returnPct: 10, taxPct: 0 })).toBeUndefined();
+  });
+});
+
+describe('a fee taken out of the loan', () => {
+  it('public figure: RBI\'s own illustration, ₹20,000 at 15% over 24 months with ₹400 of charges, is 17.07% a year (para 348(3), 22-12-2026)', () => {
+    const f = feeLoan({ amount: 20000, ratePct: 15, months: 24, fee: 400 })!;
+    // RBI works the rate on the instalment before rounding, ₹969.73 (on ₹970 it would be 17.10%); so does the engine.
+    expect(pmt(20000, 15, 24).toFixed(2)).toBe('969.73');
+    expect(f.exact).toBeCloseTo(pmt(20000, 15, 24), 6);
+    expect([f.schedule.first, f.inHand]).toEqual([970, 19600]);
+    expect(f.truePct.toFixed(2)).toBe('17.07');
+    // RBI's schedule, first row: interest ₹250, principal ₹720. Its total interest of ₹3,274 is the unrounded instalment's;
+    // ours, with the last instalment taking what is left, is within the ₹6 it notes for rounding to ₹970.
+    expect([f.schedule.rows[0]!.interest, f.schedule.rows[0]!.principal]).toEqual([250, 720]);
+    expect(Math.round(pmt(20000, 15, 24) * 24 - 20000)).toBe(3274);
+    expect(Math.abs(f.schedule.interest - 3274)).toBeLessThanOrEqual(6);
+  });
+  it('the rate found repays the money in hand: run month by month here at the unrounded instalment, nothing is left', () => {
+    for (const [amount, pct, months, feePct] of [[500000, 13, 36, 2], [200000, 16.5, 24, 3.5], [1000000, 11, 60, 1], [50000, 24, 12, 5]] as const) {
+      const f = feeLoan({ amount, ratePct: pct, months, feePct })!;
+      expect(f.fee).toBe(Math.round((amount * feePct) / 100));
+      let b = f.inHand;
+      for (let k = 0; k < months; k++) b = b * (1 + f.truePct / 1200) - pmt(amount, pct, months);
+      expect(Math.abs(b)).toBeLessThan(0.01);
+      expect(f.truePct).toBeGreaterThan(pct);
+    }
+  });
+  it('with no fee the cost is the rate itself; a larger fee or a shorter loan costs more', () => {
+    expect(Math.abs(feeLoan({ amount: 500000, ratePct: 13, months: 36, feePct: 0 })!.truePct - 13)).toBeLessThan(1e-7);
+    const at = (feePct: number, months: number) => feeLoan({ amount: 500000, ratePct: 13, months, feePct })!.truePct;
+    expect(at(3, 36)).toBeGreaterThan(at(2, 36));
+    expect(at(2, 12)).toBeGreaterThan(at(2, 36));
+    expect(feeLoan({ amount: 500000, ratePct: 13, months: 36, fee: 500000 })).toBeUndefined();
+  });
+});
+
+describe('the small parts', () => {
+  it('what ₹1 a month repays is the sum of its discounted payments', () => {
+    for (const [pct, n] of [[8.5, 240], [0, 60], [13, 36]] as const) {
+      let sum = 0;
+      for (let k = 1; k <= n; k++) sum += Math.pow(1 + pct / 1200, -k);
+      expect(loanPerRupee(pct, n)).toBeCloseTo(sum, 6);
+    }
+  });
+  it('a monthly rate over a year: 3.5% a month is 51.11%, by twelve multiplications', () => {
+    let x = 1;
+    for (let k = 0; k < 12; k++) x *= 1.035;
+    expect(yearlyOfMonthly(3.5)).toBeCloseTo((x - 1) * 100, 9);
+    expect(yearlyOfMonthly(3.5).toFixed(2)).toBe(((x - 1) * 100).toFixed(2));
+    expect(yearlyOfMonthly(0)).toBe(0);
+  });
+  it('the years of a pay-down, a study loan and the two pots add up to their months', () => {
+    const p = payDown({ balance: 100000, ratePct: 42, payment: 5000 });
+    if (!clears(p)) throw new Error('never clears');
+    expect(p.years.length).toBe(Math.ceil(p.months / 12));
+    expect([p.years.reduce((a, y) => a + y.interest, 0), p.years.reduce((a, y) => a + y.paid, 0), p.years.at(-1)!.closing]).toEqual([p.interest, p.paid, 0]);
+    expect(p.years[0]!.closing).toBe(p.rows[11]!.closing);
+    const s = studyLoan({ amount: 1500000, ratePct: 10, holidayMonths: 60, repayMonths: 84, interest: 'simple', parts: 4 })!;
+    expect(s.years.length).toBe(12);
+    expect([s.years.reduce((a, y) => a + y.drawn, 0), s.years.reduce((a, y) => a + y.interest, 0), s.years.reduce((a, y) => a + y.paid, 0), s.years.at(-1)!.closing]).toEqual([1500000, s.interest, s.paid, 0]);
+    expect(s.years[4]!.closing).toBe(s.base);
+    const q = prepayOrInvest({ owed: 4000000, ratePct: 8.5, months: 180, lump: 500000, returnPct: 10, taxPct: 0 })!;
+    expect(q.years.length).toBe(15);
+    expect([q.years.at(-1)!.potIfPrepaid, q.years.at(-1)!.potIfInvested, q.years.at(-1)!.owedIfInvested, q.years.at(-1)!.owedIfPrepaid]).toEqual([q.prepay.value, q.invest.value, 0, 0]);
+    expect(q.years[0]!.owedIfInvested - q.years[0]!.owedIfPrepaid).toBeGreaterThan(500000);
+  });
+  it('a rate change says what each choice adds in interest', () => {
+    const c = rateChange({ amount: 5000000, ratePct: 8.5, months: 240, after: 24, newPct: 9 })!;
+    expect(c.moreIfEndKept).toBe(c.keepEnd.interest - c.before.interest);
+    // Keeping the EMI: all that is paid, less the loan, is the interest; less the interest as first planned.
+    expect(c.moreIfEmiKept).toBe(24 * c.before.first + c.keepEmi!.paid - 5000000 - c.before.interest);
+    expect(c.moreIfEmiKept!).toBeGreaterThan(c.moreIfEndKept);
+    const stuck = rateChange({ amount: 5000000, ratePct: 8.5, months: 360, after: 12, newPct: 12 })!;
+    expect(stuck.monthInterest).toBe(Math.round((stuck.owed * 12) / 1200));
+    expect(stuck.monthInterest!).toBeGreaterThanOrEqual(stuck.before.first);
   });
 });

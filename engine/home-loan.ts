@@ -9,7 +9,7 @@
  * answer-sliders.ts and rbiCeiling of eligibility.ts); only what this page needs is brought over. Pure, no screen code.
  */
 import DATA from './data/home-loan.json';
-import { emiLoan, loanFromEmi } from './loans';
+import { emiLoan, loanFromEmi, loanPerRupee } from './loans';
 import type { Schedule } from './schedule';
 import { leastWhole } from './util';
 
@@ -24,14 +24,15 @@ export const OPENING_RATE = DATA.rate;
 const down1000 = (x: number) => Math.floor(x / ROUND_TO + 1e-9) * ROUND_TO;
 
 /** RBI's ceiling on a bank's loan against a home's value: the largest loan that is within its own band's share. */
-export function rbiCeiling(value: number): { pct: number; amount: number } {
-  let best = 0, pct = 0, lo = 0;
+export function rbiCeiling(value: number): { pct: number; amount: number; share: number; top?: number } {
+  let best = 0, pct = 0, lo = 0, top: number | undefined;
   for (const b of LTV.bands) {
     const hi = b.upTo ?? Infinity, x = Math.min((value * b.pct) / 100, hi);
-    if (x > lo && x > best) { best = x; pct = b.pct; }
+    if (x > lo && x > best) { best = x; pct = b.pct; top = (value * b.pct) / 100 > hi ? hi : undefined; }
     lo = hi;
   }
-  return { pct, amount: down1000(best) };
+  // `share`: the band's share of the value; `top`: the band's largest loan, when the share passes it and the loan is held there.
+  return { pct, amount: down1000(best), share: (value * pct) / 100, ...(top !== undefined ? { top } : {}) };
 }
 
 /** The least home, to the thousand, on which RBI's ceiling lends the whole of `loan`: each band's share solved for the
@@ -43,7 +44,7 @@ export function leastHome(loan: number): number | undefined {
   return one === two ? two : undefined;
 }
 
-export interface EligibilityIn { salary: number; foirPct: number; otherEmi: number; ratePct: number; years: number; value: number; down: number }
+export interface EligibilityIn { salary: number; foirPct: number; otherEmi: number; ratePct: number; years: number; value: number; down: number; /** In whole years, today. */ age?: number }
 export type Sets = 'salary' | 'rbi' | 'down' | 'none';
 export interface Eligibility {
   /** The loan, to the thousand below; 0 when nothing can or need be borrowed. */
@@ -52,6 +53,12 @@ export interface Eligibility {
   sets: Sets;
   /** What the FOIR leaves for the new EMI each month, after the EMIs already paid (nil or less: no new loan). */
   room: number;
+  /** The share of the salary all EMIs together may take, in rupees a month; and what ₹1 a month of EMI repays. */
+  share: number; perRupee: number;
+  /** RBI's share of the value before the band's top, and that top when the loan is held at it. */
+  rbiShare: number; rbiTop?: number;
+  /** With an age: the age at the last EMI (the age today plus the tenure), and whether that is past the usual retirement age. */
+  ageAtEnd?: number; pastRetire?: boolean;
   bySalary: number; byRbi: number; rbiPct: number; byDown: number;
   /** The loan's schedule; none when there is no loan. */
   schedule?: Schedule;
@@ -70,7 +77,8 @@ export function eligibility(x: EligibilityIn): Eligibility | undefined {
   const rbi = rbiCeiling(value), byDown = Math.max(0, down1000(value - down));
   const loan = Math.min(bySalary, rbi.amount, byDown);
   const sets: Sets = loan <= 0 ? 'none' : loan === bySalary ? 'salary' : loan === rbi.amount ? 'rbi' : 'down';
-  const base = { room, bySalary, byRbi: rbi.amount, rbiPct: rbi.pct, byDown, months };
+  const aged = x.age !== undefined && Number.isFinite(x.age) ? { ageAtEnd: x.age + years, pastRetire: x.age + years > RETIRE_AGE } : {};
+  const base = { room, share: (salary * foirPct) / 100, perRupee: loanPerRupee(ratePct, months), rbiShare: rbi.share, ...(rbi.top !== undefined ? { rbiTop: rbi.top } : {}), ...aged, bySalary, byRbi: rbi.amount, rbiPct: rbi.pct, byDown, months };
   if (loan <= 0) return { ...base, loan: 0, sets, emi: 0, interest: 0, downNeeded: value, short: Math.max(0, value - down) };
   const schedule = emiLoan({ amount: loan, ratePct, months });
   if (!schedule) return undefined;
