@@ -9,8 +9,10 @@ import ads from '../ads.json';
 interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean }
 const { title, description, group, jsonLd = [], index = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-// Only the build for the real domain may be indexed; every preview says noindex.
-const live = import.meta.env.PUBLIC_LIVE === '1';
+// Only the build of main for the real domain may be indexed; every preview says noindex.
+// Cloudflare gives the dashboard's build variables to preview builds too, so the branch is checked as well.
+const branch = process.env.WORKERS_CI_BRANCH;
+const live = import.meta.env.PUBLIC_LIVE === '1' && (!branch || branch === 'main');
 const groups = ORDER.filter((g) => inGroup(g).length);
 ---
 <!doctype html>

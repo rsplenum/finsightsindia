@@ -1,0 +1,14 @@
+// Cloudflare Workers: the built pages in dist/ are uploaded as plain files; no code runs on the server.
+// Headers come from public/_headers. Folder addresses keep their trailing slash (the default).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "projectfinsight",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./dist",
+    // An address that matches no file gets dist/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  // Each branch other than main gets its own preview address.
+  "preview_urls": true
+}

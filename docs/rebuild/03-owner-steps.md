@@ -11,24 +11,26 @@ owns it. Confirm on the registrar's search and buy it. Cloudflare sells domains 
 markup (dashboard: Domain Registration, Register Domains); buying it there also puts it in the right
 account with nothing more to set up.
 
-**2. Connect this repo to Cloudflare Pages.** A session cannot do this: its token can read the account but
+**2. Connect this repo to Cloudflare.** A session cannot do this: its token can read the account but
 may not create a site in it. In the dashboard it takes five minutes and no token:
 
-- Cloudflare dashboard: Workers & Pages, Create application, then the link at the bottom that continues to
-  Pages ("Get started" or "Continue to Pages"), Import an existing Git repository, GitHub, choose
-  `rsplenum/finsightsindia`.
+- Cloudflare dashboard: Workers & Pages, Create (or Create application), Import a repository, GitHub.
+  When GitHub asks, choose "Only select repositories" and tick `rsplenum/finsightsindia`.
 - Project name: `projectfinsight`. Production branch: `main`.
-- Framework preset: Astro. Build command: `npm run build`. Build output directory: `dist`.
+- Build command: `npm run build`. Deploy command: `npx wrangler deploy` (the default; leave it).
+- Leave builds for other branches on, with their command as it is (`npx wrangler preview`), so each
+  branch gets its own preview address.
 
-From then on every merge to `main` publishes by itself, and every pull request gets its own preview
-address. The repo holds no Cloudflare settings file on purpose: with one, Pages stops letting you change
-those settings in the dashboard.
+From then on every merge to `main` publishes by itself. The site is on Workers, not Pages (see
+`02-plan.md`). What Cloudflare needs to know is in `wrangler.jsonc`, so the form above is all there is to
+fill.
 
-**3. Attach the domain and switch indexing on.** In the Pages project: Custom domains, Set up a custom
-domain, add `projectfinsight.com` and then `www.projectfinsight.com`. Then, only when you want Google
-to see the site: Settings, Variables and Secrets, add `PUBLIC_LIVE` with the value `1` for
-**Production** only, and redeploy. Until that variable is set every page tells search engines to stay
-away, and preview addresses always will. Set it on launch day, not before.
+**3. Attach the domain and switch indexing on.** In the project: Settings, Domains & Routes, Add, Custom
+domain; add `projectfinsight.com` and then `www.projectfinsight.com`. The domain must use Cloudflare's
+nameservers, which it does if it was bought there in step 1. Then, only when you want Google to see the
+site: Settings, Build, Variables and secrets, add `PUBLIC_LIVE` with the value `1`, and deploy again.
+Until that variable is set every page tells search engines to stay away. Preview addresses always will,
+even after it is set: the build also checks that it is building `main`. Set it on launch day, not before.
 
 ## To be trusted and paid
 

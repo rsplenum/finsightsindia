@@ -11,7 +11,7 @@
     "test": "vitest run",
     "check": "node scripts/check.mjs",
     "verify": "vitest run && astro build && node scripts/check.mjs",
-    "deploy": "astro build && wrangler pages deploy dist --project-name projectfinsight"
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
