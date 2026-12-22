@@ -3,7 +3,7 @@
 // one Person in its structured data; every calculator names its reviewer by pointing here. No employer is ever named.
 import Doc from '../layouts/Doc.astro';
 import { SITE } from '../kit/site';
-import { SPECS } from '../kit/registry';
+import { TOOLS } from '../kit/registry';
 const M = SITE.maker, id = `${SITE.url}/about/#${M.id}`;
 const STEPS = [
   { h: 'Your figures', p: 'What you type is worked out in your own browser, by fixed rules. Nothing is sent to us.' },
@@ -18,7 +18,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', name:
 ---
 <Doc title={`About ${SITE.name}: who makes it and how each figure is checked`} description={`${SITE.name} is a set of free money calculators for India that put the answer first and show the working. Who makes it, how the numbers are checked and how the site earns.`} h1={`About ${SITE.name}`} lede="Free money calculators for India: the answer first, then the working, line by line.">
   <section><h2>What this is</h2><div class="prose">
-    <p>{SITE.name} is a set of {SPECS.length} free calculators for everyday money sums in India: loans, investing, deposits and savings schemes, income tax and salary, and the basics underneath them.</p>
+    <p>{SITE.name} is a set of {TOOLS.length} free calculators for everyday money sums in India: loans, investing, deposits and savings schemes, income tax and salary, and the basics underneath them.</p>
     <p>Each page does three things in order. It gives the answer first, for a worked case you can replace with your own figures. It lays out the working the way you would on paper, so you can check it. Then it says in plain words what the figures mean and what they leave out.</p>
   </div></section>
   <section><h2>How a figure is made</h2>
@@ -26,8 +26,8 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', name:
     <div class="prose"><p>No AI works out any amount, rate or tax on this site. Where a fact is missing, the page asks for it or states its assumption; it does not guess. <a href="/how-we-check/">Every convention, and how each sum is checked</a>.</p></div>
   </section>
   <section id={M.id} style="scroll-margin-top:5rem"><h2>Who makes it</h2><div class="prose">
-    <p>{M.name} makes {SITE.name} and its engine, and reviews its calculations. He is a {M.credential} (<a href={M.bodyUrl} rel="noopener">{M.body}</a>), with {M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.</p>
-    <p>He also makes <a href={SITE.sister.url} rel="noopener">{SITE.sister.name}</a>: {SITE.sister.what}.</p>
+    <p>{M.name} makes {SITE.name} and its engine, and reviews its calculations: {M.credential} (<a href={M.bodyUrl} rel="noopener">{M.body}</a>), with {M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.</p>
+    <p>{M.name} also makes <a href={SITE.sister.url} rel="noopener">{SITE.sister.name}</a>: {SITE.sister.what}.</p>
     <p>{SITE.name} is independent. It is not a bank, a lender, a broker or an adviser, it is not affiliated with any of them, and it sells no financial product.</p>
   </div></section>
   <section><h2>What it is not</h2><div class="prose">

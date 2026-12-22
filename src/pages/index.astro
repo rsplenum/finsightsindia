@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ORDER, SPECS, inGroup, worked } from '../kit/registry';
+import { ORDER, TOOLS, inGroup, worked } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { SITE } from '../kit/site';
 const groups = ORDER.filter((g) => inGroup(g).length);
@@ -12,7 +12,7 @@ const jsonLd = [
 <Base title={`${SITE.name}: money sums for India, answered first and worked in full`} description="Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and nothing you type leaves your phone." jsonLd={jsonLd}>
   <header class="hero">
     <h1>The answer first. Then the working.</h1>
-    <p>Money sums for India, each worked line by line the way you would on paper. Every card below already shows one answer; open it and put in your own figures. <a href="/all-calculators/">All {SPECS.length} calculators</a></p>
+    <p>Money sums for India, each worked line by line the way you would on paper. Every card below already shows one answer; open it and put in your own figures. <a href="/all-calculators/">All {TOOLS.length} calculators</a></p>
   </header>
   {groups.map((g) => (
     <section class="family" id={g} data-group={g}>

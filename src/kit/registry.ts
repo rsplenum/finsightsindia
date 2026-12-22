@@ -18,6 +18,8 @@ export const fileOf = (slug: string) => FILE.get(slug)!;
 export const ORDER: Group[] = ['loans', 'invest', 'save', 'tax', 'basics'];
 /** A family's own pages, most asked first; pages that sit under another page are listed there instead. */
 export const inGroup = (g: Group) => SPECS.filter((s) => s.group === g && !s.under).sort((a, b) => (a.rank ?? 50) - (b.rank ?? 50) || a.h1.localeCompare(b.h1));
+/** The calculators themselves, without the worked-case pages under them. */
+export const TOOLS: Spec[] = SPECS.filter((s) => !s.under);
 export const under = (slug: string) => SPECS.filter((s) => s.under === slug);
 export const defaults = (s: Spec) => Object.fromEntries(s.fields.map((f) => [f.id, f.value]));
 /** The worked answer of a page's own default case. */

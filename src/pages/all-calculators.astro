@@ -2,11 +2,11 @@
 // Every page on the site, by family: the map a reader or a search engine can walk in one screen.
 import Doc from '../layouts/Doc.astro';
 import { GROUPS } from '../kit/types';
-import { ORDER, SPECS, inGroup, under } from '../kit/registry';
+import { ORDER, TOOLS, inGroup, under } from '../kit/registry';
 import { SITE } from '../kit/site';
 const groups = ORDER.filter((g) => inGroup(g).length);
 ---
-<Doc title={`All ${SPECS.length} calculators on ${SITE.name}`} description={`Every calculator on ${SITE.name}, by family: loans, investing, deposits and savings schemes, tax and salary, and money basics.`} h1="All calculators" lede={`${SPECS.length} calculators, each with its answer first and its working shown.`}>
+<Doc title={`All ${TOOLS.length} calculators on ${SITE.name}`} description={`Every calculator on ${SITE.name}, by family: loans, investing, deposits and savings schemes, tax and salary, and money basics.`} h1="All calculators" lede={`${TOOLS.length} calculators, each with its answer first and its working shown.`}>
   {groups.map((g) => (
     <section><h2><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].h1}</a></h2>
       <ul class="list">{inGroup(g).map((s) => <li><a href={`/${s.slug}/`}>{s.h1}</a>: {s.lede}
