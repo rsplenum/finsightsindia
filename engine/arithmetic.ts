@@ -151,13 +151,13 @@ export const effectiveRate = (quotedPct: number, perYear: number) => (Math.pow(1
 /** The quoted yearly rate, added `perYear` times, that comes to a given true yearly rate. */
 export const quotedFor = (effectivePct: number, perYear: number) => (Math.pow(1 + effectivePct / 100, 1 / perYear) - 1) * perYear * 100;
 
-export interface TrueRate { quotedPct: number; perYear: number; stepPct: number; effectivePct: number; extraPct: number; plainInterest: number; interest: number; extraInterest: number }
+export interface TrueRate { quotedPct: number; perYear: number; stepPct: number; effectivePct: number; extraPct: number; plainInterest: number; interest: number; extraInterest: number; after: number }
 
 /** A quoted rate, its true yearly rate, and one year's interest on an amount both ways (to the rupee). */
 export function trueRate(quotedPct: number, perYear: number, amount: number): TrueRate {
   const effectivePct = effectiveRate(quotedPct, perYear);
   const plainInterest = rupee((amount * quotedPct) / 100), interest = rupee((amount * effectivePct) / 100);
-  return { quotedPct, perYear, stepPct: quotedPct / perYear, effectivePct, extraPct: effectivePct - quotedPct, plainInterest, interest, extraInterest: interest - plainInterest };
+  return { quotedPct, perYear, stepPct: quotedPct / perYear, effectivePct, extraPct: effectivePct - quotedPct, plainInterest, interest, extraInterest: interest - plainInterest, after: rupee(amount) + interest };
 }
 
 /* ───────── Time to multiply ───────── */

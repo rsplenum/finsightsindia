@@ -46,8 +46,9 @@ export interface Retirement {
   /** What is left after the last month's spending. */
   left: number;
   /** The need taken apart: every month of retirement spending added up, and the part of it that the money's own earnings
-   * pay for while it is drawn down. spent − earned = corpus. */
-  need: { spent: number; earned: number };
+   * pay for while it is drawn down. spent − earned + left = corpus, where `left` is the rupee or so that remains because the
+   * corpus is a whole number of rupees. */
+  need: { spent: number; earned: number; left: number };
   years: RetireYear[];
 }
 
@@ -65,14 +66,15 @@ export function retirement(x: RetireInput): Retirement {
   const goal = goalSip({ target: corpus, years: x.yearsTo, annualPct: x.beforePct, start: saved });
   const build = grow({ start: saved, monthly: goal.monthly, annualPct: x.beforePct, years: x.yearsTo });
   const spend = withdraw(build.value, spendThen, x.afterPct, x.yearsIn, x.inflationPct);
-  const spent = withdraw(corpus, spendThen, x.afterPct, x.yearsIn, x.inflationPct).totalWithdrawn;
+  const exact = withdraw(corpus, spendThen, x.afterPct, x.yearsIn, x.inflationPct);
+  const spent = exact.totalWithdrawn;
   const years: RetireYear[] = [
     ...build.years.map((r) => ({ year: r.year, phase: 'build' as const, paidIn: r.paidIn, takenOut: 0, growth: r.growth, value: r.value })),
     ...spend.rows.map((r) => ({ year: x.yearsTo + r.year, phase: 'spend' as const, paidIn: 0, takenOut: r.withdrawn, growth: r.growth, value: r.close })),
   ];
   return {
     spendThen, spendLast: spend.lastMonthly, corpus, monthly: goal.monthly, fromSaved: goal.fromStart, alreadyThere: goal.alreadyThere,
-    invested: build.invested, reached: build.value, spentInAll: spend.totalWithdrawn, left: spend.left, need: { spent, earned: spent - corpus }, years,
+    invested: build.invested, reached: build.value, spentInAll: spend.totalWithdrawn, left: spend.left, need: { spent, earned: Math.max(0, rupee(spent + exact.left - corpus)), left: exact.left }, years,
   };
 }
 

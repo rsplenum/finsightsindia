@@ -189,6 +189,7 @@ describe('the true yearly rate', () => {
     expect(t.interest).toBe(fixedDeposit(100000, 12, 12, 12).interest); // the deposit engine, compounding monthly for a year
     expect(t.extraInterest).toBe(t.interest - 12000);
     expect(t.stepPct).toBe(1);
+    expect(t.after).toBe(fixedDeposit(100000, 12, 12, 12).maturity);
   });
 });
 

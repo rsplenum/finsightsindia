@@ -51,7 +51,13 @@ describe('retirement', () => {
     // The need taken apart: all the spending, less what the money earns while it is drawn down.
     const w = withdraw(r.corpus, r.spendThen, 8, 25, 6);
     expect(r.need.spent).toBe(w.totalWithdrawn);
-    expect(r.need.spent - r.need.earned).toBe(r.corpus);
+    expect(r.need.spent - r.need.earned + r.need.left).toBe(r.corpus);
+    expect(r.need.left).toBe(w.left);
+    expect(r.need.left).toBeLessThan(r.spendLast);
+    // With no return in retirement, nothing is earned: the need is the spending itself and the rupee left over.
+    const flat = retirement({ spendNow: 50000, yearsTo: 25, yearsIn: 25, inflationPct: 6, beforePct: 12, afterPct: 0 });
+    expect(flat.need.earned).toBe(0);
+    expect(flat.corpus).toBe(flat.need.spent + flat.need.left);
     expect(Math.abs(r.need.earned - w.rows.reduce((s, y) => s + y.growth, 0))).toBeLessThanOrEqual(w.rows.length);
   });
   it('moves the right way', () => {
