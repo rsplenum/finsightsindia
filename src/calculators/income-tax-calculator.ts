@@ -125,7 +125,7 @@ const spec: Spec = {
 export default spec;
 
 /** One salary's own tax page: the same sum opened at that salary, with the words true of that salary alone. */
-const TAX_CASES = [7, 8, 10, 12, 12.75, 13, 14, 15, 16, 18, 20, 22, 25, 30, 35, 40, 50, 60, 75, 100].map((n) => n * 1e5);
+const TAX_CASES = [7, 8, 10, 12, 12.75, 13, 15, 18, 20, 25, 30, 40, 50, 75, 100].map((n) => n * 1e5);
 const lakh = (salary: number) => short(salary).replace('₹', '');
 const caseSlug = (salary: number) => `income-tax-on-${lakh(salary).replace('.', '-').replace(' ', '-')}-salary`;
 function caseSpec(salary: number): Spec {

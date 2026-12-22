@@ -13,7 +13,7 @@ const input = (v: Values): SalaryIn => ({ ctc: v.ctc!, basicPct: v.basic!, pf: v
 const lpa = (ctc: number) => `${+(ctc / 1e5).toFixed(2)} LPA`;
 const slugOf = (ctc: number) => `${String(+(ctc / 1e5).toFixed(2)).replace('.', '-')}-lpa-in-hand-salary`;
 /** The salaries that have a worked page of their own. */
-const CASES = [3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30, 35, 40, 45, 50, 60].map((n) => n * 1e5);
+const CASES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 18, 20, 24, 25, 30, 35, 40, 50, 60].map((n) => n * 1e5);
 /** At the usual split, the stretch of CTC in which a raise does not raise in-hand pay. */
 const D = dip()!;
 
