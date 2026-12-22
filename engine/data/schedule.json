@@ -1,0 +1,24 @@
+{
+  "title": "How the repayment schedule is worked (REPAY1, D-BIZ-32)",
+  "date": "2026-11-27",
+  "sure": "illustrative",
+  "reviewBy": "2027-11-26",
+  "status": "Set by Claude for REPAY1 from the conventions engine/loan.ts already follows for the DSCR and the project report; not checked against a lender's own schedule. Every one is said on the page and on the document. Lender-specific: each lender rounds and dates its own way (unverified until Rahul confirms).",
+  "conventions": [
+    "Interest is charged each month on the balance at the month's start, at the yearly rate ÷ 12. It is not compounded within an instalment period: an instalment every quarter pays the quarter's three months of interest.",
+    "The month the loan is drawn is the first month of interest; the first instalment falls at the end of the first period after the moratorium (a month, a quarter, a half year or a year).",
+    "The moratorium is inside the whole tenure. Its interest is paid each month as it falls, or added to the loan at each month's end; the instalments are then worked on the larger balance.",
+    "Rounding as a lender does it (unless the figures are asked exact): each month's interest to the nearest rupee, a level instalment and an equal principal up to the next rupee; a staggered year's or a negotiated run's principal to the nearest rupee of the balance planned, so each year or run repays its own share; the last instalment takes what is left, so the loan ends at exactly nothing.",
+    "A rate change from an instalment applies to the interest of that instalment's period and after; the instalment is worked again so the loan still ends when it was to end: on the tenure's last instalment, or on the nearer one a prepayment that kept the instalment brought it to.",
+    "A part-prepayment is paid with an instalment and lowers the balance after it: the borrower then keeps the instalment and finishes sooner, or keeps the end and pays a smaller instalment.",
+    "A stepped instalment rises (or falls) by its step at each new year of repayment: after every 12 months of instalments.",
+    "Tiers with the first or the last tier's EMI set: each other tier’s EMI is the same share of its own surplus (the most it can give to the EMI), the share such that the loan ends at nothing; the first of them is rounded up to the next rupee, and each after it is that EMI times its surplus over the first one's, rounded up again. A tier whose EMI comes out above its surplus is said, with the balance its whole surplus would leave and the largest loan it repays.",
+    "Tiers with any EMIs chosen: the tiers given are held; those left empty share the rest as with the first or last set, each by its surplus; one tier at least is left to be worked out. With the loan amount left empty, the largest loan is the most whole rupee (or paisa, when exact) at which the tier left to be worked out stays within its surplus, every other tier paying its EMI or its whole surplus. The presets hold tiers at their whole surplus: the lowest first EMI holds the later tiers, the least interest the earlier ones, as many as still leave a schedule."
+  ],
+  "rounding": {
+    "interest": "nearest",
+    "instalment": "up"
+  },
+  "tiersMost": 4,
+  "source": "Conventions of engine/loan.ts (docs/rows/REPAY1.md); tiers with chosen EMIs from SCHED2 (UX-20.13, 2026-12-06); a placeholder for the owner to confirm against a lender's schedule"
+}

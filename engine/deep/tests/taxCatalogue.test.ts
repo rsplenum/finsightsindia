@@ -319,7 +319,7 @@ describe('dd-020 — a category removes only what the statute forbids', () => {
 describe('dd-020/dont-3 — a category filter never changes a computed answer', () => {
   it('the engine has no notion of a category at all', () => {
     expect('category' in EMPTY_TAX_INPUT).toBe(false);
-    const engine = fs.readFileSync('src/utils/tax.ts', 'utf8');
+    const engine = fs.readFileSync('engine/deep/utils/tax.ts', 'utf8');
     // The strongest form of the rule: the engine cannot consult a thing it
     // cannot import. Same facts, same tax, whatever category is chosen.
     expect(engine).not.toMatch(/from ['"]\.\/taxCatalogue['"]/);
@@ -327,7 +327,7 @@ describe('dd-020/dont-3 — a category filter never changes a computed answer', 
 
   it('the catalogue holds no arithmetic of its own', () => {
     const src = fs
-      .readFileSync('src/utils/taxCatalogue.ts', 'utf8')
+      .readFileSync('engine/deep/utils/taxCatalogue.ts', 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, ' ')
       .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
       .replace(/'(?:[^'\\]|\\.)*'/g, "''");

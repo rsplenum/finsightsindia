@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { SPECS, bySlug, defaults } from '../kit/registry';
+import { GROUPS, type Spec } from '../kit/types';
+import { SITE, showDate } from '../kit/site';
+import { answerHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import ads from '../ads.json';
+
+export const getStaticPaths = () => SPECS.map((s) => ({ params: { slug: s.slug } }));
+const spec = bySlug(Astro.params.slug!) as Spec;
+const v = defaults(spec);
+const r = spec.compute(v);
+const quick = spec.quick?.();
+const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
+const url = `${SITE.url}/${spec.slug}/`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: spec.h1, url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, dateModified: SITE.checked, inLanguage: 'en-IN',
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
+    { '@type': 'ListItem', position: 2, name: GROUPS[spec.group].name, item: `${SITE.url}/#${spec.group}` },
+    { '@type': 'ListItem', position: 3, name: spec.h1, item: url } ] },
+];
+---
+<Base title={spec.title(r)} description={spec.description(r)} group={spec.group} jsonLd={jsonLd}>
+  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / <a href={`/#${spec.group}`}>{GROUPS[spec.group].name}</a></nav>
+  <header class="page-head">
+    <h1>{spec.h1}</h1>
+    <p>{spec.lede}</p>
+  </header>
+
+  <div class="bar" data-bar aria-hidden="true"></div>
+  <div class="calc" data-calc={spec.slug}>
+    <section class="card answer" aria-label="The answer">
+      <div data-out="answer" aria-live="polite" set:html={answerHtml(r)} />
+      <p class="share"><button type="button" data-copy>Copy link to these figures</button></p>
+    </section>
+    <section class="card boxes" data-boxes aria-label="Your figures">
+      <h2>Your figures</h2>
+      {main.map((f) => <Fragment set:html={fieldHtml(f, f.value)} />)}
+      {more.length > 0 && (
+        <details class="more">
+          <summary>More options</summary>
+          <div>{more.map((f) => <Fragment set:html={fieldHtml(f, f.value)} />)}</div>
+        </details>
+      )}
+    </section>
+  </div>
+
+  <div class="below">
+    <section>
+      <h2>In short</h2>
+      <p class="capsule">{spec.capsule(r, v)}</p>
+    </section>
+    <section>
+      <h2>The working</h2>
+      <div class="sums" data-out="working" set:html={workingHtml(r)} />
+    </section>
+    <AdSlot slot="afterWorking" />
+    {r.years && (
+      <section>
+        <h2>Year by year</h2>
+        <div data-out="chart" set:html={chartHtml(r)} />
+        <div data-out="years" set:html={yearsHtml(r)} />
+      </section>
+    )}
+    {quick && (
+      <section>
+        <h2>{quick.caption}</h2>
+        <Fragment set:html={quickHtml(quick)} />
+      </section>
+    )}
+    {spec.sections.map((s) => (
+      <section>
+        <h2>{s.h}</h2>
+        <div class="prose">{s.body.map((p) => <p set:html={p} />)}</div>
+      </section>
+    ))}
+    <AdSlot slot="afterWords" />
+    <section>
+      <h2>How this is worked</h2>
+      <ul class="list">{spec.conventions.map((c) => <li>{c}</li>)}</ul>
+      {spec.sources && spec.sources.length > 0 && (
+        <ul class="list" style="margin-top:0.75rem">{spec.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a>, read {showDate(s.date)}</li>)}</ul>
+      )}
+      <p class="by" style="margin-top:0.9rem">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href="/how-we-check/">How we check the numbers</a>.</p>
+    </section>
+    <section>
+      <h2>Related</h2>
+      <ul class="tools">
+        {spec.related.map((slug) => bySlug(slug)).filter((s): s is Spec => !!s).map((s) => (
+          <li data-group={s.group}><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.lede}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  <script>import '../kit/client.ts';</script>
+  {ads.publisher && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ads.publisher}`} crossorigin="anonymous"></script>}
+</Base>

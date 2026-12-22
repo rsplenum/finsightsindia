@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { SPECS } from '../kit/registry';
+---
+<Base title="Page not found" description="This page does not exist." index={false}>
+  <header class="page-head" style="padding-top:2rem"><h1>This page does not exist</h1><p>The address may be mistyped, or the page may have moved. Every calculator is listed here.</p></header>
+  <ul class="tools" style="margin-top:1rem">{SPECS.map((s) => <li data-group={s.group}><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.lede}</span></a></li>)}</ul>
+</Base>
