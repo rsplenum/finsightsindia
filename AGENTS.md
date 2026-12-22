@@ -13,7 +13,7 @@ order of work are in `docs/rebuild/02-plan.md`; start there.
 5. Nothing from Rahul's office or employer, and no mention of any employer on the site. No PAN, no GSTIN. Secrets only in environment settings.
 6. TypeScript only.
 7. No ad above the answer or inside the inputs. Ad boxes keep a fixed size.
-8. Nothing is indexed unless the build has `PUBLIC_LIVE=1`.
+8. Nothing is indexed unless the build has `PUBLIC_LIVE=1` and is of `main`.
 
 Everything else here is a lesson, not a law. Set one aside when it blocks a better result, and say so in one line.
 
@@ -54,7 +54,7 @@ A new law or scheme is a new dated file in `engine/data/`, not new code, whereve
 - `npm run dev`: the site at localhost:4321.
 - `npm test`: the maths.
 - `npm run verify`: tests, build, then the page check. Run it before every push.
-- `npm run deploy`: build and upload to Cloudflare Pages by hand (needs a token that may edit Pages). The usual way is Pages' own build on each push; see `docs/rebuild/03-owner-steps.md`.
+- `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 
 ## Adding a calculator
 

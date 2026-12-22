@@ -100,8 +100,10 @@ factory. Nothing was deleted; anything in `legacy/` can be brought back.
 **One engine module for each kind of sum** (the owner's call, 22 December): loans, growth and deposits,
 schemes, income tax, salary, arithmetic, planning. A page is only its boxes and words. See `AGENTS.md`.
 
-**Hosting is Cloudflare Pages** (the owner's call). For a site of plain files Pages and Workers serve at
-the same speed and price; Pages is simpler to connect and gives each pull request a preview address.
+**Hosting is Cloudflare Workers** (the owner's call, 22 December, changed from Pages before anything was
+live). For a site of plain files Pages and Workers serve at the same speed and price, but Cloudflare's own
+Pages documentation now tells new sites to start with Workers, and moving later would mean moving the
+domain too. The cost is one settings file, `wrangler.jsonc`.
 
 **What the sources taught on the day.** The provident fund wage ceiling rose from ₹15,000 to ₹25,000 on
 17 September 2026, and GST has had 5%, 18% and 40% as its main rates since September 2025. Both were
@@ -117,7 +119,7 @@ them, fold them back into the tables on the two main pages.
 
 | Row | Size | Why |
 |---|---|---|
-| **Go live**: the owner's three steps in `03-owner-steps.md` (buy the domain, connect Pages, set `PUBLIC_LIVE`) | S | Nothing else matters until this is done |
+| **Go live**: the owner's three steps in `03-owner-steps.md` (buy the domain, connect the repo to Cloudflare, set `PUBLIC_LIVE`) | S | Nothing else matters until this is done |
 | **Search Console and the sitemap** | S | Tells Google the pages exist |
 | **SIP with bad years** and **Will my money last** (the two simulators in `engine/deep/`, each with a new simple screen) | L | The depth nobody else has; the reason to come back |
 | **HRA**: the exempt part of house rent allowance. Held until the rule under the Income-tax Rules for 2026-27 is read from its source | M | Asked with salary and tax |
