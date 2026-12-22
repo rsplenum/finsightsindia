@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { serve } from './serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const DIST = 'dist', PORT = 4388, ORIGIN = `http://localhost:${PORT}`;
+const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 const SCRIPT_BUDGET_KB = 60; // before compression, per page
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
