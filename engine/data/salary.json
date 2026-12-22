@@ -1,0 +1,14 @@
+{
+  "title": "From CTC to in-hand salary: the page's own stated assumptions. Provident fund rules are in epf.json, gratuity rules in gratuity.json",
+  "read": "2026-12-22",
+  "assumptions": {
+    "basicPctOfCtc": {
+      "value": 50,
+      "why": "Basic pay at half the CTC is a common split, and under the Code on Social Security the pay that provident fund and gratuity are worked on cannot be less than half of total pay. The figure on your own letter can be typed in its place."
+    },
+    "profTaxMonth": {
+      "value": 200,
+      "why": "Professional tax is set by each state: ₹200 a month is a common figure, and some states levy none. Type your own."
+    }
+  }
+}

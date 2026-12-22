@@ -1,49 +1,26 @@
 {
-  "name": "swp_calculator",
+  "name": "projectfinsight",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "version": "1.0.0",
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "dev": "astro dev --host 0.0.0.0 --port 3000",
+    "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "integrity:snapshot": "node scripts/verify-integrity.js snapshot",
-    "integrity:verify": "node scripts/verify-integrity.js verify",
     "test": "vitest run",
-    "smoke": "astro build && vitest run src/tests/buildOutput.test.ts",
-    "verify": "astro build && vitest run",
-    "gate:sync": "node scripts/gate-sync.js",
-    "doctrine": "node scripts/doctrine-rules.js",
-    "doctrine:check": "node scripts/doctrine-rules.js --check",
-    "doctrine:checks": "node scripts/doctrine-rules.js checks"
+    "check": "node scripts/check.mjs",
+    "verify": "vitest run && astro build && node scripts/check.mjs",
+    "deploy": "astro build && wrangler pages deploy dist --project-name projectfinsight"
   },
   "dependencies": {
-    "@astrojs/mdx": "^7.0.5",
-    "@astrojs/node": "^11.1.4",
-    "@astrojs/react": "^6.0.4",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.3",
-    "@fontsource/geist-mono": "^5.3.0",
-    "@fontsource/geist-sans": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
-    "@vite-pwa/astro": "^1.2.0",
-    "astro": "^7.1.3",
-    "chart.js": "^4.5.1",
-    "html2pdf.js": "^0.14.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "recharts": "^3.10.1",
-    "tailwindcss": "^4.3.3",
-    "workbox-window": "^7.4.1"
+    "astro": "^7.3.5",
+    "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.5",
-    "vitest": "^4.1.10"
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.2",
+    "wrangler": "^4.144.0"
   }
 }

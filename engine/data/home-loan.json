@@ -1,0 +1,63 @@
+{
+  "title": "The ceilings on a home loan: RBI's loan-to-value limits, and the lender's norms the eligibility page takes as stated assumptions",
+  "read": "2026-12-22",
+  "ltv": {
+    "what": "The most a bank may lend on a home, as a share of the home's value, by the size of the loan",
+    "bands": [
+      { "upTo": 3000000, "pct": 90 },
+      { "upTo": 7500000, "pct": 80 },
+      { "pct": 75 }
+    ],
+    "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraph 111",
+    "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+    "quote": "The bank shall abide by the following Loan to Value (LTV) and Risk Weights (RWs) while deciding the quantum of loan to be granted as housing finance: Category of Loan / LTV Ratio (%) / Risk Weight (%): (a) Individual Housing Loans: Up to ₹30 lakh: ≤ 80 (35), > 80 and ≤ 90 (50); Above ₹30 lakh & up to ₹75 lakh: ≤ 80 (35); Above ₹75 lakh: ≤ 75 (50)",
+    "read": "2026-12-22",
+    "earlier": {
+      "source": "RBI circular RBI/2016-17/317, DBR.BP.BC.No.72/08.12.015/2016-17, June 7, 2017, 'Individual Housing Loans: Rationalisation of Risk-Weights and Loan to Value (LTV) Ratios', paragraph 2",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=10995&Mode=0",
+      "quote": "the LTV ratios, risk weights and standard asset provisioning rate for individual housing loans sanctioned on or after the date of this circular shall be as under: Outstanding loan / LTV ratio (%): Up to Rs.30 lakh: ≤ 80, > 80 and ≤ 90; Above Rs.30 lakh and up to Rs.75 lakh: ≤ 80; Above Rs.75 lakh: ≤ 75",
+      "read": "2026-12-22"
+    }
+  },
+  "charges": {
+    "what": "Stamp duty, registration and other documentation charges are not part of the home's value for the limit, unless the home costs ₹10 lakh or less",
+    "upTo": 1000000,
+    "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraph 113",
+    "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+    "quote": "bank shall not include stamp duty, registration and other documentation charges in the cost of the housing property it finances so that the effectiveness of LTV norms is not diluted. Exemption: In cases where the cost of the house / dwelling units does not exceed ₹10 lakh, the bank may add stamp duty, registration and other documentation charges to the cost of the house/dwelling unit for the purpose of calculating LTV ratio.",
+    "read": "2026-12-22",
+    "handled": "The exemption is not worked: the value typed is taken without these charges at every price."
+  },
+  "roundTo": {
+    "value": 1000,
+    "why": "The loan is rounded down to the thousand, so its EMI stays inside what the salary leaves. A convention of ours, not a rule."
+  },
+  "foir": {
+    "sure": "illustrative",
+    "what": "The share of the in-hand salary that all EMIs together may take. Each lender sets its own, often higher for a higher salary and lower for a smaller one; this is not a rule of RBI and not any one lender's figure.",
+    "value": 60,
+    "min": 30,
+    "max": 80,
+    "source": "The stated assumption of the owner's home loan calculator at arthaganit.com (its tables are worked at 60%, its range runs 30% to 80%); read in that tool's data on 22-12-2026. Unverified against any lender."
+  },
+  "retireAge": {
+    "sure": "illustrative",
+    "what": "The age by which many lenders want a salaried borrower's last EMI paid. Lenders differ, so it never cuts the tenure; the page only says when the last EMI falls after it.",
+    "value": 60,
+    "source": "The stated assumption of the owner's home loan calculator at arthaganit.com; read in that tool's data on 22-12-2026. Not a rule of RBI."
+  },
+  "maxYears": {
+    "sure": "illustrative",
+    "what": "The longest tenure the page offers",
+    "value": 30,
+    "source": "The owner's home loan calculator at arthaganit.com; a lender may offer less or more."
+  },
+  "rate": {
+    "what": "The rate the page opens at: the average rate banks charged on new rupee loans of every kind in October 2026. A home loan's own rate differs by lender and borrower; the reader types theirs.",
+    "value": 8.45,
+    "source": "RBI press release 2026-2027/1602, 'Lending and Deposit Rates of Scheduled Commercial Banks - November 2026'",
+    "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64080",
+    "quote": "The WALR on fresh rupee loans of SCBs increased to 8.45 per cent in October 2026 from 8.33 per cent in September 2026.",
+    "read": "2026-12-22"
+  }
+}

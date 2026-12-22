@@ -1,0 +1,12 @@
+{
+  "title": "Stepped-instalment convention (copied from the ArthaGanit engine, 22-12-2026; only the part the loan engine reads)",
+  "date": "2026-10-26",
+  "sure": "illustrative",
+  "stepped": {
+    "stepPct": 10,
+    "lastToFirstMost": 2,
+    "source": "A placeholder for the owner to confirm (OR1's tradeoff 2, OR5): the instalment rising 10% a year, the last year's at most twice the first year's so the loan is not loaded on its end; each lender negotiates its own step-up",
+    "date": "2026-10-26",
+    "sure": "illustrative"
+  }
+}

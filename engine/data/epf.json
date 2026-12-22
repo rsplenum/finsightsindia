@@ -1,0 +1,82 @@
+{
+  "title": "Employees' Provident Fund: contribution rates, the wage ceiling, the pension share and the interest rate",
+  "readOn": "2026-12-22",
+  "note": "The Code on Social Security, 2020 has been in force since 21 November 2025 and has taken the place of the Employees' Provident Funds and Miscellaneous Provisions Act, 1952. The wage ceiling was raised from 15,000 to 25,000 rupees a month from 17 September 2026. The gazette text of that notification was not readable from here (egazette.gov.in and epfindia.gov.in are blocked); the values below are from the Ministry of Labour and Employment's own FAQ and Press Information Bureau releases.",
+  "employeePct": {
+    "value": 12,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf",
+    "quoted": "The Employer contribution under the EPF Scheme is at the rate of 12% of the wages payable to the employee and the employee's contribution shall be equal to the employer's contribution",
+    "where": "Ministry of Labour and Employment, Compilation of FAQs on Four Labour Codes and Central Rules (as on 25.10.2026), question 120",
+    "readOn": "2026-12-22"
+  },
+  "employerPct": {
+    "value": 12,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf",
+    "quoted": "The Employer contribution under the EPF Scheme is at the rate of 12% of the wages payable to the employee and the employee's contribution shall be equal to the employer's contribution",
+    "where": "the same FAQ, question 120. The Code itself sets ten per cent. and lets the Government notify twelve: section 16(1)(a) and its first proviso (https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf)",
+    "readOn": "2026-12-22"
+  },
+  "wageCeilingMonth": {
+    "value": 25000,
+    "from": "2026-09-17",
+    "before": 15000,
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310973",
+    "quoted": "The wage ceiling for mandatory coverage under the Employees’ Provident Fund Organisation (EPFO) has been enhanced from Rs. 15,000 to Rs. 25,000 per month with effect from Vishwakarma Jayanti and Sewa Divas on 17 September 2026.",
+    "where": "Press Information Bureau, Ministry of Labour and Employment, 16 September 2026. Also the Ministry's FAQ (as on 25.10.2026), question 121: \"The provident fund wage ceiling has been revised to Rs. 25000 vide notification dated 17th September 2026.\"",
+    "readOn": "2026-12-22"
+  },
+  "epsPctOfEmployer": {
+    "value": 8.33,
+    "onWagesUpTo": 25000,
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314111",
+    "quoted": "Where applicable, the maximum contribution towards EPS shall be calculated at 8.33% of ₹25,000, instead of 8.33% of ₹15,000, subject to the applicable statutory provisions and scheme rules.",
+    "where": "Press Information Bureau, Ministry of Labour and Employment, 23 September 2026 (a press meet of the EPFO office at Imphal)",
+    "readOn": "2026-12-22",
+    "note": "8.33 is a percentage of wages, taken out of the employer's 12%. The rounding of this share to the rupee is the page's convention, not a quoted rule."
+  },
+  "interestPct": {
+    "value": 8.25,
+    "year": "2025-26",
+    "status": "recommended by the Central Board of Trustees on 2 March 2026; the release says the Government's notification follows. The notification itself was not found from here.",
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2234502",
+    "quoted": "After due deliberations, CBT recommended 8.25 % annual rate of interest to be credited on EPF accumulations in members' accounts for the financial year 2025-26. The interest rate would be officially notified by the Government of India, following which EPFO would credit the rate of interest into the subscribers' account.",
+    "where": "Press Information Bureau, Ministry of Labour and Employment, 2 March 2026",
+    "readOn": "2026-12-22",
+    "yearBefore": {
+      "value": 8.25,
+      "year": "2024-25",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209767",
+      "quoted": "The Ministry of Labour and Employment, Government of India, has conveyed the approval of the Central Government under para 60(1) of Employees' Provident Fund Scheme, 1952 to credit interest @ 8.25% for the year 2024-25 to the account of each member of the EPF Scheme.",
+      "where": "Press Information Bureau, Year End Review 2025, 30 December 2025"
+    }
+  },
+  "interestCredit": {
+    "value": "on the balance of each month, added once at the year's end",
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=155641",
+    "quoted": "The interest is credited to the members account on monthly running balances basis with effect from the last day in each year.",
+    "where": "Press Information Bureau, Ministry of Labour and Employment, 19 December 2016",
+    "readOn": "2026-12-22",
+    "note": "An older statement of the rule, made under the 1952 Scheme. The Employees' Provident Fund Scheme, 2026 itself was not readable from here."
+  },
+  "retirementAge": {
+    "value": 58,
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1496872",
+    "quoted": "an account shall be classified as Inoperative after the member attains the age of 58 years. Hence, interest shall be credited to the account of a member upto the age of 58 years.",
+    "where": "Press Information Bureau, Ministry of Labour and Employment, 24 July 2017",
+    "readOn": "2026-12-22"
+  },
+  "wagesRule": {
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2192795",
+    "quoted": "If other pay-outs such as bonus, house rent allowance, conveyance allowance, overtime allowance, or commission exceed 50% of the total remuneration (or such percentage as notified by the Government), the excess amount will be added back to wages.",
+    "where": "Press Information Bureau, Code on Social Security, 2020: Towards Universal and Inclusive Social Protection, 22 November 2025",
+    "readOn": "2026-12-22"
+  }
+}

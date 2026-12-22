@@ -1,117 +1,85 @@
-## Start Here (read in this order)
+# Project Finsight: how to work in this repo
 
-1. **`docs/launch-gate.md`** — what is done, what is next, what is blocked and why. Start every session here.
-2. **`docs/doctrine-rules.md`** — the doctrine as a flat list of do's and don'ts, one checkable line each, with stable ids like `dd-012/dont-2`. **Generated** by `npm run doctrine`; never hand-edited. This is the page you read *before* designing. dd-016.
-3. **`src/data/design-doctrine.json`** — dd-000 … dd-016. The same lessons in full: Rahul's judgement about how things should feel, in his own words, with the reasoning and a test. The `do`/`dont` arrays in each entry are the source of the page above.
-4. **`src/data/engineering-solutions.json`** — sol-001 … sol-032. What broke and how it was fixed.
-5. **`git log`** — commit messages are written long on purpose; they carry the reasoning, not just the diff.
+A site of money calculators for India at projectfinsight.com. Rahul is the owner. The aim: the answer
+first, the working shown, every figure checked twice, and nothing that slows a phone. The why and the
+order of work are in `docs/rebuild/02-plan.md`; start there.
 
-Then: `npm run verify` (build + the full suite) to confirm the tree is healthy before changing anything.
+## Lines that do not bend
 
-**Before building any calculator screen:** `npm run doctrine:checks <ComponentName>` writes a `.checks.md` skeleton with every applicable don't pre-filled. Answer each one `PASS` / `N/A` / `RISK` **before** writing the component. The suite fails on a leftover `TODO`, an unanswered rule, or a bare `PASS` with no reason.
+1. Every figure a reader sees comes from code in `engine/` (pure TypeScript, no screen code). Never from an AI.
+2. Every sum has a second, separate working in its test, and a public worked figure with its source and date where one exists.
+3. Rates, slabs and limits set by law or government live in dated files under `engine/data/`, each value with its primary source. No tax or scheme page goes live on an unverified value.
+4. A missing fact is never filled in silently. State the assumption on the page ("How this is worked").
+5. Nothing from Rahul's office or employer, and no mention of any employer on the site. No PAN, no GSTIN. Secrets only in environment settings.
+6. TypeScript only.
+7. No ad above the answer or inside the inputs. Ad boxes keep a fixed size.
+8. Nothing is indexed unless the build has `PUBLIC_LIVE=1`.
 
-The working branch is `fix/learning-loop-integrity-and-calculator-correctness`. `main` is untouched.
+Everything else here is a lesson, not a law. Set one aside when it blocks a better result, and say so in one line.
 
-## Development
+## The shape
 
-When starting the dev server, use background mode:
+| Path | What it holds |
+|---|---|
+| `engine/` | The sums, one module for each kind of sum (see "One engine module for each kind of sum") |
+| `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
+| `engine/data/` | Dated rules and rates |
+| `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
+| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is the only script a page loads |
+| `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
+| `src/styles/global.css` | All colours, type and layout |
+| `tests/`, `engine/deep/tests/` | The checks on the maths |
+| `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
+| `docs/rebuild/` | The competitor study, the plan, the owner's steps |
+| `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 
-```
-astro dev --background
-```
+## One engine module for each kind of sum
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Many pages, few sums. A page is only its own boxes and words; the sum comes from the module for its kind, so one fix or one
+new rate reaches every page that uses it. Never copy a formula into a page or into a second module. Never one master
+engine either: tax law and loan arithmetic share nothing, and tying them together would make each harder to check.
 
-## Documentation
-
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
-
-## Institutional Memory (CRITICAL)
-
-We keep two memories, and they answer different questions. Read both before you act.
-
-**`src/data/engineering-solutions.json` — what broke and how it was fixed.**
-Read it before proposing technical solutions, making UI changes, or debugging build errors. If a problem is listed there, strictly implement the documented solution rather than rediscovering it.
-
-**`src/data/design-doctrine.json` — the spirit we work in.**
-Read it before ANY design, UX, copy, or product decision. This is Rahul's judgment, recorded verbatim, about how things should feel rather than how they should function. Feedback about spirit used to live only in conversation and died with it; that is why this file exists.
-
-Three rules govern it:
-- **The lesson may arrive attached to something small. Its scope is not the size of its trigger.** A remark about one calculator screen may govern the entire product.
-- **A principle that has been violated twice is a process failure, not a mistake.** The list of failures must not repeat.
-- **Record the spirit, not just the fix.** When Rahul gives feedback about how something should feel, capture the generalisable principle and his verbatim words, then apply it — do not silently patch the one instance and move on.
-
-The meta-principle both files serve: *it is so simple to be difficult, but it is so difficult to be simple.* Our audience is the layperson; our offering is the whole of the complexity, not a reduced or diluted version of it. The difficulty of packaging it is ours to absorb, never theirs. The user pays us in the currency of their time and attention.
-
-## Nothing Important Lives Only In Chat (CRITICAL PROTOCOL)
-
-Conversation is transient and the most important things happen in it. Rahul's
-feedback, a change of plan, a deferral, an open question — all of it arrives in
-chat and none of it survives there. A repeated mistake costs tokens, time,
-effort and trust, and the only defence is that the lesson was written down
-somewhere that outlives the session.
-
-**Every item below has a home. Use it the moment the thing happens, not later.**
-
-| What arrives | Where it goes | When |
+| Module | The sum | Pages that draw on it |
 |---|---|---|
-| Feedback about spirit, feel, or how something should read | `src/data/design-doctrine.json` — verbatim words, the principle, a test, **and the extracted `do`/`dont` lines**, then `npm run doctrine` | **Before** acting on it |
-| A technical fault and its fix | `src/data/engineering-solutions.json` | When fixed, or when deliberately deferred |
-| A decision and its reasoning | The commit message, written long | At commit |
-| State of play, plan changes, deferrals, open decisions | `docs/launch-gate.md` — a plain list, one line per item | **At every checkpoint**, then `npm run gate:sync` |
+| `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
+| `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation |
+| `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
+| `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
+| `engine/deep/` | The old site's simulators, insurance and options maths | Not yet on a page |
 
-### The rules
+A new law or scheme is a new dated file in `engine/data/`, not new code, wherever the sum itself is unchanged.
 
-0. **Recording is only half of it. Extract the do's and don'ts in the same turn** (dd-016). An entry with no `do`/`dont` arrays fails `doctrineRules.test.ts`. A principle stored as a paragraph has to be re-derived at the moment of building, and dd-012 is the proof that it will be re-derived wrongly or not at all — dd-009 and dd-010 were cited by id in the very rung that broke them.
-1. **Record Rahul's feedback before acting on it.** Capture the verbatim words — his phrasing carries nuance a paraphrase loses, and he has said he may not reproduce good feedback as well a second time. Acting first and recording later means it never gets recorded.
-2. **A change of plan updates `docs/launch-gate.md` in the same turn**, then `npm run gate:sync`. An out-of-date tracker is worse than none: it misinforms with authority. `launchGateFreshness.test.ts` fails and names the commits if it falls behind, because an intention was tried first and did not hold (dd-011).
-   **Keep it a list.** It is a yellow legal pad: tick items, add items, one line each. It was once 600 lines of hand-patched HTML, and the cost of updating it was itself a cause of the drift. A test caps its length.
-3. **Deferrals are recorded with their reason.** "We will do this later" that exists only in chat is a decision that will be silently reversed or forgotten. Say what was deferred, why, and what it is waiting on.
-4. **Open decisions belong to Rahul and must be visible.** Anything awaiting his judgement is listed explicitly, not carried in an agent's head.
-5. **Never rely on an in-session task list.** It decays within hours and then quietly misleads. The durable stores above are the memory; a task list is at best a scratchpad for the current hour.
+## Commands
 
-### The test
+- `npm run dev`: the site at localhost:4321.
+- `npm test`: the maths.
+- `npm run verify`: tests, build, then the page check. Run it before every push.
+- `npm run deploy`: build and upload to Cloudflare Pages by hand (needs a token that may edit Pages). The usual way is Pages' own build on each push; see `docs/rebuild/03-owner-steps.md`.
 
-At any moment, someone with no access to this conversation should be able to
-read the four stores above and know: what is done, what is next, what was
-deliberately deferred and why, and what is waiting on Rahul. If any of that
-lives only in chat, this protocol has been broken.
+## Adding a calculator
 
-We are running towards a launch, not running on a treadmill. The difference is
-entirely whether what we learn is still there tomorrow.
+1. Write the sum in `engine/` with its test: a second working, and a public figure with source and date.
+2. Add `src/calculators/<slug>.ts` (copy the nearest one) and list it in `src/kit/registry.ts`.
+3. Title, description and the opening capsule take their figures from the engine, never typed by hand.
+4. `npm run verify`.
 
-## FinSight Article Publishing Pipeline (CRITICAL STANDARD)
+## The page, in order
 
-To prevent regressions, "stripped down" drafts, or orphaned components during the 100 Topics generation, EVERY article must pass the following strict checklist before it is considered complete:
+Answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
+words, the working as a paper sum, the year-by-year chart and table, the table of common cases, the
+explanation, how it is worked and who reviewed it, related tools. On a phone the answer is on the first
+screen; the check enforces it.
 
-1. **Research Depth Parity:** The final `.mdx` article MUST contain every mechanical step, edge-case, and psychological hook detailed in the initial research. Never summarize or strip down the core argument.
-2. **Visual Standards Integration (The "Magazine" Aesthetic):**
-   - Always use the `<CardPremium>` component for the TL;DR.
-   - All interactive calculators/components MUST include Tailwind `dark:` mode classes (e.g., `dark:bg-navy-900`, `dark:text-white`) to align with the brand theme.
-   - **No Juvenile Animations:** When building SVG or CSS-based infographics and components, strictly avoid "game UI" keyframe animations (like bouncing elements, flashing sirens, or rapid pulsing). Use elegant, static magazine-style editorial design to convey motion and narrative (e.g., static speed lines, dashed paths, refined borders, structural alignment). Keep the tone mature, tasteful, and sophisticated.
-3. **Data & Navigation Architecture:**
-   - **Reel Scripts** must NEVER be embedded inline in the `.mdx`. They MUST be appended as JSON objects to `src/data/reel-scripts.json`.
-   - New pages or ledgers MUST be wired into the global navigation (`src/layouts/Layout.astro`) so they are actually accessible to users.
-4. **THE NO HASTE DOCTRINE (CRITICAL):**
-   - Do not rush to clear the backlog. Depth is infinitely more valuable than speed.
-   - Never cut corners to save tokens, bypass API limits, or please the user with a fast turnaround.
-   - Pause, reflect, and deliver uncompromising quality. 
-   - Stop asking "shall we proceed to the next step?" immediately after delivering a phase. Give the user (and the process) room to breathe. No Haste.
+## Words
 
-## Image Generation (CRITICAL GUARDRAIL)
+Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading. No "first
+principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor"; invented
+names live only in sample figures.
 
-BEFORE generating any illustration using the `generate_image` tool, you MUST:
-1. Stop execution.
-2. Present the exact prompt you intend to use to the user.
-3. Wait for the user's explicit authorization.
+## Known gaps
 
-**Do NOT proactively execute `generate_image` under any circumstances without prior approval.**
+- `tsc` reports 18 type errors, all in `engine/deep/` (the old code under stricter settings). The tests pass. Fix them in the row that brings each module to a page.
+- `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
+- Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
+- Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
+- The page check needs Playwright and runs locally, not yet in CI.

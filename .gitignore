@@ -1,32 +1,10 @@
-# build output
 dist/
-
-# generated types
 .astro/
-
-# dependencies
 node_modules/
-
-# logs
+.wrangler/
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# environment variables
 .env
-.env.production
-
-# macOS-specific files
+.env.*
 .DS_Store
-
-# jetbrains setting folder
 .idea/
-.env
-
-# python bytecode
-__pycache__/
-*.py[cod]
-
-# claude code local session settings (launch.json is shared, this is not)
 .claude/settings.local.json

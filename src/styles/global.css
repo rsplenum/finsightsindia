@@ -1,874 +1,161 @@
-@import "tailwindcss";
-@source not "../../.agents";
-@plugin "@tailwindcss/typography";
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-
-/* Enable class-based Dark Mode in Tailwind CSS v4 */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* ============================================================
-   DESIGN SYSTEM: India Financial Intelligence Hub
-   Inspired by Al Etihad Credit Bureau (etihadbureau.ae)
-   Grand Prix Winner — Transform Awards MEA & iF Design Award
-   ============================================================ */
-
-@theme {
-  /* Typography — Inter for prose, Geist Mono for numbers */
-  --font-sans: "Inter", "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
-
-  /* Easing Functions */
-  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-premium-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-geist: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-geist-out: cubic-bezier(0, 0, 0.2, 1);
-
-  /* Animations */
-  --animate-fade-in: fadeIn 0.5s var(--ease-premium) forwards;
-  --animate-slide-up-fade: slideUpFade 0.6s var(--ease-premium) forwards;
-  --animate-slide-down-fade: slideDownFade 0.4s var(--ease-premium) forwards;
-  --animate-scale-in: scaleIn 0.3s var(--ease-premium) forwards;
-  --animate-glow-pulse: glowPulse 3s ease-in-out infinite;
-
-  /* Color System — Deep Navy + Institutional Gold */
-  --color-navy-950: #0A192F;
-  --color-navy-900: #0F172A;
-  --color-navy-800: #1E293B;
-  --color-navy-700: #334155;
-  --color-navy-600: #475569;
-  --color-navy-500: #64748B;
-  --color-navy-400: #94A3B8;
-  --color-navy-300: #CBD5E1;
-  --color-navy-200: #E2E8F0;
-  --color-navy-100: #F1F5F9;
-  --color-navy-50: #F8FAFC;
-
-  /* F-02 / D-2. gold-500 and gold-600 are the BRAND golds and they stay exactly
-     as they are - they carry rules, borders, backgrounds and all dark-theme
-     text, where they work. What they cannot do is be readable text on a light
-     ground: gold-500 measures 2.10:1 on white and gold-600 2.88:1, against the
-     4.5:1 AA needs, and no gold bright enough to still read as gold can clear
-     that bar. gold-700 is the text-on-light gold, and the only one. Rahul chose
-     option F: the big figures go navy with a gold rule beneath, and gold text
-     survives on labels through this token. */
-  /* #8A6D14 was the audit's proposal and clears 4.91:1 on white - but the hero
-     badge sets gold text on a gold-tinted ground over navy-50, where it lands
-     at 4.39:1 and misses. Measured in the browser, then reproduced in the
-     model. Darkened just enough for headroom on a tinted ground rather than
-     thinning the tint, which would have passed at 4.51 and broken again the
-     first time anyone deepened the badge. The shift is imperceptible. */
-  --color-gold-700: #836911;   /* 5.26:1 white · 5.02:1 navy-50 · 4.70:1 on the tinted badge */
-
-  --color-gold-600: #B8941F;   /* 2.88:1 on white - NOT for text on light */
-  --color-gold-500: #D4AF37;   /* 2.10:1 on white - NOT for text on light */
-  --color-gold-400: #C5A059;
-  --color-gold-300: #E8D48B;
-  --color-gold-200: #F5EBBC;
-
-  /* F-02, second pass. The same split gold got, applied to the three semantic
-     colours. The -500/-400 pairs are the SIGNAL colours: they carry dots, rules,
-     borders, chart series and all dark-theme text, and they stay as they are.
-     None of them can be readable text on a light ground, and neither can the
-     Tailwind stock -600s the pages had been reaching for without a token behind
-     them - stock emerald-600 measures 3.43:1 on its own badge tint and stock
-     amber-600 2.95:1, against the 4.5:1 AA needs.
-
-     The -700s below are the text-on-light tokens, and the only ones. Each was
-     chosen for headroom on the TINTED ground it actually sits on rather than on
-     white, which is the mistake gold-700 was already darkened to avoid: the
-     canonical Tailwind amber-700 #B45309 clears white at 5.02 but lands at 4.64
-     on its own badge, and would have broken the first time anyone deepened the
-     tint. Ratios below are canvas-measured in the browser, composited over the
-     real ground, not computed from the hex in isolation. */
-  --color-emerald-700: #047857;  /* 5.48:1 white · 5.24:1 navy-50 · 4.99:1 on its badge tint */
-  --color-amber-700:   #A15C07;  /* 5.19:1 white · 4.96:1 navy-50 · 4.80:1 on its badge tint */
-  --color-rose-700:    #B91C1C;  /* 6.47:1 white · 6.18:1 navy-50 · 5.98:1 on a warm tint */
-
-  --color-emerald-500: #10B981;  /* signal only - 3.77:1 on white */
-  --color-emerald-400: #34D399;
-  --color-amber-500: #F59E0B;
-  --color-amber-400: #FBBF24;
-  --color-rose-500: #EF4444;     /* signal only - 3.76:1 on white */
-  --color-rose-400: #F87171;
-}
-
-/* Keyframe Animations */
-@keyframes fadeIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-@keyframes slideUpFade {
-  0% { opacity: 0; transform: translateY(24px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideDownFade {
-  0% { opacity: 0; transform: translateY(-12px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleIn {
-  0% { opacity: 0; transform: scale(0.95); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@layer base {
-	:root {
-		color-scheme: light dark;
-	}
-
-  body {
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-}
-
-.skip-link {
-  position: fixed;
-  z-index: 100;
-  top: 0.75rem;
-  left: 0.75rem;
-  transform: translateY(-200%);
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.5rem;
-  background: #0F172A;
-  color: white;
-  font-weight: 600;
-  transition: transform 0.2s ease;
-}
-
-.skip-link:focus-visible {
-  transform: translateY(0);
-  outline: 2px solid #D4AF37;
-  outline-offset: 2px;
-}
-
-/* ============================================================
-   FLUID TYPOGRAPHY (clamp-based responsive type scale)
-   ============================================================ */
-
-.text-hero {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-}
-
-.text-section {
-  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  font-weight: 600;
-}
-
-.text-card-title {
-  font-size: clamp(1rem, 2vw, 1.375rem);
-  line-height: 1.3;
-  font-weight: 600;
-}
-
-.text-caption {
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
-/* Range Slider Touch Usability */
-input[type="range"] {
-  min-height: 44px;
-  cursor: pointer;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
-/* Skeleton Loading Animation */
-@keyframes shimmerPulse {
-  0% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0.45;
-  }
-}
-
-.skeleton-shimmer {
-  animation: shimmerPulse 1.4s ease-in-out infinite;
-}
-
-/* ============================================================
-   PREMIUM CARD SYSTEM (Etihad Bureau-inspired)
-   ============================================================ */
-
-.card-premium {
-  border-radius: 16px;
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  background: white;
-  box-shadow:
-    0 4px 20px -2px rgba(15, 23, 42, 0.05),
-    0 2px 6px -1px rgba(15, 23, 42, 0.02);
-  transition:
-    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s ease;
-}
-
-.card-premium:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 12px 32px -4px rgba(15, 23, 42, 0.1),
-    0 4px 12px -2px rgba(15, 23, 42, 0.04);
-  border-color: rgba(212, 175, 55, 0.3);
-}
-
-:where(.dark) .card-premium {
-  background: rgba(15, 23, 42, 0.6);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 4px 20px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-}
-
-:where(.dark) .card-premium:hover {
-  border-color: rgba(212, 175, 55, 0.25);
-  box-shadow:
-    0 12px 32px -4px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-}
-
-/* Glassmorphism Card variant */
-.card-glass {
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-}
-
-:where(.dark) .card-glass {
-  background: rgba(15, 23, 42, 0.5);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Inner-glow card for feature highlights */
-.card-glow {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-glow::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
-}
-
-/* ============================================================
-   GLASSMORPHISM COMPONENTS
-   ============================================================ */
-
-.glass-header {
-  background: rgba(248, 250, 252, 0.88);
-  backdrop-filter: blur(16px) saturate(200%);
-  -webkit-backdrop-filter: blur(16px) saturate(200%);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-}
-
-:where(.dark) .glass-header {
-  background: rgba(10, 25, 47, 0.88);
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-/* ============================================================
-   SCROLL REVEAL ANIMATIONS (Intersection Observer driven)
-   ============================================================ */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Staggered reveal for grid children */
-.reveal-stagger > .reveal:nth-child(1) { transition-delay: 0ms; }
-.reveal-stagger > .reveal:nth-child(2) { transition-delay: 80ms; }
-.reveal-stagger > .reveal:nth-child(3) { transition-delay: 160ms; }
-.reveal-stagger > .reveal:nth-child(4) { transition-delay: 240ms; }
-.reveal-stagger > .reveal:nth-child(5) { transition-delay: 320ms; }
-.reveal-stagger > .reveal:nth-child(6) { transition-delay: 400ms; }
-
-/* Scale-up reveal */
-.reveal-scale {
-  opacity: 0;
-  transform: scale(0.95);
-  transition:
-    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal-scale.visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* ============================================================
-   NAV LINK ANIMATED UNDERLINE
-   ============================================================ */
-
-.nav-link {
-  position: relative;
-  transition: color 0.2s ease;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(135deg, #C5A059, #D4AF37);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: 1px;
-}
-
-.nav-link:hover::after,
-.nav-link.active::after {
-  transform: scaleX(1);
-}
-
-/* ============================================================
-   ATMOSPHERIC GRADIENT MESHES
-   ============================================================ */
-
-.hero-glow {
-  position: relative;
-}
-
-.hero-glow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgba(16, 185, 129, 0.04) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-:where(.dark) .hero-glow::before {
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 100%, rgba(16, 185, 129, 0.06) 0%, transparent 50%);
-}
-
-.section-glow {
-  position: relative;
-}
-
-.section-glow::before {
-  content: '';
-  position: absolute;
-  top: -100px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 400px;
-  background: radial-gradient(ellipse, rgba(212, 175, 55, 0.06) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ============================================================
-   BUTTON SYSTEM
-   ============================================================ */
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-  color: white;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.3);
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px) scale(1.01);
-  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.4);
-}
-
-:where(.dark) .btn-primary {
-  background: linear-gradient(135deg, #D4AF37 0%, #C5A059 100%);
-  color: #0A192F;
-  box-shadow: 0 2px 8px -2px rgba(212, 175, 55, 0.4);
-}
-
-:where(.dark) .btn-primary:hover {
-  box-shadow: 0 6px 20px -4px rgba(212, 175, 55, 0.5);
-}
-
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: transparent;
-  color: #0F172A;
-  font-weight: 600;
-  font-size: 0.875rem;
-  border-radius: 12px;
-  border: 1.5px solid #CBD5E1;
-  cursor: pointer;
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-ghost:hover {
-  border-color: #D4AF37;
-  color: var(--color-gold-500);
-  background: rgba(212, 175, 55, 0.04);
-}
-
-:where(.dark) .btn-ghost {
-  color: #E2E8F0;
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-:where(.dark) .btn-ghost:hover {
-  border-color: #D4AF37;
-  color: var(--color-gold-500);
-}
-
-/* Gold accent button */
-.btn-gold {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #C5A059 0%, #D4AF37 100%);
-  color: #0A192F;
-  font-weight: 700;
-  font-size: 0.875rem;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px -2px rgba(212, 175, 55, 0.4);
-}
-
-.btn-gold:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px -4px rgba(212, 175, 55, 0.5);
-}
-
-/* ============================================================
-   STATUS BADGES
-   ============================================================ */
-
-.badge-safe {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border-radius: 9999px;
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--color-emerald-700);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-}
-
-:where(.dark) .badge-safe {
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--color-emerald-400);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-.badge-warning {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border-radius: 9999px;
-  background: rgba(245, 158, 11, 0.1);
-  color: var(--color-amber-700);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-}
-
-:where(.dark) .badge-warning {
-  background: rgba(245, 158, 11, 0.15);
-  color: var(--color-amber-400);
-  border-color: rgba(245, 158, 11, 0.25);
-}
-
-.badge-danger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border-radius: 9999px;
-  background: rgba(239, 68, 68, 0.1);
-  color: var(--color-rose-700);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-}
-
-:where(.dark) .badge-danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--color-rose-400);
-  border-color: rgba(239, 68, 68, 0.25);
-}
-
-.badge-gold {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border-radius: 9999px;
-  background: rgba(212, 175, 55, 0.1);
-  color: var(--color-gold-700);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-}
-
-:where(.dark) .badge-gold {
-  background: rgba(212, 175, 55, 0.15);
-  color: var(--color-gold-500);
-  border-color: rgba(212, 175, 55, 0.25);
-}
-
-/* ============================================================
-   INPUT SYSTEM
-   ============================================================ */
-
-.input-premium {
-  width: 100%;
-  font-size: 0.875rem;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  border-radius: 10px;
-  border: 1.5px solid #E2E8F0;
-  background: white;
-  color: #0F172A;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.input-premium:focus-visible {
-  border-color: #D4AF37;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
-}
-
-:where(.dark) .input-premium {
-  background: rgba(15, 23, 42, 0.5);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #F1F5F9;
-}
-
-:where(.dark) .input-premium:focus-visible {
-  border-color: #D4AF37;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ============================================================
-   TOOLTIP SYSTEM
-   ============================================================ */
-
-.tooltip-trigger {
-  position: relative;
-  cursor: help;
-}
-
-.tooltip-trigger::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  color: white;
-  background: #0F172A;
-  border-radius: 8px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 50;
-  max-width: 280px;
-  white-space: normal;
-}
-
-.tooltip-trigger:hover::after {
-  opacity: 1;
-}
-
-/* ============================================================
-   DATA DISPLAY (for calculator outputs)
-   ============================================================ */
-
-.stat-value {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.stat-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #64748B;
-  letter-spacing: 0.02em;
-}
-
-:where(.dark) .stat-label {
-  color: #94A3B8;
-}
-
-/* ============================================================
-   PREMIUM SECTION DIVIDER
-   ============================================================ */
-
-.section-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #CBD5E1, transparent);
-  border: none;
-  margin: 0;
-}
-
-:where(.dark) .section-divider {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
-}
-
-/* ============================================================
-   MOBILE NAVIGATION OVERLAY
-   ============================================================ */
-
-.mobile-nav-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(10, 25, 47, 0.6);
-  backdrop-filter: blur(4px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.mobile-nav-overlay.active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.mobile-nav-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(320px, 85vw);
-  z-index: 101;
-  background: white;
-  transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow-y: auto;
-  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.1);
-}
-
-:where(.dark) .mobile-nav-drawer {
-  background: #0F172A;
-  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
-}
-
-.mobile-nav-drawer.active {
-  transform: translateX(0);
-}
-
-/* ============================================================
-   CUSTOM SCROLLBAR (refined)
-   ============================================================ */
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #F1F5F9;
-}
-
-:where(.dark) ::-webkit-scrollbar-track {
-  background: #0A192F;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-
-:where(.dark) ::-webkit-scrollbar-thumb {
-  background: #334155;
-}
-
-:where(.dark) ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
-}
-
-/* ============================================================
-   UTILITY: Gold accent gradient text
-   ============================================================ */
-
-.text-gradient-gold {
-  background: linear-gradient(135deg, #C5A059, #D4AF37);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ============================================================
-   UTILITY: Tabular number rendering for financial data
-   ============================================================ */
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ============================================================
-   PREMIUM TABLE STYLING
-   ============================================================ */
-
-.table-premium {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 0.8125rem;
-}
-
-/* F-03. These were uppercase and letterspaced, which in a table of numbers puts
-   the header in direct competition with the figures underneath it — and the
-   figures are the thing the reader came for. Sentence case, one step heavier,
-   reads as structure rather than as emphasis. Colours were raw hex here, the
-   same fragility that let .badge-gold keep a failing colour through a codemod
-   (sol-052); they are tokens now. */
-.table-premium thead th {
-  padding: 0.75rem 1rem;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  text-align: left;
-  color: var(--color-navy-600);
-  background: var(--color-navy-50);
-  border-bottom: 2px solid var(--color-navy-200);
-}
-
-:where(.dark) .table-premium thead th {
-  color: var(--color-navy-300);
-  background: rgba(15, 23, 42, 0.5);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-.table-premium tbody td {
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid #F1F5F9;
-  color: #334155;
-}
-
-:where(.dark) .table-premium tbody td {
-  border-bottom-color: rgba(255, 255, 255, 0.04);
-  color: #CBD5E1;
-}
-
-.table-premium tbody tr:hover {
-  background: rgba(212, 175, 55, 0.03);
-}
-
-:where(.dark) .table-premium tbody tr:hover {
-  background: rgba(212, 175, 55, 0.06);
-}
-
-/* Hide number input spin buttons globally */
-input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button { 
-  -webkit-appearance: none; 
-  margin: 0; 
-}
-input[type=number] {
-  -moz-appearance: textfield;
-}
+/* Only Tailwind's reset is used. Its utility classes are left out on purpose: they would clash with the plain class names below (a table called "grid" once became a CSS grid). */
+@import "tailwindcss/preflight.css" layer(base);
+
+/* Inter, self-hosted (SIL Open Font Licence, public/fonts/OFL-Inter.txt): one variable file for every weight, Latin only,
+   and a 1 KB file for the rupee sign. Nothing is fetched from another host. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
+
+/* Colour. The paper is white and the ink is the indigo of a bank passbook. Each family of tools takes the colour of an Indian
+   banknote (loans the ₹50 blue, investing the ₹200 orange, deposits the ₹20 green, tax the ₹100 lavender, basics the ₹500 grey).
+   A note colour is only ever a fill: text stays ink, so contrast never depends on it. */
+:root {
+  --paper: #ffffff; --wash: #f3f5fa; --ink: #101b3b; --ink-2: #49557a; --line: #d6dcea; --edge: #8a94b3;
+  --accent: #1e3fd0; --on-accent: #ffffff; --good: #0b6b41; --bad: #b3261e; --focus: #1e3fd0;
+  --note: #8a8f9c; --note-2: #101b3b;
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --measure: 68ch;
+  color-scheme: light;
+}
+:root.dark {
+  --paper: #111a38; --wash: #0b1229; --ink: #eef1fa; --ink-2: #b3bcd8; --line: #2a3663; --edge: #7683ad;
+  --accent: #9db0ff; --on-accent: #0b1229; --good: #6fd3a2; --bad: #ff9d94; --focus: #9db0ff; --note-2: #eef1fa;
+  color-scheme: dark;
+}
+[data-group='loans'] { --note: #2aa7b8; }
+[data-group='invest'] { --note: #f0a03c; }
+[data-group='save'] { --note: #9cad3e; }
+[data-group='tax'] { --note: #8d7bc4; }
+[data-group='basics'] { --note: #8a8f9c; }
+
+html { font-family: var(--font); background: var(--wash); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-size: 1rem; line-height: 1.55; font-feature-settings: 'tnum', 'lnum', 'cv11'; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1rem; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem 0.75rem; z-index: 50; }
+
+/* Header and footer: short on purpose. */
+.top { background: var(--paper); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.brand i { width: 1.25rem; height: 0.8rem; border-radius: 2px; background: linear-gradient(90deg, #2aa7b8 0 25%, #f0a03c 25% 50%, #9cad3e 50% 75%, #8d7bc4 75%); }
+.top nav { display: flex; gap: 0.25rem; margin-left: auto; overflow-x: auto; }
+.top nav a, .theme { color: var(--ink); text-decoration: none; padding: 0.65rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.top nav a:hover { text-decoration: underline; }
+.theme { background: none; border: 0; font: inherit; cursor: pointer; }
+.foot { border-top: 1px solid var(--line); background: var(--paper); margin-top: 4rem; padding-block: 2rem; font-size: 0.9375rem; color: var(--ink-2); }
+.foot .cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.foot h2 { font-size: 0.9375rem; color: var(--ink); margin-bottom: 0.5rem; }
+.foot ul { list-style: none; margin: 0; padding: 0; } .foot li a { display: inline-block; padding-block: 0.45rem; }
+.foot .small { margin-top: 1.5rem; max-width: var(--measure); }
+
+/* The calculator page. Phone first: the answer comes first, the boxes right under it. From 60rem the boxes sit beside it. */
+.crumbs { font-size: 0.875rem; color: var(--ink-2); padding-top: 1rem; } .crumbs a { color: inherit; }
+.page-head { padding-block: 0.75rem 1rem; }
+.page-head h1 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem); }
+.page-head p { color: var(--ink-2); margin-top: 0.25rem; max-width: var(--measure); }
+.calc { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 60rem) { .calc { grid-template-columns: minmax(19rem, 23rem) 1fr; } .calc .answer { order: 2; position: sticky; top: 1rem; } }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
+.answer { border-top: 6px solid var(--note); }
+.case { color: var(--ink-2); font-size: 0.9375rem; }
+.headline { display: grid; margin-top: 0.5rem; }
+.headline-label { font-weight: 600; }
+.headline-value { font-size: clamp(2.5rem, 1.6rem + 6vw, 4rem); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; overflow-wrap: anywhere; }
+.headline-unit { color: var(--ink-2); }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem 1.25rem; margin: 1.25rem 0 0; }
+.figures dt { color: var(--ink-2); font-size: 0.875rem; } .figures dd { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.figures .good { color: var(--good); } .figures .bad { color: var(--bad); }
+.split { display: flex; height: 0.875rem; border-radius: 999px; overflow: hidden; margin-top: 1.25rem; gap: 2px; }
+.split-0, .bar-0 { background: var(--note-2); fill: var(--note-2); } .split-1, .bar-1 { background: var(--note); fill: var(--note); } .split-2, .bar-2 { background: var(--edge); fill: var(--edge); }
+.split-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.5rem 0 0; padding: 0; font-size: 0.875rem; color: var(--ink-2); }
+.split-key i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.4rem; }
+.split-key b { color: var(--ink); font-weight: 600; }
+.insight { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); max-width: var(--measure); }
+.problem { color: var(--bad); font-weight: 600; }
+.share { margin-top: 1rem; } .share button { font: inherit; font-size: 0.9375rem; color: var(--accent); background: none; border: 0; padding: 0.6rem 0; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+.boxes { display: grid; gap: 1.25rem; }
+.boxes h2 { font-size: 1.0625rem; }
+.field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.field label, .field legend { font-weight: 600; display: block; padding: 0; margin-bottom: 0.4rem; }
+.box { display: flex; align-items: stretch; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--paper); overflow: hidden; }
+.box:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+.box input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.25rem; font-weight: 600; padding: 0.6rem 0.5rem; outline: none; }
+.box .unit { display: grid; place-items: center; padding-inline: 0.75rem 0; color: var(--ink-2); font-weight: 600; } .box input + .unit { padding-inline: 0 0.75rem; }
+.box button { width: 2.9rem; min-height: 2.9rem; border: 0; border-left: 1px solid var(--line); background: var(--wash); color: var(--ink); font: inherit; font-size: 1.375rem; cursor: pointer; }
+.box button:active { background: var(--line); }
+.said { min-height: 1.4em; font-size: 0.875rem; color: var(--ink-2); margin-top: 0.3rem; } .said.bad { color: var(--bad); font-weight: 600; }
+.hint { font-size: 0.875rem; color: var(--ink-2); margin-top: 0.3rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+.chip { font: inherit; font-size: 0.9375rem; padding: 0.5rem 0.75rem; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--edge); background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; }
+.chip[aria-pressed='true'], .chip:has(input:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip input { position: absolute; opacity: 0; width: 0; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+details.more > summary { cursor: pointer; font-weight: 600; padding-block: 0.6rem; min-height: 44px; }
+details.more[open] > summary { margin-bottom: 0.75rem; } details.more > div { display: grid; gap: 1.25rem; }
+
+/* The bar that keeps the answer in sight on a phone while the boxes are in use. */
+.bar { position: fixed; inset: 0 0 auto 0; z-index: 20; display: none; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.6rem 1rem; background: var(--ink); color: var(--paper); }
+.bar[data-on] { display: flex; } .bar b { font-size: 1.25rem; }
+@media (min-width: 60rem) { .bar { display: none !important; } }
+
+/* Below the calculator: the working, the years, the words. One reading column. */
+.below { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
+.below > section > h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
+.prose { max-width: var(--measure); display: grid; gap: 0.85rem; }
+.capsule { font-size: 1.0625rem; max-width: var(--measure); }
+.sums { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); max-width: 52rem; }
+.sum { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+.sum h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+.sum table { width: 100%; border-collapse: collapse; }
+.sum th { text-align: left; font-weight: 400; padding: 0.3rem 0.5rem 0.3rem 0; } .sum th small { display: block; color: var(--ink-2); font-size: 0.8125rem; }
+.sum .op { width: 1.25rem; color: var(--ink-2); font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sum .num { font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
+.sum tr.total > * { border-top: 1.5px solid var(--ink); font-weight: 700; } .sum tr.total + tr > * { padding-top: 0.9rem; }
+.chart { margin: 0 0 1rem; max-width: 52rem; } .chart svg { width: 100%; height: 11rem; display: block; }
+.chart figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.875rem; color: var(--ink-2); margin-top: 0.35rem; } .chart .split-key { margin: 0; }
+.scroller { overflow-x: auto; max-width: 52rem; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.grid { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+.grid th, .grid td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); }
+.grid thead th { text-align: left; font-weight: 600; background: var(--wash); vertical-align: bottom; } .grid thead th.num { text-align: right; white-space: normal; min-width: 6.5rem; }
+.grid tbody th, .grid tfoot th { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--paper); }
+.grid thead th:first-child { position: sticky; left: 0; }
+.grid tfoot > tr > * { border-top: 1.5px solid var(--ink); border-bottom: 0; font-weight: 700; } .grid tbody tr:last-child > * { border-bottom: 0; }
+.grid.quick button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0.35rem 0; text-decoration: underline; cursor: pointer; min-height: 2.75rem; text-align: left; }
+.fine { font-size: 0.875rem; color: var(--ink-2); margin-top: 0.5rem; }
+.list { margin: 0; padding-left: 1.1rem; max-width: var(--measure); display: grid; gap: 0.4rem; }
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.tool { display: block; height: 100%; box-sizing: border-box; background: var(--paper); border: 1px solid var(--line); border-left: 6px solid var(--note); border-radius: 12px; padding: 0.9rem 1rem; color: var(--ink); text-decoration: none; }
+.tool:hover { border-color: var(--ink); } .tool b { display: block; font-size: 1.0625rem; } .tool span { color: var(--ink-2); font-size: 0.9375rem; }
+.by { font-size: 0.9375rem; color: var(--ink-2); }
+
+/* Advertisement: a fixed-height box, so the page never jumps when an advert loads. Never above the answer or the boxes. */
+.ad { max-width: 52rem; } .ad > span { display: block; font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.25rem; } .ad ins { display: block; min-height: 280px; }
+
+/* Home. */
+.hero { padding-block: 2.5rem 1.5rem; } .hero h1 { font-size: clamp(2rem, 1.3rem + 3.6vw, 3.5rem); letter-spacing: -0.035em; max-width: 18ch; }
+.hero p { margin-top: 0.9rem; font-size: 1.125rem; color: var(--ink-2); max-width: 54ch; }
+.family { margin-top: 2.5rem; } .family h2 { font-size: 1.375rem; } .family > p { color: var(--ink-2); margin: 0.2rem 0 0.9rem; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Grid children may shrink below their content, so a wide table scrolls inside its own box and never widens the page. */
+.below > *, .calc > *, .below > section > *, .sums > * { min-width: 0; }
+
+/* Hubs and the home page */
+.family h2 a { color: inherit; text-decoration: none; } .family h2 a:hover { text-decoration: underline; }
+.family .more { margin-top: 0.75rem; }
+.tool .eg { display: block; margin-top: 0.35rem; color: var(--ink); font-size: 0.875rem; font-weight: 600; }
+.top nav a[aria-current] { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
+.steps { list-style: none; counter-reset: step; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); max-width: 62rem; }
+.steps li { counter-increment: step; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.steps b { display: block; margin-top: 0.5rem; } .steps span { color: var(--ink-2); font-size: 0.9375rem; }
+.cases { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.35rem; font-size: 0.9375rem; }
+.quick th a { font-weight: 600; }
