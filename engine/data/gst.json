@@ -1,0 +1,54 @@
+{
+  "title": "GST: the main rates in force, for the rate chips on the GST calculator",
+  "read": "2026-12-22",
+  "inForceFrom": "2025-09-22",
+  "rates": [
+    { "pct": 5, "name": "merit rate" },
+    { "pct": 18, "name": "standard rate" },
+    { "pct": 40, "name": "special de-merit rate, for a select few goods and services" }
+  ],
+  "sources": [
+    {
+      "what": "The rate structure: 5%, 18% and a special 40%",
+      "label": "GST Council, 56th meeting: recommendations (Press Information Bureau, 3 September 2025)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+      "alsoAt": "https://gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau_0.pdf",
+      "quote": "Rationalisation of the current 4-tiered tax rate structure into a citizen-friendly 'Simple Tax' - a 2 rate structure with a Standard Rate of 18% and a Merit Rate of 5%; a special de-merit rate of 40% for a select few goods and services",
+      "read": "2026-12-22"
+    },
+    {
+      "what": "The date the rates took effect",
+      "label": "GST Council, 56th meeting: recommendations (Press Information Bureau, 3 September 2025)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+      "quote": "The changes in GST rates on services will be implemented with effect from 22nd September 2025. The changes in GST rates of all goods except pan masala, gutkha, cigarettes, chewing tobacco products like zarda, unmanufactured tobacco and bidi, will be implemented with effect from 22nd September 2025.",
+      "read": "2026-12-22"
+    },
+    {
+      "what": "That the structure still stands: the next Council meeting changed process, not the rate structure, and cites the rate notification of 17 September 2025 as the one in force",
+      "label": "GST Council, 57th meeting: recommendations (Press Information Bureau, 8 October 2026)",
+      "url": "https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf",
+      "quote": "Next-Gen reforms made as per recommendations of the GST Council in its 56th meeting last year had focussed on rate rationalisation and reduction of rates. In the 57th meeting today, GST Council made recommendations relating to process reforms primarily covering registration, returns, refund and adjudication",
+      "alsoQuoted": "Sr. No. 497 of Schedule I and Sr. No. 616 of Schedule II of notification No. 09/2025-CTR dated 17.09.2025",
+      "read": "2026-12-22"
+    }
+  ],
+  "split": {
+    "rule": "On a sale within one state the tax is charged as central tax (CGST) and state tax (SGST), each at half the GST rate; on a sale between states it is one integrated tax (IGST) at the whole rate.",
+    "sources": [
+      {
+        "label": "Central Goods and Services Tax Act, 2017, section 9(1)",
+        "url": "https://gstcouncil.gov.in/sites/default/files/2024-04/annexure-3_cgst-act_2017.pdf",
+        "quote": "central goods and services tax on all intra-State supplies of goods or services or both, except on the supply of alcoholic liquor for human consumption, on the value determined under section 15 and at such rates, not exceeding twenty per cent., as may be notified by the Government on the recommendations of the Council",
+        "read": "2026-12-22"
+      },
+      {
+        "label": "Notification No. 1/2017-Central Tax (Rate), 28 June 2017 (the first rate notification: central tax at half of each GST rate)",
+        "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/download_4_0.pdf",
+        "quote": "notifies the rate of the central tax of- (i) 2.5 per cent. in respect of goods specified in Schedule I, (ii) 6 per cent. in respect of goods specified in Schedule II, (iii) 9 per cent. in respect of goods specified in Schedule III",
+        "read": "2026-12-22"
+      }
+    ],
+    "notRead": "The text of Notification No. 9/2025-Central Tax (Rate) of 17-09-2025 itself (taxinformation.cbic.gov.in did not answer on 22-12-2026). The half-and-half split rests on section 9(1) and the 2017 notification above; the 40% rate as 20% + 20% sits exactly at the section's ceiling."
+  },
+  "notCovered": "Which rate applies to which item; nil-rated and exempt supplies; special rates on a few goods; cess; the rates on the tobacco goods the Council left for a later date. The page takes any rate the reader types."
+}
