@@ -1,0 +1,72 @@
+{
+  "title": "Gratuity: the formula, the service needed and the ceiling",
+  "readOn": "2026-12-22",
+  "law": "Code on Social Security, 2020 (No. 36 of 2020), Chapter V, in force from 21 November 2025; it has taken the place of the Payment of Gratuity Act, 1972.",
+  "lawUrl": "https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf",
+  "inForce": {
+    "from": "2025-11-21",
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209767",
+    "quoted": "Government Makes Four Historic Labour Codes Effective from 21 November 2025",
+    "where": "Press Information Bureau, Year End Review 2025, Ministry of Labour and Employment, 30 December 2025",
+    "readOn": "2026-12-22"
+  },
+  "daysPerYear": {
+    "value": 15,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf",
+    "quoted": "For every completed year of service or part thereof in excess of six months, the employer shall pay gratuity to an employee at the rate of fifteen days' wages or such number of days as may be notified by the Central Government, based on the rate of wages last drawn by the employee concerned",
+    "where": "Code on Social Security, 2020, section 53(2)",
+    "readOn": "2026-12-22"
+  },
+  "daysInMonth": {
+    "value": 26,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf",
+    "quoted": "in the case of a monthly rated employee, the fifteen days' wages shall be calculated by dividing the monthly rate of wages last drawn by him by twenty-six and multiplying the quotient by fifteen.",
+    "where": "Code on Social Security, 2020, section 53, Explanation 3",
+    "readOn": "2026-12-22"
+  },
+  "partYearOverMonths": {
+    "value": 6,
+    "sure": "read from the primary source",
+    "quoted": "For every completed year of service or part thereof in excess of six months",
+    "where": "Code on Social Security, 2020, section 53(2)",
+    "url": "https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf",
+    "readOn": "2026-12-22"
+  },
+  "ceiling": {
+    "value": 2000000,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf",
+    "quoted": "The maximum gratuity is as notified by the Central Government which is currently ₹ 20 lakhs.",
+    "where": "Ministry of Labour and Employment, Compilation of FAQs on Four Labour Codes and Central Rules (as on 25.10.2026), question 71; question 129 confirms the ₹20 lakh cap remains. The Code, section 53(3): \"The amount of gratuity payable to an employee shall not exceed such amount as may be notified by the Central Government.\"",
+    "readOn": "2026-12-22"
+  },
+  "minYears": {
+    "value": 5,
+    "sure": "read from the primary source",
+    "url": "https://www.labour.gov.in/static/uploads/2025/07/b0620548445580767b5c0d18c95c26f7.pdf",
+    "quoted": "Gratuity shall be payable to an employee on the termination of his employment after he has rendered continuous service for not less than five years",
+    "where": "Code on Social Security, 2020, section 53(1). The second proviso lifts the five years \"where the termination of the employment of any employee is due to death or disablement or expiration of fixed term employment\".",
+    "readOn": "2026-12-22"
+  },
+  "fixedTerm": {
+    "minYears": 1,
+    "proRata": true,
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2192795",
+    "quoted": "Under Section 53 of the code, the Government has redcued the eligibility requirement for gratuity for Fixed Term Employees (FTEs) from five years to one year . In case where the employee completes one year of continuous service, gratuity shall be applicable on proportionate basis.",
+    "where": "Press Information Bureau, Code on Social Security, 2020: Towards Universal and Inclusive Social Protection, 22 November 2025. The Code, section 53(2), third proviso: \"in the case of an employee employed on fixed term employment or a deceased employee, the employer shall pay gratuity on pro rata basis.\"",
+    "readOn": "2026-12-22",
+    "note": "Neither source gives the pro rata arithmetic. The page counts each month of service as one twelfth of a year and says so."
+  },
+  "wagesRule": {
+    "addBackOverPct": 50,
+    "sure": "read from the primary source",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2192795",
+    "quoted": "If other pay-outs such as bonus, house rent allowance, conveyance allowance, overtime allowance, or commission exceed 50% of the total remuneration (or such percentage as notified by the Government), the excess amount will be added back to wages.",
+    "where": "Press Information Bureau, 22 November 2025. The Ministry's FAQ (as on 25.10.2026), question 128: \"Gratuity will be calculated as per the 'wages' defined under the new labour codes.\"",
+    "readOn": "2026-12-22"
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "title": "Small savings schemes: the notified rates and the rules that change the sum",
+  "readOn": "2026-12-22",
+  "quarter": {
+    "label": "October to December 2026",
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "sure": "read from the primary source",
+    "sources": [
+      {
+        "what": "The rates notified for 1 July to 30 September 2026, with each scheme's compounding and India Post's own worked figures",
+        "url": "https://www.indiapost.gov.in/banking-services/savings",
+        "quoted": "Post Office Small Savings Schemes (w.e.f 01.07.2026 to 30.09.2026)",
+        "readOn": "2026-12-22"
+      },
+      {
+        "what": "SB Order 12/2026, Department of Posts, 30.09.2026 (Hindi version, the only one listed): the rates for 1 October to 31 December 2026 stay as notified for 1 July to 30 September 2026, per Department of Economic Affairs O.M. No. 1/4/2019-NS dated 30.09.2026",
+        "url": "https://www.indiapost.gov.in/api/documents/file/10377tf2qbr40e49l3bf2b07i860fgug0sj853hgej390ye01gjz3mnt034flt",
+        "listedAt": "https://www.indiapost.gov.in/documents/ordersandnotices",
+        "quoted": "वित्त वर्ष 2026-27 की तीसरी तिमाही (1 अक्टूबर, 2026 से 31 दिसंबर, 2026 तक) के लिए विभिन्न लघु बचत योजनाओं (राष्ट्रीय बचत योजनाओं) पर ब्याज दरें, वित्त वर्ष 2026-27 की दूसरी तिमाही (अर्थात् 1 जुलाई, 2026 से 30 सितंबर, 2026 तक) के लिए अधिसूचित दरों के समान ही रहेंगी।",
+        "inEnglish": "For the third quarter of financial year 2026-27 (1 October 2026 to 31 December 2026) the interest rates on the small savings schemes stay the same as those notified for the second quarter (1 July 2026 to 30 September 2026).",
+        "readOn": "2026-12-22"
+      }
+    ]
+  },
+  "nextQuarter": {
+    "label": "January to March 2027",
+    "sure": "not yet notified when read on 22-12-2026: India Post's list of orders ended at SB Order 14/2026 of 27-11-2026"
+  },
+  "schemes": {
+    "ppf": {
+      "name": "Public Provident Fund",
+      "ratePct": 7.1,
+      "rateQuoted": "{\"slNo\":\"10.\",\"instrument\":\"Public Provident Fund Scheme\",\"interestRate\":\"7.1%\",\"compoundingFrequency\":\"Annually\"}",
+      "addedPerYear": 1,
+      "payout": "none",
+      "round": "end",
+      "termYears": 15,
+      "extendBlockYears": 5,
+      "minYear": 500,
+      "maxYear": 150000,
+      "multipleOf": 50,
+      "rules": [
+        {
+          "what": "Deposit limits",
+          "quoted": "A deposit which shall not be less than five hundred rupees and not more than one lakh fifty thousand rupees in multiple of fifty rupees may be made in an account in a year.",
+          "where": "Public Provident Fund Scheme, 2019, paragraph 4(1)"
+        },
+        {
+          "what": "A month's interest is on the lowest balance from the 5th to the month's end",
+          "quoted": "Interest at 7.9 per cent. per annum shall be eligible for a calendar month on the lowest balance at the credit of an account between the close of the fifth day and the end of the month.",
+          "where": "paragraph 7(1); the 7.9 per cent. there is the 2019 rate, replaced each quarter by the notified rate"
+        },
+        {
+          "what": "Interest is added once a year",
+          "quoted": "Interest shall be credited to the account at the end of each year.",
+          "where": "paragraph 7(2)"
+        },
+        {
+          "what": "Term",
+          "quoted": "Any time after the expiry of fifteen years from the end of the year in which the account was opened, the account holder may",
+          "where": "paragraph 11(1)"
+        },
+        {
+          "what": "Extension in blocks of five years",
+          "quoted": "extend his account and continue to make deposit under paragraph 4 for a further block period of five years",
+          "where": "paragraph 12(1)"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/PublicProvidentFundScheme2019English.pdf",
+      "roundNote": "The 2019 Scheme as read states no rounding of the yearly interest, so only the final figures are rounded."
+    },
+    "ssa": {
+      "name": "Sukanya Samriddhi Account",
+      "ratePct": 8.2,
+      "rateQuoted": "{\"slNo\":\"13.\",\"instrument\":\"Sukanya Samriddhi Account Scheme\",\"interestRate\":\"8.2%\",\"compoundingFrequency\":\"Annually\"}",
+      "addedPerYear": 1,
+      "payout": "none",
+      "round": "each",
+      "depositYears": 15,
+      "termYears": 21,
+      "maxAgeAtOpening": 10,
+      "minYear": 250,
+      "maxYear": 150000,
+      "multipleOf": 50,
+      "rules": [
+        {
+          "what": "Deposit limits",
+          "quoted": "The total amount deposited in an account shall not exceed one lakh fifty thousand rupees in a financial year",
+          "where": "Sukanya Samriddhi Account Scheme, 2019, paragraph 4(2); the minimum of two hundred and fifty rupees is in paragraph 4(1)"
+        },
+        {
+          "what": "Deposits for 15 years",
+          "quoted": "Deposits may be made in the account till the completion of a period of fifteen years from the date of opening of the account.",
+          "where": "paragraph 4(3)"
+        },
+        {
+          "what": "Interest month by month, added once a year, rounded to the rupee",
+          "quoted": "The interest shall be calculated for the calendar month on the lowest balance in the account between the close of the fifth day and the end of the month. The interest shall be credited to the account at the end of each financial year and any amount of interest in fraction of a rupee shall be rounded off to the nearest rupee",
+          "where": "paragraph 5(2)"
+        },
+        {
+          "what": "Matures 21 years from opening",
+          "quoted": "The account shall mature on completion of a period of twenty-one years from the date of its opening",
+          "where": "paragraph 9(1), as said on India Post's page"
+        },
+        {
+          "what": "Who can open",
+          "quoted": "Account may be opened by one of the guardians in the name of girl, who has not attained the age of ten years as on the date of opening of the account",
+          "where": "India Post, Sukanya Samriddhi Account, Eligibility"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/SukanyaSamriddhiAccountScheme2019English.pdf"
+    },
+    "nsc": {
+      "name": "National Savings Certificate (VIII Issue)",
+      "ratePct": 7.7,
+      "rateQuoted": "{\"slNo\":\"09.\",\"instrument\":\"National Savings Certificate (VIII Issue)\",\"interestRate\":\"7.7%(Maturity Value ₹14,490 for ₹10,000/-)\",\"compoundingFrequency\":\"Annually\"}",
+      "addedPerYear": 1,
+      "payout": "none",
+      "round": "end",
+      "termMonths": 60,
+      "min": 1000,
+      "multipleOf": 100,
+      "worked": {
+        "deposit": 10000,
+        "maturity": 14490
+      },
+      "rules": [
+        {
+          "what": "Term",
+          "quoted": "The deposit shall mature on completion of five years from the date of the deposit.",
+          "where": "National Savings Certificates (VIII Issue) Scheme, 2019, paragraph 5(1)"
+        },
+        {
+          "what": "Maturity value and its rounding",
+          "quoted": "The maturity value of an account opened with one thousand rupees shall be One thousand four hundred sixty two rupees and fifty four paisa and proportionate for deposits made with any other sum as per sub-paragraph (1) of paragraph 4. In calculation of maturity value, any amount in fraction of a rupee shall be rounded off to the nearest rupee",
+          "where": "paragraph 5(2); that value is for the 2019 rate of 7.9 per cent."
+        },
+        {
+          "what": "Deposit limits",
+          "quoted": "Minimum of Rs. 1000/- and in multiples of Rs. 100/- No Maximum Limit",
+          "where": "India Post, National Savings Certificates (VIIIth Issue)"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsCertificates(VIIIthIssue)Scheme2019English.pdf"
+    },
+    "kvp": {
+      "name": "Kisan Vikas Patra",
+      "ratePct": 7.5,
+      "rateQuoted": "{\"slNo\":\"11.\",\"instrument\":\"Kisan Vikas Patra\",\"interestRate\":\"7.5%(will mature in 115 months)\",\"compoundingFrequency\":\"Annually\"}",
+      "addedPerYear": 1,
+      "payout": "none",
+      "round": "end",
+      "termMonths": 115,
+      "min": 1000,
+      "multipleOf": 100,
+      "rules": [
+        {
+          "what": "The deposit doubles",
+          "quoted": "Deposits made in the account shall double on maturity.",
+          "where": "Kisan Vikas Patra Scheme, 2019, paragraph 5(1)"
+        },
+        {
+          "what": "The months depend on the rate on the day of opening",
+          "quoted": "The maturity period of the deposit under this Scheme shall be determined on the rate of interest applicable at the time of opening the account.",
+          "where": "paragraph 5(2)"
+        },
+        {
+          "what": "Deposit limits",
+          "quoted": "A minimum of one thousand rupees and any sum in multiples of one hundred rupees may be deposited in an account. (2) There shall be no maximum limit for deposit",
+          "where": "paragraph 4"
+        },
+        {
+          "what": "Early closure",
+          "quoted": "However, if an account is closed any time after the expiry of 2 years and 6 months from the date of opening of the account, the amount, inclusive of interest shall be payable as per the provision under",
+          "where": "India Post, Kisan Vikas Patra, Premature Closure"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/KisanVikasPatraScheme2019English.pdf"
+    },
+    "scss": {
+      "name": "Senior Citizens' Savings Scheme",
+      "ratePct": 8.2,
+      "rateQuoted": "{\"slNo\":\"07.\",\"instrument\":\"Senior Citizen Savings Scheme\",\"interestRate\":\"8.2%(Quarterly Interest ₹205 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly and Paid\"}",
+      "addedPerYear": 4,
+      "payout": "quarterly",
+      "round": "each",
+      "termMonths": 60,
+      "extendBlockYears": 3,
+      "min": 1000,
+      "max": 3000000,
+      "multipleOf": 1000,
+      "minAge": 60,
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 205
+      },
+      "rules": [
+        {
+          "what": "Deposit limit",
+          "quoted": "There shall be only one deposit in the account in multiple of INR.1000/- maximum not exceeding INR 30 lakh.",
+          "where": "India Post, Senior Citizen Savings Scheme; raised from fifteen lakh by the Senior Citizens Savings (Amendment) Scheme, 2023 (SB Order 06/2023)"
+        },
+        {
+          "what": "Interest is paid every quarter",
+          "quoted": "Payable quarterly from the date of deposit to 31st March/30th June/30th September/31st December and credited to the depositor’s Savings Account on 1st of April/ July/ October / January",
+          "where": "India Post, Senior Citizen Savings Scheme, Interest"
+        },
+        {
+          "what": "Interest paid out earns nothing more",
+          "quoted": "If the interest payable every quarter is not claimed by an account holder, such interest shall not earn additional interest.",
+          "where": "Senior Citizens' Savings Scheme, 2019, paragraph 5(4)"
+        },
+        {
+          "what": "Term and extension",
+          "quoted": "Account holder may extend the account, any number of times, for a further block period of 3 years within a period of one year from the date of maturity",
+          "where": "India Post, Senior Citizen Savings Scheme, Extension of Account (SB Order 22/2023); the first term is 5 years"
+        },
+        {
+          "what": "Early closure",
+          "quoted": "If account closed after 1 year but before 2 years from the date of opening, an amount equal to 1.5% of the deposit shall be deducted and the balance shall be paid to the account holder. If account closed on or after 2 years, an amount equal to 1% of the deposit shall be deducted",
+          "where": "India Post, Senior Citizen Savings Scheme, Premature Closure"
+        },
+        {
+          "what": "Age",
+          "quoted": "An individual who has attained the age of 60 year on the date of opening of account",
+          "where": "India Post, Senior Citizen Savings Scheme, Eligibility"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/SeniorCitizensSavingsScheme2019English.pdf",
+      "earlyClosure": {
+        "noInterestBeforeYears": 1,
+        "cutPctBeforeYears2": 1.5,
+        "cutPctAfter": 1,
+        "quoted": "If account closed before 1 year, no interest shall be payable and any interest paid on the deposit, shall be recovered from deposit and the balance shall be paid to the account holder. If account closed after 1 year but before 2 years from the date of opening, an amount equal to 1.5% of the deposit shall be deducted and the balance shall be paid to the account holder. If account closed on or after 2 years, an amount equal to 1% of the deposit shall be deducted and the balance shall be paid to the account holder.",
+        "where": "India Post, Senior Citizen Savings Scheme, Premature Closure"
+      }
+    },
+    "mis": {
+      "name": "Monthly Income Scheme",
+      "ratePct": 7.4,
+      "rateQuoted": "{\"slNo\":\"08.\",\"instrument\":\"Monthly Income Account\",\"interestRate\":\"7.4%(Monthly Interest ₹62 for ₹10,000/-)\",\"compoundingFrequency\":\"Monthly and paid\"}",
+      "addedPerYear": 12,
+      "payout": "monthly",
+      "round": "each",
+      "termMonths": 60,
+      "min": 1000,
+      "maxSingle": 900000,
+      "maxJoint": 1500000,
+      "multipleOf": 1000,
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 62
+      },
+      "rules": [
+        {
+          "what": "Deposit limits",
+          "quoted": "A maximum of Rs. 9 lakh can be deposited in a single account and Rs. 15 lakh in Joint account.",
+          "where": "India Post, Monthly Income Scheme, Deposit; set by the National Savings Monthly Income Account (Amendment) Scheme, 2023 (SB Order 07/2023)"
+        },
+        {
+          "what": "Interest is paid every month",
+          "quoted": "Interest shall be payable to the account holder on completion of a month from the date of deposit.",
+          "where": "National Savings (Monthly Income Account) Scheme, 2019, paragraph 5(2)"
+        },
+        {
+          "what": "Interest left unclaimed earns nothing",
+          "quoted": "If the interest payable every month is not claimed by the account holder such interest shall not earn any additional interest.",
+          "where": "paragraph 5(3)"
+        },
+        {
+          "what": "Rounding",
+          "quoted": "Interest shall be rounded off to nearest multiple of one rupee and for this purpose any amount of fifty paisa or more shall be treated as one rupee and any amount less than fifty paisa shall be ignored.",
+          "where": "paragraph 5(4)"
+        },
+        {
+          "what": "Term",
+          "quoted": "Account may be closed on expiry of 5 years",
+          "where": "India Post, Monthly Income Scheme, Closure of Account"
+        },
+        {
+          "what": "Early closure",
+          "quoted": "Not allowed before the expiry of 1 year from the date of opening of such account",
+          "where": "India Post, Monthly Income Scheme, Premature Closure; then two per cent. of the deposit is deducted before three years and one per cent. after (2019 Scheme, paragraph 6)"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/MonthlyIncomeAccountScheme2019English.pdf",
+      "earlyClosure": {
+        "notBeforeYears": 1,
+        "cutPctBeforeYears3": 2,
+        "cutPctAfter": 1,
+        "quoted": "amount equal to two per cent. of the deposit shall be deducted and the remainder shall be paid to him; and [...] equal to one per cent. of the deposit shall be deducted and the remainder shall be paid to him.",
+        "where": "National Savings (Monthly Income Account) Scheme, 2019, paragraph 6: two per cent. after one year and before three, one per cent. after three"
+      }
+    },
+    "td": {
+      "name": "Post office time deposit",
+      "addedPerYear": 4,
+      "payout": "yearly",
+      "round": "each",
+      "min": 1000,
+      "multipleOf": 100,
+      "terms": [
+        {
+          "years": 1,
+          "ratePct": 6.9,
+          "rateQuoted": "{\"slNo\":\"02.\",\"instrument\":\"1 Year Time Deposit\",\"interestRate\":\"6.9%(Annual Interest ₹708 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+          "worked": {
+            "deposit": 10000,
+            "eachPayout": 708
+          }
+        },
+        {
+          "years": 2,
+          "ratePct": 7,
+          "rateQuoted": "{\"slNo\":\"03.\",\"instrument\":\"2 Year Time Deposit\",\"interestRate\":\"7.0%(Annual Interest ₹719 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+          "worked": {
+            "deposit": 10000,
+            "eachPayout": 719
+          }
+        },
+        {
+          "years": 3,
+          "ratePct": 7.1,
+          "rateQuoted": "{\"slNo\":\"04.\",\"instrument\":\"3 Year Time Deposit\",\"interestRate\":\"7.1%(Annual Interest ₹729 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+          "worked": {
+            "deposit": 10000,
+            "eachPayout": 729
+          }
+        },
+        {
+          "years": 5,
+          "ratePct": 7.5,
+          "rateQuoted": "{\"slNo\":\"05.\",\"instrument\":\"5 Year Time Deposit\",\"interestRate\":\"7.5%(Annual Interest ₹771 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+          "worked": {
+            "deposit": 10000,
+            "eachPayout": 771
+          }
+        }
+      ],
+      "rules": [
+        {
+          "what": "Compounded every quarter, paid every year",
+          "quoted": "Interest shall be compounded on quarterly basis and payable to the account holder at the end of each year during the period of deposit.",
+          "where": "National Savings Time Deposit Scheme, 2019, paragraph 7(2)"
+        },
+        {
+          "what": "Rounding",
+          "quoted": "Where the interest contains part of a rupee and if such part is fifty paisa or more, it shall be rounded off to one complete rupee and if such part is less than fifty paisa, it shall be ignored.",
+          "where": "paragraph 7(3)"
+        },
+        {
+          "what": "The opening rate holds to the end",
+          "quoted": "The rate applicable on the date of opening of the account shall apply till maturity.",
+          "where": "paragraph 7(4)"
+        },
+        {
+          "what": "Interest left unclaimed earns nothing",
+          "quoted": "No additional interest shall be payable on the amount of interest that has become due for payment but not withdrawn by the account holder.",
+          "where": "paragraph 7(7)"
+        },
+        {
+          "what": "Deposit limits",
+          "quoted": "Minimum INR 1000/- and in multiples of 100. No maximum limit.",
+          "where": "India Post, National Savings Time Deposit Account"
+        },
+        {
+          "what": "Early closure",
+          "quoted": "No deposit shall be withdrawn before the expiry of six months from the date of deposit.",
+          "where": "India Post, National Savings Time Deposit Account, Premature Closure"
+        }
+      ],
+      "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsTimeDepositScheme2019English.pdf"
+    },
+    "rd": {
+      "name": "5-year post office recurring deposit",
+      "ratePct": 6.7,
+      "rateQuoted": "{\"slNo\":\"06.\",\"instrument\":\"5 Year Recurring Deposit Scheme\",\"interestRate\":\"6.7%\",\"compoundingFrequency\":\"Quarterly\"}",
+      "note": "Recorded for the rate only; no page of this family uses it. The site's RD page owns recurring deposits."
+    },
+    "savings": {
+      "name": "Post office savings account",
+      "ratePct": 4,
+      "rateQuoted": "{\"slNo\":\"01.\",\"instrument\":\"Post Office Savings Account\",\"interestRate\":\"4.0%\",\"compoundingFrequency\":\"Annually\"}",
+      "note": "Recorded for the rate only; schemes fall back to it after maturity or on early closure."
+    }
+  },
+  "closed": [
+    {
+      "name": "Mahila Samman Savings Certificate",
+      "quoted": "(The scheme was available till 31.03.2025)",
+      "url": "https://www.indiapost.gov.in/banking-services/savings",
+      "readOn": "2026-12-22"
+    }
+  ]
+}
