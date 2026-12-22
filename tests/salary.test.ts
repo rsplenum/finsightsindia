@@ -58,9 +58,10 @@ describe('every rupee of the CTC is accounted for', () => {
     }
   });
   it('gratuity is 15 days of a 26-day month for each year', () => { expect(GRATUITY_SHARE).toBeCloseTo(15 / 26 / 12, 12); expect(GRATUITY_SHARE * 100).toBeCloseTo(4.8077, 4); });
-  it('PF on the wage ceiling is ₹1,800 a month from each side', () => {
+  it('PF on the wage ceiling is ₹3,000 a month from each side', () => {
+    // The ceiling is ₹25,000 a month from 17 September 2026 (it was ₹15,000): 12% of 25,000 = 3,000; 36,000 a year.
     const s = inHand({ ...usual(1200000), pf: 1 })!;
-    expect(s.employeePfMonth).toBe(1800); expect(s.employerPf).toBe(21600);
+    expect(s.employeePfMonth).toBe(3000); expect(s.employerPf).toBe(36000);
     expect(s.inHandMonth).toBeGreaterThan(inHand(usual(1200000))!.inHandMonth);
   });
 });
