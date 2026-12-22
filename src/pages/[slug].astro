@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
-import { SPECS, bySlug, defaults } from '../kit/registry';
+import { SPECS, bySlug, defaults, fileOf } from '../kit/registry';
 import { GROUPS, type Spec } from '../kit/types';
 import { SITE, showDate } from '../kit/site';
 import { answerHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
@@ -14,25 +14,25 @@ const r = spec.compute(v);
 const quick = spec.quick?.();
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
 const url = `${SITE.url}/${spec.slug}/`;
+const parent = spec.under ? bySlug(spec.under) : undefined;
+const trail = [{ name: 'Home', item: SITE.url + '/' }, { name: GROUPS[spec.group].h1, item: `${SITE.url}/${GROUPS[spec.group].hub}/` }, ...(parent ? [{ name: parent.h1, item: `${SITE.url}/${parent.slug}/` }] : []), { name: spec.h1, item: url }];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: spec.h1, url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, dateModified: SITE.checked, inLanguage: 'en-IN',
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url } },
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' },
-    { '@type': 'ListItem', position: 2, name: GROUPS[spec.group].name, item: `${SITE.url}/#${spec.group}` },
-    { '@type': 'ListItem', position: 3, name: spec.h1, item: url } ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', url, name: spec.h1, inLanguage: 'en-IN', lastReviewed: SITE.checked, reviewedBy: { '@id': `${SITE.url}/about/#${SITE.maker.id}` } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, ...t })) },
 ];
 ---
 <Base title={spec.title(r)} description={spec.description(r)} group={spec.group} jsonLd={jsonLd}>
-  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / <a href={`/#${spec.group}`}>{GROUPS[spec.group].name}</a></nav>
+  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / <a href={`/${GROUPS[spec.group].hub}/`}>{GROUPS[spec.group].h1}</a>{parent && <Fragment> / <a href={`/${parent.slug}/`}>{parent.name}</a></Fragment>}</nav>
   <header class="page-head">
     <h1>{spec.h1}</h1>
     <p>{spec.lede}</p>
   </header>
 
   <div class="bar" data-bar aria-hidden="true"></div>
-  <div class="calc" data-calc={spec.slug}>
+  <div class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
     <section class="card answer" aria-label="The answer">
       <div data-out="answer" aria-live="polite" set:html={answerHtml(r)} />
       <p class="share"><button type="button" data-copy>Copy link to these figures</button></p>

@@ -3,7 +3,7 @@
 // calculator, an answer that is not on the first phone screen or that does not change when a figure does.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -13,6 +13,14 @@ const SCRIPT_BUDGET_KB = 60; // before compression, per page
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
+
+// Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
+const built = new Set([...pages, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
+const broken = new Set();
+for (const path of pages) {
+  const html = readFileSync(join(DIST, path, 'index.html'), 'utf8');
+  for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) if (!built.has(m[1]) && !m[1].startsWith('/_astro/') && !m[1].startsWith('/fonts/')) broken.add(`${path} links to ${m[1]}, which is not built`);
+}
 
 const server = await serve(DIST, PORT);
 const browser = await chromium.launch();
@@ -73,5 +81,6 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
 }
 await browser.close(); server.close();
 console.log(`${pages.length} pages opened at 3 sizes. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
+faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

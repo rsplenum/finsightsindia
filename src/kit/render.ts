@@ -64,7 +64,7 @@ export function yearsHtml(r: Result): string {
 export function quickHtml(q: QuickTable): string {
   return `<div class="scroller" tabindex="0" role="region" aria-label="${esc(q.caption)}"><table class="grid quick"><thead><tr>` +
     q.head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('') + `</tr></thead><tbody>` +
-    q.rows.map((row) => `<tr data-set="${esc(JSON.stringify(row.set))}"><th scope="row"><button type="button">${esc(row.cells[0]!)}</button></th>` +
+    q.rows.map((row) => `<tr data-set="${esc(JSON.stringify(row.set))}"><th scope="row">${row.href ? `<a href="${esc(row.href)}">${esc(row.cells[0]!)}</a>` : `<button type="button">${esc(row.cells[0]!)}</button>`}</th>` +
       row.cells.slice(1).map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('') +
     `</tbody></table></div>` + (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }

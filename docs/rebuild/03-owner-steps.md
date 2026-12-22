@@ -11,22 +11,24 @@ owns it. Confirm on the registrar's search and buy it. Cloudflare sells domains 
 markup (dashboard: Domain Registration, Register Domains); buying it there also puts it in the right
 account with nothing more to set up.
 
-**2. Connect this repo to Cloudflare.** I tried to deploy from the session and Cloudflare refused: the
-token this session holds can read the account but may not create a site in it. The simplest fix needs no
-token at all:
+**2. Connect this repo to Cloudflare Pages.** A session cannot do this: its token can read the account but
+may not create a site in it. In the dashboard it takes five minutes and no token:
 
-- Cloudflare dashboard: Workers & Pages, Create, Import a repository, choose `rsplenum/finsightsindia`.
-- Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
-- Production branch: `main`. Leave builds for other branches on, so every pull request gets its own
-  preview address.
+- Cloudflare dashboard: Workers & Pages, Create application, then the link at the bottom that continues to
+  Pages ("Get started" or "Continue to Pages"), Import an existing Git repository, GitHub, choose
+  `rsplenum/finsightsindia`.
+- Project name: `projectfinsight`. Production branch: `main`.
+- Framework preset: Astro. Build command: `npm run build`. Build output directory: `dist`.
 
-From then on every merge to `main` publishes by itself. The other way is to give the session's token the
-"Workers Scripts: Edit" permission; then a session can deploy directly.
+From then on every merge to `main` publishes by itself, and every pull request gets its own preview
+address. The repo holds no Cloudflare settings file on purpose: with one, Pages stops letting you change
+those settings in the dashboard.
 
-**3. Attach the domain and switch indexing on.** In the new Worker's settings: Domains & Routes, add
-`projectfinsight.com` and `www.projectfinsight.com`. Then, only when you want Google to see the site, add
-a build variable `PUBLIC_LIVE` with the value `1` to the production build. Until that variable is set,
-every page tells search engines to stay away. This is deliberate: set it on launch day, not before.
+**3. Attach the domain and switch indexing on.** In the Pages project: Custom domains, Set up a custom
+domain, add `projectfinsight.com` and then `www.projectfinsight.com`. Then, only when you want Google
+to see the site: Settings, Variables and Secrets, add `PUBLIC_LIVE` with the value `1` for
+**Production** only, and redeploy. Until that variable is set every page tells search engines to stay
+away, and preview addresses always will. Set it on launch day, not before.
 
 ## To be trusted and paid
 
@@ -45,10 +47,10 @@ publisher number (it starts `pub-`), send it to a session. It is public, not a s
 
 ## Three decisions that are yours
 
-**7a. How you are named on tax pages.** The site says "Reviewed by Rahul Sharma" and links to About, which
-today gives the name only. For tax pages Google and readers look for why this person can be trusted on
-tax. Say what you want shown (a qualification, years of practice, nothing). Nothing about any employer
-will be shown in any case.
+**7a. How you are named.** About now carries what arthaganit.com's About carries: your name, the NIBM
+credit-management credential and 6+ years of experience, with no employer named, and each calculator's
+"Reviewed by" line links to it. A tax reader may look for a tax qualification, which this is not; the
+pages lean on their sources and their two workings instead. Say if you want the wording changed.
 
 **7b. The old articles.** 58 tax articles (about 115,000 words) sit in `legacy/`. They give the site
 something to read, which helps the AdSense review. They were made by the old article pipeline, so my

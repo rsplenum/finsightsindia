@@ -44,7 +44,8 @@ export interface Result {
   problem?: string;
 }
 
-export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set: Values }[]; note?: string }
+/** A row sets the calculator to its case; with `href` its first cell is a link to that case's own page instead. */
+export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set: Values; href?: string }[]; note?: string }
 
 export interface Spec {
   slug: string;
@@ -72,15 +73,26 @@ export interface Spec {
   related: string[];
   /** The line on the home page card, from the default case. */
   card(r: Result): string;
+  /** The slug of the page this one sits under: one worked case of the parent's sum, with its own words. It is listed on
+   * its parent and in the site map, not on the home page or the family's hub. */
+  under?: string;
+  /** Order inside its family, most asked first (1, 2, 3); pages without one follow by name. */
+  rank?: number;
   /** Set while a rate or rule on the page is not yet read from its primary source: says what is missing. A held page is
    * not built, so nothing unverified can go live. */
   hold?: string;
 }
 
-export const GROUPS: Record<Group, { name: string; blurb: string }> = {
-  loans: { name: 'Loans', blurb: 'What a loan costs each month, in all, and what paying early saves.' },
-  invest: { name: 'Investing', blurb: 'What regular investing can grow to, and what a goal needs each month.' },
-  save: { name: 'Deposits and schemes', blurb: 'What a bank deposit, a post office scheme or a provident fund pays at the end.' },
-  tax: { name: 'Tax and salary', blurb: 'What the tax comes to, and what reaches your account each month.' },
-  basics: { name: 'Money basics', blurb: 'Growth rates, interest and rising prices, worked plainly.' },
+/** Each family has one hub page: its address, its heading, and what the family answers. */
+export const GROUPS: Record<Group, { name: string; blurb: string; hub: string; h1: string; intro: string }> = {
+  loans: { name: 'Loans', blurb: 'What a loan costs each month, in all, and what paying early saves.', hub: 'loan-calculators', h1: 'Loan calculators',
+    intro: 'A loan is one sum seen from different sides: the instalment, the interest over its life, how much can be borrowed, and what changes when a part is paid early or the rate moves. Each calculator here takes one side and shows the working month by month.' },
+  invest: { name: 'Investing', blurb: 'What regular investing can grow to, and what a goal needs each month.', hub: 'investment-calculators', h1: 'Investment calculators',
+    intro: 'Money put aside grows on itself: each year the growth is on a larger amount. These calculators show what a monthly amount or a lump sum becomes at a return you assume, what a goal needs, and how long a corpus lasts once you start drawing on it. Every return here is your assumption, not a forecast.' },
+  save: { name: 'Deposits and schemes', blurb: 'What a bank deposit, a post office scheme or a provident fund pays at the end.', hub: 'savings-scheme-calculators', h1: 'Deposit and savings scheme calculators',
+    intro: 'A deposit or a government savings scheme pays a rate fixed in advance, so its sum is certain once the rule is known: how often interest is added, whether it is paid out or kept, and for how long. Each calculator follows its own scheme\'s rule and names the rate it starts from.' },
+  tax: { name: 'Tax and salary', blurb: 'What the tax comes to, and what reaches your account each month.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
+    intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department.' },
+  basics: { name: 'Money basics', blurb: 'Growth rates, interest and rising prices, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
+    intro: 'The sums underneath everything else: a percentage, a growth rate, interest that is simple or compounded, prices that rise. Short pages, each with its working shown.' },
 };

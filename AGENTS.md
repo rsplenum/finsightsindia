@@ -21,24 +21,40 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 
 | Path | What it holds |
 |---|---|
-| `engine/` | The sums. `everyday.ts` (SIP, FD, RD and the basics), `loans.ts`, `schedule.ts` (repayment schedules) |
+| `engine/` | The sums, one module for each kind of sum (see "One engine module for each kind of sum") |
 | `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
 | `engine/data/` | Dated rules and rates |
-| `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page |
+| `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is the only script a page loads |
-| `src/pages/` | `[slug].astro` is every calculator's page; the rest are the home and trust pages |
+| `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/global.css` | All colours, type and layout |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 
+## One engine module for each kind of sum
+
+Many pages, few sums. A page is only its own boxes and words; the sum comes from the module for its kind, so one fix or one
+new rate reaches every page that uses it. Never copy a formula into a page or into a second module. Never one master
+engine either: tax law and loan arithmetic share nothing, and tying them together would make each harder to check.
+
+| Module | The sum | Pages that draw on it |
+|---|---|---|
+| `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
+| `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation |
+| `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
+| `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
+| `engine/deep/` | The old site's simulators, insurance and options maths | Not yet on a page |
+
+A new law or scheme is a new dated file in `engine/data/`, not new code, wherever the sum itself is unchanged.
+
 ## Commands
 
 - `npm run dev`: the site at localhost:4321.
 - `npm test`: the maths.
 - `npm run verify`: tests, build, then the page check. Run it before every push.
-- `npm run deploy`: build and publish to Cloudflare (needs a token that may edit Workers).
+- `npm run deploy`: build and upload to Cloudflare Pages by hand (needs a token that may edit Pages). The usual way is Pages' own build on each push; see `docs/rebuild/03-owner-steps.md`.
 
 ## Adding a calculator
 
@@ -63,5 +79,6 @@ names live only in sample figures.
 ## Known gaps
 
 - `tsc` reports 18 type errors, all in `engine/deep/` (the old code under stricter settings). The tests pass. Fix them in the row that brings each module to a page.
-- The tax engine is for financial year 2025-26.
+- `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
+- Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
 - The page check needs Playwright and runs locally, not yet in CI.

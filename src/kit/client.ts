@@ -5,7 +5,7 @@ import { answerHtml, chartHtml, workingHtml, yearsHtml } from './render';
 import { inWords } from './format';
 import { parseAmount } from '../../engine/parse';
 
-const specs = import.meta.glob<{ default: Spec }>('../calculators/*.ts');
+const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('../calculators/*.ts');
 
 const fmt = (f: Field, v: number) => (f.kind === 'rupees' ? v.toLocaleString('en-IN') : String(+v.toFixed(4)));
 const clamp = (f: Field, v: number) => Math.min(f.max, Math.max(f.min, v));
@@ -16,7 +16,8 @@ async function boot() {
   if (!root) return;
   const load = specs[`../calculators/${root.dataset.calc}.ts`];
   if (!load) return;
-  const spec = (await load()).default;
+  const mod = await load();
+  const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
   const fields = new Map(spec.fields.map((f) => [f.id, f]));
   const values: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
   const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`);

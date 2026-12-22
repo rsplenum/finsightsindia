@@ -1,0 +1,27 @@
+---
+// One family's hub: every calculator in it, each with what it answers and one worked answer.
+import Base from '../layouts/Base.astro';
+import { GROUPS, type Group } from '../kit/types';
+import { inGroup, worked, ORDER } from '../kit/registry';
+import { SITE } from '../kit/site';
+interface Props { group: Group }
+const { group } = Astro.props;
+const g = GROUPS[group], tools = inGroup(group), url = `${SITE.url}/${g.hub}/`;
+const others = ORDER.filter((o) => o !== group && inGroup(o).length);
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: g.h1, url, inLanguage: 'en-IN',
+    mainEntity: { '@type': 'ItemList', itemListElement: tools.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.h1, url: `${SITE.url}/${s.slug}/` })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: g.h1, item: url } ] },
+];
+---
+<Base title={`${g.h1}: ${tools.length} free tools with the working shown`} description={`${g.blurb} ${tools.slice(0, 4).map((s) => s.name).join(', ')} and more, each worked line by line.`} group={group} jsonLd={jsonLd}>
+  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / {g.h1}</nav>
+  <header class="page-head"><h1>{g.h1}</h1><p>{g.intro}</p></header>
+  <ul class="tools" data-group={group} style="margin-top:1rem">
+    {tools.map((s) => <li><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.lede}</span><span class="eg">{s.card(worked(s))}</span></a></li>)}
+  </ul>
+  <section class="family"><h2>Other calculators</h2>
+    <ul class="list">{others.map((o) => <li><a href={`/${GROUPS[o].hub}/`}>{GROUPS[o].h1}</a>: {GROUPS[o].blurb}</li>)}</ul>
+  </section>
+</Base>

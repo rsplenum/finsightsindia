@@ -1,25 +1,40 @@
 ---
+// Who makes the site and how a figure is made. The maker's name and credential are said here alone, in the page and as the
+// one Person in its structured data; every calculator names its reviewer by pointing here. No employer is ever named.
 import Doc from '../layouts/Doc.astro';
 import { SITE } from '../kit/site';
 import { SPECS } from '../kit/registry';
-const jsonLd = { '@context': 'https://schema.org', '@type': 'AboutPage', name: `About ${SITE.name}`, url: `${SITE.url}/about/` };
+const M = SITE.maker, id = `${SITE.url}/about/#${M.id}`;
+const STEPS = [
+  { h: 'Your figures', p: 'What you type is worked out in your own browser, by fixed rules. Nothing is sent to us.' },
+  { h: 'Dated rules', p: 'Each tax slab, scheme rate and legal limit is kept in a file with its source and the day it was read.' },
+  { h: 'Checked twice', p: 'Each sum is tested against a second, separate working and against published worked figures.' },
+  { h: 'The working shown', p: 'The page lays the sum out line by line, so you can follow it and check it yourself.' },
+];
+const jsonLd = { '@context': 'https://schema.org', '@type': 'ProfilePage', name: `About ${SITE.name}`, url: `${SITE.url}/about/`,
+  mainEntity: { '@type': 'Person', '@id': id, name: M.name, url: id,
+    description: `Makes ${SITE.name} and its calculation engine, and reviews its sums. ${M.credential}, with ${M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.`,
+    hasCredential: { '@type': 'EducationalOccupationalCredential', name: M.credential, recognizedBy: { '@type': 'Organization', name: M.body, url: M.bodyUrl } } } };
 ---
-<Doc title={`About ${SITE.name}: who makes it and how it earns`} description={`${SITE.name} is a set of free money calculators for India that put the answer first and show the working. Who makes it, how the numbers are checked and how the site pays for itself.`} h1={`About ${SITE.name}`}>
+<Doc title={`About ${SITE.name}: who makes it and how each figure is checked`} description={`${SITE.name} is a set of free money calculators for India that put the answer first and show the working. Who makes it, how the numbers are checked and how the site earns.`} h1={`About ${SITE.name}`} lede="Free money calculators for India: the answer first, then the working, line by line.">
   <section><h2>What this is</h2><div class="prose">
-    <p>{SITE.name} is a set of {SPECS.length} free calculators for everyday money sums in India: loans, SIPs, deposits and the basics underneath them. More are being added.</p>
-    <p>Each page does three things in order. It gives the answer first, for a worked case you can replace with your own figures. It lays out the working line by line, the way you would on paper, so you can check it. Then it says in plain words what the figures mean and what they leave out.</p>
+    <p>{SITE.name} is a set of {SPECS.length} free calculators for everyday money sums in India: loans, investing, deposits and savings schemes, income tax and salary, and the basics underneath them.</p>
+    <p>Each page does three things in order. It gives the answer first, for a worked case you can replace with your own figures. It lays out the working the way you would on paper, so you can check it. Then it says in plain words what the figures mean and what they leave out.</p>
   </div></section>
-  <section><h2>Who makes it</h2><div class="prose">
-    <p>The site is made and reviewed by Rahul Sharma. Every calculator's arithmetic is written as code, tested against a second, separate working of the same sum, and compared with published worked figures where they exist. <a href="/how-we-check/">How we check the numbers</a> describes this for each calculator.</p>
+  <section><h2>How a figure is made</h2>
+    <ol class="steps">{STEPS.map((s) => <li><b>{s.h}</b><span>{s.p}</span></li>)}</ol>
+    <div class="prose"><p>No AI works out any amount, rate or tax on this site. Where a fact is missing, the page asks for it or states its assumption; it does not guess. <a href="/how-we-check/">Every convention, and how each sum is checked</a>.</p></div>
+  </section>
+  <section id={M.id} style="scroll-margin-top:5rem"><h2>Who makes it</h2><div class="prose">
+    <p>{M.name} makes {SITE.name} and its engine, and reviews its calculations. He is a {M.credential} (<a href={M.bodyUrl} rel="noopener">{M.body}</a>), with {M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.</p>
+    <p>He also makes <a href={SITE.sister.url} rel="noopener">{SITE.sister.name}</a>: {SITE.sister.what}.</p>
+    <p>{SITE.name} is independent. It is not a bank, a lender, a broker or an adviser, it is not affiliated with any of them, and it sells no financial product.</p>
   </div></section>
   <section><h2>What it is not</h2><div class="prose">
-    <p>These are calculators, not advice. They work out arithmetic on the figures you give. They do not know your income, your debts or your plans, and they cannot tell you what to buy or sell. For a decision that matters, check with a qualified professional who knows your situation.</p>
-  </div></section>
-  <section><h2>Your figures stay with you</h2><div class="prose">
-    <p>Every sum runs in your own browser. Nothing you type is sent to us, and there is no sign-up. The <a href="/privacy/">privacy page</a> has the details.</p>
+    <p>These are calculators, not advice. They work out arithmetic on the figures you give. They do not know your income, your debts or your plans, and they cannot tell you what to buy or sell. For a decision that matters, check with a qualified adviser, your lender or a chartered accountant.</p>
   </div></section>
   <section><h2>How the site pays for itself</h2><div class="prose">
-    <p>The calculators are free. The site is meant to be paid for by advertisements placed below the answer and the working, never above them and never styled to look like part of the page. An advertiser has no say in any figure or sentence here.</p>
+    <p>The calculators are free. The site is meant to be paid for by advertisements placed below the answer and the working, never above them and never styled to look like part of the page. An advertiser has no say in any figure or sentence.</p>
   </div></section>
   <section><h2>Found a mistake?</h2><div class="prose">
     <p>Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the page and the figures you used. Corrections come before new work.</p>

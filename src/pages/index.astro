@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { ORDER, defaults, inGroup } from '../kit/registry';
+import { ORDER, SPECS, inGroup, worked } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { SITE } from '../kit/site';
 const groups = ORDER.filter((g) => inGroup(g).length);
@@ -12,15 +12,16 @@ const jsonLd = [
 <Base title={`${SITE.name}: money sums for India, answered first and worked in full`} description="Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and nothing you type leaves your phone." jsonLd={jsonLd}>
   <header class="hero">
     <h1>The answer first. Then the working.</h1>
-    <p>Money sums for India, each worked line by line the way you would on paper. Every card below already shows one answer; open it and put in your own figures.</p>
+    <p>Money sums for India, each worked line by line the way you would on paper. Every card below already shows one answer; open it and put in your own figures. <a href="/all-calculators/">All {SPECS.length} calculators</a></p>
   </header>
   {groups.map((g) => (
     <section class="family" id={g} data-group={g}>
-      <h2>{GROUPS[g].name}</h2>
+      <h2><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].name}</a></h2>
       <p>{GROUPS[g].blurb}</p>
       <ul class="tools">
-        {inGroup(g).map((s) => <li><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.card(s.compute(defaults(s)))}</span></a></li>)}
+        {inGroup(g).slice(0, 6).map((s) => <li><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.card(worked(s))}</span></a></li>)}
       </ul>
+      {inGroup(g).length > 6 && <p class="more"><a href={`/${GROUPS[g].hub}/`}>All {inGroup(g).length} {GROUPS[g].h1.toLowerCase()}</a></p>}
     </section>
   ))}
 </Base>

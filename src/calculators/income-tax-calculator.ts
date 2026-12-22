@@ -3,13 +3,13 @@ import DATA from '../../engine/data/income-tax.json';
 import { compare, nilUpTo, taxFor, type Age, type RegimeTax, type TaxIn } from '../../engine/income-tax';
 import { pct, rs, short } from '../kit/format';
 import { choice, rupees } from '../kit/parts';
+import { REGIME as NAME, taxLines } from '../kit/tax-parts';
 
-const NAME = { new: 'new regime', old: 'old regime' } as const;
 const input = (v: Record<string, number>): TaxIn => ({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions: v.deductions! });
 
 /** One regime's sum as two paper blocks: income down to taxable income, then the tax on it. */
 function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
-  const d = DATA[t.regime], Name = t.regime === 'new' ? 'New regime' : 'Old regime';
+  const Name = t.regime === 'new' ? 'New regime' : 'Old regime';
   return [
     { title: `${Name}: income that is taxed`, lines: [
       { label: 'Salary for the year', value: rs(x.salary) },
@@ -18,22 +18,7 @@ function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
       ...(t.regime === 'old' ? [{ op: '−' as const, label: 'Deductions you claim', value: rs(t.deductions) }] : []),
       { op: '=', label: 'Taxable income', note: 'to the nearest ₹10', value: rs(t.taxable) },
     ] },
-    { title: `${Name}: the tax on it`, lines: [
-      ...t.slabs.filter((s) => s.amount > 0).map((s, i): Line => ({
-        op: i ? '+' : undefined,
-        label: s.ratePct ? `${s.ratePct}% on ${rs(s.amount)}` : `Nil on the first ${rs(s.amount)}`,
-        note: s.ratePct ? `the part ${s.to && s.to <= t.taxable ? `from ${short(s.from)} to ${short(s.to)}` : `above ${short(s.from)}`}` : undefined,
-        value: rs(s.tax),
-      })),
-      ...(t.slabs.some((s) => s.amount > 0) ? [] : [{ label: 'No taxable income', value: rs(0) }]),
-      { op: '=', label: 'Tax on the slabs', value: rs(t.slabTax) },
-      ...(t.rebate > 0 ? [{ op: '−' as const, label: 'Rebate', note: `taxable income is within ${short(d.rebate.incomeUpTo)}`, value: rs(t.rebate) }] : []),
-      ...(t.rebateRelief > 0 ? [{ op: '−' as const, label: 'Relief just above the rebate limit', note: `tax is held to the income above ${short(d.rebate.incomeUpTo)}`, value: rs(t.rebateRelief) }] : []),
-      ...(t.surcharge > 0 ? [{ op: '+' as const, label: `Surcharge at ${t.surchargePct}%`, value: rs(t.surcharge) }] : []),
-      ...(t.surchargeRelief > 0 ? [{ op: '−' as const, label: 'Relief at the surcharge threshold', value: rs(t.surchargeRelief) }] : []),
-      { op: '+', label: `Health and Education Cess at ${DATA.cessPct}%`, value: rs(t.cess) },
-      { op: '=', label: 'Income tax for the year', note: 'to the nearest ₹10', value: rs(t.tax) },
-    ] },
+    { title: `${Name}: the tax on it`, lines: taxLines(t) },
   ];
 }
 
@@ -133,6 +118,7 @@ const spec: Spec = {
     'Age 60 and above changes the old regime\'s slabs only. The new regime has one set of slabs for every age.',
   ],
   sources: DATA.sources.slice(0, 6).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
+  rank: 1,
   related: ['salary-calculator', 'epf-calculator', 'ppf-calculator', 'home-loan-emi-calculator', 'sip-calculator', 'fd-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} in the new regime`,
 };
