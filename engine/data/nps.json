@@ -1,0 +1,52 @@
+{
+  "title": "National Pension System: how much of the money must buy a pension at exit",
+  "readOn": "2026-12-22",
+  "source": {
+    "name": "PFRDA (Exits and Withdrawals under the National Pension System) Regulations, 2015, last amended on 20 July 2026",
+    "url": "https://pfrda.org.in/documents/33652/184762/PFRDA+Exits+and+Withdrawals+under+the+NPS+Regulations+2015+_Last+amended+on+20+July+2026_+%281%29.pdf",
+    "listedAt": "https://pfrda.org.in/regulatory-framework/regulations",
+    "readOn": "2026-12-22"
+  },
+  "sectors": {
+    "other": {
+      "name": "Not a government employee",
+      "minAnnuityPct": 20,
+      "wholeLumpSumUpTo": 800000,
+      "middleBandUpTo": 1200000,
+      "middleBandLumpSum": 600000,
+      "sure": "read from the primary source",
+      "quoted": "then at least twenty percent of the accumulated pension wealth of such subscriber shall be mandatorily utilized for purchase of annuity providing for a monthly or any other periodical pension and the balance of the accumulated pension wealth shall be paid to the subscriber in lump sum or through periodic payouts",
+      "quotedBands": "(i) does not exceed rupees eight lakh, the subscriber shall have the option to withdraw the entire accumulated pension wealth in lump sum [...] (ii) is more than rupees eight lakh but does not exceed rupees twelve lakh, the subscriber shall have the option to withdraw an amount not exceeding rupees six lakh as lump sum [...] and the balance of the accumulated pension wealth shall be utilized to avail periodic payouts in the form of systematic unit redemption for at least six years or annuity",
+      "where": "regulation 4(1)(a), and Table 2 (Non-Government Sector): above ₹12 lakh, lump sum \"Up to 80%\", annuity \"At least 20%\"",
+      "from": "2025-12-16",
+      "fromQuoted": "Substituted by PFRDA (Exits and Withdrawals under the National Pension System) (Amendment) Regulations, 2025 w.e.f. 16.12.2025. Prior to its substitution, regulation 4 read as under",
+      "beforePct": 40
+    },
+    "government": {
+      "name": "Government employee",
+      "minAnnuityPct": 40,
+      "wholeLumpSumUpTo": 800000,
+      "middleBandUpTo": 1200000,
+      "middleBandLumpSum": 600000,
+      "sure": "read from the primary source",
+      "quoted": "> 12 lakh    Up to 60%    Not Applicable    At least 40%",
+      "where": "Table 1 (Government Sector), on retirement under regulation 3(1)(a); the bands up to ₹8 lakh and ₹8 lakh to ₹12 lakh are in the same table"
+    }
+  },
+  "exit": {
+    "afterYears": 15,
+    "orAtAge": 60,
+    "stayUntilAge": 85,
+    "sure": "read from the primary source",
+    "quoted": "where a subscriber exercises the choice of exit upon having subscribed to the National Pension System for a period not less than fifteen years or such other higher period stipulated in accordance with provisions of such scheme, or upon attaining the age of sixty years",
+    "where": "regulation 4(1)(a); regulation 4(1) lets a non-government subscriber remain \"until attaining the age of eighty-five years\""
+  },
+  "notSet": "The return on the money and the pension an annuity pays are not set by any rule. Both are the reader's own figures on the page.",
+  "earlyExit": {
+    "minAnnuityPct": 80,
+    "wholeLumpSumUpTo": 500000,
+    "sure": "read from the primary source",
+    "quoted": "where a subscriber before being eligible to exit under clause (a) of sub-regulation (1), voluntarily opts to exit from the National Pension System, then at least eighty percent of the accumulated pension wealth shall be mandatorily utilized for purchase of annuity",
+    "where": "regulation 4(1)(b), and Table 2: on voluntary exit, up to ₹5 lakh may be taken whole; above it, lump sum \"Up to 20%\", annuity \"At least 80%\""
+  }
+}
