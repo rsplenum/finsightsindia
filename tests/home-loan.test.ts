@@ -1,0 +1,144 @@
+/**
+ * The home loan's three ceilings (engine/home-loan.ts), every figure worked again apart from the engine.
+ *
+ * The expected loans, EMIs and down payments are the owner's own worked figures, from his home loan calculator at
+ * arthaganit.com (Finance_tools, tests/home-sliders.test.ts, read 22-12-2026), which the method here is ported from:
+ *  - ₹10,00,000 at 10% a year over 20 years has an EMI of ₹9,650.22 (the textbook annuity, r = 10/1200, n = 240), so
+ *    ₹9,651 to the rupee above, and interest of 9,650.2163 × 240 − 10,00,000 = ₹13,16,052 with the EMI unrounded.
+ *  - A ₹40 lakh home lends 80%, ₹32 lakh (90% would pass the ₹30 lakh band's top).
+ *  - A ₹50,000 salary at a FOIR of 60%, 8.45% over 30 years: ₹39,19,000.
+ *  - The least home for ₹39,19,000: above ₹30 lakh, so 80%: 39,19,000 ÷ 0.8 = 48,98,750, to the thousand above 48,99,000,
+ *    whose 80% is 39,19,200, floored to 39,19,000; 48,98,000 lends only 39,18,000.
+ *  - ₹25 lakh (the 90% band): 25,00,000 ÷ 0.9 = 27,77,777.8, so 27,78,000; down payment 2,78,000.
+ *  - ₹1 crore (above ₹75 lakh, 75%): 1,00,00,000 ÷ 0.75 = 1,33,33,333.3, so 1,33,34,000; down payment 33,34,000.
+ * One difference, on purpose: the owner's tool works total interest with the EMI unrounded; this site's loan engine rounds
+ * the EMI up to the rupee and lets the last EMI take what is left, so its interest is a little lower. The test says by how much.
+ * Public figure (fincalculator.in/home-loan-eligibility, read 22-12-2026, its defaults): "Net monthly income (I): ₹1.00 L
+ * FOIR (F): 50% Existing EMIs (X): ₹0 Max affordable EMI (E): ₹50,000 Monthly interest rate (r): 8.5/1200 Total months (n):
+ * 240 ... Eligible loan amount: ₹57.62 L".
+ * RBI's limits (engine/data/home-loan.json): read on rbi.org.in on 22-12-2026, Commercial Banks - Credit Facilities
+ * Directions 2025, paragraph 111: up to ₹30 lakh 90%, above ₹30 lakh and up to ₹75 lakh 80%, above ₹75 lakh 75%.
+ */
+import { describe, expect, it } from 'vitest';
+import { FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, caseForSalary, eligibility, leastHome, rbiCeiling } from '../engine/home-loan';
+import { emiLoan } from '../engine/loans';
+
+const pmt = (p: number, pct: number, n: number) => { const i = pct / 1200; return (p * i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1); };
+/** Whether `pay` a month clears `loan`, run month by month with no rounding. */
+const runClears = (loan: number, pay: number, pct: number, n: number) => { let b = loan; for (let k = 0; k < n; k++) b = b * (1 + pct / 1200) - pay; return b <= 1e-6 * Math.max(1, loan); };
+const rich = { salary: 200000, years: 20, ratePct: 10, foirPct: 50, otherEmi: 0 };
+
+describe('the data', () => {
+  it('holds RBI\'s three bands as read, and the stated assumptions', () => {
+    expect(LTV.bands).toEqual([{ upTo: 3000000, pct: 90 }, { upTo: 7500000, pct: 80 }, { pct: 75 }]);
+    expect(LTV.url).toMatch(/^https:\/\/www\.rbi\.org\.in\//);
+    expect([FOIR.value, FOIR.min, FOIR.max, RETIRE_AGE, MAX_YEARS, OPENING_RATE.value]).toEqual([60, 30, 80, 60, 30, 8.45]);
+  });
+});
+
+describe('the least of three', () => {
+  it('the owner\'s worked case: the down payment sets a ₹10 lakh loan', () => {
+    const a = eligibility({ ...rich, value: 1250000, down: 250000 })!;
+    expect([a.loan, a.sets, a.emi, a.months, a.downNeeded, a.short]).toEqual([1000000, 'down', 9651, 240, 250000, 0]);
+    // The owner's ₹13,16,052 is the unrounded EMI × 240 less the loan. Ours is lower by what an EMI rounded up to ₹9,651
+    // repays early: under ₹1 a month, grown at the rate to the end, so under ₹760 ((1 + 10/1200)^240 − 1) ÷ (10/1200).
+    const unrounded = Math.round(pmt(1000000, 10, 240) * 240 - 1000000);
+    expect(unrounded).toBe(1316052);
+    expect(unrounded - a.interest).toBeGreaterThanOrEqual(0);
+    expect(unrounded - a.interest).toBeLessThan((Math.pow(1 + 10 / 1200, 240) - 1) / (10 / 1200));
+    expect(a.interest).toBe(emiLoan({ amount: 1000000, ratePct: 10, months: 240 })!.interest);
+    expect(a.schedule!.rows.at(-1)!.closing).toBe(0);
+  });
+  it('the owner\'s worked case: RBI\'s ceiling sets it, and the rest is asked as down payment', () => {
+    const a = eligibility({ ...rich, value: 4000000, down: 0 })!;
+    expect([a.loan, a.sets, a.byRbi, a.rbiPct, a.downNeeded, a.short]).toEqual([3200000, 'rbi', 3200000, 80, 800000, 800000]);
+  });
+  it('the owner\'s worked case: a ₹50,000 salary sets it', () => {
+    const a = eligibility({ salary: 50000, years: 30, ratePct: 8.45, foirPct: 60, otherEmi: 0, value: 10000000, down: 1000000 })!;
+    expect([a.loan, a.sets, a.downNeeded, a.short, a.room]).toEqual([3919000, 'salary', 6081000, 5081000, 30000]);
+    // The other two would have allowed more: 80% of ₹1 crore is ₹80 lakh, past the band's ₹75 lakh top; ₹1 crore less ₹10 lakh.
+    expect([a.byRbi, a.rbiPct, a.byDown]).toEqual([7500000, 80, 9000000]);
+    // Second working of the salary's loan: ₹30,000 a month clears ₹39,19,000 and not ₹39,20,000.
+    expect([runClears(3919000, 30000, 8.45, 360), runClears(3920000, 30000, 8.45, 360)]).toEqual([true, false]);
+    expect(a.emi).toBe(Math.ceil(pmt(3919000, 8.45, 360) - 1e-9));
+    expect(a.emi).toBeLessThanOrEqual(30000);
+  });
+  it('the owner\'s worked case: no loan when the down payment covers the home', () => {
+    const a = eligibility({ ...rich, value: 2000000, down: 2000000 })!;
+    expect([a.loan, a.emi, a.interest, a.sets, a.schedule]).toEqual([0, 0, 0, 'none', undefined]);
+  });
+  it('no loan when the EMIs already paid take the whole share', () => {
+    const a = eligibility({ ...rich, otherEmi: 100000, value: 5000000, down: 1000000 })!;
+    expect([a.loan, a.sets, a.bySalary, a.room]).toEqual([0, 'none', 0, 0]);
+  });
+  it('public figure: ₹1 lakh a month at a FOIR of 50%, 8.5% over 20 years allows ₹57.62 lakh (fincalculator.in/home-loan-eligibility, 22-12-2026)', () => {
+    const a = eligibility({ salary: 100000, foirPct: 50, otherEmi: 0, ratePct: 8.5, years: 20, value: 50000000, down: 0 })!;
+    // Theirs is to the rupee (₹57,61,5xx); ours is the thousand below.
+    expect([a.sets, a.bySalary]).toEqual(['salary', 5761000]);
+  });
+  it('every answer is the least of its three, over many cases, and moves the right way', () => {
+    const bad: string[] = [];
+    for (const salary of [30000, 75000, 150000, 400000]) for (const otherEmi of [0, 12000]) for (const value of [1800000, 3400000, 6000000, 9500000, 20000000]) for (const share of [0, 0.1, 0.25, 0.6]) for (const years of [10, 20, 30]) {
+      const x = { salary, foirPct: 55, otherEmi, ratePct: 8.75, years, value, down: Math.round(value * share) }, a = eligibility(x)!;
+      if (a.loan !== Math.min(a.bySalary, a.byRbi, a.byDown)) bad.push(`${JSON.stringify(x)}: not the least`);
+      if (a.loan > 0 && a.emi > a.room) bad.push(`${JSON.stringify(x)}: EMI over the room`);
+      if (a.loan > 0 && a.loan + a.downNeeded !== value) bad.push(`${JSON.stringify(x)}: loan and down payment are not the value`);
+      if (a.short !== Math.max(0, a.downNeeded - x.down)) bad.push(`${JSON.stringify(x)}: short`);
+      const more = eligibility({ ...x, salary: salary + 10000 })!, longer = eligibility({ ...x, years: years + 5 })!, dearer = eligibility({ ...x, ratePct: 9.75 })!, owing = eligibility({ ...x, otherEmi: otherEmi + 5000 })!;
+      if (more.bySalary < a.bySalary || longer.bySalary < a.bySalary || dearer.bySalary > a.bySalary || owing.bySalary > a.bySalary) bad.push(`${JSON.stringify(x)}: the salary's loan moved the wrong way`);
+      if (more.loan < a.loan || owing.loan > a.loan) bad.push(`${JSON.stringify(x)}: the loan moved the wrong way`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('gives nothing for figures that are not a case', () => {
+    expect(eligibility({ ...rich, value: 0, down: 0 })).toBeUndefined();
+    expect(eligibility({ ...rich, salary: 0, value: 100, down: 0 })).toBeUndefined();
+    expect(eligibility({ ...rich, foirPct: 0, value: 5000000, down: 0 })).toBeUndefined();
+    expect(eligibility({ ...rich, value: NaN, down: 0 })).toBeUndefined();
+  });
+});
+
+describe('RBI\'s ceiling', () => {
+  it('lends each band\'s share, and holds at a band\'s top until the next band\'s share passes it', () => {
+    // By hand: ₹30 lakh × 90% = ₹27 lakh. ₹35 lakh × 90% = ₹31.5 lakh, over the ₹30 lakh band, so ₹30 lakh (80% is only
+    // ₹28 lakh). ₹37.5 lakh × 80% = ₹30 lakh exactly: still ₹30 lakh. ₹40 lakh × 80% = ₹32 lakh. ₹95 lakh × 80% = ₹76 lakh,
+    // over the ₹75 lakh band, so ₹75 lakh (75% is only ₹71.25 lakh). ₹1.2 crore × 75% = ₹90 lakh.
+    expect([3000000, 3500000, 3750000, 4000000, 9500000, 12000000].map((v) => rbiCeiling(v).amount)).toEqual([2700000, 3000000, 3000000, 3200000, 7500000, 9000000]);
+    expect([3000000, 3500000, 4000000, 9500000, 12000000].map((v) => rbiCeiling(v).pct)).toEqual([90, 90, 80, 80, 75]);
+  });
+  it('never lends less on a dearer home, and never more than the band\'s share of it', () => {
+    let last = 0;
+    for (let v = 100000; v <= 30000000; v += 37000) {
+      const c = rbiCeiling(v);
+      expect(c.amount).toBeGreaterThanOrEqual(last);
+      expect(c.amount).toBeLessThanOrEqual((v * c.pct) / 100);
+      // The band the loan itself falls in allows this share: the share is never above its band's.
+      const band = LTV.bands.find((b) => c.amount <= (b.upTo ?? Infinity))!;
+      expect(c.pct).toBeLessThanOrEqual(band.pct);
+      last = c.amount;
+    }
+  });
+  it('the owner\'s worked cases: the least home that lends the whole loan', () => {
+    expect([leastHome(3919000), leastHome(2500000), leastHome(10000000)]).toEqual([4899000, 2778000, 13334000]);
+    expect([rbiCeiling(4899000).amount, rbiCeiling(4898000).amount]).toEqual([3919000, 3918000]);
+    expect(leastHome(0)).toBeUndefined();
+  });
+});
+
+describe('the ready case for a salary', () => {
+  const b = { years: 30, ratePct: 8.45, foirPct: 60, otherEmi: 0 };
+  it('the owner\'s worked case: a ₹50,000 salary starts at its loan on the least home', () => {
+    const c = caseForSalary(50000, b)!;
+    expect(c.x).toEqual({ ...b, salary: 50000, value: 4899000, down: 980000 });
+    expect([c.a.loan, c.a.sets, c.a.short]).toEqual([3919000, 'salary', 0]);
+  });
+  it('gives back its own loan at every salary of the table, and none where nothing can be lent', () => {
+    for (const salary of [25000, 30000, 40000, 50000, 60000, 75000, 100000, 150000, 200000, 300000]) {
+      const c = caseForSalary(salary, b)!;
+      expect(c.a.loan).toBe(c.a.bySalary);
+      expect(c.a.byRbi).toBe(c.a.loan);
+      expect(c.x.value - c.x.down).toBe(c.a.loan);
+    }
+    expect(caseForSalary(20000, { ...b, otherEmi: 20000 })).toBeUndefined();
+  });
+});
