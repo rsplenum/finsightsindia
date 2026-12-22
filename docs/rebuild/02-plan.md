@@ -5,8 +5,8 @@ we do about it. What only Rahul can do is in `03-owner-steps.md`.
 
 ## The short answer
 
-**Can it be live before 28 December? Yes.** The foundation was built on 22 December: a new site, 13
-calculators, the trust pages and an automatic check, all in this repo. Going live needs one thing that
+**Can it be live before 28 December? Yes.** The site was built on 22 December: 49 calculators, 35
+worked-case pages, the trust pages and an automatic check, all in this repo. Going live needs one thing that
 only Rahul can do: buy the domain and connect it (about 20 minutes, steps in `03-owner-steps.md`).
 
 Three things are worth knowing before the rest, because each one changes a decision.
@@ -15,9 +15,9 @@ Three things are worth knowing before the rest, because each one changes a decis
    simulator that run thousands of market paths, an insurance policy analyser and an options pricer, plus
    58 long tax articles. They are better than anything fincalculator has. The everyday calculators (EMI,
    SIP, FD and the rest) did not exist here, so they were written new on 22 December, with tests.
-2. **The tax engine is built for financial year 2025-26.** Tax is where fincalculator gets its visits. The
-   engine must be moved to 2026-27 and each slab checked against the Finance Act before a tax page goes
-   live. That is the first job of the next session.
+2. **Tax is where fincalculator gets its visits, and the old tax engine was a year behind.** A new one for
+   the tax year 2026-27 was written the same day, each slab read from the Finance Bill 2026, and tested to
+   the rupee against the old engine over 5,000 cases. The tax and salary pages are built on it.
 3. **Live is in our hands. Approved for ads and ranked above them is not.** Google decides when to approve
    AdSense and how fast a new domain ranks. A new site usually needs weeks to be indexed properly and
    months to rank for competitive terms (approximate, from general experience, not a promise). What we
@@ -74,33 +74,57 @@ production build for the real domain, so a preview can never compete with the re
 market data, the articles. Set aside into `legacy/`: the old pages, the old rules files and the article
 factory. Nothing was deleted; anything in `legacy/` can be brought back.
 
-## What is built (22 December)
+## What is built (22 December, evening)
 
-- 13 calculators: EMI, loan prepayment, SIP, step-up SIP, SIP for a goal, lump sum, SWP, FD, RD, CAGR,
-  compound interest, simple interest, inflation.
-- Home, About, How we check, Privacy, Terms, Contact, a not-found page, the sitemap and robots file.
-- Light and dark colours; a phone layout and a desktop layout; typed amounts with Indian commas, read back
-  in words ("fifty lakh rupees"); links that carry the reader's figures.
-- Checks: 487 tests on the maths; a browser check that opens every page at three screen sizes and fails
-  on an error, a request to another site, a line wider than the screen, a broken figure, or an answer
-  that is off the first phone screen.
+49 calculators and 35 worked-case pages, 97 pages in all.
+
+- **Loans (12):** EMI, home loan EMI, home loan eligibility (from Finance_tools: the least of salary, RBI's
+  limit and cash), personal, car and education loan EMI, prepayment, flat against reducing rate, loan
+  amount for an EMI, balance transfer, prepay or invest, credit card interest.
+- **Investing (10):** SIP, step-up SIP, SIP for a goal, lump sum, SWP, retirement, cost of delaying a SIP,
+  SIP against lump sum, real return, rent against buy.
+- **Deposits and schemes (12):** EPF, PPF, NSC, FD, RD, Sukanya Samriddhi, Senior Citizens' scheme, post
+  office monthly income and time deposit, Kisan Vikas Patra, NPS, gratuity. Every rate read from India
+  Post, the Labour Ministry, PFRDA or a press release, quoted in `engine/data/`.
+- **Tax and salary (2, with 35 case pages):** income tax for the tax year 2026-27, both regimes; CTC to
+  in-hand salary. Under them, a page for each common salary ("6 LPA in-hand salary", "income tax on ₹15
+  lakh salary"), because those exact questions are what people type.
+- **Money basics (13):** GST, percentage, discount, profit margin, salary hike, compound and simple
+  interest, CAGR, inflation, effective annual rate, doubling time, present value, depreciation.
+- A hub page for each family, an all-calculators page, `llms.txt`, the sitemap, About with the maker's
+  credential, How we check, Privacy, Terms, Contact.
+- Checks: 671 tests on the maths; a browser check that opens every page at three screen sizes and fails
+  on an error, a request to another site, a broken link, a line wider than the screen, a broken figure, a
+  misaligned table, or an answer that is off the first phone screen.
+
+**One engine module for each kind of sum** (the owner's call, 22 December): loans, growth and deposits,
+schemes, income tax, salary, arithmetic, planning. A page is only its boxes and words. See `AGENTS.md`.
+
+**Hosting is Cloudflare Pages** (the owner's call). For a site of plain files Pages and Workers serve at
+the same speed and price; Pages is simpler to connect and gives each pull request a preview address.
+
+**What the sources taught on the day.** The provident fund wage ceiling rose from ₹15,000 to ₹25,000 on
+17 September 2026, and GST has had 5%, 18% and 40% as its main rates since September 2025. Both were
+caught only because the source was read. A page built from memory would have been wrong on both.
+
+**A known weakness, said plainly.** With their figures masked, two neighbouring case pages (6 LPA and 7
+LPA) share 9 in 10 of their words, about what fincalculator's do. What differs is the figures, and the
+passages that change with the salary: nil tax, the rebate, the stretch where a raise adds nothing, the
+surcharge. They are kept to the 35 salaries people search for. If Search Console shows Google ignoring
+them, fold them back into the tables on the two main pages.
 
 ## What is not built yet, and the order to build it
 
-The order follows what people search for, not what is easiest. Sizes: S about an hour, M half a day, L a
-day.
-
-| Day | Row | Size | Why now |
-|---|---|---|---|
-| 23 Dec | **Income tax 2026-27**: move the tax engine to this year, check every slab, rebate and surcharge against the Finance Act and the department's own calculator, then the page (old regime, new regime, which is lower and by how much) | L | 16% of fincalculator's visits; "income tax calculator" by year is searched 201,000 times a month |
-| 23 Dec | **In-hand salary**: from CTC to the amount credited each month, using the same tax engine | M | 13.6% of its visits across two pages |
-| 24 Dec | **EPF, PPF, NSC, Sukanya Samriddhi, Senior Citizens' scheme**: one dated file of government rates with their notifications, five pages | L | NSC 8.3% and EPF 6.3% of its visits |
-| 24 Dec | **HRA, gratuity, GST** | M | Asked with salary and tax; small sums, clear rules |
-| 25 Dec | **Home-loan eligibility** (copied from Finance_tools) and **home, car and personal loan EMI** as views of the EMI page | M | "home loan emi calculator" 5 lakh searches a month |
-| 25 Dec | **SIP with bad years** and **Will my money last** (the two simulators, with a new simple screen) | L | The depth nobody else has; the reason to come back |
-| 26 Dec | **Articles**: bring over the best tax articles after a read; fix the reviewer line; hub page per group | M | AdSense wants a site with something to read |
-| 26 Dec | **Go live** on the domain; Search Console; sitemap submitted | S | Needs Rahul's steps first |
-| 27 Dec | Whole-site walk on a phone, fixes, AdSense application | M | Buffer day |
+| Row | Size | Why |
+|---|---|---|
+| **Go live**: the owner's three steps in `03-owner-steps.md` (buy the domain, connect Pages, set `PUBLIC_LIVE`) | S | Nothing else matters until this is done |
+| **Search Console and the sitemap** | S | Tells Google the pages exist |
+| **SIP with bad years** and **Will my money last** (the two simulators in `engine/deep/`, each with a new simple screen) | L | The depth nobody else has; the reason to come back |
+| **HRA**: the exempt part of house rent allowance. Held until the rule under the Income-tax Rules for 2026-27 is read from its source | M | Asked with salary and tax |
+| **Articles**: bring over the best 10 to 15 of the old tax articles after a read for accuracy | M | AdSense wants a site with something to read |
+| **Checks in CI**: tests, build and the page check on every pull request | S | So a red figure cannot merge |
+| Whole-site walk on a phone, fixes, the AdSense application | M | Before applying |
+| Professional tax in the old regime: read section 19 of the Income-tax Act, 2025 and take it off taxable income if the Act says so | S | The one statutory point left open on the salary page |
 
 After launch, in order of likely return: the policy analyser and the options pricer with new screens;
 figure pages where the answer truly differs; an Excel download and an embed for each calculator (the way
@@ -195,8 +219,8 @@ around, and honest about who runs it. So:
 ## Start prompt for the next session
 
 > Repo finsightsindia, branch from main. Read `AGENTS.md` and `docs/rebuild/02-plan.md`. Build the row
-> "Income tax 2026-27": move `engine/deep/utils/tax.ts` to financial year 2026-27 (tax year 2026-27 under
-> the Income-tax Act 2025), with every slab, rebate, surcharge and cess in a dated file under
-> `engine/data/` citing the Finance Act and incometax.gov.in; test against the department's calculator
-> for at least six incomes in each regime; then add the `income-tax-calculator` page with the kit in
-> `src/kit/`. Finish with `npm run verify` and a draft PR. Effort: high. Size: L.
+> "SIP with bad years": bring `engine/deep/utils/sipEngine.ts` to a page with the kit in `src/kit/`. The
+> default path asks three things (monthly amount, years, expected return) and shows the plain result
+> beside the same plan with a bad stretch of years early and late, so a reader sees what the order of
+> returns does. Everything else under one closed "More options". Fix the type errors `tsc` reports in the
+> files you bring over. Finish with `npm run verify` and a draft PR. Effort: high. Size: L.
