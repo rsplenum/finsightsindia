@@ -16,7 +16,7 @@ may not create a site in it. In the dashboard it takes five minutes and no token
 
 - Cloudflare dashboard: Workers & Pages, Create (or Create application), Import a repository, GitHub.
   When GitHub asks, choose "Only select repositories" and tick `rsplenum/finsightsindia`.
-- Project name: `projectfinsight`. Production branch: `main`.
+- Project name: `finsightsindia` (it must match `name` in `wrangler.jsonc`). Production branch: `main`.
 - Build command: `npm run build`. Deploy command: `npx wrangler deploy` (the default; leave it).
 - Leave builds for other branches on, with their command as it is (`npx wrangler preview`), so each
   branch gets its own preview address.

@@ -2,7 +2,7 @@
 // Headers come from public/_headers. Folder addresses keep their trailing slash (the default).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "projectfinsight",
+  "name": "finsightsindia",
   "compatibility_date": "2026-12-22",
   "assets": {
     "directory": "./dist",
