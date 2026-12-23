@@ -5,10 +5,11 @@ import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../kit/theme';
 import { TOOLS } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { ORDER, inGroup } from '../kit/registry';
+import { IN_LOCALE } from '../kit/locale';
 import ads from '../ads.json';
 
-interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean }
-const { title, description, group, jsonLd = [], index = true } = Astro.props;
+interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string }
+const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 // Only the build of main for the real domain may be indexed; every preview says noindex.
 // Cloudflare gives the dashboard's build variables to preview builds too, so the branch is checked as well.
@@ -18,7 +19,7 @@ const groups = ORDER.filter((g) => inGroup(g).length);
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <!doctype html>
-<html lang="en-IN">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -1,6 +1,8 @@
 /** One calculator is one Spec: what it asks, how it answers, and the words around it. The same Spec is run at build time
  * (so the page is complete before any script loads) and in the browser (so it answers as the reader types). */
 
+import type { LocaleConfig } from './locale';
+
 export type Group = 'loans' | 'invest' | 'save' | 'tax' | 'basics';
 export type Values = Record<string, number>;
 
@@ -8,6 +10,7 @@ export interface Field {
   id: string;
   label: string;
   kind: 'rupees' | 'percent' | 'years' | 'months' | 'number' | 'choice';
+  /** 'rupees' is a box of money, in whatever currency the page's locale writes; the name is from the first country built. */
   /** `number` only: the word after the box ("years old", "days"). */
   unit?: string;
   value: number;
@@ -96,6 +99,9 @@ export interface Spec {
   /** Set while a rate or rule on the page is not yet read from its primary source: says what is missing. A held page is
    * not built, so nothing unverified can go live. */
   hold?: string;
+  /** The country whose money the page writes (its sign, commas, short forms and words). Left unset on every India page:
+   * the shared frame then uses `IN_LOCALE` (src/kit/locale.ts). */
+  locale?: LocaleConfig;
 }
 
 /** Each family has one hub page: its address, its heading, and what the family answers. */

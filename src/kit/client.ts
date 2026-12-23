@@ -6,12 +6,11 @@
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import type { Field, Result, Spec, Values } from './types';
 import { SLIDE, answerHtml, barHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
-import { inWords } from './format';
-import { parseAmount } from '../../engine/parse';
+import { IN_LOCALE, type LocaleConfig } from './locale';
 
 const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('../calculators/*.ts');
 
-const fmt = (f: Field, v: number) => (f.kind === 'rupees' ? v.toLocaleString('en-IN') : String(+v.toFixed(4)));
+const fmt = (f: Field, v: number, L: LocaleConfig) => (f.kind === 'rupees' ? L.group(v) : String(+v.toFixed(4)));
 const clamp = (f: Field, v: number) => Math.min(f.max, Math.max(f.min, v));
 const places = (step: number) => (String(step).split('.')[1] ?? '').length;
 const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -23,6 +22,8 @@ async function boot() {
   if (!load) return;
   const mod = await load();
   const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
+  // The country whose money the page writes: India's unless the page's own Spec names another.
+  const L: LocaleConfig = spec.locale ?? IN_LOCALE;
   const fields = new Map(spec.fields.map((f) => [f.id, f]));
   const values: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
   // The slots are looked for on the whole page: the working, the years and the ready cases sit below the calculator's own box.
@@ -86,11 +87,11 @@ async function boot() {
     put('answer', answerHtml(r));
     insight();
     put('working', workingHtml(r));
-    put('chart', chartHtml(r));
-    put('years', yearsHtml(r));
+    put('chart', chartHtml(r, L));
+    put('years', yearsHtml(r, L));
     if (allRows) rows();
     const cap = out('capsule'); if (cap && !r.problem) cap.textContent = spec.capsule(r, values);
-    if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values));
+    if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years); });
     if (bar) { bar.innerHTML = barHtml(r); bar.toggleAttribute('data-empty', !!r.problem); bar.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); }
@@ -104,9 +105,9 @@ async function boot() {
     const v = values[f.id]!;
     if (f.kind === 'choice') { el.querySelectorAll<HTMLInputElement>('input').forEach((i) => (i.checked = +i.value === v)); return; }
     const input = el.querySelector<HTMLInputElement>('input')!;
-    if (!typing) input.value = fmt(f, v);
+    if (!typing) input.value = fmt(f, v, L);
     const said = el.querySelector<HTMLElement>('.said')!;
-    said.textContent = f.kind === 'rupees' ? inWords(v) : '';
+    said.textContent = f.kind === 'rupees' ? L.spoken(v) : '';
     said.classList.remove('bad');
     input.removeAttribute('aria-invalid');
     el.querySelectorAll<HTMLElement>('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.chip! === v)));
@@ -117,7 +118,7 @@ async function boot() {
       const pos = sliding ? +slide.value / SLIDE : toPos(f, v);
       if (!sliding) slide.value = String(Math.round(pos * SLIDE));
       slide.style.setProperty('--p', `${(pos * 100).toFixed(1)}%`);
-      slide.setAttribute('aria-valuetext', sayValue(f, v));
+      slide.setAttribute('aria-valuetext', sayValue(f, v, L));
     }
   }
 
@@ -146,10 +147,10 @@ async function boot() {
     const f = fields.get(el.dataset.field!)!;
     if (f.kind === 'choice') { set(f.id, +input.value); show(); return; }
     if (input.type === 'range') { set(f.id, fromPos(f, +input.value / SLIDE), false, true); show(); return; }
-    const v = f.kind === 'rupees' ? parseAmount(input.value) : Number(input.value.replace(/[^0-9.]/g, ''));
+    const v = f.kind === 'rupees' ? L.parse(input.value) : Number(input.value.replace(/[^0-9.]/g, ''));
     const said = el.querySelector<HTMLElement>('.said')!;
     if (v === undefined || !Number.isFinite(v) || input.value.trim() === '' || v < f.min || v > f.max) {
-      said.textContent = `Type a figure from ${fmt(f, f.min)} to ${fmt(f, f.max)}.`;
+      said.textContent = `Type a figure from ${fmt(f, f.min, L)} to ${fmt(f, f.max, L)}.`;
       said.classList.add('bad');
       input.setAttribute('aria-invalid', 'true');
       return;
@@ -230,7 +231,7 @@ async function boot() {
     const y = result().years, chart = document.querySelector<HTMLElement>('.chart');
     if (!y || !chart || !y.rows[i]) return;
     chart.querySelectorAll('g[data-i]').forEach((g) => g.classList.toggle('on', +(g as SVGGElement).dataset.i! === i));
-    chart.querySelector<HTMLElement>('[data-readout]')!.innerHTML = readoutHtml(y, i);
+    chart.querySelector<HTMLElement>('[data-readout]')!.innerHTML = readoutHtml(y, i, L);
   }
   const picked = () => +(document.querySelector<SVGGElement>('.chart g.on')?.dataset.i ?? 0);
   document.addEventListener('pointermove', (e) => {

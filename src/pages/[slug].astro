@@ -5,10 +5,12 @@ import { SPECS, bySlug, defaults, fileOf } from '../kit/registry';
 import { GROUPS, type Spec } from '../kit/types';
 import { SITE, showDate } from '../kit/site';
 import { answerHtml, barHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import { IN_LOCALE } from '../kit/locale';
 import ads from '../ads.json';
 
 export const getStaticPaths = () => SPECS.map((s) => ({ params: { slug: s.slug } }));
 const spec = bySlug(Astro.params.slug!) as Spec;
+const L = spec.locale ?? IN_LOCALE;
 const v = defaults(spec);
 const r = spec.compute(v);
 const quick = spec.quick?.(v);
@@ -21,13 +23,13 @@ const above = [{ name: 'Home', path: '/' }, { name: GROUPS[spec.group].name, pat
 const trail = [...above.map((c) => ({ name: c.name, item: SITE.url + c.path })), { name: spec.h1, item: url }];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: spec.h1, url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, dateModified: SITE.checked, inLanguage: 'en-IN',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: L.currency.code }, dateModified: SITE.checked, inLanguage: L.tag,
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url } },
-  { '@context': 'https://schema.org', '@type': 'WebPage', url, name: spec.h1, inLanguage: 'en-IN', lastReviewed: SITE.checked, reviewedBy: { '@id': `${SITE.url}/about/#${SITE.maker.id}` } },
+  { '@context': 'https://schema.org', '@type': 'WebPage', url, name: spec.h1, inLanguage: L.tag, lastReviewed: SITE.checked, reviewedBy: { '@id': `${SITE.url}/about/#${SITE.maker.id}` } },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, ...t })) },
 ];
 ---
-<Base title={spec.title(r)} description={spec.description(r)} group={spec.group} jsonLd={jsonLd}>
+<Base title={spec.title(r)} description={spec.description(r)} group={spec.group} jsonLd={jsonLd} lang={L.tag}>
   <nav class="crumbs" aria-label="You are here">{above.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head">
     <h1>{spec.h1}</h1>
@@ -42,11 +44,11 @@ const jsonLd = [
     </section>
     <section class="card boxes" data-boxes aria-label="Your figures">
       <h2>Your figures</h2>
-      {main.map((f) => <Fragment set:html={fieldHtml(f, f.value)} />)}
+      {main.map((f) => <Fragment set:html={fieldHtml(f, f.value, L)} />)}
       {more.length > 0 && (
         <details class="more">
           <summary>More options</summary>
-          <div>{more.map((f) => <Fragment set:html={fieldHtml(f, f.value)} />)}</div>
+          <div>{more.map((f) => <Fragment set:html={fieldHtml(f, f.value, L)} />)}</div>
         </details>
       )}
     </section>
@@ -65,11 +67,11 @@ const jsonLd = [
     {r.years && (
       <section data-part="years">
         <h2>Year by year</h2>
-        <div data-out="chart" set:html={chartHtml(r)} />
-        <div data-out="years" set:html={yearsHtml(r)} />
+        <div data-out="chart" set:html={chartHtml(r, L)} />
+        <div data-out="years" set:html={yearsHtml(r, L)} />
       </section>
     )}
-    {quick && <section data-part="quick" data-out="quick" set:html={quickHtml(quick, v)} />}
+    {quick && <section data-part="quick" data-out="quick" set:html={quickHtml(quick, v, L)} />}
     {spec.sections.map((s) => (
       <section>
         <h2>{s.h}</h2>

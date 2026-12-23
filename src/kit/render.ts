@@ -1,8 +1,11 @@
 /** The answer's HTML, as plain strings. The build calls these to write the page; the browser calls the same functions when a
  * figure changes. One renderer, so the page before script and the page after it cannot differ. Every string comes from our
- * own code or from numbers: nothing the reader types is ever written back as HTML. */
+ * own code or from numbers: nothing the reader types is ever written back as HTML.
+ *
+ * Nothing here knows a country. Wherever a part writes money (a sign, commas, lakh and crore, an amount in words, the line
+ * over a table) it asks the page's `LocaleConfig`, which is India's unless the page says otherwise (`locale.ts`). */
 import type { Field, QuickTable, Result, Values } from './types';
-import { inWords, short } from './format';
+import { IN_LOCALE, moneyHead, type LocaleConfig } from './locale';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -48,35 +51,35 @@ const tall = (row: Years['rows'][number]) => row.parts.reduce((s, p) => s + Math
 
 /** The year a chart points out: the one the page names (the year the money runs out), or else the year a single balance
  * stands highest, when that is neither the first year nor the last (a balance that rises and then falls). */
-export function marked(y: Years): { row: number; note: string; tone?: 'bad' } | undefined {
+export function marked(y: Years, L: LocaleConfig = IN_LOCALE): { row: number; note: string; tone?: 'bad' } | undefined {
   if (y.mark && y.rows[y.mark.row]) return y.mark;
   if (y.partLabels.length !== 1 || y.rows.length < 3) return undefined;
   const tops = y.rows.map(tall), top = Math.max(...tops), row = tops.indexOf(top);
   if (row === 0 || row === y.rows.length - 1 || top <= 0) return undefined;
-  return { row, note: `Highest in year ${y.rows[row]!.label}: ${short(top)}` };
+  return { row, note: `Highest in year ${y.rows[row]!.label}: ${L.compact(top)}` };
 }
 
 /** One year's figures in words, under the chart: the same cells as that year's row in the table. */
-export function readoutHtml(y: Years, i: number): string {
+export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): string {
   const row = y.rows[i];
   if (!row) return '';
-  const unit = / \(₹\)$/;
+  const unit = moneyHead(L);
   return `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
     const h = y.head[k + 1] ?? '';
-    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${unit.test(h) ? '₹' : ''}${esc(c)}</dd></div>`;
+    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${unit.test(h) ? L.currency.symbol : ''}${esc(c)}</dd></div>`;
   }).join('') + `</dl>`;
 }
 
 /** Stacked bars, one per year, drawn as SVG with no library. A scale at the left says what the heights mean; one year is
  * picked out and its figures said in words under the bars, and a tap, a pointer or the arrow keys pick another. The table
  * under the chart carries every year as text. */
-export function chartHtml(r: Result): string {
+export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   const y = r.years;
   if (r.problem || !y || y.rows.length < 2) return '';
   const W = 640, H = 220, n = y.rows.length, pad = n > 40 ? 2 : 4;
   const top = roundUp(Math.max(...y.rows.map(tall), 1));
   const bw = (W - pad * (n - 1)) / n;
-  const mark = marked(y), at = mark?.row ?? n - 1;
+  const mark = marked(y, L), at = mark?.row ?? n - 1;
   const bars = y.rows.map((row, i) => {
     let up = H;
     const x = i * (bw + pad);
@@ -91,11 +94,11 @@ export function chartHtml(r: Result): string {
   const lines = [0, H / 2, H].map((v) => `<line x1="0" x2="${W}" y1="${v}" y2="${v}"/>`).join('');
   const key = y.partLabels.map((l, k) => `<li><i class="split-${k}"></i>${esc(l)}</li>`).join('');
   return `<figure class="chart" tabindex="0" role="group" aria-label="${esc(y.partLabels.join(' and '))}, year by year. The left and right arrow keys read each year; the table below has every year.">` +
-    `<div class="plot"><div class="axis" aria-hidden="true"><span>${esc(short(top))}</span><span>${esc(short(top / 2))}</span><span>₹0</span></div>` +
+    `<div class="plot"><div class="axis" aria-hidden="true"><span>${esc(L.compact(top))}</span><span>${esc(L.compact(top / 2))}</span><span>${esc(L.money(0))}</span></div>` +
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g class="rules">${lines}</g>${bars}</svg>` +
     `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${esc(y.rows[n - 1]!.label)}</span></div></div>` +
     (mark ? `<p class="mark${mark.tone ? ' ' + mark.tone : ''}">${esc(mark.note)}</p>` : '') +
-    `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at)}</figcaption></figure>`;
+    `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
 
 /** Where a table says its rupees. A column of figures is in rupees when its heading ends "(₹)" or each of its figures
@@ -106,21 +109,21 @@ export function chartHtml(r: Result): string {
  *    says "(₹)" in its own heading, as the others say "(%)" or "(months)".
  *  - 'none': the table has no rupee column.
  * `rows` are the body's cells as printed, the first column included. */
-const RUPEES = / \(₹\)$/;
-export function rupeesSaid(head: string[], rows: string[][]): 'over' | 'heads' | 'none' {
+export function rupeesSaid(head: string[], rows: string[][], L: LocaleConfig = IN_LOCALE): 'over' | 'heads' | 'none' {
+  const RUPEES = moneyHead(L);
   if (!head.some((h, j) => j && RUPEES.test(h))) return 'none';
   const figures = (j: number) => rows.map((r) => r[j] ?? '').filter((c) => /\d/.test(c));
-  return head.every((h, j) => !j || RUPEES.test(h) || figures(j).every((c) => c.includes('₹'))) ? 'over' : 'heads';
+  return head.every((h, j) => !j || RUPEES.test(h) || figures(j).every((c) => c.includes(L.currency.symbol))) ? 'over' : 'heads';
 }
 
 /** A table in its frame, with its rupees said as `rupeesSaid` rules. A table still wider than its frame scrolls sideways
  * inside it: its first column stays in place, its right edge fades while more lies beyond it, and the line over it says
  * so (src/kit/shell.ts sets the three). A heading's "(₹)" never parts from the word before it. */
-function tableHtml(label: string, cls: string, head: string[], rows: string[][], body: string, foot = ''): string {
-  const said = rupeesSaid(head, rows), over = said === 'over';
-  const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : '&nbsp;(₹)') : esc(h));
-  return `<div class="tbl" data-tbl><p class="tbl-note">${over ? '<span>All amounts in ₹</span>' : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
-    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? ', all amounts in rupees' : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
+function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = ''): string {
+  const RUPEES = moneyHead(L), said = rupeesSaid(head, rows, L), over = said === 'over';
+  const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : `&nbsp;(${L.currency.symbol})`) : esc(h));
+  return `<div class="tbl" data-tbl><p class="tbl-note">${over ? `<span>${L.tableCaption}</span>` : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
+    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? `, ${L.tableSaid}` : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
     head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${th(h)}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
 }
 
@@ -128,14 +131,14 @@ function tableHtml(label: string, cls: string, head: string[], rows: string[][],
 const SHORT_FROM = 10;
 export const milestone = (i: number, n: number, mark?: number) => i < 5 || (i + 1) % 5 === 0 || i === n - 1 || i === mark;
 
-export function yearsHtml(r: Result): string {
+export function yearsHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   const y = r.years;
   if (r.problem || !y) return '';
-  const n = y.rows.length, long = n > SHORT_FROM, mark = marked(y)?.row;
+  const n = y.rows.length, long = n > SHORT_FROM, mark = marked(y, L)?.row;
   // Without script every row shows. With it, the rows between the milestones wait behind one button, and a double rule
   // marks each place where years are left out.
   const cls = (i: number) => !long ? '' : milestone(i, n, mark) ? (i > 0 && !milestone(i - 1, n, mark) ? ' class="gap"' : '') : ' class="rest"';
-  return tableHtml('Year by year', `grid${long ? ' long' : ''}`, y.head, y.rows.map((row) => [row.label, ...row.cells]),
+  return tableHtml(L, 'Year by year', `grid${long ? ' long' : ''}`, y.head, y.rows.map((row) => [row.label, ...row.cells]),
     y.rows.map((row, i) => `<tr${cls(i)}><th scope="row">${esc(row.label)}</th>` + row.cells.map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join(''),
     y.foot ? `<tfoot><tr>` + y.foot.map((c, i) => (i ? `<td class="num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('') + `</tr></tfoot>` : '') +
     (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
@@ -151,30 +154,33 @@ export function barHtml(r: Result): string {
 /** The ready cases, with their heading. The row that is the case in the boxes is marked, so the table and the answer are
  * seen to agree. A row's first cell is its name and what a tap sets, so it is said whole, with its unit: "₹30,000",
  * "₹10 lakh", "8%", "10 years"; never a bare figure under a heading that holds the unit. */
-export function quickHtml(q: QuickTable, v: Values): string {
+export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
   // A figure never parts from its unit at the end of a line: "28 years" and "8 months", not "28 years 8" and "months".
-  const cell = (c: string) => esc(c).replace(/(\d) (?=(?:years?|months?|days?|times|lakh|crore|LPA)(?![a-z]))/g, '$1&nbsp;');
+  const cell = (c: string) => esc(c).replace(joined(L), '$1&nbsp;');
   const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${cell(row.cells[0]!)}</a>` : row.set ? `<button type="button">${cell(row.cells[0]!)}</button>` : cell(row.cells[0]!);
-  return `<h2>${esc(q.caption)}</h2>` + tableHtml(q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
+  return `<h2>${esc(q.caption)}</h2>` + tableHtml(L, q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
       row.cells.slice(1).map((c) => `<td class="num">${cell(c)}</td>`).join('') + `</tr>`).join('')) +
     (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
 
 const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
-const chipLabel = (f: Field, v: number) => {
-  if (f.kind !== 'rupees') return `${v}${f.kind === 'percent' ? '%' : ''}`;
-  if (v >= 1e7) return `₹${+(v / 1e7).toFixed(2)} crore`;
-  if (v >= 1e5) return `₹${+(v / 1e5).toFixed(2)} lakh`;
-  return '₹' + v.toLocaleString('en-IN');
-};
+/** A box of kind 'rupees' holds money, whatever the country's currency; the page's locale says how it is written. */
+const chipLabel = (f: Field, v: number, L: LocaleConfig) => (f.kind !== 'rupees' ? `${v}${f.kind === 'percent' ? '%' : ''}` : L.chip(v));
+/** A figure and the word after it that must share a line: "28 years", "8 months", and the locale's "12 lakh". */
+const joins = new WeakMap<LocaleConfig, RegExp>();
+function joined(L: LocaleConfig): RegExp {
+  let re = joins.get(L);
+  if (!re) joins.set(L, (re = new RegExp(`(\\d) (?=(?:${['years?', 'months?', 'days?', 'times', ...L.magnitudes].join('|')})(?![a-z]))`, 'g')));
+  return re;
+}
 
 /** How many ready values sit on one row. They share the row's width equally, in as few rows as their longest label
  * allows on a small phone, and never with one left alone on a last row: five long ones go three and two, not four and one. */
 export function chipCols(labels: string[]): number {
-  // A label's width in rem at the chips' size: a digit or ₹ is wider than a letter, a space or comma narrower.
-  const wide = (l: string) => [...l].reduce((w, c) => w + (/[0-9₹]/.test(c) ? 0.55 : c === '%' ? 0.8 : /[ ,.]/.test(c) ? 0.26 : 0.44), 0);
+  // A label's width in rem at the chips' size: a digit or a currency sign is wider than a letter, a space or comma narrower.
+  const wide = (l: string) => [...l].reduce((w, c) => w + (/[0-9\p{Sc}]/u.test(c) ? 0.55 : c === '%' ? 0.8 : /[ ,.]/.test(c) ? 0.26 : 0.44), 0);
   const n = labels.length, needs = Math.max(...labels.map(wide)) + 0.55, room = 18.4, gap = 0.375; // the room inside a card on a 360 px phone
   for (let rows = 1; rows <= n; rows++) {
     const cols = Math.ceil(n / rows);
@@ -261,29 +267,29 @@ export function fromPos(f: Field, p: number): number {
   return Math.min(hi, Math.max(lo, +v.toFixed(dp)));
 }
 /** A figure as the slider says it aloud: "₹1 crore", "8%", "25 years". */
-export const sayValue = (f: Field, v: number) => (f.kind === 'rupees' ? short(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
+export const sayValue = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => (f.kind === 'rupees' ? L.compact(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
 /** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons. */
 export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.min;
 
-export function fieldHtml(f: Field, value: number): string {
+export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE): string {
   const id = `f-${f.id}`;
   if (f.kind === 'choice') {
     return `<fieldset class="field" data-field="${f.id}" data-kind="choice"><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +
       `</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</fieldset>`;
   }
-  const shown = f.kind === 'rupees' ? value.toLocaleString('en-IN') : String(value);
+  const shown = f.kind === 'rupees' ? L.group(value) : String(value);
   const pos = toPos(f, value), { lo, hi } = track(f);
   const slide = slides(f)
-    ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`
+    ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value, L))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`
     : '';
   return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}">` +
-    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(inWords(value)) : ''}</p></div>` +
-    `<div class="box">${f.kind === 'rupees' ? '<span class="unit">₹</span>' : ''}` +
+    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(L.spoken(value)) : ''}</p></div>` +
+    `<div class="box">${f.kind === 'rupees' ? `<span class="unit">${L.currency.symbol}</span>` : ''}` +
     `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${shown}" aria-describedby="${id}-said">` +
     `${unitOf(f) ? `<span class="unit">${unitOf(f)}</span>` : ''}` +
     `<button type="button" data-step="-1" aria-label="Less: ${esc(f.label)}">−</button><button type="button" data-step="1" aria-label="More: ${esc(f.label)}">+</button></div>` +
     slide +
-    (f.chips ? `<div class="chips" style="--cols:${chipCols(f.chips.map((c) => chipLabel(f, c)))}">` + f.chips.map((c) => `<button type="button" class="chip" data-chip="${c}"${c === value ? ' aria-pressed="true"' : ''}>${esc(chipLabel(f, c))}</button>`).join('') + `</div>` : '') +
+    (f.chips ? `<div class="chips" style="--cols:${chipCols(f.chips.map((c) => chipLabel(f, c, L)))}">` + f.chips.map((c) => `<button type="button" class="chip" data-chip="${c}"${c === value ? ' aria-pressed="true"' : ''}>${esc(chipLabel(f, c, L))}</button>`).join('') + `</div>` : '') +
     (f.hint ? `<p class="hint">${esc(f.hint)}</p>` : '') + `</div>`;
 }
