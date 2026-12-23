@@ -29,6 +29,11 @@ export interface Field {
   hint?: string;
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
+  /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.
+   * The box keeps its figure while it is away. */
+  when?: (v: Values) => boolean;
+  /** How a figure that is not an amount is read back beside the box's name and on its ready values: 2015 as "2015-16". */
+  read?: (v: number) => string;
 }
 
 export interface Line { op?: '+' | '−' | '×' | '÷' | '='; label: string; value: string; note?: string }

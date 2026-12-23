@@ -1,0 +1,39 @@
+{
+  "title": "The words read at each source of capital-gains.json, in the same order",
+  "why": "Kept apart so that the page does not send them to every reader: the page lists each source by its name and link, and the tests hold the two files together.",
+  "read": "2026-12-23",
+  "words": [
+    {
+      "what": "Long or short term: 24 months, or 12 months for a listed security, a unit of an equity-oriented fund and a zero-coupon bond",
+      "words": "“short-term capital asset” means a capital asset held by an assessee for not more than twenty-four months immediately preceding the date of its transfer [...] (i) security listed in a recognised stock exchange in India; or (ii) unit of the Unit Trust of India; or (iii) unit of an equity-oriented fund; or (iv) zero-coupon bond [...] the words “twelve months” had been substituted"
+    },
+    {
+      "what": "Short-term gain on listed shares and equity fund units on which securities transaction tax is paid: 20%",
+      "words": "196. Tax on short-term capital gains in certain cases [...] at the rate of 20%"
+    },
+    {
+      "what": "Long-term gain on the same: 12.5% on the gain above ₹1,25,000; the rebate is not set against this tax",
+      "words": "198. Tax on long-term capital gains in certain cases [...] (a) income-tax calculated on such long-term capital gains exceeding ₹ 125000 at the rate of 12.5% [...] (7) the rebate under section 156 shall be allowed from the income-tax on the total income as reduced by tax payable on such capital gains."
+    },
+    {
+      "what": "Long-term gain on any other asset: 12.5%; land or a building bought before 23 July 2024 by a resident individual or HUF: no more than 20% with indexation",
+      "words": "(b) income-tax calculated on such long-term capital gains at the rate of 12.5%. [...] (3) In the case of an individual or a Hindu undivided family, being a resident, in the case of transfer of a long-term capital asset, being land or building, or both, which was acquired before the 23rd July, 2024, the excess income-tax computed as per the following formula shall be ignored:–– E=A–B where–– E = excess income-tax to be ignored; A = income-tax computed under sub-section (1)(b); B = income-tax computed under sub-section (1)(b) taking the rate as 20% and the capital gains is computed by taking the cost of acquisition as “indexed cost of acquisition” and the cost of improvement as “indexed cost of improvement”."
+    },
+    {
+      "what": "Units of a debt fund bought on or after 1 April 2023: always a short-term gain",
+      "words": "(a) a unit of a Specified Mutual Fund acquired on or after the 1st April, 2023 or a Market Linked Debenture [...] shall be treated as short-term capital gains [...] “Specified Mutual Fund” means a Mutual Fund [...] which invests more than 65% of its total proceeds in debt and money market instruments or a fund which invests 65% or more of its total proceeds in units of such Mutual Fund"
+    },
+    {
+      "what": "Sovereign Gold Bonds: redemption is free of tax only for an individual who held the bond from its original issue to maturity, from 1 April 2026",
+      "words": "by way of redemption, of Sovereign Gold Bond issued by the Reserve Bank of India under the Sovereign Gold Bond Scheme, 2015 or any subsequent Sovereign Gold Bond Scheme, if held by an individual from the date of original issue till maturity; [Memorandum:] exemption shall be available only where the Sovereign Gold Bond is subscribed to by a subscriber at the time of original issue and is held continuously until redemption on maturity [...] take effect from the 1st day of April, 2026"
+    },
+    {
+      "what": "A capital loss: short-term against any capital gain, long-term only against a long-term gain, carried forward for eight tax years",
+      "words": "set off against the income, computed in respect of any other capital asset [...] any other long-term capital asset [...] No loss shall be carried forward under this section for more than eight tax years immediately succeeding the tax year for which the loss was first computed."
+    },
+    {
+      "what": "Surcharge on tax on these gains is not above 15%; cess of 4% applies in all cases",
+      "words": "capital gains under the provisions of sections 196, 197 and 198 of the Act, the rate of surcharge [...] in respect of that part of income shall not exceed 15%. [...] at the rate of 4% on the amount of income-tax so computed, inclusive of surcharge wherever applicable, in all cases."
+    }
+  ]
+}

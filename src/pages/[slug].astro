@@ -15,6 +15,7 @@ const v = defaults(spec);
 const r = spec.compute(v);
 const quick = spec.quick?.(v);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
+const opening = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
 const url = `${SITE.url}/${spec.slug}/`;
 const parent = spec.under ? bySlug(spec.under) : undefined;
 // One trail for the crumbs a reader sees and the list a search engine reads, so the two name each step alike:
@@ -44,11 +45,11 @@ const jsonLd = [
     </section>
     <section class="card boxes" data-boxes aria-label="Your figures">
       <h2>Your figures</h2>
-      {main.map((f) => <Fragment set:html={fieldHtml(f, f.value, L)} />)}
+      {main.map((f) => <Fragment set:html={fieldHtml(f, f.value, L, !f.when || f.when(opening))} />)}
       {more.length > 0 && (
         <details class="more">
           <summary>More options</summary>
-          <div>{more.map((f) => <Fragment set:html={fieldHtml(f, f.value, L)} />)}</div>
+          <div>{more.map((f) => <Fragment set:html={fieldHtml(f, f.value, L, !f.when || f.when(opening))} />)}</div>
         </details>
       )}
     </section>

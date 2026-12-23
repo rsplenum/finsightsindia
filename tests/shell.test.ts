@@ -34,14 +34,19 @@ describe('the search', () => {
     ['fixed deposit', 'fd-calculator'], ['recurring deposit', 'rd-calculator'], ['balance transfer', 'loan-balance-transfer-calculator'],
     ['how long money lasts', 'swp-calculator'], ['provident fund', 'epf-calculator'], ['sukanya', 'sukanya-samriddhi-calculator'],
     ['gratuty', 'gratuity-calculator'], ['sukanaya', 'sukanya-samriddhi-calculator'], ['12 lpa', '12-lpa-in-hand-salary'],
+    ['hra', 'hra-calculator'], ['HRA', 'hra-calculator'], ['80GG', 'hra-calculator'], ['house rent allowance', 'hra-calculator'],
+    ['ltcg', 'capital-gains-tax-calculator'], ['LTCG', 'capital-gains-tax-calculator'], ['STCG', 'capital-gains-tax-calculator'], ['112A', 'capital-gains-tax-calculator'],
+    ['198', 'capital-gains-tax-calculator'], ['CII', 'capital-gains-tax-calculator'], ['indexation', 'capital-gains-tax-calculator'], ['property tax', 'capital-gains-tax-calculator'],
+    ['shares tax', 'capital-gains-tax-calculator'], ['capital gains', 'capital-gains-tax-calculator'], ['purchasing power', 'purchasing-power-calculator'],
+    ['endowment', 'insurance-policy-return-calculator'], ['insurance analyser', 'insurance-policy-return-calculator'],
   ])('"%s" finds %s first', (typed, slug) => { expect(first(typed)).toBe(slug); });
   it('puts a calculator before the worked cases under it', () => {
     const hits = slugs('salary');
     expect(hits.indexOf('salary-calculator')).toBeLessThan(hits.findIndex((s) => /lpa/.test(s)) >>> 0);
   });
   it('offers nothing for a sum the site does not have', () => {
-    // The exempt part of house rent allowance and tax on capital gains are not worked on any page yet.
-    for (const typed of ['hra', 'ltcg', 'capital gains', 'crypto', 'xyzzy']) expect(slugs(typed)).toEqual([]);
+    // Tax on crypto, on a gift and on a business are not worked on any page.
+    for (const typed of ['crypto', 'gift tax', 'presumptive', 'xyzzy']) expect(slugs(typed)).toEqual([]);
   });
   it('gives nothing for nothing typed, and every calculator for the word "calculator" alone', () => {
     expect(find(index, '   ')).toEqual([]);

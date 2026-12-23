@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import DATA from '../engine/data/income-tax.json';
+import WORDS from '../engine/data/income-tax.words.json';
 import { breakEven, compare, nilUpTo, slabTax, taxFor, type Age, type TaxIn } from '../engine/income-tax';
 import { EMPTY_TAX_INPUT, calculateIndiaTaxEngine } from '../engine/deep/utils/tax';
 
@@ -12,7 +13,10 @@ describe('the data file', () => {
   it('holds tax year 2026-27 and a source for every rule', () => {
     expect(DATA.taxYear).toBe('2026-27');
     expect(DATA.sources.length).toBeGreaterThanOrEqual(6);
-    for (const s of DATA.sources) { expect(s.url).toMatch(/^https:\/\/www\.(indiabudget|incometax)\.gov\.in\//); expect(s.words.length).toBeGreaterThan(40); expect(s.read).toMatch(/^2026-\d\d-\d\d$/); }
+    for (const s of DATA.sources) { expect(s.url).toMatch(/^https:\/\/www\.(indiabudget|incometax)\.gov\.in\//); expect(s.read).toMatch(/^2026-\d\d-\d\d$/); }
+    // The words read at each source travel in a file beside the data, so that no page sends them to every reader.
+    expect(WORDS.words.map((w) => w.what)).toEqual(DATA.sources.map((s) => s.what));
+    for (const w of WORDS.words) expect(w.words.length, w.what).toBeGreaterThan(40);
   });
 });
 

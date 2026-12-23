@@ -167,7 +167,7 @@ export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE)
 
 const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
 /** A box of kind 'rupees' holds money, whatever the country's currency; the page's locale says how it is written. */
-const chipLabel = (f: Field, v: number, L: LocaleConfig) => (f.kind !== 'rupees' ? `${v}${f.kind === 'percent' ? '%' : ''}` : L.chip(v));
+const chipLabel = (f: Field, v: number, L: LocaleConfig) => (f.read ? f.read(v) : f.kind !== 'rupees' ? `${v}${f.kind === 'percent' ? '%' : ''}` : L.chip(v));
 /** A figure and the word after it that must share a line: "28 years", "8 months", and the locale's "12 lakh". */
 const joins = new WeakMap<LocaleConfig, RegExp>();
 function joined(L: LocaleConfig): RegExp {
@@ -267,14 +267,16 @@ export function fromPos(f: Field, p: number): number {
   return Math.min(hi, Math.max(lo, +v.toFixed(dp)));
 }
 /** A figure as the slider says it aloud: "₹1 crore", "8%", "25 years". */
-export const sayValue = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => (f.kind === 'rupees' ? L.compact(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
+export const sayValue = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => (f.read ? f.read(v) : f.kind === 'rupees' ? L.compact(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
 /** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons. */
 export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.min;
 
-export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE): string {
+export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
+  // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
+  const away = called ? '' : ' hidden';
   const id = `f-${f.id}`;
   if (f.kind === 'choice') {
-    return `<fieldset class="field" data-field="${f.id}" data-kind="choice"><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
+    return `<fieldset class="field" data-field="${f.id}" data-kind="choice"${away}><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +
       `</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</fieldset>`;
   }
@@ -283,8 +285,8 @@ export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE):
   const slide = slides(f)
     ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value, L))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`
     : '';
-  return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}">` +
-    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(L.spoken(value)) : ''}</p></div>` +
+  return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}"${away}>` +
+    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(L.spoken(value)) : f.read ? esc(f.read(value)) : ''}</p></div>` +
     `<div class="box">${f.kind === 'rupees' ? `<span class="unit">${L.currency.symbol}</span>` : ''}` +
     `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${shown}" aria-describedby="${id}-said">` +
     `${unitOf(f) ? `<span class="unit">${unitOf(f)}</span>` : ''}` +

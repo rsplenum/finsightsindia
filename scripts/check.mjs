@@ -115,7 +115,7 @@ async function frame(ctx, name, viewport) {
     const got = await firstHit(typed);
     if (got !== `/${slug}/`) fault(`the search for "${typed}" gives ${got} first, not /${slug}/`);
   }
-  await box.fill('hra'); await page.waitForTimeout(120);
+  await box.fill('crypto'); await page.waitForTimeout(120);
   if (!/No calculator for/.test(await dialog.locator('[data-find-status]').innerText())) fault('a search with no result does not say so');
   const fits = await dialog.evaluate((d) => { const r = d.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0; });
   if (!fits) fault('the search box runs past the screen');
@@ -355,7 +355,7 @@ async function visit(ctx, name, viewport, path) {
       const built = await slots();
       if (built.unknown) fault(`has a slot the page script does not fill: ${built.unknown}`);
       for (const must of ['answer', 'capsule', 'working']) if (!(must in built)) fault(`has no "${must}" slot`);
-      const firstBox = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"])').first();
+      const firstBox = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]):not([hidden])').first();
       await firstBox.locator('button[data-step="1"]').click();
       const moved = await slots();
       if (built.answer === moved.answer) fault('the answer did not change when the first figure was raised');
@@ -411,7 +411,7 @@ async function visit(ctx, name, viewport, path) {
       }
       // Every figure box is raised once. "In short" and the working state the case, so both must now read differently,
       // and the thin bar must still say what the answer card says.
-      const steppers = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]) button[data-step="1"]');
+      const steppers = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]):not([hidden]) button[data-step="1"]');
       const closed = page.locator('[data-boxes] details:not([open]) > summary');
       if (await closed.count()) await closed.first().click();
       for (let i = 0, n = await steppers.count(); i < n; i++) await steppers.nth(i).click();
@@ -452,7 +452,7 @@ async function visit(ctx, name, viewport, path) {
       // arrow key moves the figure by one step of the box.
       // The ready values under a slider lie along its track in order: a tap on each in turn moves the thumb left to
       // right, never back and never past the end. Every box of the page is tried.
-      const taps = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .field')].filter((f) => f.querySelector('.slide') && f.querySelector('[data-chip]')).map((f) => {
+      const taps = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .field:not([hidden])')].filter((f) => f.querySelector('.slide') && f.querySelector('[data-chip]')).map((f) => {
         const slide = f.querySelector('.slide'), at = [];
         for (const chip of f.querySelectorAll('[data-chip]')) { chip.click(); at.push(Number(f.querySelector('.slide').value)); }
         return { id: f.dataset.field, at, lo: Number(slide.dataset.lo), hi: Number(slide.dataset.hi), chips: [...f.querySelectorAll('[data-chip]')].map((c) => Number(c.dataset.chip)) };
@@ -462,7 +462,7 @@ async function visit(ctx, name, viewport, path) {
         if (t.chips.some((c) => c < t.lo || c > t.hi)) fault(`a ready value of "${t.id}" lies off its slider's track (${t.lo} to ${t.hi})`);
       }
       // A figure typed past the end of a slider's track is kept as typed, and the thumb waits at that end.
-      const past = page.locator('[data-boxes] .field:has(.slide)').first();
+      const past = page.locator('[data-boxes] .field:not([hidden]):has(.slide)').first();
       if (await past.count()) {
         const got = await past.evaluate((f) => ({ id: f.dataset.field, hi: Number(f.querySelector('.slide').dataset.hi), max: Number(f.dataset.max), step: Number(f.dataset.step) }));
         const beyond = got.hi + got.step;
@@ -476,7 +476,7 @@ async function visit(ctx, name, viewport, path) {
           await box.blur();
         }
       }
-      const slide = page.locator('[data-boxes] .field:not(:has([aria-invalid])) .slide').last();
+      const slide = page.locator('[data-boxes] .field:not([hidden]):not(:has([aria-invalid])) .slide').last();
       if (await slide.count()) {
         const field = slide.locator('xpath=ancestor::*[@data-field][1]'), id = await field.getAttribute('data-field'), step = Number(await field.getAttribute('data-step'));
         const box = field.locator('.box input'), num = async () => Number((await box.inputValue()).replace(/,/g, ''));

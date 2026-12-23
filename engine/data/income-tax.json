@@ -31,7 +31,6 @@
       "what": "New-regime slabs for tax year 2026-27",
       "label": "Memorandum explaining the provisions in the Finance Bill, 2026, pages 5 and 6",
       "url": "https://www.indiabudget.gov.in/doc/memo.pdf",
-      "words": "For tax year 2026-27, as per the provisions of section 202 of the Act, an individual [...] has to pay tax in respect of the total income at following rates: Upto ₹ 4,00,000 Nil; From ₹ 4,00,001 to ₹ 8,00,000 5%; From ₹ 8,00,001 to ₹ 12,00,000 10%; From ₹ 12,00,001 to ₹ 16,00,000 15%; From ₹ 16,00,001 to ₹ 20,00,000 20%; From ₹ 20,00,001 to ₹ 24,00,000 25%; Above ₹ 24,00,000[0] 30%. [...] There is no change proposed in tax rates either in these specific sections or in the First Schedule.",
       "read": "2026-12-22",
       "sure": "verified"
     },
@@ -39,7 +38,6 @@
       "what": "Old-regime slabs by age for tax year 2026-27",
       "label": "Finance Bill, 2026 (Bill No. 3 of 2026), First Schedule, Part III, Paragraph A, pages 128 and 129",
       "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf",
-      "words": "(1) where the total income does not exceed ₹ 250000: Nil; (2) exceeds ₹ 250000 but does not exceed ₹ 500000: 5% of the amount by which the total income exceeds ₹ 250000; (3) exceeds ₹ 500000 but does not exceed ₹ 1000000: ₹ 12500 plus 20% [...]; (4) exceeds ₹ 1000000: ₹ 112500 plus 30% [...]. (II) sixty years or more but less than eighty years: Nil to ₹ 300000; 5% to ₹ 500000; ₹ 10000 plus 20% to ₹ 1000000; ₹ 110000 plus 30% above. (III) eighty years or more: Nil to ₹ 500000; 20% to ₹ 1000000; ₹ 100000 plus 30% above.",
       "read": "2026-12-22",
       "sure": "verified"
     },
@@ -47,7 +45,6 @@
       "what": "Surcharge: 10%, 15%, 25% above ₹50 lakh, ₹1 crore, ₹2 crore; 37% above ₹5 crore in the old regime only; relief at each threshold",
       "label": "Finance Bill, 2026, First Schedule, Part III, Paragraph F, Table 1, Sl. No. 1 (pages 131 and 132), and the Memorandum, paragraphs 3 to 3.3 and 4.3",
       "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf",
-      "words": "exceeds ₹ 5000000 but does not exceed ₹ 10000000, at the rate of 10%; exceeds ₹ 10000000 but does not exceed ₹ 20000000, at the rate of 15%; exceeds ₹ 20000000 but does not exceed ₹ 50000000, at the rate of 25%; exceeds ₹ 50000000, at the rate of 37%. Memorandum 4.3: for person whose income is chargeable to tax under section 202 of the Act, the surcharge at the rate 37% [...] shall not be applicable. In such cases, the surcharge shall be restricted to 25%. Memorandum 3.3: Marginal relief shall be provided in such cases.",
       "read": "2026-12-22",
       "sure": "verified"
     },
@@ -55,7 +52,6 @@
       "what": "Health and Education Cess, 4% of tax and surcharge",
       "label": "Memorandum explaining the provisions in the Finance Bill, 2026",
       "url": "https://www.indiabudget.gov.in/doc/memo.pdf",
-      "words": "For tax year 2026-27, “Health and Education Cess on income-tax” is to be levied at the rate of 4% on the amount of income-tax so computed, inclusive of surcharge wherever applicable, in all cases. No marginal relief shall be available in respect of such cess.",
       "read": "2026-12-22",
       "sure": "verified"
     },
@@ -63,7 +59,6 @@
       "what": "Rebate: up to ₹60,000 where income is not above ₹12 lakh (new regime, with relief just above); up to ₹12,500 where income is not above ₹5 lakh (old regime)",
       "label": "Income Tax Department, Salaried Individuals for AY 2026-27 (the rebate under section 87A of the 1961 Act, now section 156 of the 2025 Act, which the Finance Bill, 2026 does not amend)",
       "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
-      "words": "Resident Individuals are also eligible for a Rebate of up to 100% of income tax subject to a maximum limit depending on tax regimes as under: New Tax Regime ₹ 60,000 Taxable income shall not exceed 12,00,000; Old Tax Regime ₹ 12,500 Taxable income shall not exceed 5,00,000.",
       "read": "2026-12-22",
       "sure": "cross-checked",
       "note": "The department's page is for the year before. Section 156(2) and (3) of the Income-tax Act, 2025 were read by the owner on 12-10-2026 and give the same rebate and the relief above ₹12 lakh for the tax year 2026-27."
@@ -72,7 +67,6 @@
       "what": "Standard deduction from salary: ₹75,000 in the new regime, ₹50,000 in the old, never more than the salary",
       "label": "Budget 2024-25 speech, paragraph 161 and Annex A.2; Income Tax Department, FAQs on New Tax vs Old Tax Regime",
       "url": "https://www.indiabudget.gov.in/budget2024-25/doc/budget_speech.pdf",
-      "words": "the standard deduction for salaried employees is proposed to be increased from ₹50,000/- to ₹75,000/- [for those opting for the new tax regime]. Department FAQ: Standard deduction of Rs.50,000 or the amount of salary, whichever is lower.",
       "read": "2026-12-22",
       "sure": "cross-checked",
       "note": "Section 19 of the Income-tax Act, 2025 carries both figures forward; the owner confirmed ₹75,000 under section 19 on 01-12-2026."
@@ -81,7 +75,6 @@
       "what": "Ceilings on common old-regime deductions, named on the page only as a guide",
       "label": "Income Tax Department, Salaried Individuals for AY 2026-27",
       "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
-      "words": "Section 80C, 80CCC, 80CCD (1) [...] Combined deduction limit of ₹ 1,50,000. Section 80CCD(1B) [...] Deduction limit of ₹ 50,000. Section 80D [...] For Self / Spouse or Dependent Children ₹ 25,000 (₹ 50,000 if any person is a Senior Citizen).",
       "read": "2026-12-22",
       "sure": "verified"
     }

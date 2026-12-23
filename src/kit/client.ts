@@ -76,6 +76,8 @@ async function boot() {
 
   function show() {
     const r = (now = spec.compute(values));
+    // A box the answers no longer call for is put away, and one they now call for is brought out.
+    for (const f of spec.fields) if (f.when) root!.querySelector<HTMLElement>(`[data-field="${f.id}"]`)!.hidden = !f.when(values);
     // A table the reader has moved sideways stays where they left it when its figures are redrawn.
     const put = (name: string, html: string) => {
       const el = out(name);
@@ -107,7 +109,7 @@ async function boot() {
     const input = el.querySelector<HTMLInputElement>('input')!;
     if (!typing) input.value = fmt(f, v, L);
     const said = el.querySelector<HTMLElement>('.said')!;
-    said.textContent = f.kind === 'rupees' ? L.spoken(v) : '';
+    said.textContent = f.kind === 'rupees' ? L.spoken(v) : f.read ? f.read(v) : '';
     said.classList.remove('bad');
     input.removeAttribute('aria-invalid');
     el.querySelectorAll<HTMLElement>('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.chip! === v)));
