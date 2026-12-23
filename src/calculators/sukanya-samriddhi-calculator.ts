@@ -33,7 +33,7 @@ const spec: Spec = {
       figures: [
         { label: `Put in over ${yrs(PAY)}`, value: short(p.deposited) },
         { label: 'Interest', value: short(p.interest), tone: 'good' },
-        { label: 'Balance at 18', value: short(at18) },
+        { label: 'Balance at age 18', value: short(at18) },
       ],
       split: [{ label: 'You put in', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: `Deposits stop when she is ${v.age! + PAY}. The ${short(atStop)} in the account then grows with nothing added for ${yrs(TERM - PAY)} more, which adds ${short(p.maturity - atStop)}.`,

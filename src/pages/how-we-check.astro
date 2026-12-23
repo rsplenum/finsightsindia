@@ -2,16 +2,25 @@
 import Doc from '../layouts/Doc.astro';
 import Finder from '../components/Finder.astro';
 import { SITE, showDate } from '../kit/site';
-import { ORDER, TOOLS, inGroup } from '../kit/registry';
+import { ORDER, TOOLS, bySlug, defaults, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
+import { prepayOrInvest } from '../../engine/loans';
+import { rs, short } from '../kit/format';
 const groups = ORDER.filter((g) => inGroup(g).length);
+// The worked case of a shortened figure: the prepay-or-invest page as it opens. Each figure is rounded from its own exact
+// rupees, so the two shortened figures need not differ by the shortened difference. Shown only while the case shows it.
+const lakhs = (n: number) => Math.round(n / 1000) / 100;
+const pv = defaults(bySlug('prepay-or-invest-calculator')!);
+const pi = prepayOrInvest({ owed: pv.owed!, ratePct: pv.rate!, months: pv.left!, lump: pv.lump!, returnPct: pv.ret!, taxPct: pv.tax! });
+const ends = [pi?.prepay.leaves ?? 0, pi?.invest.leaves ?? 0], a = Math.max(...ends), b = Math.min(...ends), onPaper = short(Math.round((lakhs(a) - lakhs(b)) * 100) * 1000);
+const gap = pi && b >= 100000 && a < 9999500 && onPaper !== short(a - b);
 ---
 <Doc title={`How ${SITE.name} checks its numbers`} description="Every figure on the site comes from tested code, worked a second way and compared with published examples. The rules each calculator follows, in one place." h1="How we check the numbers" lede={`Last checked as a whole on ${showDate(SITE.checked)}.`}>
   <section><h2>Four rules</h2><ol class="list">
     <li><b>Code works every figure.</b> No number on a page is typed in by hand or written by an AI. The page's sentences take their figures from the same code as the calculator, so the words and the table cannot disagree.</li>
     <li><b>Every sum is worked twice.</b> Each calculation has automated tests that work the same answer a second, different way: a closed formula against a month-by-month run, or the reverse. The two must agree to the rupee.</li>
     <li><b>Outside figures are the referee.</b> Where a worked example has been published elsewhere, our result is tested against it, and the test names the source and the day it was read.</li>
-    <li><b>Every choice is stated.</b> Two honest calculators can differ by a rupee because one rounds up and the other rounds off. Each page lists the choices it makes under "How this is worked".</li>
+    <li><b>Every choice is stated.</b> Two honest calculators can differ by a rupee because one rounds up and the other rounds off. Each page lists the choices it makes under "How this is worked". A shortened figure, in lakh or crore, is rounded from its own exact rupees. So one shortened figure taken from another can be 0.01 away from the difference the page shows{gap && <Fragment>: on the <a href="/prepay-or-invest-calculator/">prepay or invest</a> page, {short(a)} less {short(b)} looks like {onPaper}, yet the exact gap is {rs(a - b)}, shown as {short(a - b)}</Fragment>}. "The working" on every page gives each figure to the rupee.</li>
   </ol></section>
   <section><h2>What is not assumed</h2><div class="prose">
     <p>No page guesses a rate for you. Interest rates, returns and the pace of rising prices are yours to enter; the starting figures are examples, not forecasts. Where a rule comes from the law or a regulator, the page names the rule, links its source and gives the date it was read.</p>

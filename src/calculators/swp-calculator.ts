@@ -35,8 +35,8 @@ const spec: Spec = {
       headline: ranOut ? { label: 'The money runs out after', brief: 'Runs out after', value: span(w.lastsMonths!) } : { label: `Left after ${yrs(v.years!)}`, value: short(w.left) },
       figures: [
         { label: 'Withdrawn in all', value: short(w.totalWithdrawn) },
-        { label: 'Withdrawn in year 1', value: `${pct(rate, 1)} of the amount` },
-        { label: ranOut ? 'Last withdrawal' : `Monthly in year ${w.rows.length}`, value: rs(w.lastMonthly) },
+        { label: 'Year 1 draw rate', value: `${pct(rate, 1)} of the amount` },
+        { label: ranOut ? 'Final monthly draw' : `Monthly in year ${w.rows.length}`, value: rs(w.lastMonthly) },
       ],
       // The bar stays when the money runs out: it then shows how much of the time asked for the money covers.
       split: ranOut
@@ -77,11 +77,11 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `How long ${short(v.corpus!)} lasts at ${pct(v.rate!)}, ${rising(v)}`,
-      head: ['First monthly withdrawal', 'First year, share of the amount', 'The money lasts', `Left after ${yrs(v.years!)} (₹)`],
+      head: ['First monthly withdrawal (₹)', 'First year, share of the amount', 'The money lasts', `Left after ${yrs(v.years!)} (₹)`],
       rows: WITHDRAWALS(v.corpus!).map((monthly) => {
         // Two runs of the same sum: one for as long as the money lasts, one for the years in the box, which the answer card shows.
         const long = withdraw(v.corpus!, monthly, v.rate!, 60, v.rise!), asked = withdraw(v.corpus!, monthly, v.rate!, v.years!, v.rise!);
-        return { cells: [rs(monthly), pct((monthly * 1200) / v.corpus!, 1), long.lastsMonths ? span(long.lastsMonths) : 'More than 60 years', rs(asked.left).slice(1)], set: { monthly } };
+        return { cells: [rs(monthly).slice(1), pct((monthly * 1200) / v.corpus!, 1), long.lastsMonths ? span(long.lastsMonths) : 'More than 60 years', rs(asked.left).slice(1)], set: { monthly } };
       }),
       note: 'Tap an amount to set the monthly withdrawal to it. The other figures stay as you set them.',
     };

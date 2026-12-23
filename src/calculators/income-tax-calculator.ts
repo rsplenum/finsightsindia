@@ -65,7 +65,7 @@ const spec: Spec = {
         { label: `In the ${NAME[high.regime]}`, value: rs(high.tax) },
         { label: c.lower === 'same' ? 'Difference' : `The ${NAME[low.regime]} saves`, value: rs(c.saving), tone: c.saving > 0 ? 'good' : undefined },
         { label: 'Tax a month', value: rs(low.tax / 12) },
-        { label: 'Share of income', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
+        { label: 'Effective tax rate', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
       ],
       split: gross > 0 ? [{ label: 'You keep', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
       insight,
