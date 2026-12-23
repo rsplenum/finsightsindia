@@ -35,9 +35,9 @@ const spec: Spec = {
       headline: { label: 'The same loan as a reducing-balance rate', brief: 'On a reducing balance', value: pct(f.truePct), unit: 'a year' },
       figures: [
         { label: 'Instalment a month', value: rs(f.instalment) },
-        { label: 'Interest at the flat rate', value: rs(f.interest) },
-        { label: `Interest if ${pct(v.flat!)} were charged on what is owed`, value: rs(f.atQuoted.interest) },
-        { label: 'The flat rate costs more by', value: rs(extra), tone: 'bad' },
+        { label: 'Flat-rate interest', value: rs(f.interest) },
+        { label: `${pct(v.flat!)} on what is owed`, value: rs(f.atQuoted.interest) },
+        { label: 'Flat costs more by', value: rs(extra), tone: 'bad' },
       ],
       split: [
         { label: `Interest at ${pct(v.flat!)} on what is owed`, value: f.atQuoted.interest, shown: short(f.atQuoted.interest) },
@@ -63,7 +63,7 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest inside the instalments (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest in the instalments (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest'],
         ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: yearRows.map((y, i) => ({ label: String(i + 1), cells: [rs(y.repaid).slice(1), rs(y.interest).slice(1), rs(y.owed).slice(1)], parts: [y.repaid, y.interest] })),

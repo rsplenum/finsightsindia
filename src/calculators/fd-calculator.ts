@@ -31,7 +31,7 @@ const spec: Spec = {
       figures: [
         { label: 'Interest earned', value: rs(d.interest), tone: 'good' },
         { label: 'Real yearly rate', value: pct(d.effectivePct) },
-        extra >= 0 ? { label: 'Interest earned on interest', value: rs(extra) } : { label: 'Short of simple interest by', value: rs(-extra) },
+        extra >= 0 ? { label: 'Interest on interest', value: rs(extra) } : { label: 'Short of simple interest by', value: rs(-extra) },
       ],
       split: [{ label: 'Deposit', value: d.principal, shown: short(d.principal) }, { label: 'Interest', value: d.interest, shown: short(d.interest) }],
       insight: `Because interest is added ${HOW[v.per!]} and then earns interest itself, ${pct(v.rate!)} works out to ${pct(d.effectivePct)} a year.`,

@@ -32,9 +32,9 @@ const spec: Spec = {
       headline: { label, brief: behind ? 'Lost each year' : undefined, value: level ? '0%' : pct(Math.abs(x.realPct)) },
       figures: [
         { label: 'After tax', value: pct(x.afterTaxPct) },
-        { label: `${short(v.amount!)} becomes, in ${yrs(v.years!)}`, value: short(x.value) },
-        { label: 'Which buys what this much buys today', value: short(x.buys), tone: x.buys < v.amount! ? 'bad' : 'good' },
-        { label: 'Return needed just to keep up', value: x.keepUpPct === undefined ? 'none can' : pct(x.keepUpPct) },
+        { label: `${short(v.amount!)} in ${yrs(v.years!)}`, value: short(x.value) },
+        { label: 'In today\'s money', value: short(x.buys), tone: x.buys < v.amount! ? 'bad' : 'good' },
+        { label: 'Return to keep up', value: x.keepUpPct === undefined ? 'none can' : pct(x.keepUpPct) },
       ],
       split: [{ label: 'What it buys at today\'s prices', value: x.buys, shown: short(x.buys) }, { label: 'Taken by rising prices', value: x.value - x.buys, shown: short(x.value - x.buys) }],
       insight: behind

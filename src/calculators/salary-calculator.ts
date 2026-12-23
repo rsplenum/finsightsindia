@@ -21,7 +21,7 @@ const D = dip()!;
 
 const fields = (ctc: number): Spec['fields'] => [
   rupees('ctc', 'CTC for the year', ctc, 120000, 1000000000, 50000, [600000, 1000000, 1200000, 1500000, 2000000, 3000000],
-    { hint: 'The yearly figure in the offer letter: all that the employer spends on you.' }),
+    { slide: [200000, 20000000], hint: 'The yearly figure in the offer letter: all that the employer spends on you.' }),
   choice('regime', 'Tax regime', 0, [{ value: 0, label: 'New' }, { value: 1, label: 'Old' }], { more: true }),
   rupees('deductions', 'Deductions to claim in the old regime', 0, 0, 100000000, 10000, [0, 150000, 225000],
     { more: true, hint: '80C (your own PF counts), 80D, exempt HRA and the like, added up. Counted in the old regime only.' }),
@@ -34,7 +34,7 @@ const fields = (ctc: number): Spec['fields'] => [
 
 function compute(v: Values): Result {
   const x = input(v), s = inHand(x);
-  const caseLine = `${short(x.ctc)} CTC, ${REGIME[x.regime]}, tax year ${TAX.taxYear}`;
+  const caseLine = `${short(x.ctc)} CTC, ${REGIME[x.regime]}, ${TAX.taxYear}`;
   if (!s) return { caseLine, headline: { label: 'In hand each month', value: '' }, figures: [], working: [], problem: 'These figures leave no monthly salary. Lower the variable pay or raise the CTC.' };
   const t = s.tax, saved = s.employeePf + s.employerPf + s.gratuity, taxes = t.tax + s.profTax, kept = s.inHandYear + s.variableInHand;
   const pfNote = x.pf === 1 ? `on ${rs(PF_CEILING_MONTH)} a month` : `of basic pay, ${rs(s.basic / 12)} a month`;
@@ -57,9 +57,9 @@ function compute(v: Values): Result {
     caseLine,
     headline: { label: 'In hand each month', value: rs(s.inHandMonth) },
     figures: [
-      { label: 'Salary before tax, a month', value: rs(s.fixedGross / 12) },
+      { label: 'Before tax, a month', value: rs(s.fixedGross / 12) },
       { label: 'Income tax, a month', value: rs(s.taxOnFixed / 12) },
-      { label: 'Your provident fund, a month', value: rs(s.employeePfMonth) },
+      { label: 'Your PF, a month', value: rs(s.employeePfMonth) },
       { label: 'In hand for the year', value: rs(s.inHandYear) },
       ...(s.variable > 0 ? [{ label: 'Variable pay after tax', value: rs(s.variableInHand) }] : []),
     ],
@@ -87,7 +87,7 @@ const row = (ctc: number, link = true) => {
   const s = inHand(usual(ctc))!;
   return { cells: [lpa(ctc), rs(s.inHandMonth).slice(1), rs(s.gross / 12).slice(1), rs(s.tax.tax).slice(1), rs(s.employeePfMonth).slice(1)], href: link ? `/${slugOf(ctc)}/` : undefined };
 };
-const HEAD = ['CTC a year', 'In hand a month (₹)', 'Salary before tax a month (₹)', 'Income tax a year (₹)', 'Your PF a month (₹)'];
+const HEAD = ['CTC a year', 'In hand a month (₹)', 'Before tax a month (₹)', 'Income tax a year (₹)', 'Your PF a month (₹)'];
 
 const conventions = [
   `Figures are for the tax year ${TAX.taxYear} (${TAX.period}), for an employee below 60 who is resident in India.`,

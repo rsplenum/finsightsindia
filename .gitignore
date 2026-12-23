@@ -8,3 +8,6 @@ npm-debug.log*
 .DS_Store
 .idea/
 .claude/settings.local.json
+
+# Review screenshots are looked at, then thrown away: never tracked (they go in the PR or the session, not the repo).
+docs/rebuild/shots/

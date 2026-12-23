@@ -28,7 +28,7 @@ const spec: Spec = {
       figures: [
         { label: 'Total interest', value: short(s.interest) },
         { label: 'Total you repay', value: short(s.paid) },
-        { label: 'Interest on every ₹100 borrowed', value: `₹${per100}` },
+        { label: 'Interest per ₹100', value: `₹${per100}` },
       ],
       split: [{ label: 'Loan', value: v.amount!, shown: short(v.amount!) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
       insight: flip && flip.k > 1
@@ -52,7 +52,7 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),

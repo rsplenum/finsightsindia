@@ -25,9 +25,9 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
-| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is the only script a page loads |
+| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
-| `src/styles/global.css` | All colours, type and layout |
+| `src/styles/global.css` | All colours, type and layout. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
@@ -59,7 +59,7 @@ A new law or scheme is a new dated file in `engine/data/`, not new code, whereve
 ## Adding a calculator
 
 1. Write the sum in `engine/` with its test: a second working, and a public figure with source and date.
-2. Add `src/calculators/<slug>.ts` (copy the nearest one) and list it in `src/kit/registry.ts`.
+2. Add `src/calculators/<slug>.ts` (copy the nearest one); the registry finds it. Give it its other names in `src/kit/search-words.ts`: only names the page truly answers.
 3. Title, description and the opening capsule take their figures from the engine, never typed by hand.
 4. `npm run verify`.
 
@@ -67,8 +67,33 @@ A new law or scheme is a new dated file in `engine/data/`, not new code, whereve
 
 Answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
 words, the working as a paper sum, the year-by-year chart and table, the table of common cases, the
-explanation, how it is worked and who reviewed it, related tools. On a phone the answer is on the first
-screen; the check enforces it.
+explanation, how it is worked and who reviewed it, related tools. On a phone the answer and the first box
+are on the first screen; the check enforces it.
+
+## The shared frame
+
+Fix these in the shared part, never on one page; every calculator takes them from `src/kit/render.ts` and
+`src/styles/global.css`.
+
+- **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
+  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
+- **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
+  the list of all calculators and "How we check". It never offers a sum the site does not have.
+- **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
+  figures only) on a track of its own, so the thumb says where the figure stands: a fixed reach set by the ready values
+  (`track` in `src/kit/render.ts`; `Field.slide` sets it by hand), in equal stops of 1, 2, 5 for rupees and a straight
+  line otherwise. A figure typed past the track is kept, and the thumb waits at that end. Under it, ready values
+  in equal columns with none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall.
+- **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
+  pointer or the arrow keys move it), and one year pointed out: `years.mark` from the page, or the highest
+  year of a balance that rises and falls.
+- **A table.** Rupees are said once, in the line over it ("All amounts in ₹"), never in each heading. Up to four columns
+  fit a phone with nothing cut. With more, it scrolls in its frame: the first column stays, the right edge fades while
+  more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
+- **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
+  sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
+- **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
+  and the last. Every row is in the HTML; without script all of them show.
 
 ## One state, and sums that add up as printed
 
@@ -86,11 +111,12 @@ screen; the check enforces it.
 - **A paper sum adds up as printed.** Build one with `paperSum()` (`src/kit/parts.ts`). Where a rule rounds a figure
   (income tax, to the nearest ₹10), the rounding is a line of its own.
 - `tests/pages-add-up.test.ts` reads every page as its reader does and holds all of this, with no knowledge of any
-  page's sum. `scripts/check.mjs` holds the same in a browser, with the thin bar on one line at 360 px.
+  page's sum. `scripts/check.mjs` holds the same in a browser, with the thin bar on one line at 360 px, and holds the
+  shared frame above. `tests/shell.test.ts` holds the search, the slider and the short table.
 
 ## Words
 
-Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading. No "first
+Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading; rupees once, over the table. No "first
 principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor"; invented
 names live only in sample figures.
 
@@ -100,4 +126,11 @@ names live only in sample figures.
 - `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
-- The page check needs Playwright and runs locally, not yet in CI.
+- The page check needs Playwright and runs locally, not yet in CI. It opens six pages at a time (about 75 seconds).
+  `CHECK_BROWSER=webkit` runs it in Safari's engine, which is installed apart; there run `CHECK_WORKERS=1`, as with
+  several pages at once a tap is sometimes lost. `CHECK_ONLY=/sip-calculator/,/` opens only the pages named.
+- Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
+  then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
+  and the WebKit run caught it on 23-12-2026.
+- The heaviest page loads 83 KB of script before compression (the EPF page; 28 KB gzipped, measured 23-12-2026). The check's budget is 85 KB. An
+  earlier count of 53 KB was the check reading the size before the script had arrived.

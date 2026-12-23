@@ -37,9 +37,9 @@ const spec: Spec = {
         : { label: 'Prepaying leaves more', brief: 'Prepaying is ahead', value: 'at any return', unit: 'up to 60% a year' },
       figures: [
         { label: 'Prepaying leaves', value: short(p.prepay.leaves) },
-        { label: `Investing at ${pct(v.ret!)} leaves`, value: short(p.invest.leaves) },
+        { label: 'Investing leaves', value: short(p.invest.leaves) },
         ahead,
-        { label: 'Prepaying ends the loan sooner by', value: by(e.monthsSaved) },
+        { label: 'Loan ends sooner by', value: by(e.monthsSaved) },
       ],
       insight: (p.evenPct !== undefined
         ? `Prepaying is a sure ${pct(v.rate!)}: it stops interest at the loan's own rate, and no tax is due on interest saved. Investing comes out ahead only if it earns more than ${pct(p.evenPct)} a year${v.tax! > 0 ? ' before tax' : ''}, every year for ${span(n)}.`
@@ -63,7 +63,7 @@ const spec: Spec = {
         { title: 'The return at which the two are level', lines: [
           ...(p.even ? [
             { label: `At ${pct(p.evenPct!)} a year, prepaying leaves`, note: 'the freed EMIs grow at that return too', value: rs(p.even.prepay.leaves) },
-            { label: `At ${pct(p.evenPct!)} a year, investing leaves`, note: 'level, but for a rupee or two of rounding', value: rs(p.even.invest.leaves) },
+            { label: `At ${pct(p.evenPct!)} a year, investing leaves`, note: 'level with prepaying', value: rs(p.even.invest.leaves) },
           ] : []),
           { op: '=', label: 'Investing must earn more than', note: 'found by trial, between 0% and 60% a year', value: p.evenPct !== undefined ? pct(p.evenPct) : 'no return in that range' },
         ] },

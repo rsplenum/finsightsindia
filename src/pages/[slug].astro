@@ -34,8 +34,8 @@ const jsonLd = [
   <button type="button" class="bar" data-bar aria-label={`Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`} set:html={barHtml(r)} />
   <div class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
     <section class="card answer" aria-label="The answer">
+      <p class="share"><span data-copied role="status"></span><button type="button" data-copy aria-label="Copy link to these figures" title="Copy link to these figures"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 11.5a3.25 3.25 0 0 0 4.6 0l2.65-2.65a3.25 3.25 0 0 0-4.6-4.6l-.9.9M11.5 8.5a3.25 3.25 0 0 0-4.6 0L4.25 11.15a3.25 3.25 0 0 0 4.6 4.6l.9-.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button></p>
       <div data-out="answer" aria-live="polite" set:html={answerHtml(r)} />
-      <p class="share"><button type="button" data-copy>Copy link to these figures</button></p>
     </section>
     <section class="card boxes" data-boxes aria-label="Your figures">
       <h2>Your figures</h2>
@@ -80,7 +80,7 @@ const jsonLd = [
       {spec.sources && spec.sources.length > 0 && (
         <ul class="list" style="margin-top:0.75rem">{spec.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a>, read {showDate(s.date)}</li>)}</ul>
       )}
-      <p class="by" style="margin-top:0.9rem">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href="/how-we-check/">How we check the numbers</a>.</p>
+      <p class="by" style="margin-top:0.9rem">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href={`/how-we-check/#${parent?.slug ?? spec.slug}`}>How we check the numbers</a>.</p>
     </section>
     <section>
       <h2>Related</h2>

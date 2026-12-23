@@ -58,7 +58,7 @@ const spec: Spec = {
       head: ['Monthly SIP', 'You put in (₹)', 'Growth (₹)', 'Value (₹)'],
       rows: [1000, 2000, 5000, 10000, 20000, 50000, 100000].map((monthly) => {
         const g = grow({ monthly, annualPct: v.rate!, years: v.years! });
-        return { cells: [rs(monthly), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { monthly } };
+        return { cells: [short(monthly), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { monthly } };
       }),
       note: 'Tap an amount to set the monthly investment to it. The return and the years stay as you set them.',
     };

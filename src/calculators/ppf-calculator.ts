@@ -17,7 +17,7 @@ const spec: Spec = {
   h1: 'PPF calculator',
   lede: 'What a Public Provident Fund account holds after 15 years or more.',
   fields: [
-    rupees('yearly', 'Deposit each year', S.maxYear, S.minYear, 10000000, 500, [12000, 50000, 100000, 150000]),
+    rupees('yearly', 'Deposit each year', S.maxYear, S.minYear, 10000000, 500, [12000, 50000, 100000, 150000], { slide: [5000, S.maxYear] }),
     percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
     choice('years', 'For how long', TERMS[0]!, TERMS.map((y) => ({ value: y, label: yrs(y) }))),
     choice('when', 'When the deposit goes in', 1, [{ value: 1, label: 'By 5 April, once a year' }, { value: 2, label: 'By the 5th, every month' }, { value: 3, label: 'In March, once a year' }], { more: true }),
@@ -35,7 +35,7 @@ const spec: Spec = {
       figures: [
         { label: 'You put in', value: short(p.deposited) },
         { label: 'Interest', value: short(p.interest), tone: 'good' },
-        { label: 'Interest in the first year', value: rs(first.growth) },
+        { label: 'First year\'s interest', value: rs(first.growth) },
       ],
       split: [{ label: 'You put in', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: v.when === 1

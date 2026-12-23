@@ -31,7 +31,7 @@ const spec: Spec = {
       headline: { label: `Time to ${WORD[v.times!]}`, brief: BRIEF[v.times!], value: y2(m.exact), unit: 'years' },
       figures: [
         { label: `Rule of ${m.ruleNumber}`, value: `${y2(m.rule!)} years` },
-        { label: 'First year-end at or past it', value: `Year ${m.wholeYears}` },
+        { label: 'Reached by the end of', value: `Year ${m.wholeYears}` },
         { label: `${short(v.amount!)} becomes`, value: short(m.target) },
       ],
       insight: `The rule of ${m.ruleNumber} says ${y2(m.rule!)} years against an exact ${y2(m.exact)}: ${offMonths === 0 ? 'right to within a month' : `${offMonths} month${offMonths === 1 ? '' : 's'} too ${m.ruleOff! > 0 ? 'long' : 'short'}`} at this rate. The same wait again multiplies the money by ${v.times} once more.`,

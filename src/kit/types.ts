@@ -15,8 +15,11 @@ export interface Field {
   max: number;
   /** One press of + or −. */
   step: number;
-  /** Ready values one tap away. */
+  /** Ready values one tap away, least first. */
   chips?: number[];
+  /** The slider's own reach, least and most, where the one drawn from the ready values would not be a sensible one (a scheme's
+   * legal limit, a figure with no ready values). The box still takes anything from `min` to `max`. See `track` in render.ts. */
+  slide?: [number, number];
   /** `choice` only. */
   options?: { value: number; label: string }[];
   /** One short line under the box, only where the label cannot carry it. */
@@ -44,7 +47,10 @@ export interface Result {
     /** How the table's money adds up, so a check can cast every row as it is printed: each year the `balance` column is the
      * year before's, plus the `plus` columns, less the `minus` columns. Columns count from the first figure column (0);
      * `open` is the balance before the first row. A table that only compares (two plans side by side) has none. */
-    ledger?: { balance: number; plus?: number[]; minus?: number[]; open: string } };
+    ledger?: { balance: number; plus?: number[]; minus?: number[]; open: string };
+    /** One year the chart points out, with the words that say why: the year the money runs out. Left unset, a balance that
+     * rises and then falls has its highest year pointed out. `row` counts from 0. */
+    mark?: { row: number; note: string; tone?: 'bad' } };
   /** Said in place of an answer when the figures cannot make one. */
   problem?: string;
 }

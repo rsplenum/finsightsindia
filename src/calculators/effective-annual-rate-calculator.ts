@@ -26,9 +26,9 @@ const spec: Spec = {
       caseLine: `${pct(v.rate!)} a year, added ${HOW[v.per!]}`,
       headline: { label: 'True yearly rate', value: pct(t.effectivePct) },
       figures: [
-        { label: 'Above the quoted rate by', value: `${pct(t.extraPct).slice(0, -1)} points` },
-        { label: `A year's interest on ${short(v.amount!)}`, value: rs(t.interest) },
-        { label: 'At the quoted rate alone', value: rs(t.plainInterest) },
+        { label: 'Above the quoted rate', value: `${pct(t.extraPct).slice(0, -1)} points` },
+        { label: "Year's interest", value: rs(t.interest) },
+        { label: 'At the quoted rate', value: rs(t.plainInterest) },
       ],
       insight: `To match this, a rate added once a year would have to be quoted at ${pct(t.effectivePct)}, and one added ${HOW[other]} at ${pct(quotedFor(t.effectivePct, other))}. Two offers compare fairly only on the true yearly rate.`,
       working: [

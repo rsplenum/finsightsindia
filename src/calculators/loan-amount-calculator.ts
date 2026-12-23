@@ -32,7 +32,7 @@ const spec: Spec = {
       figures: [
         { label: 'Total interest', value: short(s.interest) },
         { label: 'Total you repay', value: short(s.paid) },
-        { label: 'Each ₹1,000 more of EMI adds', value: rs(per1000) },
+        { label: '₹1,000 more EMI adds', value: rs(per1000) },
       ],
       split: [{ label: 'Loan', value: loan, shown: short(loan) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
       insight: `At ${pct(v.rate! + 1)}, one point higher, the same EMI repays ${short(dearer)}: ${short(loan - dearer)} less.` + (longer ? ` Five more years would stretch it to ${short(longer)}.` : ''),
@@ -54,7 +54,7 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(loan).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),

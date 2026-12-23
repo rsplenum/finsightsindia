@@ -13,7 +13,7 @@ const spec: Spec = {
   h1: 'Post office Monthly Income Scheme calculator',
   lede: 'What a post office MIS deposit pays every month.',
   fields: [
-    rupees('amount', 'Deposit', S.maxSingle, S.min, 100000000, S.multipleOf * 10, [100000, 450000, 900000, 1500000]),
+    rupees('amount', 'Deposit', S.maxSingle, S.min, 100000000, S.multipleOf * 10, [100000, 450000, 900000, 1500000], { slide: [50000, S.maxJoint] }),
     percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
     choice('joint', 'Account held by', 1, [{ value: 1, label: 'One person' }, { value: 2, label: 'Two or three people jointly' }], { more: true }),
   ],
@@ -30,7 +30,7 @@ const spec: Spec = {
       figures: [
         { label: 'In a year', value: rs(p.years[0]!.paidOut), tone: 'good' },
         { label: `Over ${TERM}`, value: short(p.paidOut) },
-        { label: 'Deposit back at the end', value: short(p.maturity) },
+        { label: 'Deposit returned', value: short(p.maturity) },
       ],
       insight: `The deposit can come out after one year, at a cost: ${rs(closureCut(v.amount!, C.cutPctBeforeYears3))} (${pct(C.cutPctBeforeYears3)}) before three years, ${rs(closureCut(v.amount!, C.cutPctAfter))} (${pct(C.cutPctAfter)}) after.`,
       working: [

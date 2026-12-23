@@ -39,7 +39,7 @@ const spec: Spec = {
         { label: 'Buyer ends with', value: short(r.buyer) },
         { label: 'Renter ends with', value: short(r.renter) },
         { label: 'EMI a month', value: rs(r.emi) },
-        { label: 'They tie if the home\'s price moves', value: tieSaid },
+        { label: 'A tie if price moves', value: tieSaid },
       ],
       insight: tie === undefined
         ? 'On these figures no growth in the home\'s price brings the buyer level with the renter.'

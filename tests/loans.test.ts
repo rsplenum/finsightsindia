@@ -299,7 +299,7 @@ describe('a lump sum: into the loan, or invested', () => {
     expect(Math.abs(p.prepay.leaves - p.invest.leaves)).toBeLessThan(p.invest.leaves * 1e-4);
     expect(Math.abs(p.evenPct! - 8.5)).toBeLessThan(0.01);
     // At the return found, the two pots are level to the rupee.
-    for (const taxPct of [0, 12.5, 30]) { const q = prepayOrInvest({ ...x, returnPct: 11, taxPct })!; expect(Math.abs(q.even!.prepay.leaves - q.even!.invest.leaves)).toBeLessThanOrEqual(2); }
+    for (const taxPct of [0, 12.5, 30]) { const q = prepayOrInvest({ ...x, returnPct: 11, taxPct })!; expect(Math.abs(q.even!.prepay.leaves - q.even!.invest.leaves)).toBeLessThanOrEqual(1); }
   });
   it('each pot, run month by month here, is the engine\'s', () => {
     const p = prepayOrInvest({ ...x, returnPct: 11, taxPct: 12.5 })!, n = p.effect.without.count;
@@ -317,6 +317,28 @@ describe('a lump sum: into the loan, or invested', () => {
     expect(p.prepay.putIn).toBe(x.lump + p.effect.interestSaved);
     expect(p.invest.tax).toBe(Math.round(((b - x.lump) * 12.5) / 100));
     expect(p.invest.leaves).toBe(Math.round(b - ((b - x.lump) * 12.5) / 100));
+  });
+  it('the level return is level before rounding, so no pot stands on the edge between two rupees', () => {
+    // Run month by month here, with no power taken: at the return the engine found, the two pots after tax are the same
+    // to a hundredth of a paisa, and neither is within a thousandth of a rupee of a half. Sought on rounded figures the
+    // return would sit where one pot tips over a half, and Safari and Chrome, whose powers differ in the last place,
+    // would print it a rupee apart (found by the page check in WebKit, 23-12-2026).
+    const cases = [{ ...x, taxPct: 0 }, { ...x, taxPct: 12.5 }, { ...x, taxPct: 30 }, { owed: 2500000, ratePct: 9.25, months: 120, lump: 300000, taxPct: 20 }, { owed: 7500000, ratePct: 7.9, months: 240, lump: 1000000, taxPct: 0 }];
+    const onEdge: string[] = [];
+    for (const c of cases) {
+      const p = prepayOrInvest({ ...c, returnPct: 11 })!, n = p.effect.without.count, g = 1 + p.evenPct! / 1200;
+      let a = 0, b = 0, putIn = 0;
+      for (let k = 0; k < n; k++) {
+        if (k > 0) { a *= g; b *= g; }
+        const freed = p.effect.without.rows[k]!.paid - (p.effect.withIt.rows[k]?.paid ?? 0);
+        a += freed; putIn += freed;
+        if (k === 0) b += c.lump;
+      }
+      const net = (put: number, value: number) => value - Math.max(0, ((value - put) * c.taxPct) / 100);
+      const A = net(putIn, a), B = net(c.lump, b), half = (v: number) => Math.abs(v - Math.floor(v) - 0.5);
+      if (Math.abs(A - B) > 1e-4 || half(A) < 1e-3 || half(B) < 1e-3 || p.even!.prepay.leaves !== Math.round(A) || p.even!.invest.leaves !== Math.round(B)) onEdge.push(`${JSON.stringify(c)}: ${A} and ${B}, printed ${p.even!.prepay.leaves} and ${p.even!.invest.leaves}`);
+    }
+    expect(onEdge).toEqual([]);
   });
   it('a higher return favours investing, a tax on gains favours prepaying', () => {
     const lead = (returnPct: number, taxPct: number) => { const p = prepayOrInvest({ ...x, returnPct, taxPct })!; return p.invest.leaves - p.prepay.leaves; };

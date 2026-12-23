@@ -14,7 +14,7 @@ const spec: Spec = {
   h1: 'SCSS calculator',
   lede: 'What the Senior Citizens\' Savings Scheme pays every quarter.',
   fields: [
-    rupees('amount', 'Deposit', 1500000, S.min, 100000000, S.multipleOf * 10, [500000, 1000000, 1500000, 3000000]),
+    rupees('amount', 'Deposit', 1500000, S.min, 100000000, S.multipleOf * 10, [500000, 1000000, 1500000, 3000000], { slide: [100000, S.max] }),
     percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
   ],
   compute(v) {
@@ -28,7 +28,7 @@ const spec: Spec = {
       figures: [
         { label: 'In a year', value: rs(year), tone: 'good' },
         { label: `Over ${TERM}`, value: short(p.paidOut) },
-        { label: 'Deposit back at the end', value: short(p.maturity) },
+        { label: 'Deposit returned', value: short(p.maturity) },
       ],
       insight: `Closing between the first and second year costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears2))}, which is ${pct(C.cutPctBeforeYears2)} of the deposit. After two years it costs ${rs(closureCut(v.amount!, C.cutPctAfter))}.`,
       working: [

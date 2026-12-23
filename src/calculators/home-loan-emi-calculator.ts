@@ -35,8 +35,8 @@ const spec: Spec = {
     const riseFigure = !c
       ? { label: 'Number of EMIs', value: String(s.count) }
       : c.keepEmi
-        ? { label: `With ${when}, the same EMI runs`, value: `${span(Math.max(0, c.monthsMore!))} longer`, tone: 'bad' as const }
-        : { label: `With ${when}, the EMI must rise to`, value: rs(c.emiAfter), tone: 'bad' as const };
+        ? { label: `At ${pct(newPct)}, the EMI runs`, value: `${span(Math.max(0, c.monthsMore!))} longer`, tone: 'bad' as const }
+        : { label: `At ${pct(newPct)}, EMI rises to`, value: rs(c.emiAfter), tone: 'bad' as const };
     const insight = !c
       ? `Over ${yrs(v.years!)} the interest comes to ${short(s.interest)} on a loan of ${short(v.amount!)}.`
       : c.keepEmi
@@ -76,7 +76,7 @@ const spec: Spec = {
         ] }] : []),
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
@@ -90,7 +90,7 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `EMI of a ${short(v.amount!)} home loan by tenure, at ${pct(v.rate!)}`,
-      head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Interest on every ₹100 borrowed (₹)'],
+      head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Interest per ₹100 (₹)'],
       rows: [10, 15, 20, 25, 30].flatMap((y) => {
         const s = emiLoan({ amount: v.amount!, ratePct: v.rate!, months: y * 12 });
         return s ? [{ cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / v.amount!) * 100))], set: { years: y } }] : [];

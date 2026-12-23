@@ -36,7 +36,7 @@ const spec: Spec = {
       headline: { label: 'Interest paid to you each year', brief: 'Interest each year', value: rs(p.eachPayout) },
       figures: [
         { label: `Interest over ${yrs(v.years!)}`, value: rs(p.paidOut), tone: 'good' },
-        { label: 'Deposit back at the end', value: short(p.maturity) },
+        { label: 'Deposit returned', value: short(p.maturity) },
         { label: 'All you receive', value: rs(all) },
       ],
       split: [{ label: 'Deposit', value: p.maturity, shown: short(p.maturity) }, { label: 'Interest', value: p.paidOut, shown: short(p.paidOut) }],

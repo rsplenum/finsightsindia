@@ -16,7 +16,7 @@ const spec: Spec = {
   h1: 'Sukanya Samriddhi Yojana calculator',
   lede: 'What a Sukanya Samriddhi account pays a daughter when it matures.',
   fields: [
-    rupees('yearly', 'Deposit each year', 100000, S.minYear, 10000000, 500, [12000, 60000, 100000, 150000]),
+    rupees('yearly', 'Deposit each year', 100000, S.minYear, 10000000, 500, [12000, 60000, 100000, 150000], { slide: [5000, S.maxYear] }),
     percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
     number('age', 'Her age when the account opens', 1, 0, S.maxAgeAtOpening - 1, 1, 'years', [0, 1, 3, 5, 9]),
     choice('when', 'When the deposit goes in', 1, [{ value: 1, label: 'By 5 April, once a year' }, { value: 2, label: 'By the 5th, every month' }, { value: 3, label: 'In March, once a year' }], { more: true }),
@@ -31,9 +31,9 @@ const spec: Spec = {
       caseLine,
       headline: { label: `She gets at ${endAge}, after ${yrs(TERM)}`, brief: `She gets at ${endAge}`, value: short(p.maturity) },
       figures: [
-        { label: `You put in, over ${yrs(PAY)}`, value: short(p.deposited) },
+        { label: `Put in over ${yrs(PAY)}`, value: short(p.deposited) },
         { label: 'Interest', value: short(p.interest), tone: 'good' },
-        { label: 'Balance when she turns 18', value: short(at18) },
+        { label: 'Balance at age 18', value: short(at18) },
       ],
       split: [{ label: 'You put in', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: `Deposits stop when she is ${v.age! + PAY}. The ${short(atStop)} in the account then grows with nothing added for ${yrs(TERM - PAY)} more, which adds ${short(p.maturity - atStop)}.`,

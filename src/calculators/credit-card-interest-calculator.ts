@@ -53,7 +53,7 @@ const spec: Spec = {
       figures: [
         { label: 'Total interest', value: short(p.interest), tone: 'bad' },
         { label: 'Total you pay', value: short(p.paid) },
-        { label: `${pct(v.rate!)} a month, over a year`, value: pct(yearlyOfMonthly(v.rate!)) },
+        { label: 'Effective yearly rate', value: pct(yearlyOfMonthly(v.rate!)) },
       ],
       split: [{ label: 'Balance', value: v.balance!, shown: short(v.balance!) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight,
@@ -81,7 +81,7 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'You pay (₹)', 'Of which interest (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'You pay (₹)', 'Of which interest (₹)', 'Still owed (₹)'],
         partLabels: ['Balance cleared', 'Interest'],
         // Each year: what was owed, plus the year's interest, less what was paid.
         ledger: { balance: 2, plus: [1], minus: [0], open: rs(v.balance!).slice(1) },

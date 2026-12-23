@@ -40,7 +40,7 @@ const spec: Spec = {
     rupees('salary', 'In-hand salary a month', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000, 200000]),
     rupees('value', 'Price of the home', 6000000, 500000, 500000000, 100000, [3000000, 5000000, 7500000, 10000000], { hint: 'Without stamp duty and registration.' }),
     rupees('down', 'Cash you have for the down payment', 1200000, 0, 500000000, 50000),
-    rupees('other', 'EMIs you already pay each month', 0, 0, 5000000, 1000),
+    rupees('other', 'EMIs you already pay each month', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000] }),
     percent('rate', 'Interest rate a year', BASE.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { more: true, hint: 'Opens at the average rate on new bank loans in October 2026. Type the rate you are offered.' }),
     years('years', 'Loan tenure', BASE.years, 1, MAX_YEARS, [10, 15, 20, 25, 30], { more: true }),
     percent('foir', 'Share of salary all EMIs may take', BASE.foir, FOIR.min, FOIR.max, 5, [40, 50, 60, 70], { more: true, hint: 'Lenders call this FOIR. Each sets its own, often lower on a smaller salary.' }),
@@ -68,7 +68,7 @@ const spec: Spec = {
       headline: { label: 'Home loan you can get', brief: 'Loan you can get', value: short(a.loan) },
       figures: [
         { label: 'EMI a month', value: rs(a.emi) },
-        { label: 'Down payment the home needs', value: short(a.downNeeded) },
+        { label: 'Down payment needed', value: short(a.downNeeded) },
         a.short > 0 ? { label: 'More cash to find', value: short(a.short), tone: 'bad' as const } : { label: 'Total interest', value: short(a.interest) },
         { label: 'Set by', value: a.sets === 'salary' ? 'Your salary' : a.sets === 'rbi' ? 'RBI\'s limit' : 'Your cash' },
       ],
@@ -115,7 +115,7 @@ const spec: Spec = {
         ] }] : []),
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(a.loan).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
@@ -131,7 +131,7 @@ const spec: Spec = {
     const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', down: 'Your cash', none: '' };
     return {
       caption: `Home loan by in-hand salary, on a ${short(v.value!)} home with ${cashOf(v)}`,
-      head: ['In-hand salary a month (₹)', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment the home needs (₹)', 'Set by'],
+      head: ['In-hand salary a month (₹)', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment needed (₹)', 'Set by'],
       rows: SALARIES(v).flatMap((salary) => {
         const a = at(v, salary);
         return a ? [{ cells: [rs(salary).slice(1), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.downNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
