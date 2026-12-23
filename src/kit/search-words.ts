@@ -24,6 +24,7 @@ export const WORDS: Record<string, { also: string[]; for: string[] }> = {
   'sip-delay-calculator': { also: ['cost of delay', 'delay in sip', 'start late'], for: ['what waiting costs', 'start investing late'] },
   'sip-vs-lumpsum-calculator': { also: ['sip or lumpsum', 'lumpsum vs sip'], for: ['invest all at once or monthly'] },
   'real-return-calculator': { also: ['inflation adjusted return', 'post-tax return', 'after tax return'], for: ['return after tax and inflation', 'fd real return'] },
+  'insurance-policy-return-calculator': { also: ['insurance analyser', 'insurance analyzer', 'policy return', 'endowment', 'endowment plan', 'money back', 'money-back policy', 'guaranteed income plan', 'savings plan', 'ulip', 'irr', 'policy irr', 'maturity value'], for: ['what a policy really returns', 'term plan and invest the rest', 'buy term invest the difference', 'is my policy worth it', 'life cover'] },
   'rent-vs-buy-calculator': { also: ['buy vs rent', 'rent or buy', 'buy or rent'], for: ['should i buy a house', 'owning against renting', 'flat'] },
   'epf-calculator': { also: ['employees provident fund', 'pf', 'provident fund', 'epfo', 'pf balance'], for: ['pf at retirement', 'pf interest', 'employer contribution'] },
   'ppf-calculator': { also: ['public provident fund', 'ppf maturity', 'ppf interest'], for: ['15 year account', 'tax free savings'] },
