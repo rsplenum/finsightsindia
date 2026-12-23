@@ -76,7 +76,7 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 `src/styles/global.css`.
 
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
-  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it.
+  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
@@ -132,5 +132,5 @@ names live only in sample figures.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
-- The heaviest page loads 82 KB of script before compression (about 31 KB as sent). The check's budget is 85 KB. An
+- The heaviest page loads 83 KB of script before compression (the EPF page; 28 KB gzipped, measured 23-12-2026). The check's budget is 85 KB. An
   earlier count of 53 KB was the check reading the size before the script had arrived.

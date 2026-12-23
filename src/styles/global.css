@@ -74,6 +74,13 @@ p { margin: 0; }
 .cats::before { left: 0; -webkit-mask-image: linear-gradient(to right, #000 15%, transparent); mask-image: linear-gradient(to right, #000 15%, transparent); }
 .cats::after { right: 0; -webkit-mask-image: linear-gradient(to left, #000 15%, transparent); mask-image: linear-gradient(to left, #000 15%, transparent); }
 .cats[data-left]::before, .cats[data-right]::after { opacity: 1; }
+/* Under 400 px the names sit a little closer, so the first one that does not fit starts before the fade and shows as its
+   first letters: at 360 px "Tax and salary" was wholly under the fade, with no sign that the row went on. */
+@media (max-width: 24.99rem) {
+  .strip { gap: 0.125rem; padding-inline: calc(var(--gutter) - 0.5rem); }
+  .strip a { padding-inline: 0.5rem; } .strip a[aria-current]::after { inset-inline: 0.5rem; }
+  .cats::before, .cats::after { width: 2.25rem; }
+}
 @media (min-width: 72rem) {
   .top .wrap { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'brand cats acts'; column-gap: 1.25rem; }
   .cats { margin-inline: 0; } .strip { padding-inline: 0; } .strip a { min-height: 3.75rem; }

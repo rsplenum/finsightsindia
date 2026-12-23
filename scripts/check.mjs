@@ -28,7 +28,7 @@ const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process
 
 const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
-// heaviest page was said to load 53 KB). Counted whole, the scheme pages load 82 KB, about 31 KB as sent: the rates of
+// heaviest page was said to load 53 KB). Counted whole, the scheme pages load up to 83 KB, 28 KB gzipped: the rates of
 // every scheme travel in one file. The limit holds the line there until that file is split by scheme.
 const SCRIPT_BUDGET_KB = 85;
 const pages = [];
@@ -112,15 +112,18 @@ async function frame(ctx, name, viewport) {
   await go('/income-tax-calculator/');
   const strip = await page.evaluate(async () => {
     const nav = document.querySelector('[data-strip]'), s = nav.querySelector('.strip'), at = () => [nav.hasAttribute('data-left'), nav.hasAttribute('data-right')];
-    const scrolls = s.scrollWidth > s.clientWidth + 4, here = at();
-    s.scrollLeft = 0; await new Promise((r) => setTimeout(r, 80)); const start = at();
+    // How much of the first name that runs past the right edge lies before it: under about 20 px the fade hides it whole.
+    const peek = () => { const a = [...s.querySelectorAll('a')].find((a) => a.getBoundingClientRect().right - parseFloat(getComputedStyle(a).paddingRight) > innerWidth - 12); return a ? Math.round(innerWidth - a.getBoundingClientRect().left - parseFloat(getComputedStyle(a).paddingLeft)) : null; };
+    const scrolls = s.scrollWidth > s.clientWidth + 4, here = at(), peeks = [peek()];
+    s.scrollLeft = 0; await new Promise((r) => setTimeout(r, 80)); const start = at(); peeks.push(peek());
     s.scrollLeft = s.scrollWidth; await new Promise((r) => setTimeout(r, 80)); const end = at();
-    return { scrolls, here, start, end, lines: Math.round(s.getBoundingClientRect().height) };
+    return { scrolls, here, start, end, peeks, lines: Math.round(s.getBoundingClientRect().height) };
   });
   if (strip.lines > 64) fault('the row of families wraps onto a second line');
   if (strip.scrolls && (strip.start[0] || !strip.start[1] || !strip.end[0] || strip.end[1])) fault(`the row of families fades the wrong ends: at its start ${strip.start}, at its end ${strip.end}`);
   if (!strip.scrolls && (strip.here[0] || strip.here[1])) fault('the row of families fades though all of it is in view');
   if (viewport.width < 500 && !strip.scrolls) fault('the row of families is expected to scroll on a phone');
+  if (strip.scrolls && strip.peeks.some((p) => p !== null && p < 20)) fault(`the row of families goes on to the right with no name showing under the fade (as opened and at its start, px of the next name in view: ${strip.peeks})`);
 
   // The home page's own search stands in for its lists while something is typed.
   await go('/');
