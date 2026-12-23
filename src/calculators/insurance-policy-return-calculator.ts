@@ -66,8 +66,8 @@ const spec: Spec = {
       figures: [
         { label: 'You pay in all', value: short(r.paid) },
         { label: 'It pays back in all', value: short(r.received) },
-        { label: 'Investing instead ends at', value: short(o.ends) },
-        { label: ahead ? 'Investing ends ahead by' : 'The policy ends ahead by', value: short(Math.abs(o.ahead)), tone: ahead ? 'good' : undefined },
+        { label: 'Investing ends at', value: short(o.ends) },
+        { label: ahead ? 'Investing is ahead by' : 'The policy is ahead by', value: short(Math.abs(o.ahead)), tone: ahead ? 'good' : undefined },
       ],
       split: r.gain > 0 ? [{ label: 'Premiums paid', value: r.paid, shown: short(r.paid) }, { label: 'Paid back over them', value: r.gain, shown: short(r.gain) }] : undefined,
       insight: o.shortIn !== undefined ? `An investment at ${pct(x.elsewherePct)} cannot pay the same income as the policy: it runs out in year ${o.shortIn}.${match ? ` It would need ${match} a year after tax to match the policy.` : ''}`
