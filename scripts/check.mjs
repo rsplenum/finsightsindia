@@ -57,7 +57,11 @@ for (const path of pages) {
 }
 
 const server = await serve(DIST, PORT);
-const browser = await playwright[ENGINE].launch();
+// Chromium on Linux takes its font hinting from the machine. With hinting on (GitHub's runner), every letter is fitted to
+// whole pixels and a line of words comes out a little wider than on a phone, which never hints: a name that fits a 360 px
+// phone then wraps here, and the check would fault pages no reader of theirs sees wrong. Hinting is turned off, so the
+// check measures what a phone draws, and the same on every machine.
+const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=none'] } : {});
 const faults = [];
 
 /** The parts every page shares, checked once at each screen size: the theme, the search, the header's row of families,

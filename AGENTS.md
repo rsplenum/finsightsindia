@@ -153,6 +153,8 @@ names live only in sample figures.
   resizes the page under the observer that hides it). For a review picture of the whole page, open a window as tall as the page.
 - The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
   Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about 75 seconds).
+  It runs Chromium with font hinting off (`--font-render-hinting=none`), as a phone draws: with the hinting of GitHub's
+  Linux runner, words came out wider and three layouts that fit a phone wrapped there (the first CI run, 23-12-2026).
   `CHECK_BROWSER=webkit` runs it in Safari's engine, which is installed apart; there run `CHECK_WORKERS=1`, as with
   several pages at once a tap is sometimes lost. `CHECK_ONLY=/sip-calculator/,/` opens only the pages named.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
