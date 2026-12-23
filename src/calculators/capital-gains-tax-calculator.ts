@@ -1,9 +1,10 @@
-import type { Line, Spec, Values, Working } from '../kit/types';
+import type { Line, Result, Spec, Values } from '../kit/types';
 import RULES from '../../engine/data/capital-gains.json';
 import { CESS_PCT, FIRST_INDEX_YEAR, SALE_YEAR, capitalGain, fy, indexFor, termBy, type Asset, type GainIn, type GainOut } from '../../engine/capital-gains';
 import { rs, short } from '../kit/format';
 import { choice, months, number, paperSum, rupees } from '../kit/parts';
 
+type Working = Result['working'][number];
 const EQ = RULES.listedEquity, LONG = `${RULES.other.longPct}%`, INDEXED = `${RULES.landOrBuilding.indexedPct}%`, FREE = EQ.longExemptAYear;
 const SOLD_IN = fy(SALE_YEAR), TOP_INDEX = indexFor(SALE_YEAR)!;
 /** Every slab rate above nil in either regime, for a gain taxed with the seller's other income. */
@@ -19,7 +20,7 @@ const long = (v: Values) => capitalGain(input(v)).longTerm;
 const taxedAs = (x: GainOut, slab: number) =>
   x.basis === 'loss' ? `${x.longTerm ? 'Long' : 'Short'}-term loss`
   : x.basis === 'slab' ? `Short term, ${slab}% slab`
-  : x.basis === 'propertyChoice' ? (x.choice!.taken === 'indexed' ? `Long term, ${INDEXED} indexed` : `Long term, ${LONG}`)
+  : x.basis === 'propertyChoice' ? (x.choice!.taken === 'indexed' ? `${INDEXED}, indexed` : `Long term, ${LONG}`)
   : `${x.longTerm ? 'Long' : 'Short'} term, ${x.ratePct}%`;
 
 /** The block that says why the gain is long or short term. */

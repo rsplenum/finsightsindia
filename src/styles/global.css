@@ -186,7 +186,7 @@ main .find-list { background: var(--paper); border: 1px solid var(--line); borde
 .boxes h2 { font-size: 1rem; margin-bottom: -0.3rem; }
 .field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; margin-bottom: 0.3rem; }
-.field label, .field legend { font-weight: 600; font-size: 0.9375rem; display: block; padding: 0; } .field legend { margin-bottom: 0.3rem; }
+.field label:not(.chip), .field legend { font-weight: 600; font-size: 0.9375rem; display: block; padding: 0; } .field legend { margin-bottom: 0.3rem; }
 .said { font-size: 0.8125rem; color: var(--ink-2); margin-left: auto; text-align: right; } .said:empty { display: none; }
 .said.bad { color: var(--bad); font-weight: 600; flex-basis: 100%; text-align: left; }
 .box { display: flex; align-items: stretch; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--paper); overflow: hidden; }
