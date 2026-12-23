@@ -1,0 +1,60 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Senior Citizens' Savings Scheme",
+  "ratePct": 8.2,
+  "rateQuoted": "{\"slNo\":\"07.\",\"instrument\":\"Senior Citizen Savings Scheme\",\"interestRate\":\"8.2%(Quarterly Interest ₹205 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly and Paid\"}",
+  "addedPerYear": 4,
+  "payout": "quarterly",
+  "round": "each",
+  "termMonths": 60,
+  "extendBlockYears": 3,
+  "min": 1000,
+  "max": 3000000,
+  "multipleOf": 1000,
+  "minAge": 60,
+  "worked": {
+    "deposit": 10000,
+    "eachPayout": 205
+  },
+  "rules": [
+    {
+      "what": "Deposit limit",
+      "quoted": "There shall be only one deposit in the account in multiple of INR.1000/- maximum not exceeding INR 30 lakh.",
+      "where": "India Post, Senior Citizen Savings Scheme; raised from fifteen lakh by the Senior Citizens Savings (Amendment) Scheme, 2023 (SB Order 06/2023)"
+    },
+    {
+      "what": "Interest is paid every quarter",
+      "quoted": "Payable quarterly from the date of deposit to 31st March/30th June/30th September/31st December and credited to the depositor’s Savings Account on 1st of April/ July/ October / January",
+      "where": "India Post, Senior Citizen Savings Scheme, Interest"
+    },
+    {
+      "what": "Interest paid out earns nothing more",
+      "quoted": "If the interest payable every quarter is not claimed by an account holder, such interest shall not earn additional interest.",
+      "where": "Senior Citizens' Savings Scheme, 2019, paragraph 5(4)"
+    },
+    {
+      "what": "Term and extension",
+      "quoted": "Account holder may extend the account, any number of times, for a further block period of 3 years within a period of one year from the date of maturity",
+      "where": "India Post, Senior Citizen Savings Scheme, Extension of Account (SB Order 22/2023); the first term is 5 years"
+    },
+    {
+      "what": "Early closure",
+      "quoted": "If account closed after 1 year but before 2 years from the date of opening, an amount equal to 1.5% of the deposit shall be deducted and the balance shall be paid to the account holder. If account closed on or after 2 years, an amount equal to 1% of the deposit shall be deducted",
+      "where": "India Post, Senior Citizen Savings Scheme, Premature Closure"
+    },
+    {
+      "what": "Age",
+      "quoted": "An individual who has attained the age of 60 year on the date of opening of account",
+      "where": "India Post, Senior Citizen Savings Scheme, Eligibility"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/SeniorCitizensSavingsScheme2019English.pdf",
+  "earlyClosure": {
+    "noInterestBeforeYears": 1,
+    "cutPctBeforeYears2": 1.5,
+    "cutPctAfter": 1,
+    "quoted": "If account closed before 1 year, no interest shall be payable and any interest paid on the deposit, shall be recovered from deposit and the balance shall be paid to the account holder. If account closed after 1 year but before 2 years from the date of opening, an amount equal to 1.5% of the deposit shall be deducted and the balance shall be paid to the account holder. If account closed on or after 2 years, an amount equal to 1% of the deposit shall be deducted and the balance shall be paid to the account holder.",
+    "where": "India Post, Senior Citizen Savings Scheme, Premature Closure"
+  }
+}

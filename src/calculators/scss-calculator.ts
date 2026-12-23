@@ -1,10 +1,11 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, closureCut, scss } from '../../engine/schemes';
+import { closureCut } from '../../engine/schemes';
+import { SCSS, scss } from '../../engine/schemes/scss';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
 import { noAnswer, notified, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.scss, TERM = span(S.termMonths), C = S.earlyClosure;
+const S = SCSS, TERM = span(S.termMonths), C = S.earlyClosure;
 
 const spec: Spec = {
   slug: 'scss-calculator',

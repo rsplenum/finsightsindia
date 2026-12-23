@@ -1,0 +1,35 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "National Savings Certificate (VIII Issue)",
+  "ratePct": 7.7,
+  "rateQuoted": "{\"slNo\":\"09.\",\"instrument\":\"National Savings Certificate (VIII Issue)\",\"interestRate\":\"7.7%(Maturity Value ₹14,490 for ₹10,000/-)\",\"compoundingFrequency\":\"Annually\"}",
+  "addedPerYear": 1,
+  "payout": "none",
+  "round": "end",
+  "termMonths": 60,
+  "min": 1000,
+  "multipleOf": 100,
+  "worked": {
+    "deposit": 10000,
+    "maturity": 14490
+  },
+  "rules": [
+    {
+      "what": "Term",
+      "quoted": "The deposit shall mature on completion of five years from the date of the deposit.",
+      "where": "National Savings Certificates (VIII Issue) Scheme, 2019, paragraph 5(1)"
+    },
+    {
+      "what": "Maturity value and its rounding",
+      "quoted": "The maturity value of an account opened with one thousand rupees shall be One thousand four hundred sixty two rupees and fifty four paisa and proportionate for deposits made with any other sum as per sub-paragraph (1) of paragraph 4. In calculation of maturity value, any amount in fraction of a rupee shall be rounded off to the nearest rupee",
+      "where": "paragraph 5(2); that value is for the 2019 rate of 7.9 per cent."
+    },
+    {
+      "what": "Deposit limits",
+      "quoted": "Minimum of Rs. 1000/- and in multiples of Rs. 100/- No Maximum Limit",
+      "where": "India Post, National Savings Certificates (VIIIth Issue)"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsCertificates(VIIIthIssue)Scheme2019English.pdf"
+}

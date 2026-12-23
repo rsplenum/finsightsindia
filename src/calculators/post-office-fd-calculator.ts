@@ -1,11 +1,12 @@
 import type { Spec } from '../kit/types';
 import { fixedDeposit, simpleInterest } from '../../engine/everyday';
-import { QUARTER, SAVINGS, timeDeposit, timeDepositRate } from '../../engine/schemes';
+import { TD, timeDeposit, timeDepositRate } from '../../engine/schemes/time-deposit';
+import { QUARTER } from '../../engine/schemes/quarter';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 import { noAnswer, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.td, LONG = S.terms[S.terms.length - 1]!;
+const S = TD, LONG = S.terms[S.terms.length - 1]!;
 /** The rate the sum uses: the reader's own, or the notified rate for the term when the box is left at 0. */
 const rateFor = (years: number, own: number) => (own > 0 ? own : timeDepositRate(years) ?? LONG.ratePct);
 /** "1, 2, 3 or 5", from the terms in the data file. */

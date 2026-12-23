@@ -23,12 +23,21 @@
 import { describe, expect, it } from 'vitest';
 import { grow } from '../engine/everyday';
 import type { Field, Spec, Values } from '../src/kit/types';
-import {
-  EPF_DATA, GRATUITY_DATA, NPS_DATA, SAVINGS, depositPlan, epf, epfMonth, gratuity, kisanVikasPatra, monthlyDeposits, monthlyIncome,
-  monthsToDouble, npsExit, npsGrowth, nsc, ppf, scss, sukanya, timeDeposit, timeDepositRate, yearlyDeposits, type Plan,
-} from '../engine/schemes';
+import { depositPlan, monthlyDeposits, monthsToDouble, yearlyDeposits, type Plan } from '../engine/schemes';
+import { SAVINGS } from '../engine/schemes/quarter';
+import { PPF, ppf } from '../engine/schemes/ppf';
+import { SSA, sukanya } from '../engine/schemes/sukanya';
+import { NSC, nsc } from '../engine/schemes/nsc';
+import { KVP, kisanVikasPatra } from '../engine/schemes/kvp';
+import { SCSS, scss } from '../engine/schemes/scss';
+import { MIS, monthlyIncome } from '../engine/schemes/monthly-income';
+import { TD, timeDeposit, timeDepositRate } from '../engine/schemes/time-deposit';
+import { EPF_DATA, epf, epfMonth } from '../engine/schemes/epf';
+import { NPS_DATA, npsExit, npsGrowth } from '../engine/schemes/nps';
+import { GRATUITY_DATA, gratuity } from '../engine/schemes/gratuity';
 
-const S = SAVINGS.schemes;
+/** Each scheme's own data file, under the name it had as a row of the one file. */
+const S = { ppf: PPF, ssa: SSA, nsc: NSC, kvp: KVP, scss: SCSS, mis: MIS, td: TD };
 /** Every year row must carry on from the one before: last value + paid in + interest − paid out = this value. */
 function rowsAddUp(p: Plan, slack = 2) {
   let prev = p.opening, paid = p.opening;

@@ -1,6 +1,6 @@
 /** Small parts the government-scheme pages share: the line that names the notified rate, the sources, and an empty answer. */
 import type { Result, Spec } from './types';
-import { QUARTER, SAVINGS } from '../../engine/schemes';
+import { QUARTER, SAVINGS } from '../../engine/schemes/quarter';
 import { pct } from './format';
 
 /** "7.1% is the rate notified for October to December 2026." The rate comes from the data file, never from the page. */

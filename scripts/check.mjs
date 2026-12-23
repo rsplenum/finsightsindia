@@ -28,9 +28,9 @@ const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process
 
 const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
-// heaviest page was said to load 53 KB). Counted whole, the scheme pages load up to 83 KB, 28 KB gzipped: the rates of
-// every scheme travel in one file. The limit holds the line there until that file is split by scheme.
-const SCRIPT_BUDGET_KB = 85;
+// heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
+// travelled in one file; split by scheme they load about 50 KB. The heaviest pages are now the in-hand salary ones, at 76 KB.
+const SCRIPT_BUDGET_KB = 78;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();

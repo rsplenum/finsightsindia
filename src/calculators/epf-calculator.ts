@@ -1,5 +1,6 @@
 import type { Spec, Values } from '../kit/types';
-import { EPF_DATA, epf, epfMonth, rupee } from '../../engine/schemes';
+import { rupee } from '../../engine/schemes';
+import { EPF_DATA, epf, epfMonth } from '../../engine/schemes/epf';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, percent, rupees, years } from '../kit/parts';
 

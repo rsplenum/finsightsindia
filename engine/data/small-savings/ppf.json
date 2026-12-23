@@ -1,0 +1,44 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Public Provident Fund",
+  "ratePct": 7.1,
+  "rateQuoted": "{\"slNo\":\"10.\",\"instrument\":\"Public Provident Fund Scheme\",\"interestRate\":\"7.1%\",\"compoundingFrequency\":\"Annually\"}",
+  "addedPerYear": 1,
+  "payout": "none",
+  "round": "end",
+  "termYears": 15,
+  "extendBlockYears": 5,
+  "minYear": 500,
+  "maxYear": 150000,
+  "multipleOf": 50,
+  "rules": [
+    {
+      "what": "Deposit limits",
+      "quoted": "A deposit which shall not be less than five hundred rupees and not more than one lakh fifty thousand rupees in multiple of fifty rupees may be made in an account in a year.",
+      "where": "Public Provident Fund Scheme, 2019, paragraph 4(1)"
+    },
+    {
+      "what": "A month's interest is on the lowest balance from the 5th to the month's end",
+      "quoted": "Interest at 7.9 per cent. per annum shall be eligible for a calendar month on the lowest balance at the credit of an account between the close of the fifth day and the end of the month.",
+      "where": "paragraph 7(1); the 7.9 per cent. there is the 2019 rate, replaced each quarter by the notified rate"
+    },
+    {
+      "what": "Interest is added once a year",
+      "quoted": "Interest shall be credited to the account at the end of each year.",
+      "where": "paragraph 7(2)"
+    },
+    {
+      "what": "Term",
+      "quoted": "Any time after the expiry of fifteen years from the end of the year in which the account was opened, the account holder may",
+      "where": "paragraph 11(1)"
+    },
+    {
+      "what": "Extension in blocks of five years",
+      "quoted": "extend his account and continue to make deposit under paragraph 4 for a further block period of five years",
+      "where": "paragraph 12(1)"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/PublicProvidentFundScheme2019English.pdf",
+  "roundNote": "The 2019 Scheme as read states no rounding of the yearly interest, so only the final figures are rounded."
+}

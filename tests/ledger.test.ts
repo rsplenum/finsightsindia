@@ -11,7 +11,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fixedDeposit, grow, recurringDeposit, withdraw } from '../engine/everyday';
-import { depositPlan, epf, kisanVikasPatra, monthlyDeposits, monthsToDouble, nsc, ppf, scss, sukanya, timeDeposit, monthlyIncome, type Plan } from '../engine/schemes';
+import { depositPlan, monthlyDeposits, monthsToDouble, type Plan } from '../engine/schemes';
+import { epf } from '../engine/schemes/epf';
+import { kisanVikasPatra } from '../engine/schemes/kvp';
+import { nsc } from '../engine/schemes/nsc';
+import { ppf } from '../engine/schemes/ppf';
+import { scss } from '../engine/schemes/scss';
+import { sukanya } from '../engine/schemes/sukanya';
+import { timeDeposit } from '../engine/schemes/time-deposit';
+import { monthlyIncome } from '../engine/schemes/monthly-income';
 import { retirement } from '../engine/planning';
 import { castRunning } from '../engine/util';
 

@@ -1,5 +1,5 @@
 import type { Spec, Values } from '../kit/types';
-import { GRATUITY_DATA, gratuity } from '../../engine/schemes';
+import { GRATUITY_DATA, gratuity } from '../../engine/schemes/gratuity';
 import { rs, short, span, yrs } from '../kit/format';
 import { choice, months, rupees, years } from '../kit/parts';
 import { noAnswer } from '../kit/scheme';

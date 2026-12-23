@@ -1,0 +1,81 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Post office time deposit",
+  "addedPerYear": 4,
+  "payout": "yearly",
+  "round": "each",
+  "min": 1000,
+  "multipleOf": 100,
+  "terms": [
+    {
+      "years": 1,
+      "ratePct": 6.9,
+      "rateQuoted": "{\"slNo\":\"02.\",\"instrument\":\"1 Year Time Deposit\",\"interestRate\":\"6.9%(Annual Interest ₹708 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 708
+      }
+    },
+    {
+      "years": 2,
+      "ratePct": 7,
+      "rateQuoted": "{\"slNo\":\"03.\",\"instrument\":\"2 Year Time Deposit\",\"interestRate\":\"7.0%(Annual Interest ₹719 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 719
+      }
+    },
+    {
+      "years": 3,
+      "ratePct": 7.1,
+      "rateQuoted": "{\"slNo\":\"04.\",\"instrument\":\"3 Year Time Deposit\",\"interestRate\":\"7.1%(Annual Interest ₹729 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 729
+      }
+    },
+    {
+      "years": 5,
+      "ratePct": 7.5,
+      "rateQuoted": "{\"slNo\":\"05.\",\"instrument\":\"5 Year Time Deposit\",\"interestRate\":\"7.5%(Annual Interest ₹771 for ₹10,000/-)\",\"compoundingFrequency\":\"Quarterly\"}",
+      "worked": {
+        "deposit": 10000,
+        "eachPayout": 771
+      }
+    }
+  ],
+  "rules": [
+    {
+      "what": "Compounded every quarter, paid every year",
+      "quoted": "Interest shall be compounded on quarterly basis and payable to the account holder at the end of each year during the period of deposit.",
+      "where": "National Savings Time Deposit Scheme, 2019, paragraph 7(2)"
+    },
+    {
+      "what": "Rounding",
+      "quoted": "Where the interest contains part of a rupee and if such part is fifty paisa or more, it shall be rounded off to one complete rupee and if such part is less than fifty paisa, it shall be ignored.",
+      "where": "paragraph 7(3)"
+    },
+    {
+      "what": "The opening rate holds to the end",
+      "quoted": "The rate applicable on the date of opening of the account shall apply till maturity.",
+      "where": "paragraph 7(4)"
+    },
+    {
+      "what": "Interest left unclaimed earns nothing",
+      "quoted": "No additional interest shall be payable on the amount of interest that has become due for payment but not withdrawn by the account holder.",
+      "where": "paragraph 7(7)"
+    },
+    {
+      "what": "Deposit limits",
+      "quoted": "Minimum INR 1000/- and in multiples of 100. No maximum limit.",
+      "where": "India Post, National Savings Time Deposit Account"
+    },
+    {
+      "what": "Early closure",
+      "quoted": "No deposit shall be withdrawn before the expiry of six months from the date of deposit.",
+      "where": "India Post, National Savings Time Deposit Account, Premature Closure"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsTimeDepositScheme2019English.pdf"
+}

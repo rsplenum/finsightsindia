@@ -1,10 +1,11 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, sukanya, type DepositHabit } from '../../engine/schemes';
+import type { DepositHabit } from '../../engine/schemes';
+import { SSA, sukanya } from '../../engine/schemes/sukanya';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
 import { noAnswer, notified, oneRate, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.ssa, PAY = S.depositYears, TERM = S.termYears;
+const S = SSA, PAY = S.depositYears, TERM = S.termYears;
 const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3: 'marchEnd' };
 const HOW: Record<number, string> = { 1: 'paid by 5 April', 2: 'paid in twelve parts by the 5th of each month', 3: 'paid in March' };
 

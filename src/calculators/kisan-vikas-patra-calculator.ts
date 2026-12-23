@@ -1,10 +1,11 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, doublingRate, kisanVikasPatra, monthsToDouble } from '../../engine/schemes';
+import { doublingRate, monthsToDouble } from '../../engine/schemes';
+import { KVP, kisanVikasPatra } from '../../engine/schemes/kvp';
 import { pct, rs, short, span } from '../kit/format';
 import { growthYears, percent, rupees } from '../kit/parts';
 import { notified, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.kvp;
+const S = KVP;
 const isNotified = (rate: number) => Math.abs(rate - S.ratePct) < 1e-9;
 /** The notified months at the notified rate; for any other rate, the months worked from it. */
 const monthsFor = (rate: number) => (isNotified(rate) ? S.termMonths : monthsToDouble(rate));

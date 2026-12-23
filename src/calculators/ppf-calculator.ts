@@ -1,10 +1,11 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, ppf, type DepositHabit } from '../../engine/schemes';
+import type { DepositHabit } from '../../engine/schemes';
+import { PPF, ppf } from '../../engine/schemes/ppf';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, percent, rupees } from '../kit/parts';
 import { noAnswer, notified, oneRate, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.ppf;
+const S = PPF;
 const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3: 'marchEnd' };
 const HOW: Record<number, string> = { 1: 'paid by 5 April each year', 2: 'paid in twelve parts by the 5th of each month', 3: 'paid in March each year' };
 const TERMS = [S.termYears, S.termYears + S.extendBlockYears, S.termYears + 2 * S.extendBlockYears, S.termYears + 3 * S.extendBlockYears];
