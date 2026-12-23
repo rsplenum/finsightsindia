@@ -285,14 +285,14 @@ export function prepayOrInvest(x: { owed: number; ratePct: number; months: numbe
     const leaves = Math.round(value - tax);
     return { putIn, value: Math.round(value), gain: leaves + Math.round(tax) - Math.round(putIn), tax: Math.round(tax), leaves };
   };
-  const at = (pct: number) => {
-    const g = 1 + pct / 1200;
-    return {
-      prepay: pot(freed.reduce((a, f) => a + f, 0), freed.reduce((a, f, k) => a + f * Math.pow(g, n - 1 - k), 0)),
-      invest: pot(lump, lump * Math.pow(g, n - 1)),
-    };
-  };
-  const ahead = (pct: number) => { const p = at(pct); return p.invest.value - p.invest.tax - (p.prepay.value - p.prepay.tax); };
+  const freedSum = freed.reduce((a, f) => a + f, 0);
+  const grown = (pct: number) => { const g = 1 + pct / 1200; return { prepay: freed.reduce((a, f, k) => a + f * Math.pow(g, n - 1 - k), 0), invest: lump * Math.pow(g, n - 1) }; };
+  const at = (pct: number) => { const v = grown(pct); return { prepay: pot(freedSum, v.prepay), invest: pot(lump, v.invest) }; };
+  // The level return is sought on the figures before they are rounded to the rupee. Sought on rounded figures it would be
+  // the return at which one of them tips from one rupee to the next, and a pot standing on that edge prints a rupee
+  // apart from one browser to another, whose powers differ in the last place.
+  const after = (putIn: number, value: number) => value - Math.max(0, ((value - putIn) * taxPct) / 100);
+  const ahead = (pct: number) => { const v = grown(pct); return after(lump, v.invest) - after(freedSum, v.prepay); };
   let evenPct: number | undefined;
   if (ahead(0) <= 0 && ahead(60) > 0) {
     let lo = 0, hi = 60;
