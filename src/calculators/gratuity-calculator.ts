@@ -75,8 +75,8 @@ const spec: Spec = {
     const rows = (v.fixed === 1 ? [1, 2, 3, 4, 5, 7, 10] : [5, 7, 10, 15, 20, 25, 30]).map((y) => ({ y, g: worked({ ...v, years: y }) })).filter((x) => x.g.eligible);
     return {
       caption: `Gratuity by years of service${v.fixed === 1 ? ' on a fixed-term contract' : ''}, on ${raised ? `wages of ${rs(rows[0]!.g.wages)} a month, half of whole pay` : `${rs(v.wage!)} a month of basic pay and DA`}`,
-      head: [m ? `Service (years, each with ${span(m)} more)` : 'Service (years)', 'Gratuity (₹)'],
-      rows: rows.map(({ y, g }) => ({ cells: [String(y), rs(g.payable).slice(1)], set: { years: y } })),
+      head: [m ? `Service, each with ${span(m)} more` : 'Service', 'Gratuity (₹)'],
+      rows: rows.map(({ y, g }) => ({ cells: [yrs(y), rs(g.payable).slice(1)], set: { years: y } })),
       note: `${rows.some((x) => x.g.capped) ? `A row at ${rs(CEILING).slice(1)} has reached the ceiling. ` : ''}Tap a row to set the completed years to it. The other figures stay as you set them.`,
     };
   },

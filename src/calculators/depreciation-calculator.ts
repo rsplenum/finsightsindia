@@ -73,10 +73,10 @@ const spec: Spec = {
     const scrap = v.scrap! > 0;
     return {
       caption: `An asset that cost ${short(v.cost!)}, with ${scrap ? `a scrap value of ${short(v.scrap!)}` : 'no scrap value'}, by useful life`,
-      head: ['Useful life (years)', 'Straight-line charge a year (₹)', scrap ? 'Written-down rate that ends at the same scrap value (%)' : `Value left, written down at ${pct(v.rate!)} a year (₹)`],
+      head: ['Useful life', 'Straight-line charge a year (₹)', scrap ? 'Written-down rate that ends at the same scrap value (%)' : `Value left, written down at ${pct(v.rate!)} a year (₹)`],
       rows: [3, 5, 8, 10, 15].flatMap((life) => {
         const d = depreciation(v.cost!, v.scrap!, life, v.rate!);
-        return d ? [{ cells: [String(life), rs(d.lineYearly).slice(1), d.matchRatePct === undefined ? rs(d.wdvEnd).slice(1) : pct(d.matchRatePct).slice(0, -1)], set: { life } }] : [];
+        return d ? [{ cells: [yrs(life), rs(d.lineYearly).slice(1), d.matchRatePct === undefined ? rs(d.wdvEnd).slice(1) : pct(d.matchRatePct).slice(0, -1)], set: { life } }] : [];
       }),
       note: 'Tap a life to set the useful life to it. The other figures stay as you set them.',
     };

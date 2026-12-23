@@ -169,16 +169,70 @@ describe('the slider under a box', () => {
 describe('a table in its frame', () => {
   const def = (s: Spec) => Object.fromEntries(s.fields.map((f: Field) => [f.id, f.value]));
   const tables = SPECS.flatMap((s) => { const v = def(s), q = s.quick?.(v); return [[s.slug + ' years', yearsHtml(s.compute(v)), s.compute(v).years?.head ?? []] as const, [s.slug + ' quick', q ? quickHtml(q, v) : '', q?.head ?? []] as const]; }).filter(([, html]) => html);
-  it('says the rupee sign once, over the table, and in no heading', () => {
+  // The table is read as its reader meets it, from the HTML alone, so this does not lean on the code that drew it.
+  const text = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+  const read = (html: string) => ({
+    over: html.includes('<span>All amounts in ₹</span>'),
+    heads: [...html.matchAll(/<th scope="col"[^>]*>(.*?)<\/th>/g)].map((m) => text(m[1]!)),
+    rows: [...(/<tbody>(.*?)<\/tbody>/s.exec(html)?.[1] ?? '').matchAll(/<tr[^>]*>(.*?)<\/tr>/gs)].map((tr) => [...tr[1]!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map((c) => text(c[1]!))),
+  });
+  // A figure that is plainly not rupees: a rate, a figure with a decimal point, a time or a multiple. And a heading that
+  // names a unit other than the rupee.
+  const notRupees = (c: string) => !c.includes('₹') && /%|\d\.\d|\b(years?|months?|days?|times)\b/.test(c);
+  const otherUnit = (h: string) => /\((?!₹\))[^()]*\)$/.test(h);
+  const bareAmount = (c: string) => /^−?\d{1,3}(,\d{2,3})+$/.test(c);
+  it('says its rupees once: over a table that is all rupees, in the headings of a table that is not', () => {
     const out: string[] = [];
+    let mixed = 0;
     for (const [name, html, head] of tables) {
-      const money = head.some((h) => / \(₹\)$/.test(h)), cells = [...html.matchAll(/<th scope="col"[^>]*>(.*?)<\/th>/g)].map((m) => m[1]!);
-      if (cells.length !== head.length) out.push(`${name}: ${cells.length} headings drawn for ${head.length}`);
-      if (cells.some((c) => /\(₹\)\s*$/.test(c))) out.push(`${name}: a heading still carries (₹)`);
-      if (money !== html.includes('<span>All amounts in ₹</span>')) out.push(`${name}: ${money ? 'no line says the amounts are in rupees' : 'a line says rupees over a table with no rupee column'}`);
+      const t = read(html), col = (j: number) => t.rows.map((r) => r[j] ?? '');
+      if (t.heads.length !== head.length) out.push(`${name}: ${t.heads.length} headings drawn for ${head.length}`);
+      const signed = t.heads.filter((h) => /\(₹\)$/.test(h));
+      if (signed.length) mixed++;
+      if (t.over && signed.length) out.push(`${name}: rupees are said over the table and again in "${signed[0]}"`);
+      if (/[^\s;](?:\s|&#160;)\(₹\)</.test(html)) out.push(`${name}: a heading's (₹) can part from the word before it`);
+      t.heads.forEach((h, j) => {
+        if (!j) return;
+        if (t.over && (otherUnit(h) || col(j).some(notRupees))) out.push(`${name}: "All amounts in ₹" stands over "${h}", which is not in rupees (${col(j).find(notRupees) ?? h})`);
+        if (!t.over && !/\([^()]*\)$/.test(h) && col(j).some(bareAmount)) out.push(`${name}: "${h}" holds amounts (${col(j).find(bareAmount)}) and nothing says what they are in`);
+      });
       if ((html.match(/class="swipe"/g) ?? []).length !== 1 || (html.match(/data-tbl/g) ?? []).length !== 1) out.push(`${name}: not one frame and one line to say it goes on sideways`);
     }
     expect(tables.length).toBeGreaterThan(100);
+    // The rule has both kinds to hold: SWP's table is one that mixes rupees with a share and a time.
+    expect(mixed).toBeGreaterThanOrEqual(8);
+    const swp = read(tables.find(([name]) => name === 'swp-calculator quick')![1]);
+    expect(swp.over).toBe(false);
+    expect(swp.heads.at(-1)).toMatch(/^Left after \d+ years \(₹\)$/);
+    // A figure stays with its unit when a cell wraps: "44 years" and "1 month", never "44 years 1" and "month".
+    expect(tables.find(([name]) => name === 'swp-calculator quick')![1]).toContain('>44&nbsp;years 1&nbsp;month<');
+    expect(tables.find(([name]) => name === 'car-loan-emi-calculator quick')![1]).toContain('<button type="button">3&nbsp;years</button>');
+    expect(out).toEqual([]);
+  });
+  it('names every ready case whole in its first column: the figure with its unit, as the box it sets would say it', () => {
+    const out: string[] = [], seen = new Set<string>();
+    let withTable = 0;
+    for (const s of SPECS) {
+      const v = def(s), q = s.quick?.(v);
+      if (!q) continue;
+      withTable++;
+      const t = read(quickHtml(q, v)), kinds = new Map(s.fields.map((f) => [f.id, f.kind]));
+      if (/\([^()]*\)$/.test(t.heads[0]!)) out.push(`${s.slug}: the first heading, "${t.heads[0]}", holds a unit its cells should say`);
+      q.rows.forEach((row, i) => {
+        const label = t.rows[i]![0]!;
+        if (label !== row.cells[0]) out.push(`${s.slug}: "${row.cells[0]}" is drawn as "${label}"`);
+        if (!/[^\d\s,.−-]/.test(label)) out.push(`${s.slug}: the ready case "${label}" is a bare figure`);
+        for (const [id, x] of Object.entries(row.set ?? {})) {
+          const kind = kinds.get(id)!, want = kind === 'rupees' ? /₹/ : kind === 'percent' ? /%/ : kind === 'years' ? /year/i : kind === 'months' ? /month|year/i : /./;
+          seen.add(kind);
+          // A row may be named for what it stands for ("Minimum due only", a markup of "10%" that sets a price); one named
+          // by the very figure it puts in the box says that box's unit.
+          if (label.replace(/[^\d.]/g, '') === String(x) && !want.test(label)) out.push(`${s.slug}: the ready case "${label}" sets ${id} (${kind}) without saying its unit`);
+        }
+      });
+    }
+    expect(withTable).toBeGreaterThanOrEqual(80);
+    for (const kind of ['rupees', 'percent', 'years']) expect(seen.has(kind), kind).toBe(true);
     expect(out).toEqual([]);
   });
   it('marks a table of five columns or more, which draws in further on a phone', () => {

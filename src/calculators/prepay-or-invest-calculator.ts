@@ -81,10 +81,10 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `The return investing must beat, by the tax on its gains`,
-      head: ['Tax on gains (%)', 'Investing must earn more than (% a year)', 'Prepaying leaves (₹)', `Investing at ${pct(v.ret!)} leaves (₹)`],
+      head: ['Tax on gains', 'Investing must earn more than (% a year)', 'Prepaying leaves (₹)', `Investing at ${pct(v.ret!)} leaves (₹)`],
       rows: [0, 10, 12.5, 15, 20, 30].flatMap((tax) => {
         const p = run({ ...v, tax });
-        return p ? [{ cells: [String(tax), p.evenPct !== undefined ? p.evenPct.toFixed(2) : 'none', rs(p.prepay.leaves).slice(1), rs(p.invest.leaves).slice(1)], set: { tax } }] : [];
+        return p ? [{ cells: [pct(tax), p.evenPct !== undefined ? p.evenPct.toFixed(2) : 'none', rs(p.prepay.leaves).slice(1), rs(p.invest.leaves).slice(1)], set: { tax } }] : [];
       }),
       note: `For ${short(v.lump!)} against ${short(v.owed!)} owed at ${pct(v.rate!)} with ${span(v.left!)} left. The tax rates are examples to try, not the rate on any one investment. Tap a rate to set the tax to it. The other figures stay as you set them.`,
     };

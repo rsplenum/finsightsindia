@@ -79,10 +79,10 @@ const spec: Spec = {
     const amount = v.price! - v.down!;
     return {
       caption: `EMI on a ${short(amount)} car loan by tenure, at ${pct(v.rate!)}`,
-      head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Owed after 3 years (₹)'],
+      head: ['Tenure', 'EMI a month (₹)', 'Total interest (₹)', 'Owed after 3 years (₹)'],
       rows: [3, 4, 5, 6, 7].flatMap((y) => {
         const s = emiLoan({ amount, ratePct: v.rate!, months: y * 12 });
-        return s ? [{ cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.years[2]!.closing).slice(1)], set: { years: y } }] : [];
+        return s ? [{ cells: [yrs(y), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.years[2]!.closing).slice(1)], set: { years: y } }] : [];
       }),
       note: `For a ${short(v.price!)} car with ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}. Tap a tenure to set the loan to it. The other figures stay as you set them.`,
     };

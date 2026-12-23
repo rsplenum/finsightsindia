@@ -15,7 +15,10 @@ const quick = spec.quick?.(v);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
 const url = `${SITE.url}/${spec.slug}/`;
 const parent = spec.under ? bySlug(spec.under) : undefined;
-const trail = [{ name: 'Home', item: SITE.url + '/' }, { name: GROUPS[spec.group].h1, item: `${SITE.url}/${GROUPS[spec.group].hub}/` }, ...(parent ? [{ name: parent.h1, item: `${SITE.url}/${parent.slug}/` }] : []), { name: spec.h1, item: url }];
+// One trail for the crumbs a reader sees and the list a search engine reads, so the two name each step alike:
+// the steps above this page by their short names, as the header's row says them, then this page by its heading.
+const above = [{ name: 'Home', path: '/' }, { name: GROUPS[spec.group].name, path: `/${GROUPS[spec.group].hub}/` }, ...(parent ? [{ name: parent.name, path: `/${parent.slug}/` }] : [])];
+const trail = [...above.map((c) => ({ name: c.name, item: SITE.url + c.path })), { name: spec.h1, item: url }];
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebApplication', name: spec.h1, url, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, dateModified: SITE.checked, inLanguage: 'en-IN',
@@ -25,7 +28,7 @@ const jsonLd = [
 ];
 ---
 <Base title={spec.title(r)} description={spec.description(r)} group={spec.group} jsonLd={jsonLd}>
-  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / <a href={`/${GROUPS[spec.group].hub}/`}>{GROUPS[spec.group].h1}</a>{parent && <Fragment> / <a href={`/${parent.slug}/`}>{parent.name}</a></Fragment>}</nav>
+  <nav class="crumbs" aria-label="You are here">{above.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head">
     <h1>{spec.h1}</h1>
     <p>{spec.lede}</p>

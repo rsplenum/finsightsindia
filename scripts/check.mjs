@@ -13,11 +13,15 @@
 // And it holds what a phone must never cut: a table of four columns or fewer fits a 360 and a 390 px screen whole; a wider
 // table scrolls inside its frame with its first column in place, its right edge faded and a line that says to swipe, and
 // loses all three when its end is reached; no cell's figures are out of sight without them. The headline's unit stays
+// A table says its rupees once: in a line over it when every column of figures is in rupees, in the headings of its rupee
+// columns when a rate, a time or a count stands beside them; and a ready case is named whole in its first column, the
+// figure with its unit ("₹30,000", "8%", "10 years"), at every size. The headline's unit stays
 // beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; "More" is
 // offered only where it opens a line or more; a row of ready values fills its width; and a tap on each ready value in
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
+// CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -54,7 +58,21 @@ for (const path of pages) {
 }
 
 const server = await serve(DIST, PORT);
-const browser = await playwright[ENGINE].launch();
+// Chromium on Linux takes its font hinting from the machine. With hinting on (GitHub's runner), every letter is fitted to
+// whole pixels and a line of words comes out a little wider than on a phone, which never hints: a name that fits a 360 px
+// phone then wraps here, and the check would fault pages no reader of theirs sees wrong. Hinting is turned off, so the
+// check measures what a phone draws, and the same on every machine. CHECK_HINTING=full brings the whole pixels back.
+// No two devices draw a line of words to the same width, though, so a layout that fits with a pixel to spare is one that
+// wraps on somebody's phone. CHECK_WIDER=4 draws every word 4% wider (the font's own size-adjust; no box or gap grows),
+// which is more than whole-pixel hinting adds. A layout must pass that way too: run it before a push that changes words,
+// type or spacing. Both at once is the hardest case.
+const HINTING = process.env.CHECK_HINTING || 'none', WIDER = Number(process.env.CHECK_WIDER) || 0;
+const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=' + HINTING] } : {});
+const widen = (ctx) => ctx.route('**/*', async (route) => {
+  if (route.request().resourceType() !== 'document') return route.continue();
+  const res = await route.fetch(), html = await res.text();
+  await route.fulfill({ response: res, body: html.replaceAll('font-display:swap;', `font-display:swap;size-adjust:${100 + WIDER}%;`) });
+});
 const faults = [];
 
 /** The parts every page shares, checked once at each screen size: the theme, the search, the header's row of families,
@@ -202,7 +220,21 @@ const tablesSeen = () => [...document.querySelectorAll('[data-tbl]')].filter((t)
     wide: t.hasAttribute('data-wide'), left: t.hasAttribute('data-left'), right: t.hasAttribute('data-right'), hint: hint.getClientRects().length ? hint.innerText.trim() : '',
     hintOver: Math.round(t.querySelector('.tbl-note').scrollWidth - t.querySelector('.tbl-note').clientWidth), fade: Number(getComputedStyle(t.querySelector('.tbl-box'), '::after').opacity),
     sticky: /sticky/.test(style.position) && !/rgba\(.*, 0\)|transparent/.test(style.backgroundColor), firstLeft: Math.round(first.getBoundingClientRect().left - box.left), shadow: style.boxShadow !== 'none',
-    headUnits: [...table.tHead.rows[0].cells].filter((c) => /\(₹\)\s*$/.test(c.textContent)).length };
+    ...(() => {
+      // How the table says its rupees, read from what is printed. A figure that is plainly not rupees is a rate, a figure
+      // with a decimal point, a time or a multiple; a heading may name a unit of its own in brackets.
+      const heads = [...table.tHead.rows[0].cells].map((c) => c.textContent.replace(/\u00a0/g, ' ').trim()), rows = [...table.tBodies[0].rows].map((r) => [...r.cells].map((c) => c.textContent.trim()));
+      const line = [...t.querySelectorAll('.tbl-note > span:not(.swipe)')].some((n) => n.getClientRects().length && /All amounts in ₹/.test(n.textContent));
+      const notRupees = (c) => !c.includes('₹') && /%|\d\.\d|\b(years?|months?|days?|times)\b/.test(c), bare = (c) => /^−?\d{1,3}(,\d{2,3})+$/.test(c);
+      const col = (j) => rows.map((r) => r[j] ?? ''), signed = heads.filter((h) => /\(₹\)$/.test(h));
+      const wrong = !line ? [] : heads.filter((h, j) => j && (/\((?!₹\))[^()]*\)$/.test(h) || col(j).some(notRupees)));
+      const unsaid = line ? [] : heads.filter((h, j) => j && !/\([^()]*\)$/.test(h) && col(j).some(bare));
+      // A heading's "(₹)" stands on the line of the word before it.
+      const alone = [...table.tHead.rows[0].cells].filter((c) => { const n = c.lastChild; if (!n || n.nodeType !== 3 || !/\(₹\)$/.test(n.data) || n.data.length < 5) return false;
+        const at = (i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().top; }; return Math.abs(at(n.data.length - 2) - at(n.data.length - 5)) > 2; }).length;
+      const quick = table.classList.contains('quick');
+      return { line, signed: signed.length, wrong, unsaid, alone, quick, firstHead: heads[0], bareNames: quick ? col(0).filter((c) => !/[^\d\s,.−-]/.test(c)) : [] };
+    })() };
 });
 
 let heaviest = 0;
@@ -273,11 +305,15 @@ async function visit(ctx, name, viewport, path) {
         say.classList.toggle('whole', whole);
         insight = { offered, shown, count, tail: Math.round(tail * 100) };
       }
-      return { holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      // The crumbs a reader sees and the list a search engine reads name each step alike and lead to the same page.
+      const steps = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
+      const crumbs = [...document.querySelectorAll('nav.crumbs a')].filter((a, i) => a.textContent !== steps[i]?.name || a.pathname !== new URL(steps[i].item).pathname).map((a) => a.textContent);
+      return { crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     await tables(page, name, fault, 'as the page opens');
+    if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
@@ -478,7 +514,12 @@ async function tables(page, name, fault, when) {
   for (let tries = 0; tries < 5 && seen.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); seen = await page.evaluate(tablesSeen); }
   for (const t of seen) {
     const said = `the ${t.name} (${t.cols} columns) ${when}`;
-    if (t.headUnits) fault(`${said} repeats the rupee sign in ${t.headUnits} heading(s)`);
+    if (t.line && t.signed) fault(`${said} says its rupees over the table and again in ${t.signed} heading(s)`);
+    if (t.wrong.length) fault(`${said} says "All amounts in ₹" over what is not in rupees: ${t.wrong.join('; ')}`);
+    if (t.unsaid.length) fault(`${said} holds amounts with nothing to say what they are in: ${t.unsaid.join('; ')}`);
+    if (t.alone) fault(`${said} parts the (₹) of ${t.alone} heading(s) from the word before it`);
+    if (t.quick && /\([^()]*\)$/.test(t.firstHead)) fault(`${said} keeps a unit in its first heading, "${t.firstHead}", that each ready case should say`);
+    if (t.bareNames.length) fault(`${said} names ready cases by a bare figure: ${t.bareNames.join(', ')}`);
     if (phone && t.cols <= 4 && t.over > 0) fault(`${said} is ${t.over}px wider than its frame: four columns must fit a phone whole`);
     if (t.cut && !(t.wide && t.right && t.fade === 1 && t.hint && t.sticky)) fault(`${said} has ${t.cut} cell(s) out of sight and does not say so: ${JSON.stringify({ wide: t.wide, right: t.right, fade: t.fade, hint: t.hint, sticky: t.sticky })}`);
     if (!t.cut && t.over <= 0 && (t.wide || t.hint || t.fade)) fault(`${said} fits its frame but says there is more to the side`);
@@ -507,6 +548,7 @@ async function tables(page, name, fault, when) {
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
+  if (WIDER) await widen(ctx);
   await frame(ctx, name, viewport);
   if (name === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('pf-theme', 'dark'); } catch { /* no storage */ } });
   return ctx;
@@ -516,7 +558,7 @@ const jobs = VIEWS.flatMap(([name, viewport], i) => pages.map((path) => [ctxs[i]
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await visit(...job).catch((e) => faults.push(`${job[3]} [${job[1]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(ctxs.map((ctx) => ctx.close()));
 await browser.close(); server.close();
-console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
+console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');
