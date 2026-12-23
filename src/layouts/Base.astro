@@ -24,7 +24,7 @@ const groups = ORDER.filter((g) => inGroup(g).length);
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {(!live || !index) && <meta name="robots" content="noindex" />}
+  {(!live || !index) && <meta name="robots" content={live ? 'noindex' : 'noindex, nofollow'} />}
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#101b3b" />

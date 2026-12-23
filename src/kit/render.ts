@@ -1,7 +1,7 @@
 /** The answer's HTML, as plain strings. The build calls these to write the page; the browser calls the same functions when a
  * figure changes. One renderer, so the page before script and the page after it cannot differ. Every string comes from our
  * own code or from numbers: nothing the reader types is ever written back as HTML. */
-import type { Field, QuickTable, Result } from './types';
+import type { Field, QuickTable, Result, Values } from './types';
 import { inWords } from './format';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -61,10 +61,21 @@ export function yearsHtml(r: Result): string {
     `</table></div>`;
 }
 
-export function quickHtml(q: QuickTable): string {
-  return `<div class="scroller" tabindex="0" role="region" aria-label="${esc(q.caption)}"><table class="grid quick"><thead><tr>` +
+/** The thin bar's words: the answer in one line, and an arrow because a tap on it goes back up to the answer card. */
+export function barHtml(r: Result): string {
+  if (r.problem) return '';
+  const h = r.headline;
+  return `<span>${esc(h.brief ?? h.label)}</span><b>${esc(h.value)}${h.unit ? ` <small>${esc(h.unit)}</small>` : ''}</b><i aria-hidden="true">↑</i>`;
+}
+
+/** The ready cases, with their heading. The row that is the case in the boxes is marked, so the table and the answer are
+ * seen to agree. */
+export function quickHtml(q: QuickTable, v: Values): string {
+  const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
+  const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${esc(row.cells[0]!)}</a>` : row.set ? `<button type="button">${esc(row.cells[0]!)}</button>` : esc(row.cells[0]!);
+  return `<h2>${esc(q.caption)}</h2><div class="scroller" tabindex="0" role="region" aria-label="${esc(q.caption)}"><table class="grid quick"><thead><tr>` +
     q.head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('') + `</tr></thead><tbody>` +
-    q.rows.map((row) => `<tr data-set="${esc(JSON.stringify(row.set))}"><th scope="row">${row.href ? `<a href="${esc(row.href)}">${esc(row.cells[0]!)}</a>` : `<button type="button">${esc(row.cells[0]!)}</button>`}</th>` +
+    q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
       row.cells.slice(1).map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('') +
     `</tbody></table></div>` + (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }

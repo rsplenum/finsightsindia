@@ -30,7 +30,8 @@ export interface Line { op?: '+' | '−' | '×' | '÷' | '='; label: string; val
 export interface Result {
   /** The inputs said back in one line, so the answer is never a figure without its case. */
   caseLine: string;
-  headline: { label: string; value: string; unit?: string };
+  /** `brief` is the label again in three words or so, for the thin bar that follows the reader down a phone. */
+  headline: { label: string; value: string; unit?: string; brief?: string };
   figures: { label: string; value: string; tone?: 'good' | 'bad' }[];
   /** Parts of one whole, drawn to scale. */
   split?: { label: string; value: number; shown: string }[];
@@ -39,13 +40,19 @@ export interface Result {
   /** The sum laid out as on paper: each block ends in the line it works out. */
   working: { title: string; lines: Line[] }[];
   /** Year by year, for the chart and the table. `parts` are stacked; their order matches `split` where both exist. */
-  years?: { head: string[]; rows: { label: string; cells: string[]; parts: number[] }[]; partLabels: string[]; foot?: string[] };
+  years?: { head: string[]; rows: { label: string; cells: string[]; parts: number[] }[]; partLabels: string[]; foot?: string[];
+    /** How the table's money adds up, so a check can cast every row as it is printed: each year the `balance` column is the
+     * year before's, plus the `plus` columns, less the `minus` columns. Columns count from the first figure column (0);
+     * `open` is the balance before the first row. A table that only compares (two plans side by side) has none. */
+    ledger?: { balance: number; plus?: number[]; minus?: number[]; open: string } };
   /** Said in place of an answer when the figures cannot make one. */
   problem?: string;
 }
 
-/** A row sets the calculator to its case; with `href` its first cell is a link to that case's own page instead. */
-export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set: Values; href?: string }[]; note?: string }
+/** A table of ready cases, worked from the reader's own figures: each row changes one of them (`set` holds only what the
+ * row changes) and leaves the rest as they stand, so the row and the answer it leads to always agree. With `href` a row's
+ * first cell is a link to that case's own page instead, and the row is a fixed case that the reader's figures do not move. */
+export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set?: Values; href?: string }[]; note?: string }
 
 export interface Spec {
   slug: string;
@@ -60,10 +67,10 @@ export interface Spec {
   /** Page title and description, written from the worked default case. */
   title(r: Result): string;
   description(r: Result): string;
-  /** 40 to 60 plain words that answer the search, with the default case's figures. */
+  /** 40 to 60 plain words that answer the search, with the figures of the case in the boxes. */
   capsule(r: Result, v: Values): string;
-  /** A table of ready cases; a tap on a row sets the calculator to it. */
-  quick?(): QuickTable;
+  /** A table of ready cases around the figures in the boxes; a tap on a row sets the one figure that row changes. */
+  quick?(v: Values): QuickTable;
   /** The explanation: cash first, the term last. HTML allowed in body strings (ours, never the reader's). */
   sections: { h: string; body: string[] }[];
   /** How the sum is worked, each choice stated. */

@@ -4,14 +4,14 @@ import AdSlot from '../components/AdSlot.astro';
 import { SPECS, bySlug, defaults, fileOf } from '../kit/registry';
 import { GROUPS, type Spec } from '../kit/types';
 import { SITE, showDate } from '../kit/site';
-import { answerHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import { answerHtml, barHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import ads from '../ads.json';
 
 export const getStaticPaths = () => SPECS.map((s) => ({ params: { slug: s.slug } }));
 const spec = bySlug(Astro.params.slug!) as Spec;
 const v = defaults(spec);
 const r = spec.compute(v);
-const quick = spec.quick?.();
+const quick = spec.quick?.(v);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
 const url = `${SITE.url}/${spec.slug}/`;
 const parent = spec.under ? bySlug(spec.under) : undefined;
@@ -31,7 +31,7 @@ const jsonLd = [
     <p>{spec.lede}</p>
   </header>
 
-  <div class="bar" data-bar aria-hidden="true"></div>
+  <button type="button" class="bar" data-bar aria-label={`Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`} set:html={barHtml(r)} />
   <div class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
     <section class="card answer" aria-label="The answer">
       <div data-out="answer" aria-live="polite" set:html={answerHtml(r)} />
@@ -50,28 +50,23 @@ const jsonLd = [
   </div>
 
   <div class="below">
-    <section>
+    <section data-part="short">
       <h2>In short</h2>
-      <p class="capsule">{spec.capsule(r, v)}</p>
+      <p class="capsule" data-out="capsule">{spec.capsule(r, v)}</p>
     </section>
-    <section>
+    <section data-part="working">
       <h2>The working</h2>
       <div class="sums" data-out="working" set:html={workingHtml(r)} />
     </section>
     <AdSlot slot="afterWorking" />
     {r.years && (
-      <section>
+      <section data-part="years">
         <h2>Year by year</h2>
         <div data-out="chart" set:html={chartHtml(r)} />
         <div data-out="years" set:html={yearsHtml(r)} />
       </section>
     )}
-    {quick && (
-      <section>
-        <h2>{quick.caption}</h2>
-        <Fragment set:html={quickHtml(quick)} />
-      </section>
-    )}
+    {quick && <section data-part="quick" data-out="quick" set:html={quickHtml(quick, v)} />}
     {spec.sections.map((s) => (
       <section>
         <h2>{s.h}</h2>

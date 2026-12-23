@@ -1,5 +1,5 @@
 /** Small builders the calculators share, so each Spec reads as its own sum and not as table plumbing. */
-import type { Field, Result } from './types';
+import type { Field, Line, Result } from './types';
 import type { YearRow } from '../../engine/everyday';
 import { rs } from './format';
 
@@ -17,11 +17,43 @@ export const number = (id: string, label: string, value: number, min: number, ma
 export const choice = (id: string, label: string, value: number, options: { value: number; label: string }[], extra: Partial<Field> = {}): Field =>
   ({ id, label, kind: 'choice', value, min: 0, max: 0, step: 0, options, ...extra });
 
-/** Year rows of money paid in and its growth, as the table and chart want them. */
-export function growthYears(rows: YearRow[], paidLabel = 'Paid in', growthLabel = 'Growth'): NonNullable<Result['years']> {
+/**
+ * A paper sum of amounts that are not whole rupees, printed so that it adds up as printed. Each line shows what the running
+ * total, to the rupee, moved by; so the lines cast to every total below them. Where a rule then rounds the total (income
+ * tax, to the nearest ₹10), `settle` writes that step as a line of its own instead of leaving a gap of a few rupees.
+ */
+export function paperSum() {
+  const lines: Line[] = [];
+  let sum = 0, printed = 0;
+  const step = (op: Line['op'], label: string, amount: number, note?: string) => {
+    sum = op === undefined ? amount : sum + (op === '−' ? -amount : amount);
+    const now = Math.round(sum + Math.sign(sum) * 1e-9);
+    lines.push({ op, label, note, value: rs(op === undefined ? now : Math.abs(now - printed)) });
+    printed = now;
+  };
+  const sumUp = {
+    lines,
+    start: (label: string, amount: number, note?: string) => (step(undefined, label, amount, note), sumUp),
+    plus: (label: string, amount: number, note?: string) => (step('+', label, amount, note), sumUp),
+    less: (label: string, amount: number, note?: string) => (step('−', label, amount, note), sumUp),
+    /** The total so far, as the lines above add to it. */
+    total: (label: string, note?: string) => (lines.push({ op: '=', label, note, value: rs(printed) }), sumUp),
+    /** The total after a rule has rounded it to `to`: the rounding is shown as its own line when it moves the figure. */
+    settle: (to: number, up: string, down: string) => {
+      if (to !== printed) lines.push({ op: to > printed ? '+' : '−', label: to > printed ? up : down, value: rs(Math.abs(to - printed)) });
+      printed = to; sum = to;
+      return sumUp;
+    },
+  };
+  return sumUp;
+}
+
+/** Year rows of money paid in and its growth, as the table and chart want them. `open` is a balance already there on day one. */
+export function growthYears(rows: YearRow[], paidLabel = 'Paid in', growthLabel = 'Growth', open = 0): NonNullable<Result['years']> {
   return {
     head: ['Year', `${paidLabel} this year (₹)`, `${growthLabel} this year (₹)`, 'Value at year end (₹)'],
     partLabels: [paidLabel, growthLabel],
+    ledger: { balance: 2, plus: [0, 1], open: rs(open).slice(1) },
     rows: rows.map((r) => ({ label: String(r.year), cells: [rs(r.paidIn).slice(1), rs(r.growth).slice(1), rs(r.value).slice(1)], parts: [r.totalPaidIn, Math.max(0, r.value - r.totalPaidIn)] })),
   };
 }
