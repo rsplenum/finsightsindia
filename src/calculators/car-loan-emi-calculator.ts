@@ -66,6 +66,7 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
+        ledger: { balance: 2, minus: [0], open: rs(amount).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
         foot: ['All years', rs(amount).slice(1), rs(s.interest).slice(1), '0'],
       },
@@ -74,15 +75,16 @@ const spec: Spec = {
   title: (r) => `Car Loan EMI Calculator: ${r.headline.value} a month on ${r.figures[0]!.value}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value} and the interest ${r.figures[1]!.value}. EMI by tenure, the balance year by year and the working.`,
   capsule: (r, v) => `A car loan is the on-road price less the down payment, repaid in equal monthly instalments. For a car of ${short(v.price!)} with ${v.down! > 0 ? short(v.down!) : 'nothing'} paid down, the loan is ${r.figures[0]!.value}; at ${pct(v.rate!)} a year over ${yrs(v.years!)} the EMI is ${r.headline.value}. Interest adds ${r.figures[1]!.value}, so the car costs ${r.figures[2]!.value} in all.`,
-  quick() {
+  quick(v) {
+    const amount = v.price! - v.down!;
     return {
-      caption: `EMI on a ${short(D.price - D.down)} car loan by tenure, at ${pct(D.rate)}`,
+      caption: `EMI on a ${short(amount)} car loan by tenure, at ${pct(v.rate!)}`,
       head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Owed after 3 years (₹)'],
-      rows: [3, 4, 5, 6, 7].map((y) => {
-        const s = loanAt(y);
-        return { cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.years[2]!.closing).slice(1)], set: { ...D, years: y } };
+      rows: [3, 4, 5, 6, 7].flatMap((y) => {
+        const s = emiLoan({ amount, ratePct: v.rate!, months: y * 12 });
+        return s ? [{ cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.years[2]!.closing).slice(1)], set: { years: y } }] : [];
       }),
-      note: `For a ${short(D.price)} car with ${short(D.down)} down. Tap a tenure to set the calculator to it.`,
+      note: `For a ${short(v.price!)} car with ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}. Tap a tenure to set the loan to it. The other figures stay as you set them.`,
     };
   },
   sections: [

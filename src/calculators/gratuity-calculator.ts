@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { GRATUITY_DATA, gratuity } from '../../engine/schemes';
 import { rs, short, span, yrs } from '../kit/format';
 import { choice, months, rupees, years } from '../kit/parts';
@@ -6,6 +6,8 @@ import { noAnswer } from '../kit/scheme';
 
 const G = GRATUITY_DATA, DAYS = G.daysPerYear.value, MONTH = G.daysInMonth.value, CEILING = G.ceiling.value, HALF = G.partYearOverMonths.value;
 const count = (n: number) => `${+n.toFixed(2)} year${n === 1 ? '' : 's'}`;
+/** The one call the answer and the table of ready cases both make. */
+const worked = (v: Values) => gratuity({ wage: v.wage!, years: v.years!, months: v.months!, fixedTerm: v.fixed === 1, totalPay: v.total! });
 
 const spec: Spec = {
   slug: 'gratuity-calculator',
@@ -23,7 +25,7 @@ const spec: Spec = {
       hint: `Leave at 0 if basic pay and DA are at least half of whole pay. If they are less, type the whole pay and half of it is used as wages.` }),
   ],
   compute(v) {
-    const g = gratuity({ wage: v.wage!, years: v.years!, months: v.months!, fixedTerm: v.fixed === 1, totalPay: v.total! });
+    const g = worked(v);
     const served = span(v.years! * 12 + v.months!);
     const caseLine = `${rs(v.wage!)} basic pay and DA, ${served} of service`;
     if (!g.eligible) return noAnswer(caseLine, v.fixed === 1
@@ -63,14 +65,19 @@ const spec: Spec = {
   },
   title: (r) => `Gratuity Calculator: ${r.caseLine.split(' basic')[0]} pay, ${r.caseLine.split(', ')[1]!.replace(' of service', '')} is ${r.headline.value}`,
   description: (r) => `Gratuity on ${r.caseLine}: ${r.headline.value}. The six-month rule, the ${short(CEILING)} ceiling and fixed-term jobs worked in.`,
-  capsule: (r, v) => `Gratuity is a lump sum an employer pays a worker who leaves after at least ${yrs(G.minYears.value)}: ${DAYS} days of the last basic pay and DA for each year, taking a month as ${MONTH} days. On ${rs(v.wage!)} a month and ${r.figures[1]!.value} counted, that is ${r.headline.value}. More than six months of a part year count as a full year.`,
-  quick() {
-    const d = { wage: 50000, months: 0, fixed: 0, total: 0 };
+  capsule: (r, v) => {
+    const g = worked(v), fixed = v.fixed === 1;
+    return `Gratuity is a lump sum an employer pays a worker who leaves after at least ${yrs(fixed ? G.fixedTerm.minYears : G.minYears.value)}${fixed ? ' on a fixed-term contract' : ''}: ${DAYS} days of the last basic pay and DA for each year, taking a month as ${MONTH} days. On ${g.raised ? `wages of ${rs(g.wages)} a month, half of whole pay,` : `${rs(v.wage!)} a month`} and ${r.figures[1]!.value} counted, that ${g.capped ? `works out to ${short(g.worked)}, and the law stops it at ${short(CEILING)}` : `is ${r.headline.value}`}. ${fixed ? 'On such a contract each month counts as one twelfth of a year.' : 'More than six months of a part year count as a full year.'}`;
+  },
+  quick(v) {
+    const m = v.months!, raised = worked(v).raised;
+    // A fixed-term contract is short, so its rows are; a row with too little service to be paid is left out.
+    const rows = (v.fixed === 1 ? [1, 2, 3, 4, 5, 7, 10] : [5, 7, 10, 15, 20, 25, 30]).map((y) => ({ y, g: worked({ ...v, years: y }) })).filter((x) => x.g.eligible);
     return {
-      caption: `Gratuity by years of service, on ${rs(d.wage)} a month of basic pay and DA`,
-      head: ['Service (years)', 'Gratuity (₹)'],
-      rows: [5, 7, 10, 15, 20, 25, 30].map((y) => ({ cells: [String(y), rs(gratuity({ wage: d.wage, years: y }).payable).slice(1)], set: { years: y, ...d } })),
-      note: 'Tap a row to set the calculator to it.',
+      caption: `Gratuity by years of service${v.fixed === 1 ? ' on a fixed-term contract' : ''}, on ${raised ? `wages of ${rs(rows[0]!.g.wages)} a month, half of whole pay` : `${rs(v.wage!)} a month of basic pay and DA`}`,
+      head: [m ? `Service (years, each with ${span(m)} more)` : 'Service (years)', 'Gratuity (₹)'],
+      rows: rows.map(({ y, g }) => ({ cells: [String(y), rs(g.payable).slice(1)], set: { years: y } })),
+      note: `${rows.some((x) => x.g.capped) ? `A row at ${rs(CEILING).slice(1)} has reached the ceiling. ` : ''}Tap a row to set the completed years to it. The other figures stay as you set them.`,
     };
   },
   sections: [

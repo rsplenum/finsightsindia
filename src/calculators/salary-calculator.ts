@@ -6,8 +6,8 @@ import GRATUITY from '../../engine/data/gratuity.json';
 import { compare } from '../../engine/income-tax';
 import { EMPLOYEE_PF_PCT, EMPLOYER_PF_PCT, GRATUITY_MIN_YEARS, GRATUITY_SHARE, PF_CEILING_MONTH, ctcFor, dip, inHand, usual, type PfMode, type SalaryIn } from '../../engine/salary';
 import { pct, rs, short } from '../kit/format';
-import { choice, percent, rupees } from '../kit/parts';
-import { REGIME, taxLines } from '../kit/tax-parts';
+import { choice, paperSum, percent, rupees } from '../kit/parts';
+import { REGIME, taxLines, taxed } from '../kit/tax-parts';
 
 const A = RULES.assumptions, NEW = TAX.new, LINE = NEW.rebate.incomeUpTo;
 const input = (v: Values): SalaryIn => ({ ctc: v.ctc!, basicPct: v.basic!, pf: v.pf as PfMode, gratuityInCtc: v.gratuity === 1, variable: v.variable!, profTaxMonth: v.ptax!,
@@ -38,13 +38,20 @@ function compute(v: Values): Result {
   if (!s) return { caseLine, headline: { label: 'In hand each month', value: '' }, figures: [], working: [], problem: 'These figures leave no monthly salary. Lower the variable pay or raise the CTC.' };
   const t = s.tax, saved = s.employeePf + s.employerPf + s.gratuity, taxes = t.tax + s.profTax, kept = s.inHandYear + s.variableInHand;
   const pfNote = x.pf === 1 ? `on ${rs(PF_CEILING_MONTH)} a month` : `of basic pay, ${rs(s.basic / 12)} a month`;
-  const toSalary: Line[] = [
-    { label: 'CTC for the year', value: rs(x.ctc) },
-    ...(s.employerPf > 0 ? [{ op: '−' as const, label: `Employer's provident fund share, ${EMPLOYER_PF_PCT}%`, note: pfNote, value: rs(s.employerPf) }] : []),
-    ...(s.gratuity > 0 ? [{ op: '−' as const, label: 'Gratuity set aside', note: `15 days of basic pay for the year, a month taken as 26 days`, value: rs(s.gratuity) }] : []),
-    { op: '=', label: 'Salary before tax for the year', value: rs(s.gross) },
-    ...(s.variable > 0 ? [{ op: '−' as const, label: 'Variable pay, paid when it falls due', value: rs(s.variable) }, { op: '=' as const, label: 'Fixed salary before tax', value: rs(s.fixedGross) }] : []),
-  ];
+  // Every block is a paper sum that adds up as printed: amounts that are not whole rupees are cast line by line.
+  const toSalary = paperSum().start('CTC for the year', x.ctc);
+  if (s.employerPf > 0) toSalary.less(`Employer's provident fund share, ${EMPLOYER_PF_PCT}%`, s.employerPf, pfNote);
+  if (s.gratuity > 0) toSalary.less('Gratuity set aside', s.gratuity, '15 days of basic pay for the year, a month taken as 26 days');
+  toSalary.total('Salary before tax for the year');
+  if (s.variable > 0) toSalary.less('Variable pay, paid when it falls due', s.variable).total('Fixed salary before tax');
+  const taxedOn = paperSum().start('Salary before tax for the year', s.gross).less('Standard deduction', t.standard);
+  if (x.regime === 'old') taxedOn.less('Deductions you claim', t.deductions);
+  // The year is worked first and then divided: twelve monthly figures each rounded alone would not add to the year.
+  const reaches = paperSum().start(s.variable > 0 ? 'Fixed salary before tax for the year' : 'Salary before tax for the year', s.fixedGross);
+  if (s.employeePf > 0) reaches.less(`Your provident fund share, ${EMPLOYEE_PF_PCT}%`, s.employeePf, `${rs(s.employeePfMonth)} a month, ${pfNote.replace(/, .*/, '')}`);
+  if (s.profTax > 0) reaches.less('Professional tax', s.profTax, `${rs(x.profTaxMonth)} a month`);
+  reaches.less('Income tax', s.taxOnFixed, s.variable > 0 ? 'the tax the fixed pay alone brings' : undefined).total('In hand for the year');
+  const inHandLines: Line[] = [...reaches.lines, { op: '÷', label: 'Months', value: '12' }, { op: '=', label: 'In hand each month', note: 'to the nearest rupee', value: rs(s.inHandMonth) }];
   const Name = x.regime === 'new' ? 'New regime' : 'Old regime';
   return {
     caseLine,
@@ -65,26 +72,12 @@ function compute(v: Values): Result {
       ? `This salary is just above the ${short(TAX[x.regime].rebate.incomeUpTo)} of taxable income under which no tax is due. In that stretch each extra ₹100 of salary brings ₹104 of tax, so a small raise does not raise in-hand pay.`
       : `${pct((kept / x.ctc) * 100, 1)} of the CTC reaches the bank account. Another ${pct((saved / x.ctc) * 100, 1)} is set aside for you as provident fund${s.gratuity > 0 ? ' and gratuity' : ''}.`,
     working: [
-      { title: 'From CTC to salary before tax', lines: toSalary },
-      { title: `${Name}: income that is taxed`, lines: [
-        { label: 'Salary before tax for the year', value: rs(s.gross) },
-        { op: '−', label: 'Standard deduction', value: rs(t.standard) },
-        ...(x.regime === 'old' ? [{ op: '−' as const, label: 'Deductions you claim', value: rs(t.deductions) }] : []),
-        { op: '=', label: 'Taxable income', note: 'to the nearest ₹10', value: rs(t.taxable) },
-      ] },
+      { title: 'From CTC to salary before tax', lines: toSalary.lines },
+      { title: `${Name}: income that is taxed`, lines: taxed(taxedOn, t.taxable, 'Taxable income').lines },
       { title: `${Name}: the tax on it`, lines: taxLines(t) },
-      { title: 'What reaches the bank each month', lines: [
-        { label: s.variable > 0 ? 'Fixed salary before tax, a month' : 'Salary before tax, a month', note: 'the year\'s figure ÷ 12', value: rs(s.fixedGross / 12) },
-        ...(s.employeePfMonth > 0 ? [{ op: '−' as const, label: `Your provident fund share, ${EMPLOYEE_PF_PCT}%`, note: pfNote, value: rs(s.employeePfMonth) }] : []),
-        ...(x.profTaxMonth > 0 ? [{ op: '−' as const, label: 'Professional tax', value: rs(x.profTaxMonth) }] : []),
-        { op: '−', label: 'Income tax', note: s.variable > 0 ? `a twelfth of ${rs(s.taxOnFixed)}, the tax the fixed pay alone brings` : `a twelfth of ${rs(s.taxOnFixed)}`, value: rs(s.taxOnFixed / 12) },
-        { op: '=', label: 'In hand each month', note: 'to the nearest rupee', value: rs(s.inHandMonth) },
-      ] },
-      ...(s.variable > 0 ? [{ title: 'Variable pay, when it is paid', lines: [
-        { label: 'Variable pay for the year', value: rs(s.variable) },
-        { op: '−' as const, label: 'The extra income tax it brings', note: `${rs(t.tax)} less ${rs(s.taxOnFixed)}`, value: rs(t.tax - s.taxOnFixed) },
-        { op: '=' as const, label: 'Variable pay after tax', value: rs(s.variableInHand) },
-      ] }] : []),
+      { title: 'What reaches the bank each month', lines: inHandLines },
+      ...(s.variable > 0 ? [{ title: 'Variable pay, when it is paid', lines: paperSum().start('Variable pay for the year', s.variable)
+        .less('The extra income tax it brings', t.tax - s.taxOnFixed, `${rs(t.tax)} less ${rs(s.taxOnFixed)}`).total('Variable pay after tax').lines }] : []),
     ],
   };
 }
@@ -92,7 +85,7 @@ function compute(v: Values): Result {
 const NOTE = `New regime, basic pay at ${A.basicPctOfCtc.value}% of the CTC, provident fund on the full basic, gratuity inside the CTC, professional tax ${rs(A.profTaxMonth.value)} a month.`;
 const row = (ctc: number, link = true) => {
   const s = inHand(usual(ctc))!;
-  return { cells: [lpa(ctc), rs(s.inHandMonth).slice(1), rs(s.gross / 12).slice(1), rs(s.tax.tax).slice(1), rs(s.employeePfMonth).slice(1)], set: { ctc }, href: link ? `/${slugOf(ctc)}/` : undefined };
+  return { cells: [lpa(ctc), rs(s.inHandMonth).slice(1), rs(s.gross / 12).slice(1), rs(s.tax.tax).slice(1), rs(s.employeePfMonth).slice(1)], href: link ? `/${slugOf(ctc)}/` : undefined };
 };
 const HEAD = ['CTC a year', 'In hand a month (₹)', 'Salary before tax a month (₹)', 'Income tax a year (₹)', 'Your PF a month (₹)'];
 
@@ -128,7 +121,11 @@ const spec: Spec = {
   description: (r) => `${r.caseLine.split(',')[0]} pays ${r.headline.value} a month in hand in FY 2026-27, after provident fund, gratuity, professional tax and income tax. Every line worked; change basic pay, PF or regime.`,
   capsule: (r, v) => {
     const s = inHand(input(v))!;
-    return `A CTC of ${short(v.ctc!)} a year pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27. The employer's provident fund share (${rs(s.employerPf)} a year) and gratuity (${rs(s.gratuity)}) never reach a payslip. From the remaining ${rs(s.gross / 12)} a month, your own provident fund takes ${rs(s.employeePfMonth)}, professional tax ${rs(s.profTax / 12)} and income tax ${rs(s.taxOnFixed / 12)}.`;
+    // Only the parts this pay really has are named, so the words stay true when PF, gratuity or professional tax is switched off.
+    const never = [s.employerPf > 0 ? `the employer's provident fund share (${rs(s.employerPf)} a year)` : '', s.gratuity > 0 ? `gratuity (${rs(s.gratuity)})` : ''].filter(Boolean).join(' and ');
+    const taken = [s.employeePfMonth > 0 ? `your own provident fund takes ${rs(s.employeePfMonth)}` : '', s.profTax > 0 ? `professional tax ${rs(s.profTax / 12)}` : '', `income tax ${rs(s.taxOnFixed / 12)}`].filter(Boolean);
+    const list = taken.length > 1 ? `${taken.slice(0, -1).join(', ')} and ${taken.at(-1)}` : `${taken[0]} is taken`;
+    return `A CTC of ${short(v.ctc!)} a year pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27${v.regime ? ', in the old regime' : ''}. ${never ? `${never[0]!.toUpperCase()}${never.slice(1)} never reach${never.includes(' and ') ? '' : 'es'} a payslip. From the remaining` : 'From the'} ${rs(s.fixedGross / 12)} a month${s.variable > 0 ? ' of fixed pay' : ''}, ${list}.`;
   },
   quick: () => ({ caption: 'In-hand salary by CTC, tax year 2026-27', head: HEAD, rows: [3, 4, 5, 6, 7, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50].map((n) => row(n * 1e5)), note: `${NOTE} Each salary opens its own worked page.` }),
   sections: [
@@ -185,14 +182,16 @@ function caseSpec(ctc: number): Spec {
     : `A raise to ${lpa(up)} would ${gain < 0 ? `lower in-hand pay by ${rs(-gain)} a month` : 'leave in-hand pay as it is'}. The higher salary crosses the ${short(LINE)} of taxable income under which no tax is due, and ${rs(next.tax.tax - t.tax)} of income tax appears; ${rs(next.employeePf + next.employerPf - s.employeePf - s.employerPf)} more goes into provident fund from both sides.`;
   const inDip = ctc > D.from && ctc < D.to;
   const ceil = inHand({ ...usual(ctc), pf: 1 })!, vary = inHand({ ...usual(ctc), variable: ctc / 10 })!;
+  const opens = fields(ctc);
   return {
     slug: slugOf(ctc), under: 'salary-calculator', group: 'tax', name: n,
     h1: `${n} in-hand salary a month, FY 2026-27`,
     lede: `What a CTC of ${short(ctc)} a year leaves each month after provident fund, gratuity, professional tax and income tax.`,
-    fields: fields(ctc), compute,
+    fields: opens, compute,
     title: (r) => `${n} in-hand salary: ${r.headline.value} a month in FY 2026-27`,
     description: (r) => `A CTC of ${short(ctc)} (${n}) pays ${r.headline.value} a month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax in the new regime' : `${rs(t.tax)} of income tax in the new regime`}, ${rs(s.employeePfMonth)} a month to your provident fund. Worked line by line.`,
-    capsule: () => `A CTC of ${short(ctc)} a year (${n}) pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27, in the new regime. Of the ${rs(ctc / 12)} a month the employer spends, ${rs(s.employerPf / 12)} is its provident fund share and ${rs(s.gratuity / 12)} is set aside for gratuity. Your own provident fund takes ${rs(s.employeePfMonth)}, professional tax ${rs(s.profTax / 12)}, and ${t.tax === 0 ? 'income tax is nil' : `income tax ${rs(t.tax / 12)}`}.`,
+    // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
+    capsule: (r, v) => !opens.every((f) => v[f.id] === f.value) ? spec.capsule(r, v) : `A CTC of ${short(ctc)} a year (${n}) pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27, in the new regime. Of the ${rs(ctc / 12)} a month the employer spends, ${rs(s.employerPf / 12)} is its provident fund share and ${rs(s.gratuity / 12)} is set aside for gratuity. Your own provident fund takes ${rs(s.employeePfMonth)}, professional tax ${rs(s.profTax / 12)}, and ${t.tax === 0 ? 'income tax is nil' : `income tax ${rs(t.tax / 12)}`}.`,
     quick: () => ({ caption: `In-hand salary near ${n}`, head: HEAD, rows: near.map((c) => row(c, c !== ctc)), note: NOTE }),
     sections: [
       { h: `Where ${short(ctc)} of CTC goes in a year`, body: [

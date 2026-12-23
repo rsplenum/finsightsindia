@@ -1,5 +1,5 @@
-import type { Result, Spec } from '../kit/types';
-import { discount, margin, marginForMarkup, priceForMargin, priceForMarkup } from '../../engine/arithmetic';
+import type { Result, Spec, Values } from '../kit/types';
+import { discount, margin, marginForMarkup, priceForMargin, priceForMarkup, type Margin } from '../../engine/arithmetic';
 import { inr, round2 } from '../../engine/util';
 import { pct } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
@@ -30,7 +30,7 @@ const spec: Spec = {
     const forTarget = { label: `Price for a ${pct(v.target!)} margin`, value: money(round2(want)) };
     return {
       caseLine,
-      headline: gain ? { label: 'Profit margin', value: pct(m.marginPct) } : { label: 'Loss, as a share of the selling price', value: pct(-m.marginPct) },
+      headline: gain ? { label: 'Profit margin', value: pct(m.marginPct) } : { label: 'Loss, as a share of the selling price', brief: 'Loss on the price', value: pct(-m.marginPct) },
       figures: gain
         ? [{ label: 'Profit', value: money(m.profit), tone: 'good' }, { label: 'Markup on cost', value: pct(m.markupPct) }, forTarget]
         : [{ label: 'Loss', value: money(-m.profit), tone: 'bad' }, { label: 'Loss, as a share of the cost', value: pct(-m.markupPct) }, forTarget],
@@ -62,17 +62,25 @@ const spec: Spec = {
   },
   title: (r) => `Profit Margin Calculator: ${r.headline.value} margin, ${r.figures[1]!.value} markup`,
   description: (r) => `${r.caseLine}: profit ${r.figures[0]!.value}, a ${r.headline.value} margin on price and a ${r.figures[1]!.value} markup on cost. Enter a cost and a selling price to see both, with the working.`,
-  capsule: (r, v) => `Profit margin is the profit as a share of the selling price. An item that costs ${money(v.cost!)} and sells for ${money(v.price!)} leaves ${r.figures[0]!.value}: a margin of ${r.headline.value}. The same ${r.figures[0]!.value} is ${r.figures[1]!.value} of the cost, which is the markup. Margin and markup describe one profit against two different figures, so on a profit they are never equal.`,
-  quick() {
-    const cost = 1000;
+  capsule: (r, v) => {
+    const lead = 'Profit margin is the profit as a share of the selling price.', profit = margin(v.cost!, v.price!)?.profit ?? 0;
+    if (profit > 0) return `${lead} An item that costs ${money(v.cost!)} and sells for ${money(v.price!)} leaves ${r.figures[0]!.value}: a margin of ${r.headline.value}. The same ${r.figures[0]!.value} is ${r.figures[1]!.value} of the cost, which is the markup. ${r.headline.value === r.figures[1]!.value ? 'On a profit this small the two round to the same figure, but the markup is always the larger: it is set against the cost, the smaller of the two prices.' : 'Margin and markup describe one profit against two different figures, so on a profit they are never equal.'}`;
+    if (profit < 0) return `${lead} An item that costs ${money(v.cost!)} and sells for ${money(v.price!)} loses ${r.figures[0]!.value} on each sale: ${r.headline.value} of the selling price, and ${r.figures[1]!.value} of the cost. There is no margin until the price passes the cost. Above it, margin is the profit set against the price, and markup is the same profit set against the cost.`;
+    return `${lead} An item that costs ${money(v.cost!)} and sells for the same ${money(v.price!)} only covers its cost: no profit, so no margin and no markup. Once the price passes the cost, margin is the profit set against the price, and markup is the same profit set against the cost.`;
+  },
+  quick(v: Values) {
+    // Each row is a selling price: the cost with a markup added, to the paisa. A price past what its box takes is left
+    // out; where none fits, the one row left is the price that only covers the cost.
+    const top = spec.fields.find((f) => f.id === 'price')!.max;
+    const prices = [10, 20, 25, 50, 100, 200].map((k) => round2(priceForMarkup(v.cost!, k))).filter((price) => price <= top);
     return {
-      caption: `Markup and the margin it leaves, on a cost of ${money(cost)}`,
+      caption: `Markup and the margin it leaves, on a cost of ${money(v.cost!)}`,
       head: ['Markup on cost', 'Selling price (₹)', 'Profit (₹)', 'Margin on price (%)'],
-      rows: [10, 20, 25, 50, 100, 200].map((k) => {
-        const price = priceForMarkup(cost, k), m = margin(cost, price)!;
-        return { cells: [pct(k), money(price).slice(1), money(m.profit).slice(1), pct(marginForMarkup(k)).slice(0, -1)], set: { cost, price } };
+      rows: (prices.length ? prices : [v.cost!]).flatMap((price) => {
+        const m: Margin | undefined = margin(v.cost!, price);
+        return m ? [{ cells: [pct(m.markupPct), money(price).slice(1), money(m.profit).slice(1), pct(m.marginPct).slice(0, -1)], set: { price } }] : [];
       }),
-      note: 'Tap a markup to set the calculator to it.',
+      note: 'Tap a markup to set the selling price to it. The cost stays as you set it.',
     };
   },
   sections: [

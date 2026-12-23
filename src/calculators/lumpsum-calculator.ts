@@ -20,7 +20,7 @@ const spec: Spec = {
     const double = Math.log(2) / Math.log(1 + v.rate! / 100);
     return {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
-      headline: { label: `Value after ${yrs(v.years!)}`, value: short(g.value) },
+      headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
         { label: 'You put in', value: short(g.invested) },
         { label: 'Growth', value: short(g.gain), tone: 'good' },
@@ -43,16 +43,15 @@ const spec: Spec = {
   title: (r) => `Lump Sum Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}, ${r.figures[2]!.value} what you put in. Year-by-year table and the working shown.`,
   capsule: (r, v) => `A lump sum is money invested once and left to grow. ${short(v.amount!)} at ${pct(v.rate!)} a year becomes ${r.headline.value} in ${yrs(v.years!)}, ${r.figures[2]!.value} what you put in. Each year's growth is added to the total and grows the next year too, which is why the later years add more rupees than the early ones.`,
-  quick() {
-    const d = { amount: 500000, rate: 12 };
+  quick(v) {
     return {
-      caption: `What ${short(d.amount)} becomes at ${pct(d.rate)} a year`,
+      caption: `What ${short(v.amount!)} becomes at ${pct(v.rate!)} a year`,
       head: ['Left for', 'Growth (₹)', 'Value (₹)', 'Times your money'],
       rows: [3, 5, 10, 15, 20, 25].map((y) => {
-        const g = grow({ start: d.amount, annualPct: d.rate, years: y });
-        return { cells: [yrs(y), rs(g.gain).slice(1), rs(g.value).slice(1), (g.value / d.amount).toFixed(2)], set: { ...d, years: y } };
+        const g = grow({ start: v.amount!, annualPct: v.rate!, years: y });
+        return { cells: [yrs(y), rs(g.gain).slice(1), rs(g.value).slice(1), (g.value / g.invested).toFixed(2)], set: { years: y } };
       }),
-      note: 'Tap a period to set the calculator to it.',
+      note: 'Tap a period to set the years to it. The amount and the return stay as you set them.',
     };
   },
   sections: [

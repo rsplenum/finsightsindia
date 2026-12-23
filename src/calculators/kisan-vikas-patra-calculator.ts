@@ -5,8 +5,9 @@ import { growthYears, percent, rupees } from '../kit/parts';
 import { notified, postOfficeSources } from '../kit/scheme';
 
 const S = SAVINGS.schemes.kvp;
+const isNotified = (rate: number) => Math.abs(rate - S.ratePct) < 1e-9;
 /** The notified months at the notified rate; for any other rate, the months worked from it. */
-const monthsFor = (rate: number) => (Math.abs(rate - S.ratePct) < 1e-9 ? S.termMonths : monthsToDouble(rate));
+const monthsFor = (rate: number) => (isNotified(rate) ? S.termMonths : monthsToDouble(rate));
 
 const spec: Spec = {
   slug: 'kisan-vikas-patra-calculator',
@@ -20,10 +21,10 @@ const spec: Spec = {
   ],
   compute(v) {
     const months = monthsFor(v.rate!), k = kisanVikasPatra(v.amount!, v.rate!, months);
-    const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;
+    const own = !isNotified(v.rate!);
     return {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year`,
-      headline: { label: `You get after ${span(months)}`, value: rs(k.maturity) },
+      headline: { label: `You get after ${span(months)}`, brief: 'At maturity', value: rs(k.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(k.interest), tone: 'good' },
         { label: 'Doubles in', value: `${months} months` },
@@ -51,16 +52,16 @@ const spec: Spec = {
   title: (r) => `Kisan Vikas Patra Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `KVP of ${r.caseLine} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Year-by-year value, the early-closure rule and the working shown.`,
   capsule: (r, v) => `Kisan Vikas Patra is a post office certificate with one promise: the deposit doubles. At ${pct(v.rate!)} a year that takes ${span(monthsFor(v.rate!))}, so ${short(v.amount!)} becomes ${r.headline.value}. Nothing is paid before then. The number of months is fixed on the day of buying and does not change if the rate is revised later.`,
-  quick() {
-    const d = { rate: S.ratePct };
+  quick(v) {
+    const months = monthsFor(v.rate!);
     return {
-      caption: `Kisan Vikas Patra by deposit, doubling in ${span(S.termMonths)}`,
-      head: ['Deposit', 'Interest earned (₹)', `You get after ${S.termMonths} months (₹)`],
+      caption: `Kisan Vikas Patra by deposit, at ${pct(v.rate!)}, doubling in ${span(months)}`,
+      head: ['Deposit', 'Interest earned (₹)', `You get after ${months} months (₹)`],
       rows: [1000, 10000, 50000, 100000, 500000, 1000000].map((amount) => {
-        const k = kisanVikasPatra(amount, d.rate, S.termMonths);
-        return { cells: [rs(amount), rs(k.interest).slice(1), rs(k.maturity).slice(1)], set: { amount, ...d } };
+        const k = kisanVikasPatra(amount, v.rate!, months);
+        return { cells: [rs(amount), rs(k.interest).slice(1), rs(k.maturity).slice(1)], set: { amount } };
       }),
-      note: `At ${pct(d.rate)}. Tap a row to set the calculator to it.`,
+      note: `${isNotified(v.rate!) ? notified(S.ratePct) : `At ${pct(v.rate!)} the months are worked from the rate.`} Tap a row to set the deposit to it. The rate stays as you set it.`,
     };
   },
   sections: [

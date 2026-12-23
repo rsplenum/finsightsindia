@@ -1,10 +1,11 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { effectiveRate, quotedFor, trueRate } from '../../engine/arithmetic';
 import { pct, rs, short } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 
 const HOW: Record<number, string> = { 2: 'every six months', 4: 'every quarter', 12: 'every month', 365: 'every day' };
 const STEPS: Record<number, string> = { 2: 'half-years', 4: 'quarters', 12: 'months', 365: 'days' };
+const STEP: Record<number, string> = { 2: 'half-year', 4: 'quarter', 12: 'month', 365: 'day' };
 const CARD = effectiveRate(36, 12);
 
 const spec: Spec = {
@@ -50,16 +51,17 @@ const spec: Spec = {
   },
   title: (r) => `Effective Annual Rate Calculator: ${r.caseLine.split(' ')[0]} is really ${r.headline.value}`,
   description: (r) => `${r.caseLine}, is really ${r.headline.value} a year. The true yearly rate of any quoted rate, with interest added monthly, quarterly or daily.`,
-  capsule: (r, v) => `A quoted yearly rate understates what is paid or earned when interest is added more than once a year, because each addition then earns interest too. ${pct(v.rate!)} a year added ${HOW[v.per!]} comes to ${r.headline.value} over the year: ${r.figures[1]!.value} on ${short(v.amount!)} instead of ${r.figures[2]!.value}. That true figure is the effective annual rate.`,
-  quick() {
+  capsule: (r, v) => `A quoted yearly rate understates what is paid or earned when interest is added more than once a year, because each addition then earns interest too. ${pct(v.rate!)} a year added ${HOW[v.per!]} comes to ${r.headline.value} over the year${r.figures[1]!.value === r.figures[2]!.value ? '' : `: ${r.figures[1]!.value} on ${short(v.amount!)} instead of ${r.figures[2]!.value}`}. That true figure is the effective annual rate.`,
+  quick(v: Values) {
+    // The quoted rates are the same in every case; the first column says each as the rate for one step of the reader's choice.
     return {
-      caption: 'A rate charged by the month, as its true yearly rate',
-      head: ['Rate a month', 'Quoted as a year (%)', 'True yearly rate (%)'],
-      rows: [0.75, 1, 1.5, 2, 2.5, 3, 3.5].map((m) => ({
-        cells: [pct(m), pct(m * 12).slice(0, -1), pct(effectiveRate(m * 12, 12)).slice(0, -1)],
-        set: { rate: m * 12, per: 12 },
+      caption: `A rate charged by the ${STEP[v.per!]}, as its true yearly rate`,
+      head: [`Rate a ${STEP[v.per!]}`, 'Quoted as a year (%)', 'True yearly rate (%)'],
+      rows: [9, 12, 18, 24, 30, 36, 42].map((rate) => ({
+        cells: [pct(rate / v.per!, 4), pct(rate).slice(0, -1), pct(effectiveRate(rate, v.per!)).slice(0, -1)],
+        set: { rate },
       })),
-      note: 'Tap a monthly rate to set the calculator to it.',
+      note: 'Tap a rate to set the quoted rate a year to it. How often interest is added stays as you set it.',
     };
   },
   sections: [
@@ -69,7 +71,7 @@ const spec: Spec = {
     ] },
     { h: 'A rate quoted by the month', body: [
       `Some borrowing is priced by the month. Multiplying by twelve gives the quoted yearly rate but not the cost: 3% a month is 36% a year on paper and ${pct(CARD)} in fact, when the unpaid balance and its interest are carried forward each month.`,
-      'To use this page for a monthly rate, multiply it by 12, enter that as the quoted rate and choose "Every month". The table above has the common ones.',
+      'To use this page for a monthly rate, multiply it by 12, enter that as the quoted rate and choose "Every month". With that choice the table above has the common ones.',
     ] },
     { h: 'Where it applies and where it does not', body: [
       'On a deposit the true rate is what the money earns in a full year, and it lets a deposit that adds interest every quarter be set against one that adds it once a year. The <a href="/fd-calculator/">FD calculator</a> works a whole deposit to maturity.',

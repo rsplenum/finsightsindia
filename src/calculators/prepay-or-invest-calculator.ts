@@ -6,6 +6,8 @@ import { months, percent, rupees } from '../kit/parts';
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
 const D = { owed: 4000000, rate: 8.5, left: 180, lump: 500000, ret: 10, tax: 0 };
 const bar = (r: Result) => r.headline.label.startsWith('Investing');
+/** How much sooner the loan ends: a small lump sum only shrinks the last EMI, and "0 months" would say nothing. */
+const by = (monthsSaved: number) => (monthsSaved > 0 ? span(monthsSaved) : 'less than a month');
 const run = (v: Record<string, number>) => prepayOrInvest({ owed: v.owed!, ratePct: v.rate!, months: v.left!, lump: v.lump!, returnPct: v.ret!, taxPct: v.tax! });
 
 const spec: Spec = {
@@ -31,13 +33,13 @@ const spec: Spec = {
     return {
       caseLine,
       headline: p.evenPct !== undefined
-        ? { label: 'Investing must earn more than', value: pct(p.evenPct), unit: 'a year' }
-        : { label: 'Prepaying leaves more', value: 'at any return', unit: 'up to 60% a year' },
+        ? { label: 'Investing must earn more than', brief: 'Investing must beat', value: pct(p.evenPct), unit: 'a year' }
+        : { label: 'Prepaying leaves more', brief: 'Prepaying is ahead', value: 'at any return', unit: 'up to 60% a year' },
       figures: [
         { label: 'Prepaying leaves', value: short(p.prepay.leaves) },
         { label: `Investing at ${pct(v.ret!)} leaves`, value: short(p.invest.leaves) },
         ahead,
-        { label: 'Prepaying ends the loan sooner by', value: span(e.monthsSaved) },
+        { label: 'Prepaying ends the loan sooner by', value: by(e.monthsSaved) },
       ],
       insight: (p.evenPct !== undefined
         ? `Prepaying is a sure ${pct(v.rate!)}: it stops interest at the loan's own rate, and no tax is due on interest saved. Investing comes out ahead only if it earns more than ${pct(p.evenPct)} a year${v.tax! > 0 ? ' before tax' : ''}, every year for ${span(n)}.`
@@ -46,7 +48,7 @@ const spec: Spec = {
       working: [
         { title: 'If the lump sum goes into the loan', lines: [
           { label: 'Interest it saves', value: rs(e.interestSaved) },
-          { label: 'The loan ends sooner by', value: span(e.monthsSaved) },
+          { label: 'The loan ends sooner by', value: by(e.monthsSaved) },
           { label: 'EMIs no longer owed, set aside as they fall due', note: `the lump sum and the interest it saved`, value: rs(p.prepay.putIn) },
           { op: '+', label: `Growth on them at ${pct(v.ret!)} a year`, note: 'only from the month the loan ends', value: rs(p.prepay.gain) },
           { op: '−', label: `Tax on that growth at ${pct(v.tax!)}`, value: rs(p.prepay.tax) },
@@ -76,15 +78,15 @@ const spec: Spec = {
   title: (r) => `Prepay Loan or Invest Calculator: ${bar(r) ? `investing must beat ${r.headline.value}` : 'prepaying leaves more'}`,
   description: (r) => `${r.caseLine.split(';')[0]}: ${bar(r) ? `investing has to earn more than ${r.headline.value} a year to beat prepaying` : 'after tax, no return up to 60% a year beats prepaying'}. See what each leaves, with tax.`,
   capsule: (r, v) => `Paying a lump sum into a loan saves interest at the loan's rate, for certain and free of tax. Investing it leaves more only if it earns more than that. For ${short(v.lump!)} against ${short(v.owed!)} owed at ${pct(v.rate!)} for ${span(v.left!)}, ${bar(r) ? `investing must earn more than ${r.headline.value} a year` : `no return up to 60% a year puts investing ahead once ${pct(v.tax!)} of the gains goes in tax`}. At ${pct(v.ret!)}, investing leaves ${r.figures[1]!.value} and prepaying ${r.figures[0]!.value}.`,
-  quick() {
+  quick(v) {
     return {
       caption: `The return investing must beat, by the tax on its gains`,
-      head: ['Tax on gains (%)', 'Investing must earn more than (% a year)', 'Prepaying leaves (₹)', `Investing at ${pct(D.ret)} leaves (₹)`],
-      rows: [0, 10, 12.5, 15, 20, 30].map((tax) => {
-        const p = run({ ...D, tax })!;
-        return { cells: [String(tax), p.evenPct !== undefined ? p.evenPct.toFixed(2) : 'none', rs(p.prepay.leaves).slice(1), rs(p.invest.leaves).slice(1)], set: { ...D, tax } };
+      head: ['Tax on gains (%)', 'Investing must earn more than (% a year)', 'Prepaying leaves (₹)', `Investing at ${pct(v.ret!)} leaves (₹)`],
+      rows: [0, 10, 12.5, 15, 20, 30].flatMap((tax) => {
+        const p = run({ ...v, tax });
+        return p ? [{ cells: [String(tax), p.evenPct !== undefined ? p.evenPct.toFixed(2) : 'none', rs(p.prepay.leaves).slice(1), rs(p.invest.leaves).slice(1)], set: { tax } }] : [];
       }),
-      note: `For ${short(D.lump)} against ${short(D.owed)} owed at ${pct(D.rate)} with ${span(D.left)} left. The tax rates are examples to try, not the rate on any one investment. Tap a row to set the calculator to it.`,
+      note: `For ${short(v.lump!)} against ${short(v.owed!)} owed at ${pct(v.rate!)} with ${span(v.left!)} left. The tax rates are examples to try, not the rate on any one investment. Tap a rate to set the tax to it. The other figures stay as you set them.`,
     };
   },
   sections: [

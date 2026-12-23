@@ -26,7 +26,7 @@ const spec: Spec = {
     const p = monthlyIncome(v.amount!, v.rate!);
     return {
       caseLine,
-      headline: { label: 'Paid to you every month', value: rs(p.eachPayout) },
+      headline: { label: 'Paid to you every month', brief: 'Every month', value: rs(p.eachPayout) },
       figures: [
         { label: 'In a year', value: rs(p.years[0]!.paidOut), tone: 'good' },
         { label: `Over ${TERM}`, value: short(p.paidOut) },
@@ -52,16 +52,18 @@ const spec: Spec = {
   title: (r) => `Post Office MIS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a month`,
   description: (r) => `Post office Monthly Income Scheme on ${r.caseLine}: ${r.headline.value} every month, ${r.figures[0]!.value} a year. Single and joint limits, early-closure cost.`,
   capsule: (r, v) => `The post office Monthly Income Scheme takes one deposit and pays its interest out every month for ${TERM}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} a month, ${r.figures[0]!.value} in a year, and the deposit comes back at the end. One person can put in up to ${short(S.maxSingle)}; a joint account takes up to ${short(S.maxJoint)}.`,
-  quick() {
-    const d = { rate: S.ratePct };
+  quick(v) {
+    // India Post's own worked figure holds only at the rate it was notified with.
+    const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;
     return {
-      caption: `Monthly Income Scheme payout by deposit, at ${pct(d.rate)}`,
+      caption: `Monthly Income Scheme payout by deposit, at ${pct(v.rate!)}`,
       head: ['Deposit', 'Every month (₹)', 'In a year (₹)', `Over ${TERM} (₹)`],
-      rows: [100000, 200000, 450000, 500000, 900000, 1500000].map((amount) => {
-        const p = monthlyIncome(amount, d.rate);
-        return { cells: [short(amount), rs(p.eachPayout).slice(1), rs(p.years[0]!.paidOut).slice(1), rs(p.paidOut).slice(1)], set: { amount, ...d, joint: amount > S.maxSingle ? 2 : 1 } };
+      // A deposit above one person's limit can only be a joint account, so that row sets the account as well.
+      rows: [...new Set([100000, 200000, 450000, 500000, S.maxSingle, S.maxJoint])].filter((amount) => amount <= S.maxJoint).map((amount) => {
+        const p = monthlyIncome(amount, v.rate!);
+        return { cells: [short(amount), rs(p.eachPayout).slice(1), rs(p.years[0]!.paidOut).slice(1), rs(p.paidOut).slice(1)], set: { amount, ...(amount > S.maxSingle ? { joint: 2 } : {}) } };
       }),
-      note: `The ${short(S.maxJoint)} row is a joint account. India Post's own figure is ${rs(S.worked.eachPayout)} a month for ${rs(S.worked.deposit)}. Tap a row to set the calculator to it.`,
+      note: `${own ? '' : `India Post's own figure is ${rs(S.worked.eachPayout)} a month for ${rs(S.worked.deposit)}. `}Tap a row to set the deposit to it. The rate stays as you set it. The ${short(S.maxJoint)} row is a joint account, and a tap on it sets that as well.`,
     };
   },
   sections: [

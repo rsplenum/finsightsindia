@@ -69,6 +69,7 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
+        ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
         foot: ['All years', rs(v.amount!).slice(1), rs(s.interest).slice(1), '0'],
       },
@@ -77,15 +78,15 @@ const spec: Spec = {
   title: (r) => `Personal Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `A personal loan of ${r.caseLine}: EMI ${r.headline.value}, ${r.figures[0]!.value} in your account, and a true cost of ${r.figures[2]!.value} a year.`,
   capsule: (r, v) => `A personal loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value} and costs ${r.figures[1]!.value} in interest. ${v.fee! > 0 ? `A processing fee of ${pct(v.fee!)} is taken out first, so ${r.figures[0]!.value} reaches your account. Counting that fee, the loan costs ${r.figures[2]!.value} a year.` : `With no processing fee, the whole ${r.figures[0]!.value} reaches your account, and the loan costs ${r.figures[2]!.value} a year.`}`,
-  quick() {
+  quick(v) {
     return {
-      caption: `Personal loan EMI by amount, at ${pct(D.rate)} over ${yrs(D.years)} with a ${pct(D.fee)} fee`,
+      caption: `Personal loan EMI by amount, at ${pct(v.rate!)} over ${yrs(v.years!)} with ${v.fee! > 0 ? `a ${pct(v.fee!)} fee` : 'no fee'}`,
       head: ['Loan', 'EMI a month (₹)', 'Reaches your account (₹)', 'Total interest (₹)'],
-      rows: [100000, 200000, 300000, 500000, 750000, 1000000].map((amount) => {
-        const f = feeLoan({ amount, ratePct: D.rate, months: D.years * 12, feePct: D.fee })!;
-        return { cells: [short(amount), rs(f.schedule.first).slice(1), rs(f.inHand).slice(1), rs(f.schedule.interest).slice(1)], set: { ...D, amount } };
+      rows: [100000, 200000, 300000, 500000, 750000, 1000000].flatMap((amount) => {
+        const f = feeLoan({ amount, ratePct: v.rate!, months: v.years! * 12, feePct: v.fee! });
+        return f ? [{ cells: [short(amount), rs(f.schedule.first).slice(1), rs(f.inHand).slice(1), rs(f.schedule.interest).slice(1)], set: { amount } }] : [];
       }),
-      note: 'Tap a loan amount to set the calculator to it.',
+      note: 'Tap a loan amount to set the loan to it. The rate, the tenure and the fee stay as you set them.',
     };
   },
   sections: [

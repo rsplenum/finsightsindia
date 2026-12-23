@@ -22,7 +22,7 @@ const spec: Spec = {
     const last = p.years[p.years.length - 1]!, first = p.years[0]!;
     return {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${TERM}`,
-      headline: { label: `You get after ${TERM}`, value: rs(p.maturity) },
+      headline: { label: `You get after ${TERM}`, brief: `After ${TERM}`, value: rs(p.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(p.interest), tone: 'good' },
         { label: 'Interest added in year 1', value: rs(first.growth) },
@@ -33,7 +33,7 @@ const spec: Spec = {
       working: [
         { title: 'Year by year, interest added to the certificate', lines: [
           { label: 'Deposit', value: rs(p.deposited) },
-          ...p.years.map((y) => ({ op: '+' as const, label: `Interest in year ${y.year}`, note: `${pct(v.rate!)} of ${rs(y.value - y.growth)}`, value: rs(y.growth) })),
+          ...p.years.map((y) => ({ op: '+' as const, label: `Interest in year ${y.year}`, note: `${pct(v.rate!)} on ${rs(y.value - y.growth)}`, value: rs(y.growth) })),
           { op: '=', label: `You get after ${TERM}`, value: rs(p.maturity) },
         ] },
       ],
@@ -43,16 +43,17 @@ const spec: Spec = {
   title: (r) => `NSC Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `An NSC of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[0]!.value} of it interest. Interest for each of the five years shown.`,
   capsule: (r, v) => `A National Savings Certificate is one deposit at a post office, locked for ${TERM}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} at the end: ${r.figures[0]!.value} of interest. The interest is added to the certificate once a year and paid only at maturity, and the rate on the day of buying holds for the whole term.`,
-  quick() {
-    const d = { rate: S.ratePct };
+  quick(v) {
+    // India Post's own worked figure holds only at the rate it was notified with.
+    const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;
     return {
-      caption: `NSC maturity value by deposit, at ${pct(d.rate)}`,
+      caption: `NSC maturity value by deposit, at ${pct(v.rate!)}`,
       head: ['Deposit', 'Interest earned (₹)', `You get after ${TERM} (₹)`],
       rows: [1000, 10000, 50000, 100000, 150000, 500000, 1000000].map((amount) => {
-        const p = nsc(amount, d.rate);
-        return { cells: [rs(amount), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { amount, ...d } };
+        const p = nsc(amount, v.rate!);
+        return { cells: [rs(amount), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { amount } };
       }),
-      note: `India Post's own figure is ${rs(S.worked.maturity)} for ${rs(S.worked.deposit)}. Tap a row to set the calculator to it.`,
+      note: `${own ? '' : `India Post's own figure is ${rs(S.worked.maturity)} for ${rs(S.worked.deposit)}. `}Tap a row to set the deposit to it. The rate stays as you set it.`,
     };
   },
   sections: [

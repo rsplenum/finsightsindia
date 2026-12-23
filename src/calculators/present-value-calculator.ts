@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { whatPercent, worthToday } from '../../engine/arithmetic';
 import { grow } from '../../engine/everyday';
 import { pct, rs, short, yrs } from '../kit/format';
@@ -81,17 +81,26 @@ const spec: Spec = {
   },
   title: (r) => `Present Value Calculator: ${r.caseLine.split(', ')[0]!.replace(' due', '')} = ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(', ')[0]} is worth ${r.headline.value} today if money can earn ${r.caseLine.split('at ')[1]}. Present value of one future amount or of a yearly payment.`,
-  capsule: (r, v) => `Money due later is worth less than the same money today, because money in hand can earn in the meantime. If it can earn ${pct(v.rate!)} a year, ${short(v.amount!)} due in ${yrs(v.years!)} is worth ${r.headline.value} today: that sum, invested now at ${pct(v.rate!)}, grows to ${short(v.amount!)} by then. This is its present value.`,
-  quick() {
-    const d = { amount: 1000000, rate: 8, kind: 1 };
+  capsule: (r, v) => {
+    // One yearly payment is one amount due in a year, and is said as one.
+    const once = v.kind !== 2, single = once || v.years === 1, amount = short(v.amount!), wait = yrs(v.years!);
+    const what = once ? `${amount} due in ${wait}` : v.years === 1 ? `${amount} paid at the end of one year` : `${amount} paid at the end of every year for ${wait}`;
+    if (v.rate === 0) return `Money due later is worth less than the same money today only when money in hand can earn in the meantime. At 0% it earns nothing, so ${what} is worth the full ${r.headline.value} today. Set a rate above 0% to see what the wait takes off.`;
+    const lead = `Money due later is worth less than the same money today, because money in hand can earn in the meantime. If it can earn ${pct(v.rate!)} a year, ${what} is worth ${r.headline.value} today`;
+    return single
+      ? `${lead}: that sum, invested now at ${pct(v.rate!)}, grows to ${amount} by then. This is its present value.`
+      : `${lead}, against ${r.figures[0]!.value} paid in all: each payment is brought back to today for its own wait, and the results are added. This is its present value.`;
+  },
+  quick(v: Values) {
+    const once = v.kind !== 2;
     return {
-      caption: `What ${short(d.amount)} due later is worth today, at ${pct(d.rate)} a year`,
-      head: ['Due in', 'Worth today (₹)', 'The wait takes off (₹)'],
+      caption: `What ${short(v.amount!)} ${once ? 'due later' : 'paid every year'} is worth today, at ${pct(v.rate!)} a year`,
+      head: once ? ['Due in', 'Worth today (₹)', 'The wait takes off (₹)'] : ['Paid for', 'Paid in all (₹)', 'Worth today (₹)', 'The wait takes off (₹)'],
       rows: [1, 3, 5, 10, 15, 20, 30].map((y) => {
-        const w = worthToday(d.amount, d.rate, y, true);
-        return { cells: [yrs(y), rs(w.today).slice(1), rs(w.less).slice(1)], set: { ...d, years: y } };
+        const w = worthToday(v.amount!, v.rate!, y, once);
+        return { cells: [yrs(y), ...(once ? [] : [rs(w.due).slice(1)]), rs(w.today).slice(1), rs(w.less).slice(1)], set: { years: y } };
       }),
-      note: 'Tap a wait to set the calculator to it.',
+      note: 'Tap a row to set the years to it. The other figures stay as you set them.',
     };
   },
   sections: [

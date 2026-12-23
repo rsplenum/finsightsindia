@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { inflation } from '../../engine/everyday';
 import { pct, rs, short, times, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
@@ -24,7 +24,7 @@ const spec: Spec = {
     const half = Math.log(2) / Math.log(1 + v.rate! / 100);
     return {
       caseLine: `${short(v.amount!)} today, prices rising ${pct(v.rate!)} a year, ${yrs(v.years!)} ahead`,
-      headline: { label: `The same thing will cost`, value: short(x.later) },
+      headline: { label: `The same thing will cost`, brief: 'Will cost', value: short(x.later) },
       figures: [
         { label: 'Price rises by', value: `${times(x.later / v.amount!)}`.replace(' times', '×') },
         { label: `${short(v.amount!)} kept as cash will buy only`, value: short(x.buys), tone: 'bad' },
@@ -35,8 +35,11 @@ const spec: Spec = {
           { label: 'Cost today', value: rs(v.amount!) },
           { op: '×', label: 'One year of rising prices', value: `1 + ${pct(v.rate!)}` },
           { op: '=', label: 'Cost after 1 year', value: rs(inflation(v.amount!, v.rate!, 1).later) },
-          { op: '×', label: `The same again, ${v.years! - 1} more time${v.years === 2 ? '' : 's'}`, value: Math.pow(1 + v.rate! / 100, v.years! - 1).toFixed(4) },
-          { op: '=', label: `Cost after ${yrs(v.years!)}`, value: rs(x.later) },
+          // One year ahead, the line above is already the answer.
+          ...(v.years! > 1 ? [
+            { op: '×' as const, label: `The same again, ${v.years! - 1} more time${v.years === 2 ? '' : 's'}`, value: Math.pow(1 + v.rate! / 100, v.years! - 1).toFixed(4) },
+            { op: '=' as const, label: `Cost after ${yrs(v.years!)}`, value: rs(x.later) },
+          ] : []),
         ] },
         { title: 'What the same money buys later', lines: [
           { label: 'Money kept as cash', value: rs(v.amount!) },
@@ -50,16 +53,15 @@ const spec: Spec = {
   title: (r) => `Inflation Calculator: ${r.caseLine.split(' today')[0]} today costs ${r.headline.value} later`,
   description: (r) => `${r.caseLine}: the same thing costs ${r.headline.value}, and the same money buys only ${r.figures[1]!.value} worth. Year-by-year table with the working.`,
   capsule: (r, v) => `Inflation is the yearly rise in prices. Something that costs ${short(v.amount!)} today will cost ${r.headline.value} in ${yrs(v.years!)} if prices rise ${pct(v.rate!)} a year. Seen the other way, ${short(v.amount!)} kept as cash for that long will buy only what ${r.figures[1]!.value} buys now.`,
-  quick() {
-    const d = { amount: 100000, years: 20 };
+  quick(v: Values) {
     return {
-      caption: `What ${short(d.amount)} of today's spending costs in ${yrs(d.years)}`,
-      head: ['Prices rising', 'Cost by then (₹)', `What ${short(d.amount)} buys (₹)`],
+      caption: `What ${short(v.amount!)} of today's spending costs in ${yrs(v.years!)}`,
+      head: ['Prices rising', 'Cost by then (₹)', `What ${short(v.amount!)} buys (₹)`],
       rows: [4, 5, 6, 7, 8, 10].map((rate) => {
-        const x = inflation(d.amount, rate, d.years);
-        return { cells: [`${pct(rate)} a year`, rs(x.later).slice(1), rs(x.buys).slice(1)], set: { ...d, rate } };
+        const x = inflation(v.amount!, rate, v.years!);
+        return { cells: [`${pct(rate)} a year`, rs(x.later).slice(1), rs(x.buys).slice(1)], set: { rate } };
       }),
-      note: 'Tap a rate to set the calculator to it.',
+      note: 'Tap a rate to set the rise in prices to it. The other figures stay as you set them.',
     };
   },
   sections: [

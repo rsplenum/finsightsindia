@@ -8,6 +8,10 @@ import { noAnswer, postOfficeSources } from '../kit/scheme';
 const S = SAVINGS.schemes.td, LONG = S.terms[S.terms.length - 1]!;
 /** The rate the sum uses: the reader's own, or the notified rate for the term when the box is left at 0. */
 const rateFor = (years: number, own: number) => (own > 0 ? own : timeDepositRate(years) ?? LONG.ratePct);
+/** "1, 2, 3 or 5", from the terms in the data file. */
+const TERMS = (last: string) => `${S.terms.map((t) => t.years).slice(0, -1).join(', ')} ${last} ${LONG.years}`;
+/** A rate for a table column headed "(%)": one decimal place as the Government notifies it, two for a typed rate that needs them. */
+const bare = (rate: number) => (rate.toFixed(2).endsWith('0') ? rate.toFixed(1) : rate.toFixed(2));
 
 const spec: Spec = {
   slug: 'post-office-fd-calculator',
@@ -29,7 +33,7 @@ const spec: Spec = {
     const all = p.paidOut + p.maturity;
     return {
       caseLine: `${short(v.amount!)} at ${pct(rate)} a year for ${yrs(v.years!)}`,
-      headline: { label: 'Interest paid to you each year', value: rs(p.eachPayout) },
+      headline: { label: 'Interest paid to you each year', brief: 'Interest each year', value: rs(p.eachPayout) },
       figures: [
         { label: `Interest over ${yrs(v.years!)}`, value: rs(p.paidOut), tone: 'good' },
         { label: 'Deposit back at the end', value: short(p.maturity) },
@@ -58,18 +62,21 @@ const spec: Spec = {
     };
   },
   title: (r) => `Post Office FD Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a year`,
-  description: (r) => `Post office time deposit of ${r.caseLine}: ${r.headline.value} of interest each year, ${r.figures[2]!.value} in all. Rates for 1, 2, 3 and 5 years.`,
-  capsule: (r, v) => `A post office time deposit, often called a post office FD, runs for 1, 2, 3 or 5 years. Interest is worked every quarter but paid out once a year. ${short(v.amount!)} for ${yrs(v.years!)} at ${pct(rateFor(v.years!, v.own!))} pays ${r.headline.value} each year and returns the deposit at the end: ${r.figures[2]!.value} in all. Interest already paid out does not earn more.`,
-  quick() {
-    const amount = 100000;
+  description: (r) => `Post office time deposit of ${r.caseLine}: ${r.headline.value} of interest each year, ${r.figures[2]!.value} in all. Rates for ${TERMS('and')} years.`,
+  capsule: (r, v) => `A post office time deposit, often called a post office FD, runs for ${TERMS('or')} years. Interest is worked every quarter but paid out once a year. ${short(v.amount!)} for ${yrs(v.years!)} at ${pct(rateFor(v.years!, v.own!))} pays ${r.headline.value} ${v.years! > 1 ? 'each year and returns the deposit at the end' : 'at the end of the year, along with the deposit'}: ${r.figures[2]!.value} in all. Interest already paid out does not earn more.`,
+  quick(v) {
+    const amount = v.amount!, own = v.own! > 0;
     return {
       caption: `Post office time deposit of ${short(amount)}, by term`,
       head: ['Term', 'Rate (%)', 'Interest each year (₹)', 'Interest over the term (₹)', 'All you receive (₹)'],
       rows: S.terms.map((t) => {
-        const p = timeDeposit(amount, t.ratePct, t.years);
-        return { cells: [yrs(t.years), t.ratePct.toFixed(1), rs(p.eachPayout).slice(1), rs(p.paidOut).slice(1), rs(p.paidOut + p.maturity).slice(1)], set: { amount, years: t.years, own: 0 } };
+        // The same rate the answer uses: the reader's own if one is typed, else the rate notified for the row's term.
+        const rate = rateFor(t.years, v.own!), p = timeDeposit(amount, rate, t.years);
+        return { cells: [yrs(t.years), bare(rate), rs(p.eachPayout).slice(1), rs(p.paidOut).slice(1), rs(p.paidOut + p.maturity).slice(1)], set: { years: t.years } };
       }),
-      note: `Rates notified for ${QUARTER}. India Post's own figure for the ${LONG.years}-year term is ${rs(LONG.worked.eachPayout)} a year for ${rs(LONG.worked.deposit)}. Tap a row to set the calculator to it.`,
+      note: `${own
+        ? `Every row uses the rate you typed, ${pct(v.own!)}. Set it to 0 under More options to see each term at its notified rate.`
+        : `Each term at its rate notified for ${QUARTER}. India Post's own figure for the ${LONG.years}-year term is ${rs(LONG.worked.eachPayout)} a year for ${rs(LONG.worked.deposit)}.`} Tap a row to set the term to it. The deposit stays as you set it.`,
     };
   },
   sections: [

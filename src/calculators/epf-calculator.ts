@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { EPF_DATA, epf, epfMonth, rupee } from '../../engine/schemes';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, percent, rupees, years } from '../kit/parts';
@@ -6,6 +6,9 @@ import { choice, growthYears, percent, rupees, years } from '../kit/parts';
 const D = EPF_DATA, CEILING = D.wageCeilingMonth.value;
 /** The pension share at the ceiling now and before it was raised, each to the rupee. */
 const pensionNow = rupee((CEILING * D.epsPctOfEmployer.value) / 100), pensionBefore = rupee((D.wageCeilingMonth.before * D.epsPctOfEmployer.value) / 100);
+
+/** The account for the figures in the boxes, or for the same figures on another basic pay. */
+const run = (v: Values, wage = v.wage!) => epf({ wage, years: v.years!, risePct: v.rise!, opening: v.opening!, annualPct: v.rate!, employeePct: v.own!, capped: v.capped === 1, pension: v.pension === 1 });
 
 const spec: Spec = {
   slug: 'epf-calculator',
@@ -27,7 +30,7 @@ const spec: Spec = {
     choice('pension', 'Part of the employer\'s share goes to the pension scheme', 1, [{ value: 1, label: 'Yes' }, { value: 0, label: 'No, all of it stays in EPF' }], { more: true }),
   ],
   compute(v) {
-    const e = epf({ wage: v.wage!, years: v.years!, risePct: v.rise!, opening: v.opening!, annualPct: v.rate!, employeePct: v.own!, capped: v.capped === 1, pension: v.pension === 1 });
+    const e = run(v);
     const m = e.first, monthly = m.employee + m.employer;
     const split = [
       ...(e.opening > 0 ? [{ label: 'Balance today', value: e.opening, shown: short(e.opening) }] : []),
@@ -37,7 +40,7 @@ const spec: Spec = {
     ];
     return {
       caseLine: `${rs(v.wage!)} basic pay, rising ${pct(v.rise!)} a year, for ${yrs(v.years!)} at ${pct(v.rate!)}`,
-      headline: { label: `EPF balance after ${yrs(v.years!)}`, value: short(e.maturity) },
+      headline: { label: `EPF balance after ${yrs(v.years!)}`, brief: 'EPF balance', value: short(e.maturity) },
       figures: [
         { label: 'Into EPF each month now', value: rs(monthly) },
         { label: 'You and employer put in', value: short(e.deposited) },
@@ -65,22 +68,21 @@ const spec: Spec = {
           { op: '=', label: `EPF balance after ${yrs(v.years!)}`, value: rs(e.maturity) },
         ] },
       ],
-      years: growthYears(e.years, 'Put in', 'Interest'),
+      years: growthYears(e.years, 'Put in', 'Interest', e.opening),
     };
   },
   title: (r) => `PF Calculator (EPF): ${r.caseLine.split(' basic')[0]} basic pay, ${r.headline.value}`,
   description: (r) => `EPF on ${r.caseLine.split(' basic')[0]} of basic pay: ${r.figures[0]!.value} a month goes in and the balance reaches ${r.headline.value}. Pension share, year-by-year table and working shown.`,
-  capsule: (r, v) => `Each month a share of basic pay goes into the Employees' Provident Fund from the member and from the employer, and the balance earns interest. On ${rs(v.wage!)} of basic pay, ${r.figures[0]!.value} goes in each month now. With pay rising ${pct(v.rise!)} a year and interest at ${pct(v.rate!)}, the balance after ${yrs(v.years!)} is ${r.headline.value}, of which ${r.figures[2]!.value} is interest.`,
-  quick() {
-    const d = { years: 25, rise: 5 };
+  capsule: (r, v) => `Each month a share of basic pay goes into the Employees' Provident Fund from the member and from the employer, and the balance earns interest. On ${rs(v.wage!)} of basic pay, ${r.figures[0]!.value} goes in each month now. ${v.opening ? `Starting from ${short(v.opening)} today, with` : 'With'} ${v.rise ? `pay rising ${pct(v.rise)} a year` : 'pay staying the same'} and interest at ${pct(v.rate!)}, the balance after ${yrs(v.years!)} is ${r.headline.value}, of which ${r.figures[2]!.value} is interest.`,
+  quick(v) {
     return {
-      caption: `EPF by basic pay, over ${yrs(d.years)} with pay rising ${pct(d.rise)} a year`,
-      head: ['Basic pay a month', 'Into EPF a month (₹)', 'To pension a month (₹)', `Balance after ${yrs(d.years)} (₹)`],
+      caption: `EPF by basic pay, over ${yrs(v.years!)} with ${v.rise ? `pay rising ${pct(v.rise)} a year` : 'no rise in pay'}`,
+      head: ['Basic pay a month', 'Into EPF a month (₹)', 'To pension a month (₹)', `Balance after ${yrs(v.years!)} (₹)`],
       rows: [15000, 25000, 40000, 60000, 100000].map((wage) => {
-        const e = epf({ wage, years: d.years, risePct: d.rise });
-        return { cells: [rs(wage), rs(e.first.employee + e.first.employer).slice(1), rs(e.first.pension).slice(1), rs(e.maturity).slice(1)], set: { wage, ...d } };
+        const e = run(v, wage);
+        return { cells: [rs(wage), rs(e.first.employee + e.first.employer).slice(1), rs(e.first.pension).slice(1), rs(e.maturity).slice(1)], set: { wage } };
       }),
-      note: `At ${pct(D.interestPct.value)}, PF on full basic pay, no balance to begin with. Tap a row to set the calculator to it.`,
+      note: `At ${pct(v.rate!)}, PF on ${v.capped === 1 ? `pay up to ${rs(CEILING)}` : 'full basic pay'}, your share ${pct(v.own!)}, ${v.opening ? `${short(v.opening)} in the account today` : 'no balance to begin with'}. Tap a row to set the basic pay to it. The other figures stay as you set them.`,
     };
   },
   sections: [

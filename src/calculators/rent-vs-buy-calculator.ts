@@ -34,7 +34,7 @@ const spec: Spec = {
     const tieSaid = tie === undefined ? 'no growth rate does it' : tie < 0 ? `a fall of ${pct(-tie)} a year` : `${pct(tie)} a year`;
     return {
       caseLine,
-      headline: same ? { label: `The two end level after ${yrs(v.stay!)}`, value: '₹0' } : { label: `${buy ? 'Buying' : 'Renting'} ends ahead after ${yrs(v.stay!)} by`, value: short(r.by) },
+      headline: same ? { label: `The two end level after ${yrs(v.stay!)}`, brief: 'The two end level', value: '₹0' } : { label: `${buy ? 'Buying' : 'Renting'} ends ahead after ${yrs(v.stay!)} by`, brief: `${buy ? 'Buying' : 'Renting'} ahead by`, value: short(r.by) },
       figures: [
         { label: 'Buyer ends with', value: short(r.buyer) },
         { label: 'Renter ends with', value: short(r.renter) },
@@ -75,16 +75,16 @@ const spec: Spec = {
   },
   title: (r) => `Rent vs Buy Calculator: ${r.caseLine.split(' a month')[0]} rent`,
   description: (r) => `A ${r.caseLine.split(' or ')[0]} against rent of ${r.caseLine.split(' or ')[1]!.split(' rent')[0]}: after ${r.caseLine.split('for ')[1]} the buyer has ${r.figures[0]!.value}, the renter ${r.figures[1]!.value}. Every growth rate is yours to change.`,
-  capsule: (r, v) => `Buying builds a share in a home; renting leaves the down payment and any monthly saving free to invest. For a ${short(v.price!)} home against rent of ${rs(v.rent!)} a month, after ${yrs(v.stay!)} the buyer has ${r.figures[0]!.value} and the renter ${r.figures[1]!.value}, if the home grows ${pct(v.growth!)} a year and investments earn ${pct(v.invest!)}. Either guess can flip the answer.`,
-  quick() {
+  capsule: (r, v) => `Buying builds a share in a home; renting leaves the down payment and any monthly saving free to invest. For a ${short(v.price!)} home against rent of ${rs(v.rent!)} a month, after ${yrs(v.stay!)} the buyer has ${r.figures[0]!.value} and the renter ${r.figures[1]!.value}, if the home ${v.growth ? `grows ${pct(v.growth)} a year` : 'holds its price'} and investments earn ${v.invest ? pct(v.invest) : 'nothing'}. The answer rests on both guesses.`,
+  quick(v) {
     return {
-      caption: `Buying a ${short(D.price!)} home against renting at ${rs(D.rent!)} a month for ${yrs(D.stay!)}, by growth in the home's price`,
+      caption: `Buying a ${short(v.price!)} home against renting at ${rs(v.rent!)} a month for ${yrs(v.stay!)}, by growth in the home's price`,
       head: ['Home\'s price grows a year', 'Buyer ends with (₹)', 'Renter ends with (₹)', 'Ahead'],
-      rows: [3, 4, 5, 6, 7, 8, 10].map((growth) => {
-        const r = run({ ...D, growth })!;
-        return { cells: [pct(growth), rs(r.buyer).slice(1), rs(r.renter).slice(1), r.ahead === 'same' ? 'Level' : `${r.ahead === 'buy' ? 'Buying' : 'Renting'}, by ${short(r.by)}`], set: { ...D, growth } };
+      rows: [3, 4, 5, 6, 7, 8, 10].flatMap((growth) => {
+        const r = run({ ...v, growth });
+        return r ? [{ cells: [pct(growth), rs(r.buyer).slice(1), rs(r.renter).slice(1), r.ahead === 'same' ? 'Level' : `${r.ahead === 'buy' ? 'Buying' : 'Renting'}, by ${short(r.by)}`], set: { growth } }] : [];
       }),
-      note: 'Tap a growth rate to set the calculator to it.',
+      note: 'Tap a growth rate to set the growth in the home\'s price to it. The other figures stay as you set them.',
     };
   },
   sections: [
@@ -98,7 +98,7 @@ const spec: Spec = {
     ] },
     { h: 'Three guesses decide the answer', body: [
       'How fast the home\'s price grows, how fast rent rises and what invested money earns are all unknown, and each is yours to set under More options. Small changes move the result a long way, because they compound for years. The "they tie" figure gives the growth in the home\'s price at which the two paths end level, to set your own belief against.',
-      `The table above changes only the first guess and the answer changes sides. Buying costs weigh most on a short stay, because they are paid once and have few years to be earned back: if they came to ${pct(COSTS)} of the price, the home would have to grow ${pct(SHORT.tieGrowthPct!)} a year to tie over ${yrs(2)}, against ${pct(LONG.tieGrowthPct!)} over ${yrs(D.stay!)}.`,
+      `The table above changes only the first guess: each step moves what the buyer ends with a long way, and can change which side is ahead. Buying costs weigh most on a short stay, because they are paid once and have few years to be earned back: if they came to ${pct(COSTS)} of the price, the home would have to grow ${pct(SHORT.tieGrowthPct!)} a year to tie over ${yrs(2)}, against ${pct(LONG.tieGrowthPct!)} over ${yrs(D.stay!)}.`,
     ] },
     { h: 'What the sum leaves out', body: [
       'Upkeep, society charges, property tax and insurance fall on the owner. Selling costs and tax on a gain reduce what the buyer finally keeps, and tax on investment gains reduces what the renter keeps. Tax relief on home-loan interest or on rent paid, for a taxpayer who qualifies, is not counted. Nor is what cannot be priced: not being asked to move, or being free to.',

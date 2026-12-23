@@ -1,4 +1,4 @@
-import type { Result, Spec } from '../kit/types';
+import type { Result, Spec, Values } from '../kit/types';
 import { balanceTransfer, emiLoan } from '../../engine/loans';
 import RULES from '../../engine/data/loans.json';
 import { pct, rs, short, span } from '../kit/format';
@@ -10,6 +10,9 @@ const base = balanceTransfer({ owed: D.owed, months: D.left, oldPct: D.old, newP
 // The same move with the new loan stretched by five years, for the words below.
 const gains = (r: Result) => r.headline.label.startsWith('Saved');
 const stretched = emiLoan({ amount: D.owed, ratePct: D.next, months: D.left + 60 })!;
+const costsOf = (v: Values) => (v.fees! > 0 ? `${rs(v.fees!)} of costs` : 'no costs');
+/** Ready rates on offer: a quarter point to a point and a half below the rate paid now, never below what the box allows. */
+const OFFERS = (old: number) => [...new Set([0.25, 0.5, 0.75, 1, 1.25, 1.5].map((cut) => Math.max(1, +(old - cut).toFixed(2))))].filter((next) => next < old);
 
 const spec: Spec = {
   slug: 'loan-balance-transfer-calculator',
@@ -25,22 +28,22 @@ const spec: Spec = {
     rupees('fees', 'All the costs of moving', D.fees, 0, 5000000, 1000, [0, 10000, 25000, 50000], { more: true, hint: 'The new lender\'s processing fee, legal and valuation charges, stamp duty, and any charge for closing the old loan.' }),
   ],
   compute(v) {
-    const caseLine = `${short(v.owed!)} owed for ${span(v.left!)}, from ${pct(v.old!)} to ${pct(v.next!)}, ${rs(v.fees!)} of costs`;
+    const caseLine = `${short(v.owed!)} owed for ${span(v.left!)}, from ${pct(v.old!)} to ${pct(v.next!)}, ${costsOf(v)}`;
     if (v.next! >= v.old!) return none(caseLine, `The rate on offer (${pct(v.next!)}) is not lower than the rate you pay now (${pct(v.old!)}), so moving the loan saves nothing and costs the fees.`);
     const t = balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: v.next!, fees: v.fees! });
     if (!t) return none(caseLine, 'These figures do not make a loan. Check the amount owed and the months left.');
     const quarter = +(v.old! - 0.25).toFixed(2) >= 1 ? balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: +(v.old! - 0.25).toFixed(2), fees: 0 }) : undefined;
     const gains = t.net >= 0;
-    const back = t.paysBackIn
+    const back = v.fees! <= 0 ? 'With no costs to earn back, the move saves from its first month.' : t.paysBackIn
       ? `The lower EMI earns back the costs in month ${t.paysBackIn}. A loan closed, or moved again, before then loses money on this move.`
       : `Over the ${span(v.left!)} left, the lower EMI never earns back the ${rs(v.fees!)} of costs.`;
     return {
       caseLine,
-      headline: gains ? { label: 'Saved by moving, after the costs', value: short(t.net) } : { label: 'Moving costs more than it saves, by', value: short(-t.net) },
+      headline: gains ? { label: 'Saved by moving, after the costs', brief: 'Saved after costs', value: short(t.net) } : { label: 'Moving costs more than it saves, by', brief: 'Lost by moving', value: short(-t.net) },
       figures: [
         { label: 'EMI now', value: rs(t.old.first) },
         { label: 'EMI at the new rate', value: rs(t.next.first), tone: 'good' },
-        { label: 'Costs earned back in', value: t.paysBackIn ? span(t.paysBackIn) : 'Never', tone: t.paysBackIn ? undefined : 'bad' },
+        v.fees! <= 0 ? { label: 'Costs of moving', value: 'None' } : { label: 'Costs earned back in', value: t.paysBackIn ? span(t.paysBackIn) : 'Never', tone: t.paysBackIn ? undefined : 'bad' as const },
       ],
       split: gains ? [
         { label: 'Interest still paid', value: t.next.interest, shown: short(t.next.interest) },
@@ -62,14 +65,17 @@ const spec: Spec = {
           { label: 'Interest if you stay', value: rs(t.old.interest) },
           { op: '−', label: 'Interest if you move', value: rs(t.next.interest) },
           { op: '=', label: 'Interest saved', value: rs(t.saved) },
-          { op: '−', label: 'Costs of moving', value: rs(v.fees!) },
-          gains ? { op: '=', label: 'Saved by moving, after the costs', value: rs(t.net) } : { op: '=', label: 'Short of covering the costs by', value: rs(-t.net) },
+          // A sum is written larger figure first, so it never ends below nothing: when the costs are the larger, they lead.
+          ...(gains
+            ? [{ op: '−' as const, label: 'Costs of moving', value: rs(v.fees!) }, { op: '=' as const, label: 'Saved by moving, after the costs', value: rs(t.net) }]
+            : [{ label: 'Costs of moving', value: rs(v.fees!) }, { op: '−' as const, label: 'Interest saved', value: rs(t.saved) }, { op: '=' as const, label: 'Short of covering the costs by', value: rs(-t.net) }]),
         ] },
-        { title: 'When the costs come back', lines: [
+        // With no costs there is nothing to earn back, so the block is not shown.
+        ...(v.fees! <= 0 ? [] : [{ title: 'When the costs come back', lines: [
           { label: 'Costs of moving', value: rs(v.fees!) },
-          { op: '÷', label: 'The EMI falls each month by', value: rs(t.emiLess) },
-          { op: '=', label: 'Costs earned back in', note: 'counted up to a whole month', value: t.paysBackIn ? `${t.paysBackIn} months` : 'more months than are left' },
-        ] },
+          { op: '÷' as const, label: 'The EMI falls each month by', value: rs(t.emiLess) },
+          { op: '=' as const, label: 'Costs earned back in', note: 'counted up to a whole month', value: t.paysBackIn ? `${t.paysBackIn} month${t.paysBackIn === 1 ? '' : 's'}` : 'more months than are left' },
+        ] }]),
       ],
       years: {
         head: ['Year', 'Interest if you stay (₹)', 'Interest if you move (₹)', 'Saved in the year (₹)'],
@@ -84,16 +90,19 @@ const spec: Spec = {
   },
   title: (r) => `Balance Transfer Calculator: ${r.headline.value} ${gains(r) ? 'saved after costs' : 'lost to the costs'}`,
   description: (r) => `${r.caseLine.split(',').slice(0, 2).join(',')}: ${gains(r) ? `moving saves ${r.headline.value} after costs, and the costs come back in ${r.figures[2]!.value}` : `moving costs ${r.headline.value} more than it saves, because the costs outweigh the lower rate`}.`,
-  capsule: (r, v) => `Moving a loan to a lower rate cuts the interest on what is still owed, but the move has costs. With ${short(v.owed!)} owed for ${span(v.left!)}, a move from ${pct(v.old!)} to ${pct(v.next!)} lowers the EMI from ${r.figures[0]!.value} to ${r.figures[1]!.value}. ${gains(r) ? `After ${rs(v.fees!)} of costs it saves ${r.headline.value}, and the costs come back in ${r.figures[2]!.value}.` : `The costs of ${rs(v.fees!)} are more than that saves over the months left, by ${r.headline.value}.`}`,
-  quick() {
+  capsule: (r, v) => `Moving a loan to a lower rate cuts the interest on what is still owed, but the move has costs. With ${short(v.owed!)} owed for ${span(v.left!)}, a move from ${pct(v.old!)} to ${pct(v.next!)} lowers the EMI from ${r.figures[0]!.value} to ${r.figures[1]!.value}. ${gains(r) ? (v.fees! > 0 ? `After ${rs(v.fees!)} of costs it saves ${r.headline.value}${r.figures[2]!.tone ? '' : `, and the costs come back in ${r.figures[2]!.value}`}.` : `With no costs to pay, it saves ${r.headline.value} over the months left.`) : `The costs of ${rs(v.fees!)} are more than that saves over the months left, by ${r.headline.value}.`}`,
+  quick(v) {
+    // With no costs there is nothing to earn back: the saving is the interest saved, and the last column is not shown.
+    const now = emiLoan({ amount: v.owed!, ratePct: v.old!, months: v.left! }), costs = v.fees! > 0;
     return {
-      caption: `What a lower rate saves on ${short(D.owed)} owed for ${span(D.left)} at ${pct(D.old)}`,
-      head: ['Rate on offer (%)', 'New EMI (₹)', 'Saved after costs (₹)', 'Costs earned back in (months)'],
-      rows: [9, 8.75, 8.5, 8.25, 8, 7.75].map((next) => {
-        const t = balanceTransfer({ owed: D.owed, months: D.left, oldPct: D.old, newPct: next, fees: D.fees })!;
-        return { cells: [String(next), rs(t.next.first).slice(1), rs(Math.max(0, t.net)).slice(1), t.paysBackIn ? String(t.paysBackIn) : 'never'], set: { ...D, next } };
+      caption: `What a lower rate saves on ${short(v.owed!)} owed for ${span(v.left!)} at ${pct(v.old!)}`,
+      head: ['Rate on offer (%)', 'New EMI (₹)', ...(costs ? ['Saved after costs (₹)', 'Costs earned back in (months)'] : ['Interest saved (₹)'])],
+      rows: OFFERS(v.old!).flatMap((next) => {
+        const t = balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: next, fees: v.fees! });
+        // A move that loses money says so, as the answer does: the costs it falls short of, never a bare nought.
+        return t ? [{ cells: [String(next), rs(t.next.first).slice(1), t.net >= 0 ? rs(t.net).slice(1) : `${rs(-t.net).slice(1)} lost`, ...(costs ? [t.paysBackIn ? String(t.paysBackIn) : 'never'] : [])], set: { next } }] : [];
       }),
-      note: `With ${rs(D.fees)} of costs; the EMI now is ${rs(base.old.first)}. Tap a rate to set the calculator to it.`,
+      note: `With ${costs ? costsOf(v) : 'no costs of moving'}${now ? `; the EMI now is ${rs(now.first)}` : ''}. Tap a rate to set the rate on offer to it. The other figures stay as you set them.`,
     };
   },
   sections: [

@@ -1,7 +1,14 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { withdraw } from '../../engine/everyday';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
+
+/** Ready first withdrawals for an amount: 3.6% to 12% of it a year, each as a round monthly figure the box allows. */
+const WITHDRAWALS = (corpus: number) => {
+  const round = (x: number) => { const unit = Math.pow(10, Math.max(2, Math.floor(Math.log10(x)) - 1)); return Math.min(50000000, Math.max(500, Math.round(x / unit) * unit)); };
+  return [...new Set([3.6, 4.8, 6, 7.2, 9.6, 12].map((share) => round((corpus * share) / 1200)))];
+};
+const rising = (v: Values) => (v.rise ? `withdrawals rising ${pct(v.rise)} a year` : 'the same withdrawal every month');
 
 const spec: Spec = {
   slug: 'swp-calculator',
@@ -25,13 +32,16 @@ const spec: Spec = {
     const ranOut = w.lastsMonths !== undefined;
     return {
       caseLine,
-      headline: ranOut ? { label: 'The money runs out after', value: span(w.lastsMonths!) } : { label: `Left after ${yrs(v.years!)}`, value: short(w.left) },
+      headline: ranOut ? { label: 'The money runs out after', brief: 'Runs out after', value: span(w.lastsMonths!) } : { label: `Left after ${yrs(v.years!)}`, value: short(w.left) },
       figures: [
         { label: 'Withdrawn in all', value: short(w.totalWithdrawn) },
         { label: 'First year\'s withdrawals', value: `${pct(rate, 1)} of the amount` },
         { label: ranOut ? 'Last monthly withdrawal' : `Monthly withdrawal in year ${w.rows.length}`, value: rs(w.lastMonthly) },
       ],
-      split: ranOut ? undefined : [{ label: 'Withdrawn', value: w.totalWithdrawn, shown: short(w.totalWithdrawn) }, { label: 'Still invested', value: w.left, shown: short(w.left) }],
+      // The bar stays when the money runs out: it then shows how much of the time asked for the money covers.
+      split: ranOut
+        ? [{ label: 'The money lasts', value: w.lastsMonths!, shown: span(w.lastsMonths!) }, { label: `Short of ${yrs(v.years!)} by`, value: v.years! * 12 - w.lastsMonths!, shown: span(v.years! * 12 - w.lastsMonths!) }]
+        : [{ label: 'Withdrawn', value: w.totalWithdrawn, shown: short(w.totalWithdrawn) }, { label: 'Still invested', value: w.left, shown: short(w.left) }],
       insight: ranOut
         ? `At this pace the money lasts ${span(w.lastsMonths!)}, not ${yrs(v.years!)}. Withdraw less, raise it more slowly, or start with more.`
         : firstYear.growth >= firstYear.withdrawn
@@ -46,31 +56,33 @@ const spec: Spec = {
         ] },
         { title: 'The whole plan', lines: [
           { label: 'Amount invested', value: rs(v.corpus!) },
-          { op: '+', label: 'Growth over the years', value: rs(w.rows.reduce((s, r) => s + r.growth, 0)) },
+          { op: '+', label: 'Growth over the years', value: rs(w.totalGrowth) },
           { op: '−', label: 'Withdrawn in all', value: rs(w.totalWithdrawn) },
           { op: '=', label: ranOut ? 'Left' : `Left after ${yrs(v.years!)}`, value: rs(w.left) },
         ] },
       ],
       years: {
-        head: ['Year', 'Monthly withdrawal (₹)', 'Growth this year (₹)', 'Left at year end (₹)'],
+        head: ['Year', 'Monthly withdrawal (₹)', 'Withdrawn in the year (₹)', 'Growth in the year (₹)', 'Left at year end (₹)'],
         partLabels: ['Left at year end'],
-        rows: w.rows.map((r) => ({ label: String(r.year), cells: [rs(r.monthly).slice(1), rs(r.growth).slice(1), rs(r.close).slice(1)], parts: [r.close] })),
+        ledger: { balance: 3, plus: [2], minus: [1], open: rs(w.rows[0]!.open).slice(1) },
+        rows: w.rows.map((r) => ({ label: String(r.year), cells: [rs(r.monthly).slice(1), rs(r.withdrawn).slice(1), rs(r.growth).slice(1), rs(r.close).slice(1)], parts: [r.close] })),
+        foot: ['All years', '', rs(w.totalWithdrawn).slice(1), rs(w.totalGrowth).slice(1), rs(w.left).slice(1)],
       },
     };
   },
   title: (r) => `SWP Calculator: ${r.headline.label.toLowerCase()} ${r.headline.value}`,
   description: (r) => `${r.caseLine}: ${r.headline.label.toLowerCase()} ${r.headline.value}. Year-by-year balance, with the withdrawal rising with prices and the working shown.`,
-  capsule: (r, v) => `A withdrawal plan pays you a monthly amount from an invested sum while the rest keeps growing. Taking ${rs(v.monthly!)} a month from ${short(v.corpus!)}, raised ${pct(v.rise!)} a year for prices, with the money earning ${pct(v.rate!)}: ${r.headline.label.toLowerCase()} ${r.headline.value}. In all, ${r.figures[0]!.value} is withdrawn.`,
-  quick() {
-    const d = { corpus: 10000000, rate: 8, years: 30, rise: 6 };
+  capsule: (r, v) => `A withdrawal plan pays you a monthly amount from an invested sum while the rest keeps growing. Taking ${rs(v.monthly!)} a month from ${short(v.corpus!)}, ${v.rise ? `raised ${pct(v.rise)} a year for prices` : 'the same amount every month'}, with the money earning ${pct(v.rate!)}: ${r.headline.label.toLowerCase()} ${r.headline.value}. In all, ${r.figures[0]!.value} is withdrawn.`,
+  quick(v) {
     return {
-      caption: `How long ${short(d.corpus)} lasts at ${pct(d.rate)}, withdrawals rising ${pct(d.rise)} a year`,
-      head: ['First monthly withdrawal', 'First year, share of the amount', 'The money lasts'],
-      rows: [30000, 40000, 50000, 60000, 80000, 100000].map((monthly) => {
-        const w = withdraw(d.corpus, monthly, d.rate, 60, d.rise);
-        return { cells: [rs(monthly), pct((monthly * 1200) / d.corpus, 1), w.lastsMonths ? span(w.lastsMonths) : 'More than 60 years'], set: { monthly, ...d } };
+      caption: `How long ${short(v.corpus!)} lasts at ${pct(v.rate!)}, ${rising(v)}`,
+      head: ['First monthly withdrawal', 'First year, share of the amount', 'The money lasts', `Left after ${yrs(v.years!)} (₹)`],
+      rows: WITHDRAWALS(v.corpus!).map((monthly) => {
+        // Two runs of the same sum: one for as long as the money lasts, one for the years in the box, which the answer card shows.
+        const long = withdraw(v.corpus!, monthly, v.rate!, 60, v.rise!), asked = withdraw(v.corpus!, monthly, v.rate!, v.years!, v.rise!);
+        return { cells: [rs(monthly), pct((monthly * 1200) / v.corpus!, 1), long.lastsMonths ? span(long.lastsMonths) : 'More than 60 years', rs(asked.left).slice(1)], set: { monthly } };
       }),
-      note: 'Tap an amount to set the calculator to it.',
+      note: 'Tap an amount to set the monthly withdrawal to it. The other figures stay as you set them.',
     };
   },
   sections: [
@@ -86,6 +98,7 @@ const spec: Spec = {
     'The month\'s amount is withdrawn on its first day; what stays earns one twelfth of the yearly return that month.',
     'The withdrawal rises once after every 12 withdrawals.',
     'If the money runs out, the last withdrawal is whatever was left.',
+    'Each year\'s growth in the table is what makes its row add up to the rupee: the amount left, less the amount left a year before, plus what was withdrawn.',
     'Tax on gains and fund fees are not deducted.',
   ],
   related: ['sip-calculator', 'inflation-calculator', 'lumpsum-calculator'],

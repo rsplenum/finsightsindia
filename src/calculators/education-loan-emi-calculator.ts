@@ -36,7 +36,7 @@ const spec: Spec = {
     const drawnAs = parts > 1 ? `in ${parts} equal parts, one at the start of each year` : 'all at the start';
     return {
       caseLine,
-      headline: { label: 'EMI after the course', value: rs(s.emi) },
+      headline: { label: 'EMI after the course', brief: 'EMI after course', value: rs(s.emi) },
       figures: [
         { label: 'Owed when the EMIs start', value: short(s.base) },
         how === 'paid' ? { label: 'Interest paid while studying', value: short(s.holidayPaid) } : { label: 'Interest added while studying', value: short(s.added), tone: 'bad' as const },
@@ -76,6 +76,8 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Paid out by the lender (₹)', 'Interest (₹)', 'You pay (₹)', 'Owed at year end (₹)'],
         partLabels: ['Owed at year end'],
+        // Each year: what was owed, plus what the lender paid out and the year's interest, less what was paid.
+        ledger: { balance: 3, plus: [0, 1], minus: [2], open: '0' },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.drawn).slice(1), rs(y.interest).slice(1), rs(y.paid).slice(1), rs(y.closing).slice(1)], parts: [y.closing] })),
         foot: ['All years', rs(v.amount!).slice(1), rs(s.interest).slice(1), rs(s.paid).slice(1), '0'],
       },
@@ -84,15 +86,17 @@ const spec: Spec = {
   title: (r) => `Education Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value}, ${r.figures[1]!.label.includes('paid') ? `with ${r.figures[1]!.value} of interest paid during the study years` : `on ${r.figures[0]!.value} owed once interest from the study years is added`}.`,
   capsule: (r, v) => `An education loan charges interest from the day each part is paid out, though EMIs start only after the course. For ${short(v.amount!)} at ${pct(v.rate!)} over a ${v.course}-year course, ${v.how === 2 ? `${r.figures[1]!.value} of interest is paid month by month while studying, so ${r.figures[0]!.value} is still owed when the EMIs start` : `${r.figures[1]!.value} of interest builds up first, so ${r.figures[0]!.value} is owed when the EMIs start`}. Repaid over ${yrs(v.repay!)}, the EMI is ${r.headline.value}.`,
-  quick() {
+  quick(v) {
+    const paidOut = v.drawn === 1 && v.course! > 1 ? 'Paid out a part each year' : 'Paid out all at the start';
+    const charged = { simple: 'simple interest added when the EMIs start', paid: 'interest paid every month while studying', compound: 'interest compounded every month while studying' }[HOW[v.how!] ?? 'simple'];
     return {
-      caption: `Education loan EMI by amount, at ${pct(D.rate)}, a ${D.course}-year course and ${yrs(D.repay)} of EMIs`,
+      caption: `Education loan EMI by amount, at ${pct(v.rate!)}, a ${v.course}-year course and ${yrs(v.repay!)} of EMIs`,
       head: ['Loan', 'Owed when EMIs start (₹)', 'EMI a month (₹)', 'Total interest (₹)'],
-      rows: [500000, 750000, 1000000, 1500000, 2000000, 3000000, 4000000].map((amount) => {
-        const s = work({ ...D, amount })!;
-        return { cells: [short(amount), rs(s.base).slice(1), rs(s.emi).slice(1), rs(s.interest).slice(1)], set: { ...D, amount } };
+      rows: [500000, 750000, 1000000, 1500000, 2000000, 3000000, 4000000].flatMap((amount) => {
+        const s = work({ ...v, amount });
+        return s ? [{ cells: [short(amount), rs(s.base).slice(1), rs(s.emi).slice(1), rs(s.interest).slice(1)], set: { amount } }] : [];
       }),
-      note: `Paid out a part each year, simple interest added when the EMIs start, ${D.grace} months after the course. Tap a loan amount to set the calculator to it.`,
+      note: `${paidOut}, ${charged}, EMIs start ${v.grace ? `${span(v.grace)} after the course` : 'when the course ends'}. Tap a loan amount to set the loan to it. The other figures stay as you set them.`,
     };
   },
   sections: [

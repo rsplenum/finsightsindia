@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { realReturn } from '../../engine/planning';
 import { percentOf } from '../../engine/arithmetic';
 import { pct, rs, short, yrs } from '../kit/format';
@@ -6,6 +6,7 @@ import { percent, rupees, years } from '../kit/parts';
 
 const D = { amount: 100000, tax: 30, inflation: 6, years: 10 };
 const EG = realReturn({ amount: D.amount, annualPct: 7, taxPct: D.tax, inflationPct: D.inflation, years: 1 });
+const run = (v: Values, rate = v.rate!) => realReturn({ amount: v.amount!, annualPct: rate, taxPct: v.tax!, inflationPct: v.inflation!, years: v.years! });
 /** A rate that may be below zero, with a true minus sign: −1.04. */
 const signed = (n: number) => (n < -0.005 ? '−' : '') + pct(Math.abs(n));
 
@@ -23,12 +24,12 @@ const spec: Spec = {
     years('years', 'For how long', D.years, 1, 40, [1, 5, 10, 20], { more: true }),
   ],
   compute(v) {
-    const x = realReturn({ amount: v.amount!, annualPct: v.rate!, taxPct: v.tax!, inflationPct: v.inflation!, years: v.years! });
+    const x = run(v);
     const behind = x.realPct < -0.005, level = Math.abs(x.realPct) <= 0.005;
     const label = behind ? 'Buying power lost each year' : 'Real return a year';
     return {
       caseLine: `${pct(v.rate!)} a year, ${pct(v.tax!)} tax, prices up ${pct(v.inflation!)}`,
-      headline: { label, value: level ? '0%' : pct(Math.abs(x.realPct)) },
+      headline: { label, brief: behind ? 'Lost each year' : undefined, value: level ? '0%' : pct(Math.abs(x.realPct)) },
       figures: [
         { label: 'After tax', value: pct(x.afterTaxPct) },
         { label: `${short(v.amount!)} becomes, in ${yrs(v.years!)}`, value: short(x.value) },
@@ -40,10 +41,11 @@ const spec: Spec = {
         ? `The balance grows from ${short(v.amount!)} to ${short(x.value)}, yet it buys less than ${short(v.amount!)} does today. ${x.keepUpPct === undefined ? 'With tax taking the whole gain, no return keeps up with prices.' : `Before tax, this money must earn ${pct(x.keepUpPct)} a year just to stand still.`}`
         : `After tax and rising prices, ${short(v.amount!)} grows in ${yrs(v.years!)} to what ${short(x.buys)} buys today: ${pct(Math.abs(x.realPct))} a year in buying power, out of a headline ${pct(v.rate!)}.`,
       working: [
+        // Printed to as many places as the two boxes can give (two each), so the three lines add up as printed.
         { title: 'After tax', lines: [
           { label: 'Return a year, before tax', value: pct(v.rate!) },
-          { op: '−', label: 'Tax on it', note: `${pct(v.tax!)} of ${pct(v.rate!)}`, value: pct(percentOf(v.tax!, v.rate!)) },
-          { op: '=', label: 'Return after tax', value: pct(x.afterTaxPct) },
+          { op: '−', label: 'Tax on it', note: `${pct(v.tax!)} of ${pct(v.rate!)}`, value: pct(percentOf(v.tax!, v.rate!), 6) },
+          { op: '=', label: 'Return after tax', value: pct(x.afterTaxPct, 6) },
         ] },
         { title: 'After rising prices', lines: [
           { label: 'A year after tax multiplies the money by', value: (1 + x.afterTaxPct / 100).toFixed(4) },
@@ -61,16 +63,21 @@ const spec: Spec = {
   },
   title: (r) => `Real Return Calculator: ${r.caseLine.split(' ')[0]} is really ${r.headline.label.startsWith('Buying') ? '−' : ''}${r.headline.value} a year`,
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} after tax, and ${r.headline.value} of buying power ${r.headline.label.startsWith('Buying') ? 'lost' : 'gained'} each year. Any return after tax and inflation, year by year.`,
-  capsule: (r, v) => `The real return is what is left of a return after tax and rising prices. A ${pct(v.rate!)} return taxed at ${pct(v.tax!)} leaves ${r.figures[0]!.value}. If prices rise ${pct(v.inflation!)} a year, that money ${r.headline.label.startsWith('Buying') ? 'loses' : 'gains'} ${r.headline.value} of its buying power each year: ${short(v.amount!)} grows to ${r.figures[1]!.value} in ${yrs(v.years!)} but buys only what ${r.figures[2]!.value} buys today.`,
-  quick() {
+  capsule: (r, v) => {
+    const x = run(v), moves = r.headline.value !== '0%';
+    return `The real return is what is left of a return after tax and rising prices. A ${pct(v.rate!)} return ${v.tax ? `taxed at ${pct(v.tax)}` : 'with no tax to pay'} leaves ${r.figures[0]!.value}. ${v.inflation ? `If prices rise ${pct(v.inflation)} a year` : 'If prices do not rise'}, that money ` +
+      (moves ? `${r.headline.label.startsWith('Buying') ? 'loses' : 'gains'} ${r.headline.value} of its buying power each year` : 'only just keeps its buying power') +
+      `: ${short(v.amount!)} ${x.value > v.amount! ? `grows to ${r.figures[1]!.value} in ${yrs(v.years!)}` : `is still ${r.figures[1]!.value} after ${yrs(v.years!)}`} ${v.inflation ? 'but buys only' : 'and buys'} what ${r.figures[2]!.value} buys today.`;
+  },
+  quick(v) {
     return {
-      caption: `Returns after ${pct(D.tax)} tax, with prices rising ${pct(D.inflation)} a year`,
-      head: ['Return before tax', 'After tax (%)', 'Real return (%)', `${short(D.amount)} buys, after ${yrs(D.years)} (₹)`],
+      caption: `Returns after ${v.tax ? pct(v.tax) : 'no'} tax, with prices ${v.inflation ? `rising ${pct(v.inflation)} a year` : 'not rising'}`,
+      head: ['Return before tax', 'After tax (%)', 'Real return (%)', `${short(v.amount!)} buys, after ${yrs(v.years!)} (₹)`],
       rows: [5, 6, 7, 8, 10, 12, 15].map((rate) => {
-        const x = realReturn({ amount: D.amount, annualPct: rate, taxPct: D.tax, inflationPct: D.inflation, years: D.years });
-        return { cells: [pct(rate), pct(x.afterTaxPct).slice(0, -1), signed(x.realPct).slice(0, -1), rs(x.buys).slice(1)], set: { ...D, rate } };
+        const x = run(v, rate);
+        return { cells: [pct(rate), pct(x.afterTaxPct).slice(0, -1), signed(x.realPct).slice(0, -1), rs(x.buys).slice(1)], set: { rate } };
       }),
-      note: 'Tap a return to set the calculator to it. A minus sign means the money buys less each year.',
+      note: 'Tap a return to set the return before tax to it. The other figures stay as you set them. A minus sign means the money buys less each year.',
     };
   },
   sections: [

@@ -78,16 +78,25 @@ const spec: Spec = {
   compute: work,
   title: (r) => `GST Calculator: ${r.caseLine.split(' before')[0]} + ${r.caseLine.split('at ')[1]} GST = ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(' before')[0]} plus ${r.caseLine.split('at ')[1]} GST is ${r.headline.value}: ${r.figures[1]!.value} CGST and ${r.figures[2]!.value} SGST. Add GST to a price or take it out of a bill, at any rate.`,
-  capsule: (r, v) => `GST is added on top of a price. ${money(v.amount!)} before tax at ${pct(v.rate!)} becomes ${r.headline.value}: ${r.figures[0]!.value} of tax, shown on a bill within one state as ${r.figures[1]!.value} of CGST and ${r.figures[2]!.value} of SGST. To take GST out of a price that already includes it, divide by ${(1 + v.rate! / 100).toFixed(2)}; do not subtract ${pct(v.rate!)}.`,
-  quick() {
+  capsule: (r, v) => {
+    const rate = v.rate!, halves = `shown on a bill within one state as ${r.figures[1]!.value} of CGST and ${r.figures[2]!.value} of SGST`;
+    // 1.18 for 18%, 1.05 for 5%, 1.0025 for a quarter percent: never rounded to a figure that would give a wrong answer.
+    const by = String(+(1 + rate / 100).toFixed(4));
+    if (rate === 0) return `GST is a tax added on top of a price, at the rate its goods or service carries. At 0% there is nothing to add and nothing to take out: ${money(v.amount!)} is the price before GST and the price with it. Set a rate above 0% to see the tax and its two halves.`;
+    return v.mode === 2
+      ? `GST sits inside a price that includes it. A bill of ${money(v.amount!)} with ${pct(rate)} GST inside is ${r.headline.value} before tax and ${r.figures[0]!.value} of tax, ${halves}. To find the price, divide the bill by ${by}. Taking ${pct(rate)} straight off the bill gives ${money(gstWrongBase(v.amount!, rate))}, which is too low.`
+      : `GST is added on top of a price. ${money(v.amount!)} before tax at ${pct(rate)} becomes ${r.headline.value}: ${r.figures[0]!.value} of tax, ${halves}. To take GST out of a price that already includes it, divide by ${by}; do not subtract ${pct(rate)}.`;
+  },
+  quick(v: Values) {
+    const add = v.mode !== 2, rate = v.rate!;
     return {
-      caption: `GST on common prices, at ${pct(STANDARD)}`,
-      head: ['Price before GST', 'GST (₹)', 'CGST and SGST, each (₹)', 'Price with GST (₹)'],
+      caption: add ? `GST on common prices, at ${pct(rate)}` : `GST inside common bills, at ${pct(rate)}`,
+      head: add ? ['Price before GST', 'GST (₹)', 'CGST and SGST, each (₹)', 'Price with GST (₹)'] : ['Price with GST', 'GST inside (₹)', 'CGST and SGST, each (₹)', 'Price before GST (₹)'],
       rows: [500, 1000, 5000, 10000, 25000, 50000, 100000].map((amount) => {
-        const g = gstAdd(amount, STANDARD);
-        return { cells: [money(amount), money(g.tax).slice(1), money(g.half).slice(1), money(g.total).slice(1)], set: { mode: 1, amount, rate: STANDARD } };
+        const g = add ? gstAdd(amount, rate) : gstRemove(amount, rate);
+        return { cells: [money(amount), money(g.tax).slice(1), money(g.half).slice(1), money(add ? g.total : g.base).slice(1)], set: { amount } };
       }),
-      note: 'Tap a price to set the calculator to it.',
+      note: `Tap a price to set the price ${add ? 'before GST' : 'with GST inside'} to it. The rate stays as you set it.`,
     };
   },
   sections: [

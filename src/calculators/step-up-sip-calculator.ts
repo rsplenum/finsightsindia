@@ -22,7 +22,7 @@ const spec: Spec = {
     const lastMonthly = Math.round(g.years.at(-1)!.paidIn / 12);
     return {
       caseLine: `${rs(v.monthly!)} a month, rising ${pct(v.step!)} a year, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
-      headline: { label: `Value after ${yrs(v.years!)}`, value: short(g.value) },
+      headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
         { label: 'You put in', value: short(g.invested) },
         { label: 'Growth', value: short(g.gain), tone: 'good' },
@@ -49,17 +49,19 @@ const spec: Spec = {
   },
   title: (r) => `Step-Up SIP Calculator: ${r.headline.value} from a SIP that rises each year`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}, against ${r.figures[2]!.value} with no yearly rise. Year-by-year table and the working shown.`,
-  capsule: (r, v) => `A step-up SIP raises the monthly amount once a year, usually when pay rises. Starting at ${rs(v.monthly!)} a month and raising it ${pct(v.step!)} every year for ${yrs(v.years!)}, at a ${pct(v.rate!)} yearly return, grows to ${r.headline.value}. The same SIP kept flat reaches ${r.figures[2]!.value}. You put in ${r.figures[0]!.value} in all.`,
-  quick() {
-    const d = { monthly: 10000, rate: 12, years: 15 };
+  // With no rise typed, or one year only (the first rise comes after 12 instalments), there is no flat SIP to set it against.
+  capsule: (r, v) => `A step-up SIP raises the monthly amount once a year, usually when pay rises. ` + (v.step && v.years! > 1
+    ? `Starting at ${rs(v.monthly!)} a month and raising it ${pct(v.step)} every year for ${yrs(v.years!)}, at a ${pct(v.rate!)} yearly return, grows to ${r.headline.value}. The same SIP kept flat reaches ${r.figures[2]!.value}. You put in ${r.figures[0]!.value} in all.`
+    : `${rs(v.monthly!)} a month for ${yrs(v.years!)}, at a ${pct(v.rate!)} yearly return, grows to ${r.headline.value}. ${v.step ? 'The first rise comes after 12 instalments, so one year has none' : 'With no yearly rise this is a flat SIP'}: you put in ${r.figures[0]!.value} in all.`),
+  quick(v) {
     return {
-      caption: `What the yearly rise does to a ${rs(d.monthly)} SIP, at ${pct(d.rate)} for ${yrs(d.years)}`,
+      caption: `What the yearly rise does to a ${rs(v.monthly!)} SIP, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
       head: ['Yearly rise', 'You put in (₹)', 'Value (₹)', 'Last year\'s monthly SIP (₹)'],
       rows: [0, 5, 10, 15, 20].map((step) => {
-        const g = grow({ monthly: d.monthly, stepUpPct: step, annualPct: d.rate, years: d.years });
-        return { cells: [pct(step), rs(g.invested).slice(1), rs(g.value).slice(1), rs(Math.round(g.years.at(-1)!.paidIn / 12)).slice(1)], set: { step, ...d } };
+        const g = grow({ monthly: v.monthly!, stepUpPct: step, annualPct: v.rate!, years: v.years! });
+        return { cells: [pct(step), rs(g.invested).slice(1), rs(g.value).slice(1), rs(Math.round(g.years.at(-1)!.paidIn / 12)).slice(1)], set: { step } };
       }),
-      note: 'Tap a rise to set the calculator to it.',
+      note: 'Tap a rise to set the yearly rise to it. The first SIP, the return and the years stay as you set them.',
     };
   },
   sections: [

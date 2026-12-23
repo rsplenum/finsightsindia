@@ -3,7 +3,8 @@ import DATA from '../../engine/data/income-tax.json';
 import { compare, nilUpTo, taxFor, type Age, type RegimeTax, type TaxIn } from '../../engine/income-tax';
 import { pct, rs, short } from '../kit/format';
 import { choice, rupees } from '../kit/parts';
-import { REGIME as NAME, taxLines } from '../kit/tax-parts';
+import { REGIME as NAME, taxLines, taxed } from '../kit/tax-parts';
+import { paperSum } from '../kit/parts';
 
 const input = (v: Record<string, number>): TaxIn => ({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions: v.deductions! });
 
@@ -11,19 +12,20 @@ const input = (v: Record<string, number>): TaxIn => ({ salary: v.salary!, other:
 function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
   const Name = t.regime === 'new' ? 'New regime' : 'Old regime';
   return [
-    { title: `${Name}: income that is taxed`, lines: [
-      { label: 'Salary for the year', value: rs(x.salary) },
-      ...(x.other > 0 ? [{ op: '+' as const, label: 'Other income', value: rs(x.other) }] : []),
-      { op: '−', label: 'Standard deduction', note: 'from salary', value: rs(t.standard) },
-      ...(t.regime === 'old' ? [{ op: '−' as const, label: 'Deductions you claim', value: rs(t.deductions) }] : []),
-      { op: '=', label: 'Taxable income', note: 'to the nearest ₹10', value: rs(t.taxable) },
-    ] },
+    { title: `${Name}: income that is taxed`, lines: taxed((() => {
+      const sum = paperSum().start('Salary for the year', x.salary);
+      if (x.other > 0) sum.plus('Other income', x.other);
+      sum.less('Standard deduction', t.standard, 'from salary');
+      if (t.regime === 'old') sum.less('Deductions you claim', t.deductions);
+      return sum;
+    })(), t.taxable, 'Taxable income').lines },
     { title: `${Name}: the tax on it`, lines: taxLines(t) },
   ];
 }
 
 // Figures the words below quote, each worked by the engine so the prose cannot drift from the calculator.
 const plain = (salary: number, deductions = 0): TaxIn => ({ salary, other: 0, age: 0, deductions });
+const deducted = (d: number) => (d > 0 ? `${short(d)} of deductions` : 'no deductions');
 const NIL_NEW = Math.floor(nilUpTo('new') / 1000) * 1000, NIL_OLD = Math.floor(nilUpTo('old') / 1000) * 1000;
 const EX = taxFor('new', plain(1500000));
 const EDGE = taxFor('new', plain(NIL_NEW + 10000));
@@ -58,7 +60,7 @@ const spec: Spec = {
       : 'The two regimes come to the same tax at these figures.';
     return {
       caseLine,
-      headline: { label: c.lower === 'same' ? 'Income tax for the year, either regime' : `Income tax for the year, ${NAME[low.regime]}`, value: rs(low.tax) },
+      headline: { label: c.lower === 'same' ? 'Income tax for the year, either regime' : `Income tax for the year, ${NAME[low.regime]}`, brief: c.lower === 'same' ? 'Tax, either regime' : `Tax, ${NAME[low.regime]}`, value: rs(low.tax) },
       figures: [
         { label: `In the ${NAME[high.regime]}`, value: rs(high.tax) },
         { label: c.lower === 'same' ? 'Difference' : `The ${NAME[low.regime]} saves`, value: rs(c.saving), tone: c.saving > 0 ? 'good' : undefined },
@@ -74,16 +76,19 @@ const spec: Spec = {
   description: (r) => `${r.caseLine.split(',')[0]} in FY 2026-27: ${r.headline.value} tax in the new regime, ${r.figures[0]!.value} in the old with ₹1.5 lakh of deductions. Every slab worked, with the break-even.`,
   capsule: (r, v) => {
     const c = compare(input(v));
-    return `For the tax year 2026-27, a salary of ${short(v.salary!)} pays ${rs(c.new.tax)} of income tax in the new regime and ${rs(c.old.tax)} in the old regime with ${short(v.deductions!)} of deductions. The new regime is lower unless old-regime deductions reach ${rs(c.breakEven ?? 0)}. In the new regime a salary up to ${short(NIL_NEW)} pays no tax at all.`;
+    const tips = c.breakEven === undefined ? 'No deductions can make the old regime the lower one, because the new regime already asks for nothing.'
+      : c.breakEven === 0 ? 'The old regime is the lower one here even with no deductions.'
+      : `The new regime is lower unless old-regime deductions reach ${rs(c.breakEven)}.`;
+    return `For the tax year 2026-27, a salary of ${short(v.salary!)}${v.other ? ` with ${short(v.other)} of other income` : ''} pays ${rs(c.new.tax)} of income tax in the new regime and ${rs(c.old.tax)} in the old regime with ${deducted(v.deductions!)}. ${tips} In the new regime a salary up to ${short(NIL_NEW)} pays no tax at all.`;
   },
-  quick: () => ({
-    caption: 'Income tax on common salaries, tax year 2026-27',
-    head: ['Salary a year (₹ lakh)', 'New regime tax (₹)', 'Old regime tax, no deductions (₹)', 'Tax a month, new regime (₹)', 'Old-regime deductions that beat the new (₹)'],
+  quick: (v) => ({
+    caption: `Income tax by salary, tax year 2026-27${v.other ? `, with ${short(v.other)} of other income` : ''}`,
+    head: ['Salary a year (₹ lakh)', 'New regime tax (₹)', `Old regime tax, ${deducted(v.deductions!)} (₹)`, 'Tax a month, new regime (₹)', 'Old-regime deductions that beat the new (₹)'],
     rows: [700000, 1000000, NIL_NEW, 1500000, 2000000, 2500000, 3000000, 5000000].map((salary) => {
-      const c = compare(plain(salary));
-      return { cells: [String(+(salary / 1e5).toFixed(2)), rs(c.new.tax).slice(1), rs(c.old.tax).slice(1), rs(c.new.tax / 12).slice(1), c.breakEven === undefined ? 'None can' : rs(c.breakEven).slice(1)], set: { salary, deductions: 0, other: 0, age: 0 } };
+      const c = compare(input({ ...v, salary }));
+      return { cells: [String(+(salary / 1e5).toFixed(2)), rs(c.new.tax).slice(1), rs(c.old.tax).slice(1), rs(c.new.tax / 12).slice(1), c.breakEven === undefined ? 'None can' : rs(c.breakEven).slice(1)], set: { salary } };
     }),
-    note: 'Salary income only, age below 60. Tap a salary to load it above and add your own deductions.',
+    note: 'Worked with the other income, deductions and age set above. Tap a salary to set it; the rest stays as you set it.',
   }),
   sections: [
     { h: 'FY 2026-27, AY 2027-28 and tax year 2026-27 are one year', body: [
@@ -113,7 +118,7 @@ const spec: Spec = {
     `The standard deduction is ${rs(DATA.new.standardDeduction)} in the new regime and ${rs(DATA.old.standardDeduction)} in the old. It comes off salary only, and is never more than the salary.`,
     'The deductions box is taken as typed and counts in the old regime only. The page does not check each deduction against its own ceiling.',
     'Other income is added to salary and taxed at the same slab rates.',
-    'Taxable income and the final tax are each rounded to the nearest ₹10. The lines in between are shown to the rupee, so the last line can differ from their sum by a few rupees.',
+    'Taxable income and the final tax are each rounded to the nearest ₹10. Where that moves a figure, the rounding is shown as a line of its own, so every sum adds up as printed.',
     'Tax a month is the year\'s tax divided by 12. An employer\'s deduction can differ from month to month.',
     'Age 60 and above changes the old regime\'s slabs only. The new regime has one set of slabs for every age.',
   ],
@@ -129,6 +134,7 @@ const TAX_CASES = [7, 8, 10, 12, 12.75, 13, 15, 18, 20, 25, 30, 40, 50, 75, 100]
 const lakh = (salary: number) => short(salary).replace('₹', '');
 const caseSlug = (salary: number) => `income-tax-on-${lakh(salary).replace('.', '-').replace(' ', '-')}-salary`;
 function caseSpec(salary: number): Spec {
+  const isOpening = (v: Record<string, number>) => v.salary === salary && !v.deductions && !v.other && !v.age;
   const x = plain(salary), c = compare(x), t = c.new, o = c.old, L = DATA.new.rebate.incomeUpTo;
   const top = [...t.slabs].reverse().find((l) => l.amount > 0)?.ratePct ?? 0;
   const more = taxFor('new', plain(salary + 100000)), extra = more.tax - t.tax;
@@ -152,12 +158,13 @@ function caseSpec(salary: number): Spec {
     compute: spec.compute,
     title: () => `Income tax on ${short(salary)} salary: ${t.tax === 0 ? 'nil' : rs(t.tax)} in FY 2026-27 (new regime)`,
     description: () => `A salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime in FY 2026-27 (AY 2027-28), and ${rs(o.tax)} in the old before deductions. Every slab worked, with the deductions that would tip it.`,
-    capsule: () => `In the tax year 2026-27 a salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the same salary pays ${rs(o.tax)} before any deductions.${verdict}`,
+    // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
+    capsule: (r, v) => !isOpening(v) ? spec.capsule(r, v) : `In the tax year 2026-27 a salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the same salary pays ${rs(o.tax)} before any deductions.${verdict}`,
     quick: () => ({
       caption: `Income tax near ${short(salary)} of salary`,
       head: ['Salary a year', 'New regime tax (₹)', 'Old regime tax, no deductions (₹)', 'Tax a month, new regime (₹)'],
-      rows: near.map((s) => { const k = compare(plain(s)); return { cells: [short(s), rs(k.new.tax).slice(1), rs(k.old.tax).slice(1), rs(k.new.tax / 12).slice(1)], set: { salary: s, deductions: 0, other: 0, age: 0 }, href: s === salary ? undefined : `/${caseSlug(s)}/` }; }),
-      note: 'Salary income only, age below 60.',
+      rows: near.map((s) => { const k = compare(plain(s)); return { cells: [short(s), rs(k.new.tax).slice(1), rs(k.old.tax).slice(1), rs(k.new.tax / 12).slice(1)], href: s === salary ? undefined : `/${caseSlug(s)}/` }; }),
+      note: 'Salary income only, age below 60, with no deductions in the old regime: each salary\'s own worked page.',
     }),
     sections: [
       { h: `${short(salary)} in the new regime`, body: [newWords] },

@@ -11,6 +11,13 @@ const yearly = (monthly: number) => +(monthly * 12).toFixed(4);
 const fixed = (v: Record<string, number>, pay = v.pay!) => payDown({ balance: v.balance!, ratePct: yearly(v.rate!), payment: pay });
 const least = (v: Record<string, number>) => payDown({ balance: v.balance!, ratePct: yearly(v.rate!), minPct: v.min!, floor: v.floor! });
 const dMin = least(D), dFixed = fixed(D);
+/** The minimum due in words: its share (`of` says of what), and its floor where there is one. */
+const minimum = (v: Record<string, number>, of = '') => `${pct(v.min!)}${of}${v.floor! > 0 ? `, at least ${rs(v.floor!)}` : ''}`;
+/** Ready fixed payments for a balance: 4% to 25% of it a month, each a round figure the box allows. */
+const PAYMENTS = (balance: number) => {
+  const round = (x: number) => { const unit = Math.pow(10, Math.max(2, Math.floor(Math.log10(x)) - 1)); return Math.min(10000000, Math.max(100, Math.round(x / unit) * unit)); };
+  return [...new Set([4, 5, 7.5, 10, 15, 25].map((share) => round((balance * share) / 100)))];
+};
 
 const spec: Spec = {
   slug: 'credit-card-interest-calculator',
@@ -28,21 +35,21 @@ const spec: Spec = {
   ],
   compute(v) {
     const isFixed = v.mode === 1;
-    const caseLine = `${short(v.balance!)} at ${pct(v.rate!)} a month, paying ${isFixed ? `${rs(v.pay!)} a month` : `the minimum due (${pct(v.min!)}, at least ${rs(v.floor!)})`}`;
+    const caseLine = `${short(v.balance!)} at ${pct(v.rate!)} a month, paying ${isFixed ? `${rs(v.pay!)} a month` : `the minimum due (${minimum(v)})`}`;
     const p = isFixed ? fixed(v) : least(v);
     if (!clears(p)) {
       return none(caseLine, isFixed
         ? `At ${rs(v.pay!)} a month this balance never clears: the first month's interest alone is ${rs(p.never.interest)}. Only a payment above that brings the balance down.`
-        : `A minimum due of ${pct(v.min!)}, at least ${rs(v.floor!)}, does not clear this balance at ${pct(v.rate!)} a month: in month ${p.never.k} the interest is ${rs(p.never.interest)} and the payment ${rs(p.never.payment)}.`);
+        : `A minimum due of ${minimum(v)}${v.floor! > 0 ? ',' : ''} does not clear this balance at ${pct(v.rate!)} a month: in month ${p.never.k} the interest is ${rs(p.never.interest)} and the payment ${rs(p.never.payment)}.`);
     }
     const r1 = p.rows[0]!, other = isFixed ? least(v) : fixed(v, p.first);
     const insight = !clears(other) ? `Interest is ${pct(v.rate!)} a month, which grows to ${pct(yearlyOfMonthly(v.rate!))} over a year when it is left to build.`
       : isFixed
-        ? `Paying only the minimum due instead (${pct(v.min!)} of what is owed, at least ${rs(v.floor!)}) would take ${span(other.months)} and cost ${short(other.interest)} in interest, against ${short(p.interest)} here.`
+        ? `Paying only the minimum due instead (${minimum(v, ' of what is owed')}) would take ${span(other.months)} and cost ${short(other.interest)} in interest, against ${short(p.interest)} here.`
         : `The minimum due shrinks as the balance does, which is what stretches the debt. Holding the payment at the first month's ${rs(p.first)} would clear the card in ${span(other.months)} and cost ${short(other.interest)} in interest, against ${short(p.interest)}.`;
     return {
       caseLine,
-      headline: { label: 'Time to clear the balance', value: span(p.months) },
+      headline: { label: 'Time to clear the balance', brief: 'Time to clear', value: span(p.months) },
       figures: [
         { label: 'Total interest', value: short(p.interest), tone: 'bad' },
         { label: 'Total you pay', value: short(p.paid) },
@@ -56,7 +63,7 @@ const spec: Spec = {
           { op: '×', label: 'Interest for the month', value: pct(v.rate!) },
           { op: '=', label: 'Interest charged', value: rs(r1.interest) },
           { op: '+', label: 'Balance', value: rs(r1.opening) },
-          { op: '−', label: isFixed ? 'Your payment' : 'Minimum due', note: isFixed ? undefined : `${pct(v.min!)} of the balance with its interest, at least ${rs(v.floor!)}`, value: rs(r1.paid) },
+          { op: '−', label: isFixed ? 'Your payment' : 'Minimum due', note: isFixed ? undefined : minimum(v, ' of the balance with its interest'), value: rs(r1.paid) },
           { op: '=', label: 'Owed after the first month', value: rs(r1.closing) },
         ] },
         { title: 'Until nothing is owed', lines: [
@@ -76,6 +83,8 @@ const spec: Spec = {
       years: {
         head: ['Year', 'You pay (₹)', 'Of which interest (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Balance cleared', 'Interest'],
+        // Each year: what was owed, plus the year's interest, less what was paid.
+        ledger: { balance: 2, plus: [1], minus: [0], open: rs(v.balance!).slice(1) },
         rows: p.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.paid).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.paid - y.interest, y.interest] })),
         foot: ['All years', rs(p.paid).slice(1), rs(p.interest).slice(1), '0'],
       },
@@ -84,16 +93,17 @@ const spec: Spec = {
   title: (r) => `Credit Card Interest: ${r.caseLine.split(' at ')[0]} takes ${r.headline.value}`,
   description: (r) => `${r.caseLine}: cleared in ${r.headline.value} with ${r.figures[0]!.value} of interest. Compare a fixed payment with the minimum due.`,
   capsule: (r, v) => `A card balance that is not paid in full is charged interest every month on what is still owed. ${short(v.balance!)} at ${pct(v.rate!)} a month, with ${v.mode === 1 ? `${rs(v.pay!)} paid every month` : 'only the minimum due paid each month'} and nothing new spent, takes ${r.headline.value} to clear and costs ${r.figures[0]!.value} in interest. Left to build, ${pct(v.rate!)} a month comes to ${r.figures[2]!.value} a year.`,
-  quick() {
-    const cell = (p: ReturnType<typeof payDown>) => (clears(p) ? [span(p.months), rs(p.interest).slice(1), rs(p.paid).slice(1)] : ['never', 'never', 'never']);
+  quick(v) {
+    // A row is a way of paying: the minimum due, or a fixed amount. One that never clears the balance is left out.
+    const row = (first: string, p: ReturnType<typeof payDown>, set: Record<string, number>) => (clears(p) ? [{ cells: [first, span(p.months), rs(p.interest).slice(1), rs(p.paid).slice(1)], set }] : []);
     return {
-      caption: `Clearing ${short(D.balance)} at ${pct(D.rate)} a month, by what is paid each month`,
+      caption: `Clearing ${short(v.balance!)} at ${pct(v.rate!)} a month, by what is paid each month`,
       head: ['Paid each month', 'Time to clear', 'Total interest (₹)', 'Total paid (₹)'],
       rows: [
-        { cells: ['Minimum due only', ...cell(dMin)], set: { ...D, mode: 0 } },
-        ...[4000, 5000, 7500, 10000, 15000, 25000].map((pay) => ({ cells: [rs(pay), ...cell(fixed(D, pay))], set: { ...D, mode: 1, pay } })),
+        ...row('Minimum due only', least(v), { mode: 0 }),
+        ...PAYMENTS(v.balance!).flatMap((pay) => row(rs(pay), fixed(v, pay), { mode: 1, pay })),
       ],
-      note: `The minimum due here is ${pct(D.min)} of what is owed, at least ${rs(D.floor)}: an example, since each card sets its own. Tap a row to set the calculator to it.`,
+      note: `The minimum due is ${minimum(v, ' of what is owed')}; each card sets its own. Tap a row to pay that way. The balance and the rate stay as you set them.`,
     };
   },
   sections: [

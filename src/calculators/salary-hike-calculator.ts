@@ -1,4 +1,4 @@
-import type { Result, Spec } from '../kit/types';
+import type { Result, Spec, Values } from '../kit/types';
 import { payAfterHike, payChange } from '../../engine/arithmetic';
 import { pct, rs, short } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
@@ -59,17 +59,29 @@ const spec: Spec = {
   },
   title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' a month', '')} is ${r.headline.value}`,
   description: (r) => `Pay going from ${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more a month, ${r.figures[1]!.value} more a year. Or enter a percent to see the new pay. Before tax.`,
-  capsule: (r, v) => `A hike is the rise in pay as a percent of the old pay. Going from ${rs(v.old!)} to ${rs(v.next!)} a month is ${r.figures[0]!.value} more, a ${r.headline.value} hike, and ${r.figures[1]!.value} more over a year. Worked the other way, a ${pct(v.hike!)} hike on ${rs(v.old!)} gives ${r.figures[3]!.value}. Both are pay before tax.`,
-  quick() {
-    const old = 50000;
+  capsule: (r, v) => {
+    const cut = r.headline.label === 'Pay cut', same = v.next === v.old;
+    const change = same
+      ? `Pay that stays at ${rs(v.old!)} a month is a hike of ${r.headline.value}: nothing more a month or over a year.`
+      : cut
+        ? `Going from ${rs(v.old!)} to ${rs(v.next!)} a month is ${r.figures[0]!.value} less, a ${r.headline.value} cut, and ${r.figures[1]!.value} less over a year.`
+        : `Going from ${rs(v.old!)} to ${rs(v.next!)} a month is ${r.figures[0]!.value} more, a ${r.headline.value} hike, and ${r.figures[1]!.value} more over a year.`;
+    const other = v.hike! > 0 ? `a ${pct(v.hike!)} hike on ${rs(v.old!)} gives ${r.figures[3]!.value}` : `a hike of 0% leaves the pay at ${r.figures[3]!.value}`;
+    return `A hike is the rise in pay as a percent of the old pay. ${change} Worked the other way, ${other}. Both are pay before tax.`;
+  },
+  quick(v: Values) {
+    // A tap sets the hike and, with it, the new pay that hike gives: the two boxes say one thing. Where the new pay of any
+    // row is past what its box takes, the rows set the hike alone and the note says so.
+    const top = spec.fields.find((f) => f.id === 'next')!.max;
+    const rows = [5, 8, 10, 12, 15, 20, 30].map((hike) => ({ hike, h: payAfterHike(v.old!, hike) }));
+    const fits = rows.every(({ h }) => h.pay <= top);
     return {
-      caption: `What a hike adds to ${rs(old)} a month`,
+      caption: `What a hike adds to ${rs(v.old!)} a month`,
       head: ['Hike', 'New pay a month (₹)', 'More a month (₹)', 'More a year (₹)'],
-      rows: [5, 8, 10, 12, 15, 20, 30].map((hike) => {
-        const h = payAfterHike(old, hike);
-        return { cells: [pct(hike), rs(h.pay).slice(1), rs(h.byMonth).slice(1), rs(h.byYear).slice(1)], set: { old, next: h.pay, hike } };
-      }),
-      note: 'Tap a hike to set the calculator to it.',
+      rows: rows.map(({ hike, h }) => ({ cells: [pct(hike), rs(h.pay).slice(1), rs(h.byMonth).slice(1), rs(h.byYear).slice(1)], set: (fits ? { next: h.pay, hike } : { hike }) as Values })),
+      note: fits
+        ? 'Tap a hike to set the hike and the new pay it gives. The pay now and the rise in prices stay as you set them.'
+        : 'Tap a hike to set the hike box to it. The new pay box takes no figure this large, so it stays as you set it.',
     };
   },
   sections: [

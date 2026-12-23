@@ -17,7 +17,7 @@ function work(v: Values): Result {
     const back = whatPercent(y, x);
     return {
       caseLine,
-      headline: { label: `${num(x)} as a percent of ${num(y)} is`, value: pct(w) },
+      headline: { label: `${num(x)} as a percent of ${num(y)} is`, brief: 'The share', value: pct(w) },
       figures: [
         ...(x <= y ? [{ label: `The rest of ${num(y)}`, value: num(y - x) }, { label: 'Its share', value: pct(100 - w) }] : [{ label: `${num(x)} is`, value: `${times(w / 100)} ${num(y)}` }]),
         ...(back === undefined ? [] : [{ label: `${num(y)} as a percent of ${num(x)}`, value: pct(back) }]),
@@ -41,7 +41,7 @@ function work(v: Values): Result {
     const up = c.by > 0, word = c.by === 0 ? 'Change' : up ? 'Rise' : 'Fall';
     return {
       caseLine,
-      headline: { label: `${word} from ${num(x)} to ${num(y)}`, value: pct(Math.abs(c.pct)) },
+      headline: { label: `${word} from ${num(x)} to ${num(y)}`, brief: `The ${word.toLowerCase()}`, value: pct(Math.abs(c.pct)) },
       figures: [
         { label: c.by === 0 ? 'The change' : up ? 'The rise' : 'The fall', value: num(Math.abs(c.by)), tone: c.by === 0 ? undefined : up ? 'good' : 'bad' },
         { label: `To get back to ${num(x)}`, value: c.by === 0 ? 'nothing needed' : c.backPct === undefined ? 'no rise can' : `a ${pct(Math.abs(c.backPct))} ${up ? 'fall' : 'rise'}` },
@@ -67,7 +67,7 @@ function work(v: Values): Result {
   const p = percentOf(x, y);
   return {
     caseLine: `What is ${num(x)}% of ${num(y)}`,
-    headline: { label: `${num(x)}% of ${num(y)} is`, value: num(p) },
+    headline: { label: `${num(x)}% of ${num(y)} is`, brief: 'The answer', value: num(p) },
     figures: [
       { label: `${num(y)} plus ${num(x)}%`, value: num(afterChange(y, x)) },
       ...(x <= 100 ? [{ label: `${num(y)} less ${num(x)}%`, value: num(afterChange(y, -x)) }] : []),
@@ -84,6 +84,12 @@ function work(v: Values): Result {
   };
 }
 
+/** Ready sums of each kind, as X and Y: a tap fills the two figures and leaves the kind of question as the reader chose it. */
+const READY: Record<number, { caption: string; sums: [number, number][] }> = {
+  1: { caption: 'A percent of a figure, in common cases', sums: [[10, 1000], [18, 5000], [20, 1500], [5, 12000], [75, 400]] },
+  2: { caption: 'One figure as a percent of another, in common cases', sums: [[45, 60], [150, 600], [30, 200], [7, 8], [1200, 1000]] },
+  3: { caption: 'The rise or fall between two figures, in common cases', sums: [[40000, 50000], [50000, 40000], [100, 50], [8, 9], [1000, 1500]] },
+};
 const UP = percentChange(40000, 50000)!, DOWN = percentChange(50000, 40000)!, HALF = percentChange(100, 50)!, SHOP = margin(800, 1000)!, POINT = percentChange(8, 9)!;
 
 const spec: Spec = {
@@ -101,17 +107,22 @@ const spec: Spec = {
   compute: work,
   title: (r) => `Percentage Calculator: ${r.headline.label} ${r.headline.value}`,
   description: (r) => `${r.headline.label} ${r.headline.value}. Three percentage sums in one place: X% of Y, X as a percent of Y, and the percent rise or fall from X to Y, each with its working.`,
-  capsule: (r, v) => `A percent is a part out of every hundred. ${r.headline.label} ${r.headline.value}: divide ${num(v.y!)} by 100 to get 1%, which is ${r.figures.at(-1)!.value}, then multiply by ${num(v.x!)}. The same page works out what percent one figure is of another, and the rise or fall from one figure to the next, each with its working.`,
-  quick() {
-    const cases: Values[] = [{ ask: 1, x: 10, y: 1000 }, { ask: 1, x: 18, y: 5000 }, { ask: 1, x: 20, y: 1500 }, { ask: 2, x: 45, y: 60 }, { ask: 2, x: 150, y: 600 }, { ask: 3, x: 40000, y: 50000 }, { ask: 3, x: 50000, y: 40000 }];
+  capsule: (r, v) => {
+    const x = num(v.x!), y = num(v.y!), lead = 'A percent is a part out of every hundred.';
+    if (v.ask === 2) return `${lead} ${r.headline.label} ${r.headline.value}: divide ${x} by ${y} to get the part for each 1 of the whole, then multiply by 100. The same page works out a percent of a figure, and the rise or fall from one figure to the next, each with its working.`;
+    if (v.ask === 3) return `${lead} The ${r.headline.label.split(' ')[0]!.toLowerCase()} from ${x} to ${y} is ${r.headline.value}: take the difference, ${r.figures[0]!.value}, divide it by ${x}, the figure it started from, and multiply by 100. The same page works out a percent of a figure, and what percent one figure is of another, each with its working.`;
+    return `${lead} ${r.headline.label} ${r.headline.value}: divide ${y} by 100 to get 1%, which is ${r.figures.at(-1)!.value}, then multiply by ${x}. The same page works out what percent one figure is of another, and the rise or fall from one figure to the next, each with its working.`;
+  },
+  quick(v: Values) {
+    const ask = v.ask === 2 || v.ask === 3 ? v.ask : 1, ready = READY[ask]!;
     return {
-      caption: 'Common percentage sums',
+      caption: ready.caption,
       head: ['Question', 'Answer'],
-      rows: cases.map((set) => {
-        const r = work(set);
-        return { cells: [r.caseLine, set.ask === 3 ? `${r.headline.value} ${r.headline.label.split(' ')[0]!.toLowerCase()}` : r.headline.value], set };
+      rows: ready.sums.map(([x, y]) => {
+        const r = work({ ask, x, y });
+        return { cells: [r.caseLine, ask === 3 ? `${r.headline.value} ${r.headline.label.split(' ')[0]!.toLowerCase()}` : r.headline.value], set: { x, y } };
       }),
-      note: 'Tap a question to set the calculator to it.',
+      note: 'Tap a question to set X and Y to it. The kind of question stays as you chose it.',
     };
   },
   sections: [
