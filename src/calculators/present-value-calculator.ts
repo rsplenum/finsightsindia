@@ -30,7 +30,7 @@ const spec: Spec = {
       figures: once
         ? [
           { label: 'The wait takes off', value: short(w.less) },
-          { label: 'Each ₹100 due is worth today', value: `₹${whatPercent(w.today, w.due)!.toFixed(2)}` },
+          { label: '₹100 due is worth', value: `₹${whatPercent(w.today, w.due)!.toFixed(2)}` },
           { label: `If it could earn ${pct(v.rate! + 2)}`, value: short(higher.today) },
         ]
         : [

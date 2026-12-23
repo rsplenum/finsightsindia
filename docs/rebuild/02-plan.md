@@ -95,12 +95,14 @@ factory. Nothing was deleted; anything in `legacy/` can be brought back.
   credential, How we check, Privacy, Terms, Contact.
 - A search across every calculator by name, short form (SWP, PPF, POMIS) or use, from the header, Ctrl K, the home page and
   the list of all calculators; "How we check" with each calculator's rules under its own name.
-- Checks: 819 tests on the maths, on every page's printed sums and on the search, the sliders and the short tables; a browser check that opens every page at
+- Checks: 828 tests on the maths, on every page's printed sums and on the search, the sliders, the tables' frames and the short tables; a browser check that opens every page at
   three screen sizes and fails on an error, a request to another site, a broken link, a line wider than the
   screen, a broken figure, a misaligned table, an answer that is off the first phone screen, a part of the
   page that does not follow the boxes, a thin bar that wraps, a ready case that changes more than its own
   figure, an address a search engine could index from a preview, a search or light-or-dark switch that is off the screen, a
-  first box below the first phone screen, a ready value alone on a row, or a slider that does not move its box.
+  first box below the first phone screen, a ready value alone on a row, a slider that does not move its box or whose
+  ready values do not lie along it in order, a table of four columns that runs past a phone, or a wider one that does
+  not say it scrolls.
 
 **One engine module for each kind of sum** (the owner's call, 22 December): loans, growth and deposits,
 schemes, income tax, salary, arithmetic, planning. A page is only its boxes and words. See `AGENTS.md`.

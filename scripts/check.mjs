@@ -8,22 +8,37 @@
 // It holds the shared frame of every page too: the header's search and light-or-dark switch are on the screen and never in
 // a row that scrolls; a first visit is light even on a device set to dark; the search finds a calculator by its short
 // form; ready values never leave one alone on a row or cut a label; on a 390 by 844 phone the first box is on the first
-// screen; a slider, its box and the answer move together; the chart reads out the year tapped; a long table opens short.
+// screen with 24 px to spare; a slider, its box and the answer move together; the chart reads out the year tapped; a long
+// table opens short.
+// And it holds what a phone must never cut: a table of four columns or fewer fits a 360 and a 390 px screen whole; a wider
+// table scrolls inside its frame with its first column in place, its right edge faded and a line that says to swipe, and
+// loses all three when its end is reached; no cell's figures are out of sight without them. The headline's unit stays
+// beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; "More" is
+// offered only where it opens a line or more; a row of ready values fills its width; and a tap on each ready value in
+// turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
+// Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
+// CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const playwright = createRequire(import.meta.url)('playwright');
+const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process.env.CHECK_WORKERS) || 6, started = Date.now();
 
 const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
-const SCRIPT_BUDGET_KB = 60; // before compression, per page
+// Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
+// heaviest page was said to load 53 KB). Counted whole, the scheme pages load 82 KB, about 31 KB as sent: the rates of
+// every scheme travel in one file. The limit holds the line there until that file is split by scheme.
+const SCRIPT_BUDGET_KB = 85;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
+const everyPage = [...pages];
+if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','); pages.splice(0, pages.length, ...pages.filter((p) => only.some((o) => (o === '/' ? p === '/' : p.includes(o))))); }
 
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
-const built = new Set([...pages, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
+const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
 const SITE_URL = 'https://projectfinsight.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
@@ -39,7 +54,7 @@ for (const path of pages) {
 }
 
 const server = await serve(DIST, PORT);
-const browser = await chromium.launch();
+const browser = await playwright[ENGINE].launch();
 const faults = [];
 
 /** The parts every page shares, checked once at each screen size: the theme, the search, the header's row of families,
@@ -54,6 +69,17 @@ async function frame(ctx, name, viewport) {
   // Light on a first visit, whatever the device prefers; dark once chosen, and still dark on the next page.
   await go('/');
   if (await isDark()) fault('a first visit is dark');
+  // The home page opens with a search of its own. On a desktop the header's search steps back while that one is in view
+  // and returns once it has scrolled away; on a phone, where the header's is only an icon, it stays.
+  const pill = async () => { await page.waitForTimeout(300); return page.evaluate(() => getComputedStyle(document.querySelector('.top [data-search-open]')).visibility === 'visible'); };
+  await page.waitForFunction(() => document.documentElement.hasAttribute('data-shell'));
+  if (name !== 'desktop') { if (!(await pill())) fault('the search in the header is hidden on the home page'); }
+  else {
+    if (await pill()) fault("the home page shows the header's search beside its own");
+    await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
+    if (!(await pill())) fault("the header's search does not return once the home page's own has scrolled away");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  }
   await page.locator('[data-theme]').click();
   if (!(await isDark())) fault('the light-or-dark switch does not turn the page dark');
   await go('/emi-calculator/');
@@ -129,20 +155,44 @@ async function frame(ctx, name, viewport) {
   await page.close();
 }
 
+/** What a reader would see of every table on the page: how many columns, how far it runs past its frame, whether any
+ * cell's words or figures are out of sight, and whether the frame says so. */
+const tablesSeen = () => [...document.querySelectorAll('[data-tbl]')].filter((t) => t.getClientRects().length).map((t) => {
+  const s = t.querySelector('.scroller'), table = s.querySelector('table'), box = s.getBoundingClientRect();
+  const text = (cell) => { const r = document.createRange(); r.selectNodeContents(cell); return r.getBoundingClientRect(); };
+  const cells = [...table.querySelectorAll('th, td')].filter((c) => c.getClientRects().length && c.textContent.trim());
+  const first = table.tBodies[0].rows[0].cells[0], style = getComputedStyle(first), hint = t.querySelector('.swipe');
+  return { name: (table.closest('[data-out]')?.dataset.out ?? 'table') + ' table', cols: table.tHead.rows[0].cells.length, over: s.scrollWidth - s.clientWidth, cut: cells.filter((c) => text(c).right > box.right + 0.5).length,
+    wide: t.hasAttribute('data-wide'), left: t.hasAttribute('data-left'), right: t.hasAttribute('data-right'), hint: hint.getClientRects().length ? hint.innerText.trim() : '',
+    hintOver: Math.round(t.querySelector('.tbl-note').scrollWidth - t.querySelector('.tbl-note').clientWidth), fade: Number(getComputedStyle(t.querySelector('.tbl-box'), '::after').opacity),
+    sticky: /sticky/.test(style.position) && !/rgba\(.*, 0\)|transparent/.test(style.backgroundColor), firstLeft: Math.round(first.getBoundingClientRect().left - box.left), shadow: style.boxShadow !== 'none',
+    headUnits: [...table.tHead.rows[0].cells].filter((c) => /\(₹\)\s*$/.test(c.textContent)).length };
+});
+
 let heaviest = 0;
-for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small phone', { width: 360, height: 640 }], ['desktop', { width: 1440, height: 900 }]]) {
-  const ctx = await browser.newContext({ viewport, colorScheme: name === 'desktop' ? 'dark' : 'light', permissions: ['clipboard-read', 'clipboard-write'] });
-  await frame(ctx, name, viewport);
-  if (name === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('pf-theme', 'dark'); } catch { /* no storage */ } });
-  for (const path of pages) {
+const VIEWS = [['phone', { width: 390, height: 844 }], ['small phone', { width: 360, height: 640 }], ['desktop', { width: 1440, height: 900 }]];
+async function visit(ctx, name, viewport, path) {
+  {
     const page = await ctx.newPage();
     const fault = (m) => faults.push(`${path} [${name}] ${m}`);
     let script = 0;
     page.on('pageerror', (e) => fault(`page error: ${String(e).slice(0, 160)}`));
     page.on('console', (m) => m.type() === 'error' && fault(`console error: ${m.text().slice(0, 160)}`));
     page.on('request', (r) => { if (!r.url().startsWith(ORIGIN) && !r.url().startsWith('data:')) fault(`asks another host: ${r.url().slice(0, 100)}`); });
-    page.on('response', async (r) => { if (r.status() >= 400) fault(`${r.status()} for ${r.url().slice(ORIGIN.length)}`); if (r.request().resourceType() === 'script') script += (await r.body().catch(() => Buffer.alloc(0))).length; });
-    await page.goto(ORIGIN + path, { waitUntil: 'networkidle' });
+    const weighing = [];
+    page.on('response', (r) => { if (r.status() >= 400) fault(`${r.status()} for ${r.url().slice(ORIGIN.length)}`); if (r.request().resourceType() === 'script') weighing.push(r.body().catch(() => Buffer.alloc(0)).then((b) => { script += b.length; })); });
+    // A page is ready when it has loaded, its font is in, and (a calculator) its script answers to the boxes: quicker to
+    // wait for than half a second of silence on the network, and it is what a reader's first tap needs.
+    const open = async () => {
+      await page.goto(ORIGIN + path, { waitUntil: 'load' });
+      await page.waitForFunction(() => document.fonts.status === 'loaded' && document.documentElement.hasAttribute('data-shell') && (!document.querySelector('[data-calc]') || document.querySelector('[data-calc][data-ready]')), null, { timeout: 15000 });
+      // Safari calls its fonts loaded before it has asked for them: the page is laid out once, then asked again.
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => document.fonts.ready.then(() => requestAnimationFrame(() => done())))));
+      await Promise.all(weighing);
+    };
+    // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
+    await open();
     const loaded = script; // the script of one visit; a later reload in this check is not counted twice
     const seen = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter((el) => {
@@ -164,10 +214,45 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
         return alone ? 'one ready value alone on a row' : cut ? 'a ready value is cut or under 44 px tall' : '';
       }).filter(Boolean);
       const firstBox = document.querySelector('[data-boxes] .box, [data-boxes] .chips')?.getBoundingClientRect().bottom;
-      return { acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      // A row of ready values fills its width: no empty place is left at the end of a row.
+      const holes = [...document.querySelectorAll('.chips')].filter((box) => box.getClientRects().length).filter((box) => {
+        const edge = box.getBoundingClientRect().right, ends = {};
+        for (const c of box.children) { const r = c.getBoundingClientRect(); ends[Math.round(r.top)] = Math.max(ends[Math.round(r.top)] ?? 0, r.right); }
+        return Object.values(ends).some((right) => right < edge - 2);
+      }).length;
+      // The answer card: the unit beside its figure, the names of the figures on one line each, each row's figures on one line.
+      const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; };
+      const unit = document.querySelector('[data-out="answer"] .headline-unit'), fig = document.querySelector('[data-out="answer"] .headline-fig');
+      const parted = !!(head && unit && unit.getBoundingClientRect().top >= head.getBoundingClientRect().bottom - 2), figOver = fig ? Math.round(fig.getBoundingClientRect().right - fig.parentElement.getBoundingClientRect().right) : 0;
+      const names = [...document.querySelectorAll('[data-out="answer"] .figures dt')], twoLine = names.filter((d) => lines(d) > 1).map((d) => d.textContent);
+      const uneven = [...document.querySelectorAll('[data-out="answer"] .figures dd')].filter((d, i, all) => all.some((o) => Math.abs(o.getBoundingClientRect().top - d.getBoundingClientRect().top) > 1 && Math.abs(o.getBoundingClientRect().top - d.getBoundingClientRect().top) < 14)).length;
+      // "More" under the answer: offered only where the sentence, laid out whole, runs to a fifth line or far along a fourth.
+      const say = document.querySelector('[data-out="answer"] .insight'), more = say?.querySelector('[data-insight]');
+      let insight = null;
+      if (say && more) {
+        const p = say.querySelector('p'), offered = !more.hidden, whole = say.classList.contains('whole'), line = parseFloat(getComputedStyle(p).lineHeight), shown = Math.round(p.getBoundingClientRect().height / line);
+        say.classList.add('whole');
+        const count = Math.round(p.getBoundingClientRect().height / line), r = document.createRange(); r.selectNodeContents(p);
+        const rects = [...r.getClientRects()], last = rects.at(-1), tail = rects.filter((x) => Math.abs(x.top - last.top) < line / 2).reduce((w, x) => w + x.width, 0) / p.clientWidth;
+        say.classList.toggle('whole', whole);
+        insight = { offered, shown, count, tail: Math.round(tail * 100) };
+      }
+      return { holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
+    await tables(page, name, fault, 'as the page opens');
+    if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
+    if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
+    if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
+    if (name !== 'desktop' && seen.twoLine.length) fault(`a name over a figure of the answer runs to two lines at ${viewport.width} px: ${seen.twoLine.join('; ')}`);
+    if (seen.uneven) fault('the figures of the answer card do not stand on one line across a row');
+    if (seen.insight && name !== 'desktop') {
+      const { offered, shown, count, tail } = seen.insight, should = count > 4 || (count === 4 && tail >= 50);
+      if (offered !== should) fault(`"More" is ${offered ? 'offered' : 'not offered'} for a sentence of ${count} lines whose last is ${tail}% of a line`);
+      if (offered && shown !== 3) fault(`the sentence under the answer shows ${shown} lines with "More", not 3`);
+      if (!offered && shown !== count) fault(`the sentence under the answer shows ${shown} of its ${count} lines and offers no "More"`);
+    }
     if (seen.wide.length) fault(`runs past the screen edge: ${seen.wide.join(', ')}`);
     if (seen.tables) fault(seen.tables + ' table(s) whose headings do not line up with their columns');
     if (seen.h1 !== 1) fault(`has ${seen.h1} main headings`);
@@ -179,13 +264,16 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
-      if (name === 'phone' && seen.firstBox > seen.vh) fault(`the first box ends at ${seen.firstBox}px, below the first screen (${seen.vh}px)`);
+      if (name === 'phone' && seen.firstBox > seen.vh - FOLD_ROOM) fault(`the first box ends at ${seen.firstBox}px, less than ${FOLD_ROOM}px clear of the foot of the first screen (${seen.vh}px)`);
       // One state for the whole page. What the build wrote into every slot is kept; the first figure is raised, and every
       // part that says the case must move with it; the figure is lowered again, and every slot must be, to the letter, what
       // the build wrote. So no part is left behind, and the browser and the build cannot differ.
       const slots = () => page.evaluate((names) => {
         const got = {};
-        for (const el of document.querySelectorAll('[data-out]')) got[el.dataset.out] = el.innerHTML.trim();
+        // What a table's frame says of its own width and place (src/kit/shell.ts) is the screen's, not the sum's: it is
+        // held by `tables` below, and left out here, where a browser may also write the same marks in another order.
+        const sum = (el) => { const c = el.cloneNode(true); for (const t of c.querySelectorAll('[data-tbl]')) for (const a of ['data-wide', 'data-left', 'data-right', 'style']) t.removeAttribute(a); return c.innerHTML.trim(); };
+        for (const el of document.querySelectorAll('[data-out]')) got[el.dataset.out] = sum(el);
         got.bar = document.querySelector('[data-bar]')?.innerHTML ?? '';
         got.barSays = document.querySelector('[data-bar] b')?.textContent.replace(/\s+/g, ' ').trim() ?? '';
         got.cardSays = [document.querySelector('[data-out="answer"] .headline-value'), document.querySelector('[data-out="answer"] .headline-unit')].map((el) => el?.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim();
@@ -205,13 +293,14 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
       if (name === 'phone') {
         // The copied link is the clean address of the case: this host, this page, the changed figures, nothing else.
         await page.locator('[data-copy]').click();
-        const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+        const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
         const want = new URL(page.url());
         if (copied !== want.origin + want.pathname + want.search || !/^\?[a-z][A-Za-z0-9]*=[0-9.]+$/.test(want.search)) fault(`the copied link is "${copied}"`);
       }
       await firstBox.locator('button[data-step="-1"]').click();
       const back = await slots();
-      for (const part of [...SLOTS, 'bar']) if (part in built && built[part] !== back[part]) fault(`"${part}" as the browser redraws it is not what the build wrote`);
+      const parts = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `the build wrote "${a.slice(Math.max(0, i - 40), i + 60)}", the browser "${b.slice(Math.max(0, i - 40), i + 60)}"`; };
+      for (const part of [...SLOTS, 'bar']) if (part in built && built[part] !== back[part]) fault(`"${part}" as the browser redraws it is not what the build wrote: ${parts(built[part], back[part])}`);
       if (page.url().includes('?')) fault('the link still carries a figure after it was set back');
       // The chart reads out the year that is tapped, in the figures of that year's row of the table; a long table opens
       // at its milestones, opens in full from its button, and stays open when a figure changes.
@@ -230,6 +319,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
         if (short >= all || short > 16) fault(`a table of ${all} years opens with ${short} rows`);
         await more.click();
         if ((await shown()) !== all) fault('"Show all years" does not show every year');
+        await tables(page, name, fault, 'with every year shown');
         await firstBox.locator('button[data-step="1"]').click(); await firstBox.locator('button[data-step="-1"]').click();
         if ((await page.locator('[data-rows]').count()) && (await page.locator('[data-rows]').getAttribute('aria-expanded')) !== 'true') fault('the table closes again when a figure changes');
         if (await page.locator('[data-rows]').count()) await page.locator('[data-rows]').click();
@@ -257,7 +347,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
       if (await page.locator('[data-out="answer"] .problem').count()) {
         // The raised figures make a case with no answer: the parts that would show a stale one must be out of sight.
         for (const part of ['short', 'working', 'quick']) if (await page.locator(`[data-part="${part}"]:not([hidden])`).count()) fault(`"${part}" still shows the last case when the boxes have no answer`);
-        await page.goto(ORIGIN + path, { waitUntil: 'networkidle' });
+        await open();
       } else {
         for (const part of ['capsule', 'working']) if (part in built && built[part] === all[part]) fault(`"${part}" did not change when every figure was raised`);
         sameFigure(all, 'after every figure was raised');
@@ -288,15 +378,47 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
       }
       // A slider, its box and the answer move together: dragged, the box takes the figure and the link carries it; an
       // arrow key moves the figure by one step of the box.
+      // The ready values under a slider lie along its track in order: a tap on each in turn moves the thumb left to
+      // right, never back and never past the end. Every box of the page is tried.
+      const taps = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .field')].filter((f) => f.querySelector('.slide') && f.querySelector('[data-chip]')).map((f) => {
+        const slide = f.querySelector('.slide'), at = [];
+        for (const chip of f.querySelectorAll('[data-chip]')) { chip.click(); at.push(Number(f.querySelector('.slide').value)); }
+        return { id: f.dataset.field, at, lo: Number(slide.dataset.lo), hi: Number(slide.dataset.hi), chips: [...f.querySelectorAll('[data-chip]')].map((c) => Number(c.dataset.chip)) };
+      }));
+      for (const t of taps) {
+        if (t.at.some((p, i) => i && p <= t.at[i - 1])) fault(`the ready values of "${t.id}" do not move its slider left to right: ${t.at.join(', ')} of 1000`);
+        if (t.chips.some((c) => c < t.lo || c > t.hi)) fault(`a ready value of "${t.id}" lies off its slider's track (${t.lo} to ${t.hi})`);
+      }
+      // A figure typed past the end of a slider's track is kept as typed, and the thumb waits at that end.
+      const past = page.locator('[data-boxes] .field:has(.slide)').first();
+      if (await past.count()) {
+        const got = await past.evaluate((f) => ({ id: f.dataset.field, hi: Number(f.querySelector('.slide').dataset.hi), max: Number(f.dataset.max), step: Number(f.dataset.step) }));
+        const beyond = got.hi + got.step;
+        if (beyond <= got.max) {
+          const box = past.locator('.box input');
+          await box.fill(String(beyond));
+          const typed = await past.evaluate((f) => ({ box: f.querySelector('.box input').value, thumb: Number(f.querySelector('.slide').value), bad: f.querySelector('.box input').hasAttribute('aria-invalid') }));
+          if (typed.box !== String(beyond) || typed.bad) fault(`a figure typed past the track of "${got.id}" (${beyond}) is not kept as typed: the box says ${typed.box}`);
+          if (typed.thumb !== 1000) fault(`with ${beyond} typed in "${got.id}", past its track's end of ${got.hi}, the thumb stands at ${typed.thumb} of 1000`);
+          if (new URL(page.url()).searchParams.get(got.id) !== String(beyond)) fault(`a figure typed past the track of "${got.id}" is not the figure the page works with`);
+          await box.blur();
+        }
+      }
       const slide = page.locator('[data-boxes] .field:not(:has([aria-invalid])) .slide').last();
       if (await slide.count()) {
         const field = slide.locator('xpath=ancestor::*[@data-field][1]'), id = await field.getAttribute('data-field'), step = Number(await field.getAttribute('data-step'));
         const box = field.locator('.box input'), num = async () => Number((await box.inputValue()).replace(/,/g, ''));
         const was = await num();
-        await slide.evaluate((el) => { el.value = String(Number(el.value) > 500 ? 250 : 800); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
-        const moved = await num();
+        // The link leaves out a figure that is the page's opening one, so a place that lands on it is passed over.
+        const linked = () => new URL(page.url()).searchParams.get(id);
+        let moved = was;
+        for (const to of (Number(await slide.inputValue()) > 500 ? [250, 120, 800] : [800, 930, 250])) {
+          await slide.evaluate((el, to) => { el.value = String(to); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, to);
+          moved = await num();
+          if (moved !== was && linked() !== null) break;
+        }
         if (moved === was) fault(`the slider of "${id}" did not move its box`);
-        if (new URL(page.url()).searchParams.get(id) !== String(moved)) fault(`the slider of "${id}" set the box to ${moved} but the link says ${new URL(page.url()).searchParams.get(id)}`);
+        if (linked() !== String(moved)) fault(`the slider of "${id}" set the box to ${moved} but the link says ${linked()}`);
         await slide.focus(); await page.keyboard.press('ArrowRight');
         const stepped = await num(), max = Number(await field.getAttribute('data-max'));
         if (Math.abs(stepped - Math.min(max, moved + step)) > 1e-9) fault(`an arrow key on the slider of "${id}" moved ${moved} to ${stepped}, not by ${step}`);
@@ -310,10 +432,55 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['small 
     heaviest = Math.max(heaviest, loaded);
     await page.close();
   }
-  await ctx.close();
 }
+
+/** Every table in view, held to the rule for its width. `when` says which state of the page a fault was met in. */
+async function tables(page, name, fault, when) {
+  const phone = name !== 'desktop';
+  let seen = await page.evaluate(tablesSeen);
+  // A fade on its way in or out (150 ms) is given time to arrive.
+  for (let tries = 0; tries < 5 && seen.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); seen = await page.evaluate(tablesSeen); }
+  for (const t of seen) {
+    const said = `the ${t.name} (${t.cols} columns) ${when}`;
+    if (t.headUnits) fault(`${said} repeats the rupee sign in ${t.headUnits} heading(s)`);
+    if (phone && t.cols <= 4 && t.over > 0) fault(`${said} is ${t.over}px wider than its frame: four columns must fit a phone whole`);
+    if (t.cut && !(t.wide && t.right && t.fade === 1 && t.hint && t.sticky)) fault(`${said} has ${t.cut} cell(s) out of sight and does not say so: ${JSON.stringify({ wide: t.wide, right: t.right, fade: t.fade, hint: t.hint, sticky: t.sticky })}`);
+    if (!t.cut && t.over <= 0 && (t.wide || t.hint || t.fade)) fault(`${said} fits its frame but says there is more to the side`);
+    if (t.hint && phone && !/^Swipe across/.test(t.hint)) fault(`${said} says "${t.hint}" on a touch screen`);
+    if (t.hint && !phone && !/^Scroll across/.test(t.hint)) fault(`${said} says "${t.hint}" to a reader with a mouse`);
+    if (t.hintOver > 0) fault(`the line over ${said} is cut by ${t.hintOver}px`);
+  }
+  // A wide table, moved to its end: the first column has stayed and taken its shadow, and the right edge no longer fades.
+  const move = (end) => page.evaluate((toEnd) => { for (const s of document.querySelectorAll('[data-tbl][data-wide] .scroller')) { s.scrollLeft = toEnd ? s.scrollWidth : 0; s.dispatchEvent(new Event('scroll')); } }, end);
+  if (!(await page.locator('[data-tbl][data-wide]').count())) return;
+  await move(true);
+  await page.waitForTimeout(180); // the fade leaves over 150 ms
+  let moved = await page.evaluate(tablesSeen);
+  for (let tries = 0; tries < 5 && moved.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); moved = await page.evaluate(tablesSeen); }
+  moved = moved.filter((t) => t.wide);
+  await move(false);
+  for (const t of moved) {
+    const said = `the ${t.name} (${t.cols} columns) ${when}, moved to its end,`;
+    if (!t.left || !t.shadow) fault(`${said} gives its first column no shadow`);
+    if (t.firstLeft > 1) fault(`${said} lets its first column slide ${t.firstLeft}px away`);
+    if (t.right || t.fade !== 0) fault(`${said} still fades its right edge`);
+    if (!t.hint) fault(`${said} has dropped the line that says it goes on sideways`);
+  }
+}
+
+const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
+const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
+  const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
+  await frame(ctx, name, viewport);
+  if (name === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('pf-theme', 'dark'); } catch { /* no storage */ } });
+  return ctx;
+}));
+// Every page at every size is one job; the workers take them in turn until none is left.
+const jobs = VIEWS.flatMap(([name, viewport], i) => pages.map((path) => [ctxs[i], name, viewport, path]));
+await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await visit(...job).catch((e) => faults.push(`${job[3]} [${job[1]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
+await Promise.all(ctxs.map((ctx) => ctx.close()));
 await browser.close(); server.close();
-console.log(`${pages.length} pages opened at 3 sizes. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
+console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

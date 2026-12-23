@@ -32,8 +32,8 @@ const spec: Spec = {
       caseLine: `${short(v.spend!)} a month today, retiring in ${yrs(v.yearsTo!)}, for ${yrs(v.yearsIn!)}`,
       headline: { label: r.alreadyThere ? 'Monthly SIP needed' : 'Monthly SIP from now', brief: 'Monthly SIP', value: rs(r.monthly) },
       figures: [
-        { label: 'You need at retirement', value: short(r.corpus) },
-        { label: 'Monthly spending when you retire', value: short(r.spendThen) },
+        { label: 'Needed at retirement', value: short(r.corpus) },
+        { label: 'Spending a month then', value: short(r.spendThen) },
         { label: 'You put in', value: short(r.invested) },
       ],
       split: r.reached > r.invested ? [{ label: 'You put in', value: r.invested, shown: short(r.invested) }, { label: 'Growth before retiring', value: r.reached - r.invested, shown: short(r.reached - r.invested) }] : undefined,

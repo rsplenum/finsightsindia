@@ -24,8 +24,8 @@ const spec: Spec = {
       headline: { label: 'Lump sum ends ahead by', brief: 'Lump sum ahead by', value: short(x.ahead) },
       figures: [
         { label: 'All in on day one', value: short(x.lump.value) },
-        { label: `${rs(x.monthly)} a month instead`, value: short(x.sip.value) },
-        { label: 'Money put in, either way', value: short(x.total) },
+        { label: `As ${rs(x.monthly)} a month`, value: short(x.sip.value) },
+        { label: 'Put in, either way', value: short(x.total) },
       ],
       split: x.ahead > 0 ? [{ label: 'Instalments grow to', value: x.sip.value, shown: short(x.sip.value) }, { label: 'Extra from the lump sum', value: x.ahead, shown: short(x.ahead) }] : undefined,
       insight: x.ahead > 0

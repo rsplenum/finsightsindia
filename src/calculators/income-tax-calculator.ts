@@ -41,7 +41,7 @@ const spec: Spec = {
   lede: 'Old regime against new for the tax year 2026-27 (assessment year 2027-28), worked slab by slab.',
   fields: [
     rupees('salary', 'Salary for the year, before tax', 1500000, 0, 1000000000, 50000, [800000, 1200000, 1500000, 2000000, 3000000],
-      { hint: 'The gross salary on your payslips for April to March, before any deduction.' }),
+      { slide: [0, 20000000], hint: 'The gross salary on your payslips for April to March, before any deduction.' }),
     rupees('deductions', 'Deductions to claim in the old regime', 150000, 0, 100000000, 10000, [0, 150000, 200000, 400000],
       { hint: '80C, 80D, exempt HRA, home-loan interest and the like, added up. Leave out the standard deduction; it is already taken off.' }),
     rupees('other', 'Other income taxed at slab rates', 0, 0, 1000000000, 10000, undefined, { more: true, hint: 'Interest, pension, rent after its own deductions. Not capital gains.' }),
@@ -65,7 +65,7 @@ const spec: Spec = {
         { label: `In the ${NAME[high.regime]}`, value: rs(high.tax) },
         { label: c.lower === 'same' ? 'Difference' : `The ${NAME[low.regime]} saves`, value: rs(c.saving), tone: c.saving > 0 ? 'good' : undefined },
         { label: 'Tax a month', value: rs(low.tax / 12) },
-        { label: 'Tax as a share of income', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
+        { label: 'Share of income', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
       ],
       split: gross > 0 ? [{ label: 'You keep', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
       insight,
@@ -83,7 +83,7 @@ const spec: Spec = {
   },
   quick: (v) => ({
     caption: `Income tax by salary, tax year 2026-27${v.other ? `, with ${short(v.other)} of other income` : ''}`,
-    head: ['Salary a year (₹ lakh)', 'New regime tax (₹)', `Old regime tax, ${deducted(v.deductions!)} (₹)`, 'Tax a month, new regime (₹)', 'Old-regime deductions that beat the new (₹)'],
+    head: ['Salary a year (₹ lakh)', 'New regime tax (₹)', `Old regime tax, ${deducted(v.deductions!)} (₹)`, 'New regime, a month (₹)', 'Deductions that beat the new (₹)'],
     rows: [700000, 1000000, NIL_NEW, 1500000, 2000000, 2500000, 3000000, 5000000].map((salary) => {
       const c = compare(input({ ...v, salary }));
       return { cells: [String(+(salary / 1e5).toFixed(2)), rs(c.new.tax).slice(1), rs(c.old.tax).slice(1), rs(c.new.tax / 12).slice(1), c.breakEven === undefined ? 'None can' : rs(c.breakEven).slice(1)], set: { salary } };
@@ -162,7 +162,7 @@ function caseSpec(salary: number): Spec {
     capsule: (r, v) => !isOpening(v) ? spec.capsule(r, v) : `In the tax year 2026-27 a salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the same salary pays ${rs(o.tax)} before any deductions.${verdict}`,
     quick: () => ({
       caption: `Income tax near ${short(salary)} of salary`,
-      head: ['Salary a year', 'New regime tax (₹)', 'Old regime tax, no deductions (₹)', 'Tax a month, new regime (₹)'],
+      head: ['Salary a year', 'New regime tax (₹)', 'Old regime tax, no deductions (₹)', 'New regime, a month (₹)'],
       rows: near.map((s) => { const k = compare(plain(s)); return { cells: [short(s), rs(k.new.tax).slice(1), rs(k.old.tax).slice(1), rs(k.new.tax / 12).slice(1)], href: s === salary ? undefined : `/${caseSlug(s)}/` }; }),
       note: 'Salary income only, age below 60, with no deductions in the old regime: each salary\'s own worked page.',
     }),

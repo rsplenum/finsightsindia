@@ -34,7 +34,7 @@ const spec: Spec = {
       figures: [
         { label: 'Reaches your account', value: rs(f.inHand) },
         { label: 'Total interest', value: short(s.interest) },
-        { label: 'Cost a year with the fee counted', value: pct(f.truePct) },
+        { label: 'Yearly cost with fee', value: pct(f.truePct) },
       ],
       split: [
         { label: 'Reaches you', value: f.inHand, shown: short(f.inHand) },
@@ -67,7 +67,7 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
+        head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),

@@ -25,8 +25,8 @@ const spec: Spec = {
       headline: { label: `You get after ${TERM}`, brief: `After ${TERM}`, value: rs(p.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(p.interest), tone: 'good' },
-        { label: 'Interest added in year 1', value: rs(first.growth) },
-        { label: `Interest added in year ${last.year}`, value: rs(last.growth) },
+        { label: 'Interest in year 1', value: rs(first.growth) },
+        { label: `Interest in year ${last.year}`, value: rs(last.growth) },
       ],
       split: [{ label: 'Deposit', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: `Nothing is paid until the end. Each year's interest is added to the certificate, so the last year adds ${rs(last.growth)} against ${rs(first.growth)} in the first.`,

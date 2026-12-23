@@ -73,7 +73,7 @@ const spec: Spec = {
   fields: [
     choice('mode', 'The price you have is', 1, [{ value: 1, label: 'Before GST' }, { value: 2, label: 'With GST inside' }]),
     rupees('amount', 'Price', 10000, 1, 1000000000, 1000, [1000, 5000, 10000, 50000, 100000]),
-    percent('rate', 'GST rate', STANDARD, 0, 100, 1, RATES, { hint: `The three are the main rates in force since ${SINCE}. Type any other rate your item carries.` }),
+    percent('rate', 'GST rate', STANDARD, 0, 100, 1, RATES, { slide: [0, 50], hint: `The three are the main rates in force since ${SINCE}. Type any other rate your item carries.` }),
   ],
   compute: work,
   title: (r) => `GST Calculator: ${r.caseLine.split(' before')[0]} + ${r.caseLine.split('at ')[1]} GST = ${r.headline.value}`,

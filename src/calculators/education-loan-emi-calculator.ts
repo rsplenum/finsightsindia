@@ -38,8 +38,8 @@ const spec: Spec = {
       caseLine,
       headline: { label: 'EMI after the course', brief: 'EMI after course', value: rs(s.emi) },
       figures: [
-        { label: 'Owed when the EMIs start', value: short(s.base) },
-        how === 'paid' ? { label: 'Interest paid while studying', value: short(s.holidayPaid) } : { label: 'Interest added while studying', value: short(s.added), tone: 'bad' as const },
+        { label: 'Owed when EMIs start', value: short(s.base) },
+        how === 'paid' ? { label: 'Paid while studying', value: short(s.holidayPaid) } : { label: 'Added while studying', value: short(s.added), tone: 'bad' as const },
         { label: 'Total interest', value: short(s.interest) },
       ],
       split: [

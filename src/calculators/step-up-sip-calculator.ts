@@ -26,7 +26,7 @@ const spec: Spec = {
       figures: [
         { label: 'You put in', value: short(g.invested) },
         { label: 'Growth', value: short(g.gain), tone: 'good' },
-        { label: 'Same SIP with no yearly rise', value: short(flat.value) },
+        { label: 'With no yearly rise', value: short(flat.value) },
       ],
       split: [{ label: 'You put in', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
       insight: `Raising the SIP adds ${short(g.value - flat.value)} to the final value. By the last year you would be investing ${rs(lastMonthly)} a month.`,

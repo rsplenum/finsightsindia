@@ -31,8 +31,8 @@ const spec: Spec = {
       headline: { label: `Amount after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: rs(c.total) },
       figures: [
         { label: 'Interest in all', value: rs(c.interest), tone: 'good' },
-        { label: 'Simple interest would pay', value: rs(c.simple) },
-        { label: 'Extra from compounding', value: rs(c.extra), tone: 'good' },
+        { label: 'Simple interest pays', value: rs(c.simple) },
+        { label: 'Compounding adds', value: rs(c.extra), tone: 'good' },
       ],
       split: [{ label: 'Amount', value: c.principal, shown: short(c.principal) }, { label: 'Interest on the amount', value: c.simple, shown: short(c.simple) }, { label: 'Interest on interest', value: c.extra, shown: short(c.extra) }],
       insight: `Of the ${rs(c.interest)} interest, ${rs(c.extra)} is interest earned on earlier interest. That part is nothing in year one and grows every year after.`,

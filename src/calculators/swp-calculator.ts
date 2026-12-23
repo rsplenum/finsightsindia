@@ -35,8 +35,8 @@ const spec: Spec = {
       headline: ranOut ? { label: 'The money runs out after', brief: 'Runs out after', value: span(w.lastsMonths!) } : { label: `Left after ${yrs(v.years!)}`, value: short(w.left) },
       figures: [
         { label: 'Withdrawn in all', value: short(w.totalWithdrawn) },
-        { label: 'First year\'s withdrawals', value: `${pct(rate, 1)} of the amount` },
-        { label: ranOut ? 'Last monthly withdrawal' : `Monthly withdrawal in year ${w.rows.length}`, value: rs(w.lastMonthly) },
+        { label: 'Withdrawn in year 1', value: `${pct(rate, 1)} of the amount` },
+        { label: ranOut ? 'Last withdrawal' : `Monthly in year ${w.rows.length}`, value: rs(w.lastMonthly) },
       ],
       // The bar stays when the money runs out: it then shows how much of the time asked for the money covers.
       split: ranOut

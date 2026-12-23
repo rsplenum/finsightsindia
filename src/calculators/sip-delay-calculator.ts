@@ -15,7 +15,7 @@ const spec: Spec = {
   lede: 'What starting a SIP some years late costs by the end.',
   fields: [
     rupees('monthly', 'Monthly SIP', D.monthly, 500, 10000000, 500, [5000, 10000, 25000, 50000]),
-    years('delay', 'Years you wait before starting', 1, 1, 30, [1, 2, 3, 5]),
+    years('delay', 'Years you wait before starting', 1, 1, 30, [1, 2, 3, 5], { slide: [1, 10] }),
     years('years', 'Years from today until the money is needed', D.years, 2, 40, [10, 15, 20, 25, 30]),
     percent('rate', 'Expected return a year', D.rate, 1, 30, 0.5, [8, 10, 12, 15]),
   ],
@@ -31,7 +31,7 @@ const spec: Spec = {
         { label: 'Starting today', value: short(d.now.value) },
         { label: `Starting ${yrs(v.delay!)} later`, value: short(d.later.value) },
         { label: 'Instalments skipped', value: short(d.skipped) },
-        { label: 'SIP needed later to catch up', value: rs(d.catchUp) },
+        { label: 'SIP to catch up', value: rs(d.catchUp) },
       ],
       split: [{ label: 'Instalments skipped', value: d.skipped, shown: short(d.skipped) }, { label: 'Growth they would have earned', value: d.cost - d.skipped, shown: short(d.cost - d.skipped) }],
       insight: `The ${v.delay! * 12} skipped instalments add up to ${short(d.skipped)}, but they are the ones that would have grown longest. By the end they alone would be worth ${short(d.cost)}.`,

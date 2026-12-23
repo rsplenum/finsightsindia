@@ -5,7 +5,7 @@
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, barHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, barHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { inWords } from './format';
 import { parseAmount } from '../../engine/parse';
 
@@ -47,13 +47,27 @@ async function boot() {
     btn.setAttribute('aria-expanded', String(allRows));
     btn.textContent = allRows ? 'Show fewer years' : `Show all ${btn.dataset.rows} years`;
   }
+  /** Tells the page's shared script that the tables were redrawn or changed size, so it sets their edges again. */
+  const drawn = () => document.dispatchEvent(new Event('pf:drawn'));
 
-  /** The sentence under the answer: its "More" button is offered only where the sentence is cut short (a phone), and an
-   * opened sentence stays open as the figures change. */
+  /** The sentence under the answer. On a phone it is cut to three lines, with a "More" button, only when the cut would
+   * hide something worth a tap: more than one further line, or one further line that runs past the middle. Three lines
+   * or fewer, or a few words over, show whole. An opened sentence stays open as the figures change. */
   function insight() {
     const box = card.querySelector<HTMLElement>('.insight'), btn = box?.querySelector<HTMLButtonElement>('[data-insight]'), p = box?.querySelector('p');
     if (!box || !btn || !p) return;
     box.classList.toggle('open', allInsight);
+    // The sentence is measured as it lies with nothing cut: its lines, and how far the last of them runs.
+    box.classList.add('whole');
+    const line = parseFloat(getComputedStyle(p).lineHeight), count = Math.round(p.getBoundingClientRect().height / line);
+    let cut = count > 4;
+    if (count === 4) {
+      const all = document.createRange(); all.selectNodeContents(p);
+      const rects = [...all.getClientRects()], last = rects.at(-1);
+      cut = !!last && rects.filter((r) => Math.abs(r.top - last.top) < line / 2).reduce((w, r) => w + r.width, 0) >= p.clientWidth / 2;
+    }
+    box.classList.toggle('whole', !cut);
+    // The cut itself is the stylesheet's, and only on a phone: where it has cut nothing, there is nothing to open.
     btn.hidden = !allInsight && p.scrollHeight <= p.clientHeight + 1;
     btn.setAttribute('aria-expanded', String(allInsight));
     btn.textContent = allInsight ? 'Less' : 'More';
@@ -61,7 +75,14 @@ async function boot() {
 
   function show() {
     const r = (now = spec.compute(values));
-    const put = (name: string, html: string) => { const el = out(name); if (el) el.innerHTML = html; };
+    // A table the reader has moved sideways stays where they left it when its figures are redrawn.
+    const put = (name: string, html: string) => {
+      const el = out(name);
+      if (!el) return;
+      const at = [...el.querySelectorAll('.scroller')].map((s) => s.scrollLeft);
+      el.innerHTML = html;
+      el.querySelectorAll('.scroller').forEach((s, i) => { if (at[i]) s.scrollLeft = at[i]!; });
+    };
     put('answer', answerHtml(r));
     insight();
     put('working', workingHtml(r));
@@ -73,6 +94,7 @@ async function boot() {
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years); });
     if (bar) { bar.innerHTML = barHtml(r); bar.toggleAttribute('data-empty', !!r.problem); bar.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); }
+    drawn();
     const s = query();
     history.replaceState(null, '', s ? `?${s}` : location.pathname);
   }
@@ -90,7 +112,8 @@ async function boot() {
     el.querySelectorAll<HTMLElement>('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.chip! === v)));
     const slide = el.querySelector<HTMLInputElement>('.slide');
     if (slide) {
-      // While a thumb is being dragged it stays under the finger; it settles on the figure's true place when let go.
+      // While a thumb is being dragged it stays under the finger; it settles on the figure's true place when let go. A
+      // figure typed beyond the track is kept in the box, and the thumb waits at that end of the track.
       const pos = sliding ? +slide.value / SLIDE : toPos(f, v);
       if (!sliding) slide.value = String(Math.round(pos * SLIDE));
       slide.style.setProperty('--p', `${(pos * 100).toFixed(1)}%`);
@@ -144,7 +167,7 @@ async function boot() {
     if (!el || input.type !== 'range') return;
     const f = fields.get(el.dataset.field!)!;
     const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
-    const to = by ? values[f.id]! + by * f.step : e.key === 'Home' ? f.min : e.key === 'End' ? f.max : undefined;
+    const to = by ? values[f.id]! + by * f.step : e.key === 'Home' ? track(f).lo : e.key === 'End' ? track(f).hi : undefined;
     if (to === undefined) return;
     e.preventDefault();
     set(f.id, to);
@@ -194,7 +217,7 @@ async function boot() {
     }
     if (t.closest('[data-insight]')) { allInsight = !allInsight; insight(); }
     // The long table opens in full and closes again.
-    if (t.closest('[data-rows]')) { allRows = !allRows; rows(); }
+    if (t.closest('[data-rows]')) { allRows = !allRows; rows(); drawn(); }
     // A tap on a year of the chart reads that year out.
     const year = t.closest<SVGGElement>('.chart g[data-i]');
     if (year) pick(+year.dataset.i!);
@@ -226,6 +249,8 @@ async function boot() {
 
   insight();
   addEventListener('resize', insight);
+  // The page now answers to its boxes; the page check waits for this before it touches one.
+  root.setAttribute('data-ready', '');
 
   // While the answer card is off screen and the boxes are in use, a thin bar keeps the answer in sight.
   const boxes = root.querySelector<HTMLElement>('[data-boxes]');

@@ -44,7 +44,7 @@ const spec: Spec = {
       figures: [
         { label: 'For each year counted', value: rs(g.oneYear) },
         { label: 'Years counted', value: count(g.countedYears) },
-        g.capped ? { label: 'Cut off by the ceiling', value: rs(g.worked - g.payable), tone: 'bad' as const } : { label: 'Room left under the ceiling', value: short(CEILING - g.payable) },
+        g.capped ? { label: 'Cut off by the ceiling', value: rs(g.worked - g.payable), tone: 'bad' as const } : { label: 'Under the ceiling by', value: short(CEILING - g.payable) },
       ],
       insight,
       working: [

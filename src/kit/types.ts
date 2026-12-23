@@ -15,8 +15,11 @@ export interface Field {
   max: number;
   /** One press of + or −. */
   step: number;
-  /** Ready values one tap away. */
+  /** Ready values one tap away, least first. */
   chips?: number[];
+  /** The slider's own reach, least and most, where the one drawn from the ready values would not be a sensible one (a scheme's
+   * legal limit, a figure with no ready values). The box still takes anything from `min` to `max`. See `track` in render.ts. */
+  slide?: [number, number];
   /** `choice` only. */
   options?: { value: number; label: string }[];
   /** One short line under the box, only where the label cannot carry it. */

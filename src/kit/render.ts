@@ -14,14 +14,16 @@ export function answerHtml(r: Result): string {
       r.split.map((p, i) => `<span class="split-${i}" style="flex:${Math.max(0, p.value) / total}"></span>`).join('') + `</div>` +
       `<ul class="split-key">` + r.split.map((p, i) => `<li><i class="split-${i}"></i>${esc(p.label)} <b>${esc(p.shown)}</b></li>`).join('') + `</ul>`
     : '';
-  // The headline is told its own length, so the page can set it as large as one line of a phone allows.
+  // The headline is told its own length and its unit's, so the page can set the figure as large as one line of a phone
+  // allows with the unit still beside it: the two are one piece and never part.
   return (
     `<p class="case">${esc(r.caseLine)}</p>` +
     `<p class="headline"><span class="headline-label">${esc(r.headline.label)}</span>` +
-    `<strong class="headline-value" style="--n:${Math.max(6, r.headline.value.length)}">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</p>` +
+    `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
     `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl>` +
     split +
-    // On a phone the sentence shows its first two lines, so the first box stays on the first screen; "More" opens the rest.
+    // On a phone a long sentence shows its first three lines, so the first box stays on the first screen; "More" opens the
+    // rest. A sentence that would hide only a few words is shown whole (src/kit/client.ts).
     (r.insight ? `<div class="insight"><p>${esc(r.insight)}</p><button type="button" data-insight aria-expanded="false" hidden>More</button></div>` : '')
   );
 }
@@ -96,6 +98,17 @@ export function chartHtml(r: Result): string {
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at)}</figcaption></figure>`;
 }
 
+/** A table in its frame. The rupee sign is said once, in a line over the table, and not in every heading, so four columns
+ * of figures fit a small phone. A table still wider than its frame scrolls sideways inside it: its first column stays in
+ * place, its right edge fades while more lies beyond it, and the line over it says so (src/kit/shell.ts sets the three). */
+const RUPEES = / \(₹\)$/;
+function tableHtml(label: string, cls: string, head: string[], body: string, foot = ''): string {
+  const money = head.some((h) => RUPEES.test(h));
+  return `<div class="tbl" data-tbl><p class="tbl-note">${money ? '<span>All amounts in ₹</span>' : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
+    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${money ? ', all amounts in rupees' : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
+    head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h.replace(RUPEES, ''))}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
+}
+
 /** A long table opens short: the first five years, every fifth year, the year the chart points out and the last. */
 const SHORT_FROM = 10;
 export const milestone = (i: number, n: number, mark?: number) => i < 5 || (i + 1) % 5 === 0 || i === n - 1 || i === mark;
@@ -107,11 +120,10 @@ export function yearsHtml(r: Result): string {
   // Without script every row shows. With it, the rows between the milestones wait behind one button, and a double rule
   // marks each place where years are left out.
   const cls = (i: number) => !long ? '' : milestone(i, n, mark) ? (i > 0 && !milestone(i - 1, n, mark) ? ' class="gap"' : '') : ' class="rest"';
-  return `<div class="scroller" tabindex="0" role="region" aria-label="Year by year"><table class="grid${long ? ' long' : ''}"><thead><tr>` +
-    y.head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('') + `</tr></thead><tbody>` +
-    y.rows.map((row, i) => `<tr${cls(i)}><th scope="row">${esc(row.label)}</th>` + row.cells.map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('') +
-    `</tbody>` + (y.foot ? `<tfoot><tr>` + y.foot.map((c, i) => (i ? `<td class="num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('') + `</tr></tfoot>` : '') +
-    `</table></div>` + (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
+  return tableHtml('Year by year', `grid${long ? ' long' : ''}`, y.head,
+    y.rows.map((row, i) => `<tr${cls(i)}><th scope="row">${esc(row.label)}</th>` + row.cells.map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join(''),
+    y.foot ? `<tfoot><tr>` + y.foot.map((c, i) => (i ? `<td class="num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('') + `</tr></tfoot>` : '') +
+    (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
 }
 
 /** The thin bar's words: the answer in one line, and an arrow because a tap on it goes back up to the answer card. */
@@ -126,11 +138,10 @@ export function barHtml(r: Result): string {
 export function quickHtml(q: QuickTable, v: Values): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
   const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${esc(row.cells[0]!)}</a>` : row.set ? `<button type="button">${esc(row.cells[0]!)}</button>` : esc(row.cells[0]!);
-  return `<h2>${esc(q.caption)}</h2><div class="scroller" tabindex="0" role="region" aria-label="${esc(q.caption)}"><table class="grid quick"><thead><tr>` +
-    q.head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('') + `</tr></thead><tbody>` +
+  return `<h2>${esc(q.caption)}</h2>` + tableHtml(q.caption, 'grid quick', q.head,
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
-      row.cells.slice(1).map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('') +
-    `</tbody></table></div>` + (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
+      row.cells.slice(1).map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('')) +
+    (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
 
 const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
@@ -154,29 +165,82 @@ export function chipCols(labels: string[]): number {
   return 1;
 }
 
-/** The slider under a box. Its track is curved so that the page's opening figure sits at the middle: the reach near it
- * is fine, and both ends of what the box allows can still be reached. A box whose opening figure is past the middle, or
- * at its least, gets a straight track. A place on the track runs from 0 to 1. */
-const bend = (f: Field) => { const d = (f.value - f.min) / (f.max - f.min); return d > 0 && d < 0.5 ? 2 * Math.log(1 / d - 1) : 0; };
+/** The slider under a box has a track of its own: a fixed reach of figures a reader would really try, never the whole
+ * of what the box will take (a box takes ₹1 to ₹10,000 crore; a track that wide puts every likely figure in one spot).
+ * A page may name its track (`slide`); otherwise it is drawn around the page's ready values and opening figure:
+ *  - rupees climb a ladder of round stops (1, 2, 5, 10, 20, 50 …), each step the same length of track, from one stop
+ *    under the least ready value (from nothing, where the box takes nothing) to two stops over the greatest;
+ *  - rates, years and counts run straight: across the whole box where there are no ready values or the box is no wider
+ *    than they need, else to a round figure a fair way either side of them.
+ * So the ready values always lie on the track, in order, and a tap on each in turn moves the thumb left to right. A figure
+ * typed beyond the track is kept; the thumb waits at that end. A place on the track runs from 0 to 1. */
+const rung = (k: number) => [1, 2, 5][((k % 3) + 3) % 3]! * Math.pow(10, Math.floor(k / 3));
+const rungAt = (x: number) => { let k = Math.floor(Math.log10(x)) * 3; while (rung(k + 1) <= x * (1 + 1e-9)) k++; return k; };
+const round = (x: number) => +x.toPrecision(12);
+export interface Track { lo: number; hi: number; stops: number[] }
+const tracks = new WeakMap<Field, Track>();
+export function track(f: Field): Track {
+  const known = tracks.get(f);
+  if (known) return known;
+  const marks = [...(f.chips ?? []), f.value], most = Math.max(...marks), least = Math.min(...marks);
+  let lo: number, hi: number, stops: number[];
+  if (f.kind === 'rupees') {
+    const some = marks.filter((m) => m > 0), a = some.length ? Math.min(...some) : f.step * 10, b = some.length ? Math.max(...some) : f.step * 10;
+    const under = rungAt(a) - 1, over = rungAt(b) + (rung(rungAt(b)) < b * (1 - 1e-9) ? 1 : 0) + 2;
+    lo = f.slide?.[0] ?? (f.min <= 0 ? 0 : Math.max(f.min, rung(under)));
+    hi = f.slide?.[1] ?? Math.min(f.max, rung(over));
+    // From nothing, the first step of track reaches the first stop under the least ready value.
+    const first = lo > 0 ? rungAt(lo) + 1 : Math.min(under, rungAt(hi) - 1);
+    stops = [lo];
+    for (let k = first; rung(k) < hi * (1 - 1e-9); k++) if (rung(k) > lo) stops.push(rung(k));
+    stops.push(hi);
+  } else {
+    const steps = (f.max - f.min) / f.step, pad = Math.max(most - least, 0.3 * most, 4 * f.step);
+    const tight = !f.chips?.length || (steps <= 400 && most + pad >= f.max && least - pad <= f.min);
+    lo = f.min; hi = f.max;
+    if (!tight) {
+      const span = Math.min(f.max, most + pad) - Math.max(f.min, least - pad), unit = span <= 12 ? 1 : span <= 40 ? 5 : span <= 120 ? 10 : span <= 600 ? 50 : 100;
+      lo = Math.max(f.min, Math.floor(round((least - pad) / unit)) * unit);
+      hi = Math.min(f.max, Math.ceil(round((most + pad) / unit)) * unit);
+      // A track that would stop just short of what the box takes goes all the way.
+      if (hi >= f.min + 0.85 * (f.max - f.min)) hi = f.max;
+    }
+    if (f.slide) [lo, hi] = f.slide;
+    stops = [lo, hi];
+  }
+  const t = { lo, hi, stops };
+  tracks.set(f, t);
+  return t;
+}
 export const SLIDE = 1000;
 export function toPos(f: Field, v: number): number {
-  const k = bend(f), d = Math.min(1, Math.max(0, (v - f.min) / (f.max - f.min)));
-  return k ? Math.log(1 + d * (Math.exp(k) - 1)) / k : d;
+  const { lo, hi, stops } = track(f), n = stops.length - 1;
+  if (v <= lo) return 0;
+  if (v >= hi) return 1;
+  const i = Math.min(n - 1, stops.findIndex((s) => s > v) - 1);
+  return (i + (v - stops[i]!) / (stops[i + 1]! - stops[i]!)) / n;
 }
 /** The figure at a place on the track, rounded as a hand would set it: to the box's own step where the steps are few,
- * else to two leading digits (₹12 lakh, ₹1.3 crore). The two ends of the track are the least and the most the box allows. */
+ * else to two leading digits (₹12 lakh, ₹1.3 crore). The place a ready value or the opening figure stands at gives that
+ * figure exactly, and no rounding carries a place past one of them, so the figures never go backwards along the track. */
 export function fromPos(f: Field, p: number): number {
-  const k = bend(f), d = k ? (Math.exp(k * p) - 1) / (Math.exp(k) - 1) : p, raw = f.min + d * (f.max - f.min);
-  const dp = (String(f.step).split('.')[1] ?? '').length;
+  const { lo, hi, stops } = track(f), n = stops.length - 1;
+  if (p <= 0) return lo;
+  if (p >= 1) return hi;
+  const marks = [...(f.chips ?? []), f.value].filter((m) => m > lo && m < hi);
+  const at = marks.find((m) => Math.round(toPos(f, m) * SLIDE) === Math.round(p * SLIDE));
+  if (at !== undefined) return at;
+  const i = Math.min(n - 1, Math.floor(p * n)), raw = stops[i]! + (p * n - i) * (stops[i + 1]! - stops[i]!);
+  const dp = Math.max((String(f.step).split('.')[1] ?? '').length, 2);
   let v: number;
-  if (p <= 0) return f.min;
-  if (p >= 1) return f.max;
-  // The place the page opens at is the page's opening figure, whatever rounding the rest of the track uses.
-  if (Math.round(p * SLIDE) === Math.round(toPos(f, f.value) * SLIDE)) return f.value;
-  // Steps are counted from the page's opening figure, as + and − count them, so the slider and the buttons land on the same figures.
-  if ((f.max - f.min) / f.step <= 400) v = f.value + Math.round((raw - f.value) / f.step) * f.step;
-  else { const unit = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))) - 1); v = Math.round(raw / unit) * unit; }
-  return Math.min(f.max, Math.max(f.min, +v.toFixed(Math.max(dp, 2))));
+  if (f.kind !== 'rupees') {
+    // Steps are counted from the page's opening figure, as + and − count them, so the slider and the buttons land on the
+    // same figures; a track with more steps than places takes them two or more at a time.
+    const step = f.step * Math.max(1, Math.ceil((hi - lo) / f.step / 400));
+    v = f.value + Math.round((raw - f.value) / step) * step;
+  } else { const unit = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))) - 1); v = Math.round(raw / unit) * unit; }
+  for (const m of marks) if ((raw < m && v > m) || (raw > m && v < m)) v = m;
+  return Math.min(hi, Math.max(lo, +v.toFixed(dp)));
 }
 /** A figure as the slider says it aloud: "₹1 crore", "8%", "25 years". */
 export const sayValue = (f: Field, v: number) => (f.kind === 'rupees' ? short(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
@@ -191,9 +255,9 @@ export function fieldHtml(f: Field, value: number): string {
       `</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</fieldset>`;
   }
   const shown = f.kind === 'rupees' ? value.toLocaleString('en-IN') : String(value);
-  const pos = toPos(f, value);
+  const pos = toPos(f, value), { lo, hi } = track(f);
   const slide = slides(f)
-    ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value))}" style="--p:${(pos * 100).toFixed(1)}%">`
+    ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`
     : '';
   return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}">` +
     `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(inWords(value)) : ''}</p></div>` +

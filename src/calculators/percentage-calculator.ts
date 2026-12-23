@@ -101,8 +101,8 @@ const spec: Spec = {
   lede: 'A percent of a figure, one figure as a percent of another, and the rise or fall between two.',
   fields: [
     choice('ask', 'The question', 1, [{ value: 1, label: 'What is X% of Y' }, { value: 2, label: 'X is what percent of Y' }, { value: 3, label: 'Change from X to Y' }]),
-    number('x', 'X', 20, 0, 1000000000, 1, ''),
-    number('y', 'Y', 1500, 0, 1000000000, 1, ''),
+    number('x', 'X', 20, 0, 1000000000, 1, '', undefined, { slide: [0, 100] }),
+    number('y', 'Y', 1500, 0, 1000000000, 1, '', undefined, { slide: [0, 10000] }),
   ],
   compute: work,
   title: (r) => `Percentage Calculator: ${r.headline.label} ${r.headline.value}`,

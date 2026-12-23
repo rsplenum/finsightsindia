@@ -33,8 +33,8 @@ const spec: Spec = {
       figures: [
         { label: 'Written down, year 1', value: rs(d.wdvFirst) },
         { label: `Written down, year ${v.life}`, value: rs(last.wdvCharge) },
-        { label: `Value left after ${yrs(v.life!)}, straight line`, value: rs(d.lineEnd) },
-        { label: 'Value left, written down', value: rs(d.wdvEnd) },
+        { label: 'Straight line leaves', value: rs(d.lineEnd) },
+        { label: 'Written down leaves', value: rs(d.wdvEnd) },
       ],
       insight: when + (d.matchRatePct === undefined ? '' : ` A rate of ${pct(d.matchRatePct)} would bring the written-down value to the scrap value exactly.`),
       working: [

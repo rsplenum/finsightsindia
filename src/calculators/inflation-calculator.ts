@@ -27,7 +27,7 @@ const spec: Spec = {
       headline: { label: `The same thing will cost`, brief: 'Will cost', value: short(x.later) },
       figures: [
         { label: 'Price rises by', value: `${times(x.later / v.amount!)}`.replace(' times', '×') },
-        { label: `${short(v.amount!)} kept as cash will buy only`, value: short(x.buys), tone: 'bad' },
+        { label: `${short(v.amount!)} in cash buys`, value: short(x.buys), tone: 'bad' },
       ],
       insight: `At ${pct(v.rate!)} a year, prices double about every ${half.toFixed(1)} years. Money that earns less than ${pct(v.rate!)} after tax is losing what it can buy.`,
       working: [

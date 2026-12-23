@@ -31,7 +31,7 @@ const spec: Spec = {
       figures: [
         { label: 'Amount plus interest', value: rs(s.total) },
         { label: 'Interest each year', value: money(yearly) },
-        { label: 'Compound interest would be', value: rs(c.interest) },
+        { label: 'At compound interest', value: rs(c.interest) },
       ],
       split: [{ label: 'Amount', value: s.principal, shown: short(s.principal) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
       insight: `The interest is ${money(yearly)} every year, because it is always worked on the first ${short(v.amount!)} and never on interest already earned.`,

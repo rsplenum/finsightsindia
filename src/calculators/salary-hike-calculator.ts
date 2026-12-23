@@ -30,7 +30,7 @@ const spec: Spec = {
       figures: [
         { label: cut ? 'Less a month' : 'More a month', value: rs(Math.abs(c.byMonth)), tone: up ? 'good' : cut ? 'bad' : undefined },
         { label: cut ? 'Less a year' : 'More a year', value: short(Math.abs(c.byYear)) },
-        { label: `What it buys, with prices up ${pct(v.prices!)}`, value: worth },
+        { label: 'In buying power', value: worth },
         { label: `A ${pct(v.hike!)} hike would give`, value: rs(h.pay) },
       ],
       insight: cut
