@@ -28,9 +28,9 @@ const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process
 
 const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
-// heaviest page was said to load 53 KB). Counted whole, the scheme pages load up to 83 KB, 28 KB gzipped: the rates of
-// every scheme travel in one file. The limit holds the line there until that file is split by scheme.
-const SCRIPT_BUDGET_KB = 85;
+// heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
+// travelled in one file; split by scheme they load about 50 KB. The heaviest pages are now the in-hand salary ones, at 76 KB.
+const SCRIPT_BUDGET_KB = 78;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -133,6 +133,39 @@ async function frame(ctx, name, viewport) {
   if (await page.locator('[data-browse]:not([hidden])').count()) fault('the home page still lists every family under its search results');
   await home.fill(''); await page.waitForTimeout(150);
   if (await page.locator('[data-browse][hidden]').count()) fault('the home page does not bring its lists back when the search is cleared');
+
+  // The home page's worked sums and its boards. In every sum of the hero, at every ready case, each line's name stands on
+  // one line beside its amount, a ready value is never cut in two, and the way on is one button with every word inside it.
+  // On a board every row has a case and an answer, each on one line, and a name that wraps keeps its tax year whole. On a
+  // 1440 by 900 screen the whole hero, with the link to how the numbers are checked, is on the first screen.
+  const homeFaults = () => page.evaluate(() => {
+    const rows = (node) => { const r = document.createRange(); r.selectNodeContents(node); return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size; };
+    const shown = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length), out = [];
+    const sheet = shown('.sheet')[0], edge = sheet.getBoundingClientRect(), what = sheet.querySelector('.shown:not([hidden]) .case').textContent;
+    for (const th of shown('.sheet-sum th')) if (rows(th.firstChild) > 1) out.push(`in the hero's sum for ${what}, "${th.firstChild.textContent}" runs to ${rows(th.firstChild)} lines`);
+    for (const chip of shown('.sheet .chip')) if (rows(chip) > 1) out.push(`in the hero, the ready value "${chip.textContent}" is cut in two`);
+    for (const p of shown('.sheet-go')) { const go = p.querySelector('.go'), b = go.getBoundingClientRect();
+      if (p.textContent.trim() !== go.textContent.trim()) out.push('words of the hero\'s way on stand outside its button');
+      if (b.left < edge.left || b.right > edge.right + 0.5 || rows(go) > 2) out.push(`the hero's button for ${what} does not fit its sheet in two lines`); }
+    return out;
+  });
+  await go('/');
+  for (const tab of await page.locator('.tabs label').all()) {
+    await tab.click();
+    for (const chip of await page.locator('.sheet:not([hidden]) .chip').all()) { await chip.click(); for (const m of await homeFaults()) fault(m); }
+  }
+  for (const m of await page.evaluate((desktop) => {
+    const rows = (node) => { const r = document.createRange(); r.selectNodeContents(node); return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size; };
+    const out = [];
+    for (const a of document.querySelectorAll('.board a')) {
+      const name = a.querySelector('b').textContent, eg = a.querySelector('.eg'), ans = a.querySelector('.ans');
+      if (!eg.textContent.trim() || !ans.textContent.trim()) out.push(`on its board, "${name}" has an empty ${eg.textContent.trim() ? 'answer' : 'case'}`);
+      for (const el of [eg, ans, ...a.querySelectorAll('.whole'), ...(desktop ? [a.querySelector('b')] : [])]) if (el.textContent.trim() && rows(el) > 1) out.push(`on its board, "${el.textContent}" of "${name}" runs to ${rows(el)} lines`);
+      if (getComputedStyle(a.querySelector('i')).display === 'none') out.push(`on its board, "${name}" has no arrow to say it is a link`);
+    }
+    if (desktop) for (const sel of ['.facts-more a', '.sheet:not([hidden])']) { const b = document.querySelector(sel).getBoundingClientRect(); if (b.bottom > innerHeight) out.push(`the home page's hero runs past the first screen: ${sel} ends at ${Math.round(b.bottom)} px of ${innerHeight}`); }
+    return out;
+  }, name === 'desktop')) fault(m);
 
   // All calculators: one list, no second "About" block, and a box that narrows it.
   await go('/all-calculators/');

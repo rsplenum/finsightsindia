@@ -84,7 +84,9 @@ export interface Spec {
   /** Law or rules this page leans on; empty when it is arithmetic alone. */
   sources?: { label: string; href: string; date: string }[];
   related: string[];
-  /** The line on the home page card, from the default case. */
+  /** The line on the home page's board and the family page, from the default case. It reads "case: answer" ("₹50 lakh at
+   * 8.5% over 20 years: ₹43,392 a month"): the board parts it at the colon into two columns, so each half must stand alone
+   * and fit one line of a 360 px phone. */
   card(r: Result): string;
   /** The slug of the page this one sits under: one worked case of the parent's sum, with its own words. It is listed on
    * its parent and in the site map, not on the home page or the family's hub. */

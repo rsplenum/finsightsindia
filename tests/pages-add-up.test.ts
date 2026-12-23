@@ -158,6 +158,16 @@ describe('every worked-case page does the same', () => {
   });
 });
 
+describe('every calculator has a line for the home page and its family page', () => {
+  // The home page sets the line in two columns, parted at its colon: the case, then its answer. A line with no colon would
+  // leave a column blank (the percentage calculator did), so every calculator's line reads "case: answer".
+  for (const s of MAIN) it(s.slug, () => {
+    const line = s.card(s.compute(opening(s)));
+    expect(line).toMatch(/^[^:]+: [^:]+$/);
+    for (const b of BAD) expect(line.includes(b), `"${line}" shows "${b}"`).toBe(false);
+  });
+});
+
 describe('the checks above catch what they are for', () => {
   const line = (op: '+' | '−' | '=' | undefined, value: string) => ({ op, label: 'x', value });
   const res = (lines: ReturnType<typeof line>[]): Result => ({ caseLine: '', headline: { label: '', value: '' }, figures: [], working: [{ title: 't', lines }] });

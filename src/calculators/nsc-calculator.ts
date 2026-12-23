@@ -1,10 +1,10 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, nsc } from '../../engine/schemes';
+import { NSC, nsc } from '../../engine/schemes/nsc';
 import { pct, rs, short, span } from '../kit/format';
 import { growthYears, percent, rupees } from '../kit/parts';
 import { notified, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.nsc, TERM = span(S.termMonths);
+const S = NSC, TERM = span(S.termMonths);
 
 const spec: Spec = {
   slug: 'nsc-calculator',

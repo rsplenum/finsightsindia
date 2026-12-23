@@ -66,6 +66,6 @@ const spec: Spec = {
     'Put in the rate your own bank or post office is paying today; this page does not assume one.',
   ],
   related: ['fd-calculator', 'sip-calculator', 'compound-interest-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value}`,
+  card: (r) => `${r.caseLine.replace(' a year for ', ' for ')}: ${r.headline.value}`,
 };
 export default spec;

@@ -1,0 +1,59 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Monthly Income Scheme",
+  "ratePct": 7.4,
+  "rateQuoted": "{\"slNo\":\"08.\",\"instrument\":\"Monthly Income Account\",\"interestRate\":\"7.4%(Monthly Interest ₹62 for ₹10,000/-)\",\"compoundingFrequency\":\"Monthly and paid\"}",
+  "addedPerYear": 12,
+  "payout": "monthly",
+  "round": "each",
+  "termMonths": 60,
+  "min": 1000,
+  "maxSingle": 900000,
+  "maxJoint": 1500000,
+  "multipleOf": 1000,
+  "worked": {
+    "deposit": 10000,
+    "eachPayout": 62
+  },
+  "rules": [
+    {
+      "what": "Deposit limits",
+      "quoted": "A maximum of Rs. 9 lakh can be deposited in a single account and Rs. 15 lakh in Joint account.",
+      "where": "India Post, Monthly Income Scheme, Deposit; set by the National Savings Monthly Income Account (Amendment) Scheme, 2023 (SB Order 07/2023)"
+    },
+    {
+      "what": "Interest is paid every month",
+      "quoted": "Interest shall be payable to the account holder on completion of a month from the date of deposit.",
+      "where": "National Savings (Monthly Income Account) Scheme, 2019, paragraph 5(2)"
+    },
+    {
+      "what": "Interest left unclaimed earns nothing",
+      "quoted": "If the interest payable every month is not claimed by the account holder such interest shall not earn any additional interest.",
+      "where": "paragraph 5(3)"
+    },
+    {
+      "what": "Rounding",
+      "quoted": "Interest shall be rounded off to nearest multiple of one rupee and for this purpose any amount of fifty paisa or more shall be treated as one rupee and any amount less than fifty paisa shall be ignored.",
+      "where": "paragraph 5(4)"
+    },
+    {
+      "what": "Term",
+      "quoted": "Account may be closed on expiry of 5 years",
+      "where": "India Post, Monthly Income Scheme, Closure of Account"
+    },
+    {
+      "what": "Early closure",
+      "quoted": "Not allowed before the expiry of 1 year from the date of opening of such account",
+      "where": "India Post, Monthly Income Scheme, Premature Closure; then two per cent. of the deposit is deducted before three years and one per cent. after (2019 Scheme, paragraph 6)"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/MonthlyIncomeAccountScheme2019English.pdf",
+  "earlyClosure": {
+    "notBeforeYears": 1,
+    "cutPctBeforeYears3": 2,
+    "cutPctAfter": 1,
+    "quoted": "amount equal to two per cent. of the deposit shall be deducted and the remainder shall be paid to him; and [...] equal to one per cent. of the deposit shall be deducted and the remainder shall be paid to him.",
+    "where": "National Savings (Monthly Income Account) Scheme, 2019, paragraph 6: two per cent. after one year and before three, one per cent. after three"
+  }
+}

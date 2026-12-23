@@ -94,6 +94,6 @@ const spec: Spec = {
     'Processing fees, insurance and a rate that changes during the loan are not included.',
   ],
   related: ['emi-calculator', 'home-loan-eligibility-calculator', 'home-loan-emi-calculator', 'loan-prepayment-calculator'],
-  card: (r) => `${r.caseLine.split(' at ')[0]}: a loan of ${r.headline.value}`,
+  card: (r) => `An EMI of ${r.caseLine.split(' at ')[0]}: a loan of ${r.headline.value}`,
 };
 export default spec;

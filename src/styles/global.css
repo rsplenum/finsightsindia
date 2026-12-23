@@ -231,7 +231,8 @@ details.more[open] > summary { margin-bottom: 0.5rem; } details.more > div { dis
 .sum { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; box-shadow: var(--lift); }
 .sum h3 { font-size: 1rem; margin-bottom: 0.5rem; }
 .sum table { width: 100%; border-collapse: collapse; }
-.sum th { text-align: left; font-weight: 400; padding: 0.3rem 0.5rem 0.3rem 0; } .sum th small { display: block; color: var(--ink-2); font-size: 0.8125rem; }
+/* A name or a note too long for its line is parted evenly, so a last word or a lone "12%" never stands on a line of its own. */
+.sum th { text-align: left; font-weight: 400; padding: 0.3rem 0.5rem 0.3rem 0; text-wrap: balance; } .sum th small { display: block; color: var(--ink-2); font-size: 0.8125rem; }
 .sum .op { width: 1.25rem; color: var(--ink-2); font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .sum .num { font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
@@ -319,11 +320,76 @@ html:not(.js) .rows { display: none; }
 /* Advertisement: a fixed-height box, so the page never jumps when an advert loads. Never above the answer or the boxes. */
 .ad { max-width: 52rem; } .ad > span { display: block; font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.25rem; } .ad ins { display: block; min-height: 280px; }
 
-/* Home. */
+/* Home. The page opens by doing what it says: beside the heading lies one sum, worked, with a few ready cases to try. From
+   60rem the sum stands at the right; the heading starts level with the sheet's top edge, and the three things a reader can
+   hold the site to follow the search, so the whole of it is on the first screen of a laptop. */
 .hero { padding-block: 2.25rem 1rem; } .hero h1 { font-size: clamp(2rem, 1.3rem + 3.6vw, 3.5rem); letter-spacing: -0.035em; max-width: 18ch; }
-.hero p { margin-top: 0.9rem; font-size: 1.0625rem; color: var(--ink-2); max-width: 54ch; }
+.intro p { margin-top: 0.9rem; font-size: 1.0625rem; color: var(--ink-2); max-width: 54ch; }
 .hero .finder { margin-top: 1.25rem; }
+.home { display: grid; gap: 1.5rem; } .home > * { min-width: 0; }
+@media (min-width: 60rem) {
+  .home { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); grid-template-areas: 'intro try' 'facts try'; grid-template-rows: auto 1fr; column-gap: 3rem; row-gap: 1.75rem; padding-block: 2rem 1rem; }
+  .intro { grid-area: intro; padding-top: 3rem; } .try { grid-area: try; } .facts { grid-area: facts; align-self: start; max-width: 34rem; }
+}
+/* The worked sum: a sheet of paper. Over it, the sums on offer, the chosen one in ink with a rule in its family's colour. */
+.try fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.try legend { padding: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.tabs { display: flex; align-items: center; column-gap: 0.25rem; margin-left: 0.5rem !important; } .tabs legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tabs label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.6rem; color: var(--ink-2); font-size: 0.9375rem; cursor: pointer; }
+.tabs input { position: absolute; opacity: 0; width: 0; }
+.tabs label:hover { color: var(--ink); } .tabs label:has(:checked) { color: var(--ink); font-weight: 600; }
+.tabs label:has(:checked)::after { content: ''; position: absolute; inset: auto 0.6rem 0 0.6rem; height: 3px; background: var(--note); border-radius: 2px 2px 0 0; }
+.tabs label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.1rem 1.25rem; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -16px rgb(15 23 42 / 0.18); }
+:root.dark .sheet { box-shadow: var(--lift); }
+.sheet .case { padding-right: 0; }
+.sheet-answer { margin-top: 0.35rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.45rem; }
+.sheet-answer span { flex-basis: 100%; font-weight: 600; font-size: 0.9375rem; }
+.sheet-answer strong { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; }
+.sheet-answer small { color: var(--ink-2); font-size: 0.875rem; }
+.vary { margin-top: 0.9rem !important; } .vary legend { margin-bottom: 0.35rem; } .vary .chip { white-space: nowrap; }
+@media (max-width: 23.49rem) { .vary .chip { font-size: 0.8125rem; } }
+.sheet-sum { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.sheet-sum .sum { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.sheet-sum .sum h3 { font-size: 0.9375rem; } .sheet-sum .sum table { font-size: 0.9375rem; }
+/* The way on is one button that says all of it. Where the sheet is too narrow for one line it takes the sheet's width and
+   parts between its two halves, so no word is left outside it. */
+.sheet-go { margin-top: 1rem; }
+.go { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.3em; box-sizing: border-box; max-width: 100%; min-height: 2.75rem; padding: 0.55rem 1rem; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; }
+.go span { white-space: nowrap; } .go i { display: inline-block; font-style: normal; margin-left: 0.4em; }
+.go:hover { filter: brightness(1.1); }
+/* What the site can be held to: three plain lines, ruled like the rows of a sum. */
+.facts { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; color: var(--ink-2); display: grid; }
+.facts li { padding-block: 0.6rem; border-top: 1px solid var(--line); } .facts b { color: var(--ink); font-weight: 600; }
+.facts-more { font-weight: 600; }
+
+/* A family on the home page is a board of worked answers, not a wall of cards: a calculator to a line, its case in the
+   middle and its answer at the right, so the answers read down as a column. Every row ends in an arrow, which says the row
+   is a way in. The board is laid out by its own width, not the screen's: narrow, every row is the same three lines (the
+   name, the case, the answer); wider, the answer moves to the right of the name and the case; from 46rem it is three
+   columns. No line is ever left with one word: a name, a case or an answer that must wrap is parted evenly. */
 .family { margin-top: 2.25rem; } .family h2 { font-size: 1.375rem; } .family > p { color: var(--ink-2); margin: 0.2rem 0 0.9rem; }
+.ledger { margin-top: 2.5rem; } .ledger-head p { color: var(--ink-2); margin-top: 0.2rem; }
+.ledger h2::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--note); margin-right: 0.55rem; vertical-align: 0.08em; }
+.board { container-type: inline-size; list-style: none; margin: 0.75rem 0 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift); overflow: hidden; }
+.board li + li { border-top: 1px solid var(--line); }
+.board a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: baseline; padding: 0.7rem 1rem; min-height: 2.75rem; box-sizing: border-box; color: var(--ink); text-decoration: none; }
+.board a:hover { background: var(--wash); } .board a:hover b { color: var(--accent); }
+.board b { font-weight: 600; text-wrap: balance; } .board .whole { white-space: nowrap; }
+.board .eg, .board .ans { grid-column: 1 / -1; font-size: 0.9375rem; text-wrap: balance; } .board .eg { color: var(--ink-2); }
+.board .ans { font-weight: 600; font-variant-numeric: tabular-nums; }
+.board i { grid-area: 1 / 2; font-style: normal; color: var(--edge); }
+.board a:hover i, .board a:focus-visible i { color: var(--accent); transform: translateX(3px); }
+@media (prefers-reduced-motion: no-preference) { .board i, .go i { transition: transform 0.15s, color 0.15s; } .go:hover i { transform: translateX(3px); } }
+@container (min-width: 30rem) {
+  .board a { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 1rem; }
+  .board .eg { grid-area: 2 / 1; } .board .ans { grid-area: 1 / 2 / span 2; align-self: center; text-align: right; max-width: 15rem; } .board i { grid-area: 1 / 3 / span 2; align-self: center; }
+}
+@container (min-width: 46rem) {
+  .board a { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) auto auto; }
+  .board .eg { grid-area: 1 / 2; } .board .ans { grid-area: 1 / 3; align-self: baseline; } .board i { grid-area: 1 / 4; align-self: baseline; }
+}
+@media (min-width: 60rem) { .ledger { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; align-items: start; } .ledger .board { margin-top: 0; } .ledger-head { position: -webkit-sticky; position: sticky; top: 1rem; } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 

@@ -103,6 +103,6 @@ const spec: Spec = {
     'Tax on gains and fund fees are not deducted.',
   ],
   related: ['sip-calculator', 'inflation-calculator', 'lumpsum-calculator'],
-  card: (r) => `${r.caseLine.split(' at ')[0]}: ${r.headline.label.toLowerCase()} ${r.headline.value}`,
+  card: (r) => `${r.caseLine.split(' at ')[0]!.replace(/^(.*? a month)(?:, (rising [^ ]+) a year,)? from (.*)$/, (_, pay: string, rise: string | undefined, pot: string) => `${pot}, ${pay}${rise ? ` ${rise}` : ''}`)}: ${r.headline.label.startsWith('Left') ? `${r.headline.value} ${r.headline.label.toLowerCase()}` : `lasts ${r.headline.value}`}`,
 };
 export default spec;

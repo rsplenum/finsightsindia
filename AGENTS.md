@@ -45,9 +45,15 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
+| `engine/schemes.ts` | One plan of deposits, month by month: what goes in, one rate, how often interest is added, whether it is paid out | Every scheme page, through its own thin module |
+| `engine/schemes/<scheme>.ts` | One scheme each: it reads that scheme's own data file (`engine/data/small-savings/ppf.json`, `epf.json`, `nps.json`, `gratuity.json`) and builds the plan | PPF, Sukanya, NSC, KVP, SCSS, monthly income, post office FD, EPF, NPS, gratuity |
 | `engine/deep/` | The old site's simulators, insurance and options maths | Not yet on a page |
 
 A new law or scheme is a new dated file in `engine/data/`, not new code, wherever the sum itself is unchanged.
+
+A page's script carries only the modules its calculator imports, so data shared by many pages must not sit in one file: a scheme's
+rules live in a file of their own, read by a module of their own. Never import one scheme's module, or a file of every scheme's
+rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carry all of them again.
 
 ## Commands
 
@@ -92,6 +98,12 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
 - **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
+- **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
+  go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
+- **The home page.** The hero shows one block of a calculator's working, alone, under its case: that block starts at the
+  case's first figure (the salary one at the CTC), so every rupee is in it. A board row is a calculator's `card`, which reads
+  "case: answer" and is parted at the colon; the board is laid out by its own width (three lines on a phone, three columns
+  from 46rem). The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
 
@@ -126,11 +138,13 @@ names live only in sample figures.
 - `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
+- A "full page" screenshot at 1440 px paints the header's search on the home page, which no real window shows (the capture
+  resizes the page under the observer that hides it). For a review picture of the whole page, open a window as tall as the page.
 - The page check needs Playwright and runs locally, not yet in CI. It opens six pages at a time (about 75 seconds).
   `CHECK_BROWSER=webkit` runs it in Safari's engine, which is installed apart; there run `CHECK_WORKERS=1`, as with
   several pages at once a tap is sometimes lost. `CHECK_ONLY=/sip-calculator/,/` opens only the pages named.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
-- The heaviest page loads 83 KB of script before compression (the EPF page; 28 KB gzipped, measured 23-12-2026). The check's budget is 85 KB. An
-  earlier count of 53 KB was the check reading the size before the script had arrived.
+- The heaviest page loads 77 KB of script before compression (the in-hand salary pages; 28 KB gzipped, measured 23-12-2026). The check's budget is 78 KB.
+  A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.

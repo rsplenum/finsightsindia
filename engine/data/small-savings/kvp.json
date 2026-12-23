@@ -1,0 +1,36 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Kisan Vikas Patra",
+  "ratePct": 7.5,
+  "rateQuoted": "{\"slNo\":\"11.\",\"instrument\":\"Kisan Vikas Patra\",\"interestRate\":\"7.5%(will mature in 115 months)\",\"compoundingFrequency\":\"Annually\"}",
+  "addedPerYear": 1,
+  "payout": "none",
+  "round": "end",
+  "termMonths": 115,
+  "min": 1000,
+  "multipleOf": 100,
+  "rules": [
+    {
+      "what": "The deposit doubles",
+      "quoted": "Deposits made in the account shall double on maturity.",
+      "where": "Kisan Vikas Patra Scheme, 2019, paragraph 5(1)"
+    },
+    {
+      "what": "The months depend on the rate on the day of opening",
+      "quoted": "The maturity period of the deposit under this Scheme shall be determined on the rate of interest applicable at the time of opening the account.",
+      "where": "paragraph 5(2)"
+    },
+    {
+      "what": "Deposit limits",
+      "quoted": "A minimum of one thousand rupees and any sum in multiples of one hundred rupees may be deposited in an account. (2) There shall be no maximum limit for deposit",
+      "where": "paragraph 4"
+    },
+    {
+      "what": "Early closure",
+      "quoted": "However, if an account is closed any time after the expiry of 2 years and 6 months from the date of opening of the account, the amount, inclusive of interest shall be payable as per the provision under",
+      "where": "India Post, Kisan Vikas Patra, Premature Closure"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/KisanVikasPatraScheme2019English.pdf"
+}

@@ -40,7 +40,7 @@ const spec: Spec = {
         ] },
         { title: 'What it grows to', lines: [
           { label: 'Monthly investment', value: rs(v.monthly!) },
-          { op: '×', label: `What ₹1 a month becomes`, note: `${n} instalments, each growing ${pct(v.rate! / 12, 4)} a month`, value: sipFactor(v.rate!, n).toFixed(4) },
+          { op: '×', label: '₹1 a month becomes', note: `${n} instalments, each growing ${pct(v.rate! / 12, 4)} a month`, value: sipFactor(v.rate!, n).toFixed(4) },
           { op: '=', label: `Value after ${yrs(v.years!)}`, value: rs(g.value) },
           { op: '÷', label: 'Prices by then', note: `rising ${pct(v.inflation!)} a year`, value: times(Math.pow(1 + v.inflation! / 100, v.years!)) },
           { op: '=', label: `In today's prices`, value: rs(today) },

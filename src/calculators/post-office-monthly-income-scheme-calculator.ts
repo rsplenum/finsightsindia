@@ -1,10 +1,11 @@
 import type { Spec } from '../kit/types';
-import { SAVINGS, closureCut, monthlyIncome } from '../../engine/schemes';
+import { closureCut } from '../../engine/schemes';
+import { MIS, monthlyIncome } from '../../engine/schemes/monthly-income';
 import { pct, rs, short, span } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 import { noAnswer, notified, postOfficeSources } from '../kit/scheme';
 
-const S = SAVINGS.schemes.mis, TERM = span(S.termMonths), C = S.earlyClosure;
+const S = MIS, TERM = span(S.termMonths), C = S.earlyClosure;
 
 const spec: Spec = {
   slug: 'post-office-monthly-income-scheme-calculator',

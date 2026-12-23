@@ -1,0 +1,44 @@
+{
+  "readOn": "2026-12-22",
+  "of": "The rate is the one notified for the quarter named in ../small-savings.json, which holds its sources.",
+  "name": "Sukanya Samriddhi Account",
+  "ratePct": 8.2,
+  "rateQuoted": "{\"slNo\":\"13.\",\"instrument\":\"Sukanya Samriddhi Account Scheme\",\"interestRate\":\"8.2%\",\"compoundingFrequency\":\"Annually\"}",
+  "addedPerYear": 1,
+  "payout": "none",
+  "round": "each",
+  "depositYears": 15,
+  "termYears": 21,
+  "maxAgeAtOpening": 10,
+  "minYear": 250,
+  "maxYear": 150000,
+  "multipleOf": 50,
+  "rules": [
+    {
+      "what": "Deposit limits",
+      "quoted": "The total amount deposited in an account shall not exceed one lakh fifty thousand rupees in a financial year",
+      "where": "Sukanya Samriddhi Account Scheme, 2019, paragraph 4(2); the minimum of two hundred and fifty rupees is in paragraph 4(1)"
+    },
+    {
+      "what": "Deposits for 15 years",
+      "quoted": "Deposits may be made in the account till the completion of a period of fifteen years from the date of opening of the account.",
+      "where": "paragraph 4(3)"
+    },
+    {
+      "what": "Interest month by month, added once a year, rounded to the rupee",
+      "quoted": "The interest shall be calculated for the calendar month on the lowest balance in the account between the close of the fifth day and the end of the month. The interest shall be credited to the account at the end of each financial year and any amount of interest in fraction of a rupee shall be rounded off to the nearest rupee",
+      "where": "paragraph 5(2)"
+    },
+    {
+      "what": "Matures 21 years from opening",
+      "quoted": "The account shall mature on completion of a period of twenty-one years from the date of its opening",
+      "where": "paragraph 9(1), as said on India Post's page"
+    },
+    {
+      "what": "Who can open",
+      "quoted": "Account may be opened by one of the guardians in the name of girl, who has not attained the age of ten years as on the date of opening of the account",
+      "where": "India Post, Sukanya Samriddhi Account, Eligibility"
+    }
+  ],
+  "rulesUrl": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/SukanyaSamriddhiAccountScheme2019English.pdf"
+}

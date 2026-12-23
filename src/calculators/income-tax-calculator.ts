@@ -125,7 +125,7 @@ const spec: Spec = {
   sources: DATA.sources.slice(0, 6).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
   rank: 1,
   related: ['salary-calculator', 'epf-calculator', 'ppf-calculator', 'home-loan-emi-calculator', 'sip-calculator', 'fd-calculator'],
-  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} in the new regime`,
+  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} tax in the new regime`,
 };
 export default spec;
 

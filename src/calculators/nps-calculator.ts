@@ -1,5 +1,5 @@
 import type { Spec, Values } from '../kit/types';
-import { NPS_DATA, npsExit, npsGrowth, type NpsSector } from '../../engine/schemes';
+import { NPS_DATA, npsExit, npsGrowth, type NpsSector } from '../../engine/schemes/nps';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
 import { noAnswer } from '../kit/scheme';
