@@ -89,7 +89,7 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   first and never an E. `docs/rebuild/shots/favicon/sheet.mjs` draws it as a tab does, at 16, 32 and 64 px.
 - **Room to spare.** Words that must hold one line (a name over a figure, a line of a paper sum, the crumbs) need room
   over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
-  ("Tax and salary"), and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
+  ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
   word 4% wider; run it when words, type or spacing change.
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
   are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).

@@ -305,11 +305,15 @@ async function visit(ctx, name, viewport, path) {
         say.classList.toggle('whole', whole);
         insight = { offered, shown, count, tail: Math.round(tail * 100) };
       }
-      return { holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      // The crumbs a reader sees and the list a search engine reads name each step alike and lead to the same page.
+      const steps = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
+      const crumbs = [...document.querySelectorAll('nav.crumbs a')].filter((a, i) => a.textContent !== steps[i]?.name || a.pathname !== new URL(steps[i].item).pathname).map((a) => a.textContent);
+      return { crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     await tables(page, name, fault, 'as the page opens');
+    if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
