@@ -67,6 +67,7 @@ const spec: Spec = {
         ledger: { balance: 3, plus: [2], minus: [1], open: rs(w.rows[0]!.open).slice(1) },
         rows: w.rows.map((r) => ({ label: String(r.year), cells: [rs(r.monthly).slice(1), rs(r.withdrawn).slice(1), rs(r.growth).slice(1), rs(r.close).slice(1)], parts: [r.close] })),
         foot: ['All years', '', rs(w.totalWithdrawn).slice(1), rs(w.totalGrowth).slice(1), rs(w.left).slice(1)],
+        mark: ranOut ? { row: w.rows.length - 1, note: `The money runs out in year ${w.rows.length}`, tone: 'bad' } : undefined,
       },
     };
   },

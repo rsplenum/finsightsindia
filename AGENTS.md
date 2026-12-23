@@ -25,9 +25,9 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
-| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is the only script a page loads |
+| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
-| `src/styles/global.css` | All colours, type and layout |
+| `src/styles/global.css` | All colours, type and layout. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
@@ -59,7 +59,7 @@ A new law or scheme is a new dated file in `engine/data/`, not new code, whereve
 ## Adding a calculator
 
 1. Write the sum in `engine/` with its test: a second working, and a public figure with source and date.
-2. Add `src/calculators/<slug>.ts` (copy the nearest one) and list it in `src/kit/registry.ts`.
+2. Add `src/calculators/<slug>.ts` (copy the nearest one); the registry finds it. Give it its other names in `src/kit/search-words.ts`: only names the page truly answers.
 3. Title, description and the opening capsule take their figures from the engine, never typed by hand.
 4. `npm run verify`.
 
@@ -67,8 +67,26 @@ A new law or scheme is a new dated file in `engine/data/`, not new code, whereve
 
 Answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
 words, the working as a paper sum, the year-by-year chart and table, the table of common cases, the
-explanation, how it is worked and who reviewed it, related tools. On a phone the answer is on the first
-screen; the check enforces it.
+explanation, how it is worked and who reviewed it, related tools. On a phone the answer and the first box
+are on the first screen; the check enforces it.
+
+## The shared frame
+
+Fix these in the shared part, never on one page; every calculator takes them from `src/kit/render.ts` and
+`src/styles/global.css`.
+
+- **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
+  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it.
+- **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
+  the list of all calculators and "How we check". It never offers a sum the site does not have.
+- **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
+  figures only, curved so the opening figure is at the middle), and ready values in equal columns with
+  none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall.
+- **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
+  pointer or the arrow keys move it), and one year pointed out: `years.mark` from the page, or the highest
+  year of a balance that rises and falls.
+- **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
+  and the last. Every row is in the HTML; without script all of them show.
 
 ## One state, and sums that add up as printed
 
@@ -86,7 +104,8 @@ screen; the check enforces it.
 - **A paper sum adds up as printed.** Build one with `paperSum()` (`src/kit/parts.ts`). Where a rule rounds a figure
   (income tax, to the nearest ₹10), the rounding is a line of its own.
 - `tests/pages-add-up.test.ts` reads every page as its reader does and holds all of this, with no knowledge of any
-  page's sum. `scripts/check.mjs` holds the same in a browser, with the thin bar on one line at 360 px.
+  page's sum. `scripts/check.mjs` holds the same in a browser, with the thin bar on one line at 360 px, and holds the
+  shared frame above. `tests/shell.test.ts` holds the search, the slider and the short table.
 
 ## Words
 

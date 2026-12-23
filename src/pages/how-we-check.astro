@@ -1,8 +1,10 @@
 ---
 import Doc from '../layouts/Doc.astro';
+import Finder from '../components/Finder.astro';
 import { SITE, showDate } from '../kit/site';
-import { ORDER, inGroup } from '../kit/registry';
+import { ORDER, TOOLS, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
+const groups = ORDER.filter((g) => inGroup(g).length);
 ---
 <Doc title={`How ${SITE.name} checks its numbers`} description="Every figure on the site comes from tested code, worked a second way and compared with published examples. The rules each calculator follows, in one place." h1="How we check the numbers" lede={`Last checked as a whole on ${showDate(SITE.checked)}.`}>
   <section><h2>Four rules</h2><ol class="list">
@@ -14,14 +16,23 @@ import { GROUPS } from '../kit/types';
   <section><h2>What is not assumed</h2><div class="prose">
     <p>No page guesses a rate for you. Interest rates, returns and the pace of rising prices are yours to enter; the starting figures are examples, not forecasts. Where a rule comes from the law or a regulator, the page names the rule, links its source and gives the date it was read.</p>
   </div></section>
-  {ORDER.filter((g) => inGroup(g).length).map((g) => (
-    <section><h2>{GROUPS[g].name}</h2>
-      {inGroup(g).map((s) => (
-        <div class="prose" style="margin-bottom:1.25rem">
-          <h3 style="font-size:1.0625rem"><a href={`/${s.slug}/`}>{s.h1}</a></h3>
-          <ul class="list">{s.conventions.map((c) => <li>{c}</li>)}</ul>
-        </div>
-      ))}
-    </section>
-  ))}
+  <section class="rules">
+    <h2 id="rules">The rules each calculator follows</h2>
+    <div class="jump">
+      <nav aria-label="Jump to a family">{groups.map((g) => <a href={`#${g}`}>{GROUPS[g].name}</a>)}</nav>
+      <Finder mode="filter" label={`Find a calculator's rules among ${TOOLS.length}`} placeholder="Find a calculator: EMI, PPF, salary" />
+    </div>
+    {groups.map((g) => (
+      <section class="rule-family" id={g} data-family data-group={g}>
+        <h3>{GROUPS[g].name}</h3>
+        {inGroup(g).map((s) => (
+          <details class="rule" id={s.slug} data-item data-slug={s.slug}>
+            <summary>{s.h1}</summary>
+            <ul class="list">{s.conventions.map((c) => <li>{c}</li>)}</ul>
+            <p class="fine"><a href={`/${s.slug}/`}>Open the {s.name} calculator</a></p>
+          </details>
+        ))}
+      </section>
+    ))}
+  </section>
 </Doc>

@@ -1,0 +1,106 @@
+/** The script every page loads: the search across all calculators, the header's row of families, and the list on "How we
+ * check". It holds no figures; a calculator's own script is `client.ts`. The search list is fetched from this site the
+ * first time a reader reaches for the search, so a page that is only read pays nothing for it. */
+import { find, type Entry } from './search';
+
+let list: Promise<Entry[]> | undefined;
+const load = () => (list ??= fetch('/search.json').then((r) => r.json() as Promise<Entry[]>).catch(() => { list = undefined; return [] as Entry[]; }));
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const count = (n: number) => `${n} calculator${n === 1 ? '' : 's'}`;
+
+/** One search box and what it drives. `results` boxes list the pages that fit; `filter` boxes hide what does not fit in a
+ * list the page already holds (every element with `data-slug`, inside sections marked `data-family`). */
+function finder(root: HTMLElement) {
+  const input = root.querySelector<HTMLInputElement>('[data-find]')!;
+  const status = root.querySelector<HTMLElement>('[data-find-status]')!;
+  const out = root.querySelector<HTMLElement>('[data-find-list]');
+  const scope = root.dataset.finder === 'filter' ? document : null, most = Number(root.dataset.most) || 99;
+  const idle = status.textContent ?? '';
+  let turn = 0;
+  root.hidden = false;
+
+  async function run() {
+    const typed = input.value.trim(), mine = ++turn;
+    const hits = typed ? find(await load(), typed) : [];
+    if (mine !== turn) return; // a later keystroke has already asked again
+    const none = typed && !hits.length ? `No calculator for “${typed}” yet.` : '';
+    if (scope) {
+      const fit = new Set(hits.map((e) => e.s));
+      let shown = 0, all = 0;
+      scope.querySelectorAll<HTMLElement>('[data-family] [data-item]').forEach((el) => {
+        const on = !typed || [el, ...el.querySelectorAll<HTMLElement>('[data-slug]')].some((x) => fit.has(x.dataset.slug ?? ''));
+        el.hidden = !on; all++; if (on) shown++;
+      });
+      scope.querySelectorAll<HTMLElement>('[data-family]').forEach((sec) => { sec.hidden = !sec.querySelector('[data-item]:not([hidden])'); });
+      status.textContent = none || (typed ? `${shown} of ${count(all)}` : idle);
+    } else if (out) {
+      out.innerHTML = hits.slice(0, most).map((e) => `<li><a href="/${esc(e.s)}/"><b>${esc(e.t)}</b><span>${esc(e.g)}</span></a></li>`).join('');
+      out.hidden = !hits.length;
+      status.textContent = none || (typed ? count(hits.length) + (hits.length > most ? `, the first ${most} shown` : '') : idle);
+      // On a page that lists calculators already, the results stand in for the list while something is typed.
+      if (root.dataset.finder === 'page') document.querySelectorAll<HTMLElement>('[data-browse]').forEach((el) => { el.hidden = !!typed; });
+    }
+    root.toggleAttribute('data-none', !!none);
+  }
+
+  input.addEventListener('input', run);
+  input.addEventListener('focus', load, { once: true });
+  root.addEventListener('keydown', (e) => {
+    const links = out ? [...out.querySelectorAll<HTMLAnchorElement>('a')] : [];
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown' && links.length) { e.preventDefault(); links[Math.min(at + 1, links.length - 1)]!.focus(); }
+    else if (e.key === 'ArrowUp' && at >= 0) { e.preventDefault(); (at === 0 ? input : links[at - 1]!).focus(); }
+    else if (e.key === 'Enter' && e.target === input && links[0]) { e.preventDefault(); location.href = links[0].href; }
+    else if (e.key === 'Escape' && input.value && !root.closest('dialog')) { e.preventDefault(); input.value = ''; run(); }
+  });
+  return { input, run };
+}
+
+document.querySelectorAll<HTMLElement>('[data-finder]').forEach((el) => { if (!el.closest('dialog')) finder(el); });
+
+// The search box that opens over any page: from the header's button, Ctrl K or ⌘K, or "/" when no box is being typed in.
+const dialog = document.querySelector<HTMLDialogElement>('dialog[data-search]');
+const opener = document.querySelector<HTMLElement>('[data-search-open]');
+if (dialog && opener && typeof dialog.showModal === 'function') {
+  const box = finder(dialog.querySelector<HTMLElement>('[data-finder]')!);
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  opener.setAttribute('role', 'button');
+  opener.setAttribute('aria-haspopup', 'dialog');
+  const key = opener.querySelector('kbd'); if (key) key.textContent = mac ? '⌘K' : 'Ctrl K';
+  const open = () => { if (dialog.open) return; load(); box.input.value = ''; box.run(); dialog.showModal(); box.input.focus(); };
+  opener.addEventListener('click', (e) => { e.preventDefault(); open(); });
+  opener.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); open(); } });
+  opener.addEventListener('pointerenter', load, { once: true });
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]');
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.altKey) { e.preventDefault(); open(); }
+    else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); open(); }
+  });
+  // Escape closes the box at once, whether or not something is typed in it (a search field would only clear itself first).
+  dialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); dialog.close(); } });
+  // A tap on the dimmed page behind the box closes it, as does its Close button.
+  dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as HTMLElement).closest('[data-search-close]')) dialog.close(); });
+}
+
+// The header's row of families scrolls sideways on a phone. Each end fades only while more lies beyond it, so a name is
+// never cut off without a sign that the row goes on; the family of the page in view is brought into sight.
+const cats = document.querySelector<HTMLElement>('[data-strip]'), strip = cats?.querySelector<HTMLElement>('.strip');
+if (cats && strip) {
+  const ends = () => {
+    cats.toggleAttribute('data-left', strip.scrollLeft > 4);
+    cats.toggleAttribute('data-right', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4);
+  };
+  const here = strip.querySelector<HTMLElement>('[aria-current]');
+  if (here) strip.scrollLeft = here.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
+  strip.addEventListener('scroll', ends, { passive: true });
+  addEventListener('resize', ends);
+  ends();
+}
+
+// "How we check": a link to one calculator's rules opens them.
+function openRules() {
+  const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (el instanceof HTMLDetailsElement && !el.open) { el.open = true; el.scrollIntoView({ block: 'start' }); }
+}
+addEventListener('hashchange', openRules);
+openRules();

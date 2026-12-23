@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Finder from '../components/Finder.astro';
 import { ORDER, TOOLS, inGroup, worked } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { SITE } from '../kit/site';
@@ -13,9 +14,10 @@ const jsonLd = [
   <header class="hero">
     <h1>The answer first. Then the working.</h1>
     <p>Money sums for India, each worked line by line the way you would on paper. Every card below already shows one answer; open it and put in your own figures. <a href="/all-calculators/">All {TOOLS.length} calculators</a></p>
+    <Finder mode="page" label={`Search ${TOOLS.length} calculators`} />
   </header>
   {groups.map((g) => (
-    <section class="family" id={g} data-group={g}>
+    <section class="family" id={g} data-group={g} data-browse>
       <h2><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].name}</a></h2>
       <p>{GROUPS[g].blurb}</p>
       <ul class="tools">
