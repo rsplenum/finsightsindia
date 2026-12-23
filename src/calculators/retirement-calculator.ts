@@ -116,6 +116,6 @@ const spec: Spec = {
     'Tax, fund fees and any pension or other income are not included.',
   ],
   related: ['sip-goal-calculator', 'swp-calculator', 'inflation-calculator', 'step-up-sip-calculator'],
-  card: (r) => `${r.caseLine.split(', ')[0]}: ${r.figures[0]!.value} needed, SIP ${r.headline.value}`,
+  card: (r) => `Spending ${r.caseLine.split(', ')[0]}: a SIP of ${r.headline.value} a month`,
 };
 export default spec;

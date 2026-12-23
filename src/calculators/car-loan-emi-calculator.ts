@@ -108,6 +108,6 @@ const spec: Spec = {
     'Processing fees, prepayment charges and the running costs of the car are not included.',
   ],
   related: ['flat-vs-reducing-rate-calculator', 'emi-calculator', 'loan-amount-calculator', 'personal-loan-emi-calculator'],
-  card: (r) => `A loan of ${r.figures[0]!.value}: ${r.headline.value} a month`,
+  card: (r) => `${r.figures[0]!.value} at ${r.caseLine.split(', at ')[1]}: ${r.headline.value} a month`,
 };
 export default spec;

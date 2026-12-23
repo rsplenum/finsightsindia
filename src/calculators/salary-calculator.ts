@@ -37,18 +37,24 @@ function compute(v: Values): Result {
   const caseLine = `${short(x.ctc)} CTC, ${REGIME[x.regime]}, ${TAX.taxYear}`;
   if (!s) return { caseLine, headline: { label: 'In hand each month', value: '' }, figures: [], working: [], problem: 'These figures leave no monthly salary. Lower the variable pay or raise the CTC.' };
   const t = s.tax, saved = s.employeePf + s.employerPf + s.gratuity, taxes = t.tax + s.profTax, kept = s.inHandYear + s.variableInHand;
-  const pfNote = x.pf === 1 ? `on ${rs(PF_CEILING_MONTH)} a month` : `of basic pay, ${rs(s.basic / 12)} a month`;
+  // A label is short enough to stand on one line of a 360 px phone beside its amount; the rate and its base go in the note.
+  const pfOn = x.pf === 1 ? `${rs(PF_CEILING_MONTH)} a month` : 'basic pay';
   // Every block is a paper sum that adds up as printed: amounts that are not whole rupees are cast line by line.
-  const toSalary = paperSum().start('CTC for the year', x.ctc);
-  if (s.employerPf > 0) toSalary.less(`Employer's provident fund share, ${EMPLOYER_PF_PCT}%`, s.employerPf, pfNote);
-  if (s.gratuity > 0) toSalary.less('Gratuity set aside', s.gratuity, '15 days of basic pay for the year, a month taken as 26 days');
+  const toSalary = paperSum().start('CTC for the year', x.ctc), aside: string[] = [];
+  if (s.employerPf > 0) { toSalary.less("Employer's provident fund", s.employerPf, `${EMPLOYER_PF_PCT}% of ${pfOn}${x.pf === 1 ? '' : `, which is ${rs(s.basic / 12)} a month`}`); aside.push(`provident fund ${toSalary.lines.at(-1)!.value}`); }
+  if (s.gratuity > 0) { toSalary.less('Gratuity set aside', s.gratuity, '15 days of basic pay for the year, a month taken as 26 days'); aside.push(`gratuity ${toSalary.lines.at(-1)!.value}`); }
   toSalary.total('Salary before tax for the year');
   if (s.variable > 0) toSalary.less('Variable pay, paid when it falls due', s.variable).total('Fixed salary before tax');
   const taxedOn = paperSum().start('Salary before tax for the year', s.gross).less('Standard deduction', t.standard);
   if (x.regime === 'old') taxedOn.less('Deductions you claim', t.deductions);
   // The year is worked first and then divided: twelve monthly figures each rounded alone would not add to the year.
-  const reaches = paperSum().start(s.variable > 0 ? 'Fixed salary before tax for the year' : 'Salary before tax for the year', s.fixedGross);
-  if (s.employeePf > 0) reaches.less(`Your provident fund share, ${EMPLOYEE_PF_PCT}%`, s.employeePf, `${rs(s.employeePfMonth)} a month, ${pfNote.replace(/, .*/, '')}`);
+  // It starts at the CTC, so that every rupee of it is in this one sum: the home page shows this block alone. What the
+  // employer sets aside is one line here, and its note names the amounts printed in the first block, so the line is their sum.
+  const reaches = paperSum().start('CTC for the year', x.ctc, aside.length || s.variable > 0 ? undefined : 'all of it salary before tax');
+  if (aside.length) reaches.less('Set aside by employer', s.employerPf + s.gratuity, aside.join(', '));
+  if (s.variable > 0) reaches.less('Variable pay', s.variable, 'paid when it falls due');
+  if (aside.length || s.variable > 0) reaches.total(s.variable > 0 ? 'Fixed salary before tax' : 'Salary before tax');
+  if (s.employeePf > 0) reaches.less('Your provident fund', s.employeePf, `${EMPLOYEE_PF_PCT}% of ${pfOn}, ${rs(s.employeePfMonth)} a month`);
   if (s.profTax > 0) reaches.less('Professional tax', s.profTax, `${rs(x.profTaxMonth)} a month`);
   reaches.less('Income tax', s.taxOnFixed, s.variable > 0 ? 'the tax the fixed pay alone brings' : undefined).total('In hand for the year');
   const inHandLines: Line[] = [...reaches.lines, { op: '÷', label: 'Months', value: '12' }, { op: '=', label: 'In hand each month', note: 'to the nearest rupee', value: rs(s.inHandMonth) }];

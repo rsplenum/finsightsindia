@@ -63,11 +63,11 @@ const spec: Spec = {
         ] },
         { title: 'The monthly amount', lines: v.step! ? [
           { label: 'The SIP has to make', value: rs(v.target! - g.fromStart) },
-          { op: '÷', label: 'What ₹1 a month becomes', note: `rising ${pct(v.step!)} a year, ${n} months`, value: ((v.target! - g.fromStart) / g.monthly).toFixed(2) },
+          { op: '÷', label: '₹1 a month becomes', note: `rising ${pct(v.step!)} a year, ${n} months`, value: ((v.target! - g.fromStart) / g.monthly).toFixed(2) },
           { op: '=', label: 'Monthly SIP in the first year', note: 'rounded up to the next rupee', value: rs(g.monthly) },
         ] : [
           { label: 'The SIP has to make', value: rs(v.target! - g.fromStart) },
-          { op: '÷', label: 'What ₹1 a month becomes', note: `${n} instalments, each growing ${pct(v.rate! / 12, 4)} a month`, value: sipFactor(v.rate!, n).toFixed(4) },
+          { op: '÷', label: '₹1 a month becomes', note: `${n} instalments, each growing ${pct(v.rate! / 12, 4)} a month`, value: sipFactor(v.rate!, n).toFixed(4) },
           { op: '=', label: 'Monthly SIP needed', note: 'rounded up to the next rupee', value: rs(g.monthly) },
         ] },
       ],

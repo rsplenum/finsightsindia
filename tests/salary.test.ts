@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GRATUITY_SHARE, ctcFor, dip, inHand, turningPoints, usual } from '../engine/salary';
 import { taxFor } from '../engine/income-tax';
+import salaryPage from '../src/calculators/salary-calculator';
 
 describe('CTC to in-hand, worked by hand', () => {
   it('₹6 lakh', () => {
@@ -106,3 +107,29 @@ describe('how it moves', () => {
   });
 });
 const at0 = (ctc: number, regime: 'new' | 'old') => inHand(usual(ctc, regime))?.inHandMonth ?? 0;
+
+describe('the sum that ends in the in-hand figure starts at the CTC', () => {
+  // The home page shows this block alone under a case that names the CTC, so every rupee of the CTC must be in it.
+  // ₹20 lakh, by hand: basic 10,00,000. Employer PF 12% = 1,20,000. Gratuity 10,00,000 x 15/26/12 = 48,076.92 -> 48,077.
+  // Set aside 1,68,077; salary before tax 20,00,000 - 1,68,077 = 18,31,923.
+  const rupees = (s: string) => Number(s.replace(/[₹,]/g, ''));
+  const blocks = (ctc: number, more: Record<string, number> = {}) => {
+    const r = salaryPage.compute({ ...Object.fromEntries(salaryPage.fields.map((f) => [f.id, f.value])), ctc, ...more });
+    return { first: r.working[0]!.lines, last: r.working.find((b) => b.lines.some((l) => l.op === '=' && l.label === r.headline.label))!.lines };
+  };
+  it('₹20 lakh: CTC 20,00,000 less 1,68,077 set aside is 18,31,923', () => {
+    const { last } = blocks(2000000);
+    expect(last.slice(0, 3).map((l) => [l.op, l.label, l.value])).toEqual([[undefined, 'CTC for the year', '₹20,00,000'], ['−', 'Set aside by employer', '₹1,68,077'], ['=', 'Salary before tax', '₹18,31,923']]);
+    expect(last[1]!.note).toBe('provident fund ₹1,20,000, gratuity ₹48,077');
+  });
+  it('the one line set aside is the sum of the amounts printed in the first block, at any CTC and any way the pay is built', () => {
+    const BUILT: Record<string, number>[] = [{}, { pf: 1 }, { pf: 2 }, { gratuity: 0 }, { pf: 2, gratuity: 0 }, { basic: 40 }, { variable: 100000 }];
+    for (const more of BUILT) for (let ctc = 300000; ctc <= 6000000; ctc += 37313) {
+      const { first, last } = blocks(ctc, more), aside = first.filter((l) => l.op === '−' && l.label !== 'Variable pay, paid when it falls due');
+      expect(last[0]!.value, `${ctc} ${JSON.stringify(more)}`).toBe(first[0]!.value);
+      const line = last.find((l) => l.label === 'Set aside by employer');
+      expect(line ? rupees(line.value) : 0, `${ctc} ${JSON.stringify(more)}`).toBe(aside.reduce((sum, l) => sum + rupees(l.value), 0));
+      if (line) expect(line.note).toBe(aside.map((l) => `${l.label === 'Gratuity set aside' ? 'gratuity' : 'provident fund'} ${l.value}`).join(', '));
+    }
+  });
+});

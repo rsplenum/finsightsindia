@@ -109,6 +109,6 @@ const spec: Spec = {
     { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the annual percentage rate, worked on the reducing balance)', href: RULES.apr.url, date: RULES.apr.read },
   ],
   related: ['car-loan-emi-calculator', 'personal-loan-emi-calculator', 'emi-calculator', 'simple-interest-calculator'],
-  card: (r) => `${r.caseLine.split(' at ')[1]!.split(' over ')[0]} for ${r.caseLine.split(' over ')[1]} is really ${r.headline.value}`,
+  card: (r) => `${r.caseLine.split(' at ')[1]!.split(' over ')[0]} for ${r.caseLine.split(' over ')[1]}: really ${r.headline.value}`,
 };
 export default spec;

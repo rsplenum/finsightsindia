@@ -171,6 +171,6 @@ const spec: Spec = {
     { label: 'RBI press release, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026 (the rate the page opens at)', href: OPENING_RATE.url, date: OPENING_RATE.read },
   ],
   related: ['home-loan-emi-calculator', 'loan-amount-calculator', 'emi-calculator', 'loan-prepayment-calculator'],
-  card: (r) => `${r.caseLine.split(' in hand')[0]}: a loan of ${r.headline.value}`,
+  card: (r) => `${r.caseLine.split(', ')[0]}: a loan of ${r.headline.value}`,
 };
 export default spec;

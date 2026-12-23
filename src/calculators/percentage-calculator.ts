@@ -145,6 +145,6 @@ const spec: Spec = {
     'Figures are zero or more. A share of 0 and a change from 0 have no answer, and the page says so.',
   ],
   related: ['discount-calculator', 'profit-margin-calculator', 'salary-hike-calculator', 'cagr-calculator'],
-  card: (r) => `${r.headline.label} ${r.headline.value}`,
+  card: (r) => `${r.headline.label.replace(/ is$/, '')}: ${r.headline.value}`,
 };
 export default spec;
