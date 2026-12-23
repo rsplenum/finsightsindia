@@ -3,16 +3,20 @@ import { inr, words } from '../../engine/util';
 
 export const rs = (n: number) => (n < 0 ? '−₹' : '₹') + inr(Math.abs(Math.round(n)));
 
-/** ₹43,392 below a lakh; ₹12.35 lakh; ₹1.28 crore. Trailing zeros dropped: ₹50 lakh, not ₹50.00 lakh. */
+/** A figure to so many places with the zeros after the point dropped: 7.10 is 7.1, 10.00 is 10, and 10 stays 10. */
+const trimmed = (x: number, places: number) => { const t = x.toFixed(places); return t.includes('.') ? t.replace(/\.?0+$/, '') : t; };
+
+/** ₹43,392 below a lakh; ₹12.35 lakh; ₹1.28 crore; ₹10,000 crore. Trailing zeros dropped: ₹50 lakh, not ₹50.00 lakh. */
 export function short(n: number): string {
   const a = Math.abs(n), sign = n < 0 ? '−' : '';
-  const trim = (x: number) => x.toFixed(2).replace(/\.?0+$/, '');
+  const trim = (x: number) => { const [whole, part] = trimmed(x, 2).split('.'); return inr(+whole!) + (part ? '.' + part : ''); };
   if (a >= 9999500) return `${sign}₹${trim(a / 1e7)} crore`;
   if (a >= 99995) return `${sign}₹${trim(a / 1e5)} lakh`;
   return sign + '₹' + inr(Math.round(a));
 }
 
-export const pct = (n: number, places = 2) => `${n.toFixed(places).replace(/\.?0+$/, '')}%`;
+/** 7.1%; a fall with a true minus sign, −2.5%; and never "-0%" for a figure that rounds to nothing. */
+export const pct = (n: number, places = 2) => { const t = trimmed(Math.abs(n), places); return `${n < 0 && +t !== 0 ? '−' : ''}${t}%`; };
 
 export function span(months: number): string {
   const y = Math.floor(months / 12), m = months % 12;

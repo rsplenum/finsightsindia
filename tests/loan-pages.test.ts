@@ -78,12 +78,12 @@ describe('every loan page opens on a whole answer', () => {
       for (const t of [title, description, capsule, s.card(r), JSON.stringify(s.sections), s.conventions.join(' ')]) for (const b of [...BAD, '—', '!']) expect(t.includes(b), `${s.slug}: "${b}" in "${t.slice(0, 60)}"`).toBe(false);
       expect(s.group).toBe('loans');
       expect(s.fields.filter((f) => !f.more).length).toBeLessThanOrEqual(4);
-      const q = s.quick!();
+      const q = s.quick!(v);
       expect(q.rows.length).toBeGreaterThanOrEqual(4);
       expect(q.rows.length).toBeLessThanOrEqual(7);
       // A tapped row loads a case the page can answer, within its boxes.
       for (const row of q.rows) {
-        for (const [id, val] of Object.entries(row.set)) {
+        for (const [id, val] of Object.entries(row.set ?? {})) {
           const f = s.fields.find((x) => x.id === id)!;
           expect(f, `${s.slug}: a row sets "${id}", which is no box`).toBeDefined();
           if (f.kind !== 'choice') expect(val >= f.min && val <= f.max, `${s.slug}: ${id}=${val} is outside its box`).toBe(true);

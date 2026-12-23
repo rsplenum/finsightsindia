@@ -12,6 +12,9 @@
  * the exit rule. Gratuity is not a deposit at all: one small function at the end.
  *
  * Pure TypeScript, no DOM, no dates. Money is unrounded inside a run and rounded where the scheme's own rule rounds it.
+ * The year rows are a ledger that adds up as printed (the rule is at the top of everyday.ts): balances and money moved are
+ * each to the rupee from their running totals, and a year's interest is the figure that makes its row balance. Where the
+ * scheme rounds interest as it is added, that figure is the interest added, to the rupee, with nothing left over.
  * Each function is worked a second way in tests/schemes.test.ts.
  */
 import { grow, type Growth, type YearRow } from './everyday';
@@ -86,34 +89,37 @@ export function depositPlan(x: PlanInput): Plan {
   const opening = x.opening ?? 0;
   let bal = opening, waiting = 0, kept = 0; // `kept`: interest in the balance that a payout scheme has yet to pay
   let deposited = 0, interest = 0, paidOut = 0, eachPayout = 0;
-  let yPaid = 0, yInt = 0, yOut = 0;
+  // Last year's figures as printed: deposits so far, interest paid out so far, the balance.
+  let inBefore = 0, outBefore = 0, valueBefore = rupee(opening);
   const years: PlanYear[] = [];
   for (let m = 1; m <= x.months; m++) {
     const dep = x.deposits[m - 1] ?? 0;
     if (!late) bal += dep;
     waiting += bal * i;
     if (late) bal += dep;
-    deposited += dep; yPaid += dep;
+    deposited += dep;
     const last = m === x.months;
     const pays = payEvery > 0 && (m % payEvery === 0 || last);
     if (m % addEvery === 0 || last) {
       // Interest joins the balance. Where it stays for good, this is the moment the scheme's rule rounds it.
       const add = each && !payEvery ? rupee(waiting) : waiting;
       bal += add; kept += add; waiting = 0;
-      if (!payEvery) { interest += add; yInt += add; }
+      if (!payEvery) interest += add;
     }
     if (pays) {
       const out = each ? rupee(kept + waiting) : kept + waiting;
       bal -= kept; kept = 0; waiting = 0;
-      interest += out; paidOut += out; yInt += out; yOut += out;
+      interest += out; paidOut += out;
       if (m === payEvery) eachPayout = out;
     }
     if (m % 12 === 0 || last) {
-      years.push({ year: Math.ceil(m / 12), paidIn: rupee(yPaid), totalPaidIn: rupee(opening + deposited), growth: rupee(yInt), value: rupee(bal), paidOut: rupee(yOut) });
-      yPaid = 0; yInt = 0; yOut = 0;
+      const paidIn = rupee(deposited) - inBefore, out = rupee(paidOut) - outBefore, value = Math.max(rupee(bal), valueBefore + paidIn - out);
+      years.push({ year: Math.ceil(m / 12), paidIn, totalPaidIn: rupee(opening) + inBefore + paidIn, growth: value - valueBefore - paidIn + out, value, paidOut: out });
+      inBefore += paidIn; outBefore += out; valueBefore = value;
     }
   }
-  return { deposited: rupee(deposited), opening: rupee(opening), interest: rupee(interest), paidOut: rupee(paidOut), maturity: rupee(bal), eachPayout: rupee(eachPayout), years };
+  // All interest is what the rows' interest adds to: opening + deposited + interest − paid out = the balance at the end.
+  return { deposited: inBefore, opening: rupee(opening), interest: valueBefore - rupee(opening) - inBefore + outBefore, paidOut: outBefore, maturity: valueBefore, eachPayout: rupee(eachPayout), years };
 }
 
 /** The same amount once a year, in the month given (0 is the first month of each year: April for PPF). */

@@ -21,7 +21,7 @@ const spec: Spec = {
     const x = lumpOrSip(v.total!, v.rate!, v.years!), months = v.years! * 12;
     return {
       caseLine: `${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
-      headline: { label: 'Lump sum ends ahead by', value: short(x.ahead) },
+      headline: { label: 'Lump sum ends ahead by', brief: 'Lump sum ahead by', value: short(x.ahead) },
       figures: [
         { label: 'All in on day one', value: short(x.lump.value) },
         { label: `${rs(x.monthly)} a month instead`, value: short(x.sip.value) },
@@ -59,16 +59,19 @@ const spec: Spec = {
   },
   title: (r) => `SIP vs Lump Sum Calculator: lump sum ahead by ${r.headline.value}`,
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} as a lump sum, ${r.figures[1]!.value} as monthly instalments. The gap year by year, and why it exists.`,
-  capsule: (r, v) => `At one steady return, a lump sum always ends ahead of the same money paid in monthly, because all of it is invested from the first day. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} becomes ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} as ${r.figures[1]!.label.replace(' instead', '')}: a gap of ${r.headline.value}.`,
-  quick() {
+  // The bar is drawn only when the lump sum ends ahead; at no return the two end level and the words say so.
+  capsule: (r, v) => (r.split
+    ? `At one steady return, a lump sum always ends ahead of the same money paid in monthly, because all of it is invested from the first day. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} becomes ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} as ${r.figures[1]!.label.replace(' instead', '')}: a gap of ${r.headline.value}.`
+    : `A lump sum ends ahead of the same money paid in monthly only because all of it is invested from the first day. At no return that counts for nothing: ${short(v.total!)} is still ${r.figures[0]!.value} after ${yrs(v.years!)}, as a lump sum or as ${r.figures[1]!.label.replace(' instead', '')}.`),
+  quick(v) {
     return {
-      caption: `${short(D.total)} at ${pct(D.rate)} a year: one lump sum against monthly instalments`,
+      caption: `${short(v.total!)} at ${pct(v.rate!)} a year: one lump sum against monthly instalments`,
       head: ['Period', 'Lump sum grows to (₹)', 'Instalments grow to (₹)', 'Lump sum ahead by (₹)'],
       rows: [1, 3, 5, 10, 15, 20].map((y) => {
-        const x = lumpOrSip(D.total, D.rate, y);
-        return { cells: [yrs(y), rs(x.lump.value).slice(1), rs(x.sip.value).slice(1), rs(x.ahead).slice(1)], set: { ...D, years: y } };
+        const x = lumpOrSip(v.total!, v.rate!, y);
+        return { cells: [yrs(y), rs(x.lump.value).slice(1), rs(x.sip.value).slice(1), rs(x.ahead).slice(1)], set: { years: y } };
       }),
-      note: 'Tap a period to set the calculator to it.',
+      note: 'Tap a period to set the years to it. The total and the return stay as you set them.',
     };
   },
   sections: [

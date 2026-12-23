@@ -24,7 +24,7 @@ const spec: Spec = {
     const year = p.years[0]!.paidOut;
     return {
       caseLine,
-      headline: { label: 'Paid to you every quarter', value: rs(p.eachPayout) },
+      headline: { label: 'Paid to you every quarter', brief: 'Every quarter', value: rs(p.eachPayout) },
       figures: [
         { label: 'In a year', value: rs(year), tone: 'good' },
         { label: `Over ${TERM}`, value: short(p.paidOut) },
@@ -50,16 +50,17 @@ const spec: Spec = {
   title: (r) => `SCSS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a quarter`,
   description: (r) => `SCSS on ${r.caseLine}: ${r.headline.value} every quarter, ${r.figures[0]!.value} a year, and the deposit back at the end. Early-closure cost shown.`,
   capsule: (r, v) => `The Senior Citizens' Savings Scheme takes one deposit from a person of ${S.minAge} or more and pays the interest out every quarter. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} each quarter, ${r.figures[0]!.value} in a year, for ${TERM}. The deposit of ${r.figures[2]!.value} comes back at the end. Interest that has been paid out does not earn any more.`,
-  quick() {
-    const d = { rate: S.ratePct };
+  quick(v) {
+    // India Post's own worked figure holds only at the rate it was notified with.
+    const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;
     return {
-      caption: `SCSS interest by deposit, at ${pct(d.rate)}`,
+      caption: `SCSS interest by deposit, at ${pct(v.rate!)}`,
       head: ['Deposit', 'Every quarter (₹)', 'In a year (₹)', `Over ${TERM} (₹)`],
-      rows: [100000, 500000, 1000000, 1500000, 2000000, 3000000].map((amount) => {
-        const p = scss(amount, d.rate);
-        return { cells: [short(amount), rs(p.eachPayout).slice(1), rs(p.years[0]!.paidOut).slice(1), rs(p.paidOut).slice(1)], set: { amount, ...d } };
+      rows: [...new Set([100000, 500000, 1000000, 1500000, 2000000, S.max])].filter((amount) => amount <= S.max).map((amount) => {
+        const p = scss(amount, v.rate!);
+        return { cells: [short(amount), rs(p.eachPayout).slice(1), rs(p.years[0]!.paidOut).slice(1), rs(p.paidOut).slice(1)], set: { amount } };
       }),
-      note: `India Post's own figure is ${rs(S.worked.eachPayout)} a quarter for ${rs(S.worked.deposit)}. Tap a row to set the calculator to it.`,
+      note: `${own ? '' : `India Post's own figure is ${rs(S.worked.eachPayout)} a quarter for ${rs(S.worked.deposit)}. `}Tap a row to set the deposit to it. The rate stays as you set it.`,
     };
   },
   sections: [

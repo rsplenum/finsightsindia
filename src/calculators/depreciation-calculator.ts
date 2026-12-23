@@ -1,6 +1,5 @@
-import type { Result, Spec } from '../kit/types';
+import type { Result, Spec, Values } from '../kit/types';
 import { depreciation } from '../../engine/arithmetic';
-import { round2 } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
@@ -30,7 +29,7 @@ const spec: Spec = {
         : `The written-down method charges more than straight line for the first ${yrs(d.crossover - 1)} and less from year ${d.crossover}: the same asset shows lower profit early and higher profit later.`;
     return {
       caseLine,
-      headline: { label: 'Straight-line depreciation a year', value: rs(d.lineYearly) },
+      headline: { label: 'Straight-line depreciation a year', brief: 'Straight line, a year', value: rs(d.lineYearly) },
       figures: [
         { label: 'Written down, year 1', value: rs(d.wdvFirst) },
         { label: `Written down, year ${v.life}`, value: rs(last.wdvCharge) },
@@ -67,17 +66,19 @@ const spec: Spec = {
   },
   title: (r) => `Depreciation Calculator: ${short(+r.headline.value.replace(/[^0-9]/g, ''))} a year SLM, ${short(+r.figures[0]!.value.replace(/[^0-9]/g, ''))} WDV`,
   description: (r) => `A ${r.caseLine.split(', ')[0]}: ${r.headline.value} a year by straight line, or ${r.figures[0]!.value} in year 1 by written-down value. Both methods side by side, year by year.`,
-  capsule: (r, v) => `Depreciation spreads the cost of an asset over the years it is used. A ${short(v.cost!)} asset with a life of ${yrs(v.life!)} and a scrap value of ${short(v.scrap!)} loses ${r.headline.value} a year by the straight-line method. Written down at ${pct(v.rate!)} a year instead, it loses ${r.figures[0]!.value} in the first year and less in each year after.`,
-  quick() {
-    const cost = 1000000, scrap = 50000;
+  capsule: (r, v) => `Depreciation spreads the cost of an asset over the years it is used. An asset that cost ${short(v.cost!)}, with a life of ${yrs(v.life!)} and ${v.scrap! > 0 ? `a scrap value of ${short(v.scrap!)}` : 'no scrap value'}, loses ${r.headline.value} a year by the straight-line method. Written down at ${pct(v.rate!)} a year instead, it loses ${r.figures[0]!.value} in ${v.life === 1 ? 'that year' : v.rate! >= 100 ? 'the first year, which is the whole cost' : 'the first year and less in each year after'}.`,
+  quick(v: Values) {
+    // With a scrap value, one written-down rate lands on it at the end of each life. With none, no rate ever reaches
+    // nothing, so the last column shows what the reader's own rate leaves instead.
+    const scrap = v.scrap! > 0;
     return {
-      caption: `A ${short(cost)} asset with a scrap value of ${short(scrap)}, by useful life`,
-      head: ['Useful life (years)', 'Straight-line charge a year (₹)', 'Written-down rate that ends at the same scrap value (%)'],
-      rows: [3, 5, 8, 10, 15].map((life) => {
-        const d = depreciation(cost, scrap, life, 10)!;
-        return { cells: [String(life), rs(d.lineYearly).slice(1), pct(d.matchRatePct!).slice(0, -1)], set: { cost, scrap, life, rate: round2(d.matchRatePct!) } };
+      caption: `An asset that cost ${short(v.cost!)}, with ${scrap ? `a scrap value of ${short(v.scrap!)}` : 'no scrap value'}, by useful life`,
+      head: ['Useful life (years)', 'Straight-line charge a year (₹)', scrap ? 'Written-down rate that ends at the same scrap value (%)' : `Value left, written down at ${pct(v.rate!)} a year (₹)`],
+      rows: [3, 5, 8, 10, 15].flatMap((life) => {
+        const d = depreciation(v.cost!, v.scrap!, life, v.rate!);
+        return d ? [{ cells: [String(life), rs(d.lineYearly).slice(1), d.matchRatePct === undefined ? rs(d.wdvEnd).slice(1) : pct(d.matchRatePct).slice(0, -1)], set: { life } }] : [];
       }),
-      note: 'Tap a life to load it with its matching written-down rate.',
+      note: 'Tap a life to set the useful life to it. The other figures stay as you set them.',
     };
   },
   sections: [

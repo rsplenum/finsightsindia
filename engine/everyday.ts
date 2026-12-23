@@ -5,6 +5,14 @@
  * in convention. Each is worked a second way in tests/everyday.test.ts.
  *
  * Money is kept unrounded inside a run and rounded once, to the rupee, where a figure leaves the engine.
+ *
+ * Year rows are a ledger, and a ledger must add up as printed. So a balance is the run's own balance to the rupee; money
+ * paid in or taken out in a year is the running total to the rupee less last year's running total to the rupee (the
+ * years then add to the whole, to the rupee); and the year's growth is the figure that makes the row balance:
+ * growth = balance − last year's balance − paid in + taken out. Growth is never rounded on its own, because a column of
+ * figures each rounded alone does not add to its rounded total. The growth printed is within a rupee or two of the
+ * unrounded growth, and every row, and the whole run, casts to the rupee. Where the growth is under a rupee and that
+ * figure would come out below nothing, it is printed as nothing and the rupee stays with the balance or the withdrawal.
  */
 
 export const rupee = (x: number) => Math.round(x + Number.EPSILON);
@@ -36,18 +44,22 @@ export function grow(x: GrowInput): Growth {
   const step = 1 + (x.stepUpPct ?? 0) / 100;
   const start = x.start ?? 0;
   let lump = start, sip = 0, monthly = x.monthly ?? 0, invested = start;
+  let paidBefore = 0, valueBefore = 0; // last year's figures as printed
   const years: YearRow[] = [];
   for (let y = 1; y <= x.years; y++) {
-    const open = lump + sip;
     let paid = 0;
     for (let m = 0; m < 12; m++) { sip = (sip + monthly) * (1 + i); paid += monthly; }
     lump *= 1 + a;
     invested += paid;
-    const value = lump + sip;
-    years.push({ year: y, paidIn: rupee(paid + (y === 1 ? start : 0)), totalPaidIn: rupee(invested), growth: rupee(value - open - paid), value: rupee(value) });
+    const totalPaidIn = rupee(invested), paidIn = totalPaidIn - paidBefore;
+    // At no return the value is the money put in, and is printed as that: no rupee of growth from rounding.
+    const value = x.annualPct === 0 ? totalPaidIn : Math.max(rupee(lump + sip), valueBefore + paidIn);
+    years.push({ year: y, paidIn, totalPaidIn, growth: value - valueBefore - paidIn, value });
+    paidBefore = totalPaidIn; valueBefore = value;
     monthly *= step;
   }
-  return { invested: rupee(invested), value: rupee(lump + sip), gain: rupee(lump + sip) - rupee(invested), years };
+  const value = years.length ? valueBefore : rupee(start);
+  return { invested: rupee(invested), value, gain: value - rupee(invested), years };
 }
 
 /** Value of ₹1 a month, paid at each month's start for n months at annualPct ÷ 12 a month (an annuity due). */
@@ -112,8 +124,8 @@ export function recurringDeposit(monthly: number, annualPct: number, months: num
   const years: YearRow[] = [];
   for (let m = 12, y = 1; m - 12 < months; m += 12, y++) {
     const end = Math.min(m, months), from = m - 12;
-    const paidIn = monthly * (end - from);
-    years.push({ year: y, paidIn: rupee(paidIn), totalPaidIn: rupee(monthly * end), growth: rupee(at(end)) - rupee(at(from)) - rupee(paidIn), value: rupee(at(end)) });
+    const paidIn = rupee(monthly * end) - rupee(monthly * from);
+    years.push({ year: y, paidIn, totalPaidIn: rupee(monthly * end), growth: rupee(at(end)) - rupee(at(from)) - paidIn, value: rupee(at(end)) });
   }
   const maturity = rupee(at(months)), principal = rupee(monthly * months);
   return { principal, maturity, interest: maturity - principal, effectivePct: (Math.pow(1 + q, 4) - 1) * 100, years };
@@ -149,30 +161,42 @@ export function inflation(amount: number, annualPct: number, years: number): Inf
 }
 
 export interface WithdrawRow { year: number; open: number; withdrawn: number; growth: number; close: number; monthly: number }
-export interface Withdrawal { rows: WithdrawRow[]; totalWithdrawn: number; left: number; lastsMonths: number | undefined; firstMonthly: number; lastMonthly: number }
+export interface Withdrawal {
+  rows: WithdrawRow[]; totalWithdrawn: number;
+  /** All the years' growth: amount at the start + totalGrowth − totalWithdrawn = left, to the rupee. */
+  totalGrowth: number;
+  left: number; lastsMonths: number | undefined; firstMonthly: number; lastMonthly: number;
+}
 
 /**
  * A plain withdrawal plan at one steady return. Convention: the month's amount is taken out on its first day, the balance then
  * earns annualPct ÷ 12; the monthly amount rises by risePct after every 12 withdrawals. If the money runs out, the last
  * withdrawal is whatever was left and `lastsMonths` says when.
+ *
+ * The rows are a ledger (see the top of this file): for every year, open − withdrawn + growth = close, as printed, and
+ * the years' withdrawals and growth add to the totals.
  */
 export function withdraw(corpus: number, monthly: number, annualPct: number, years: number, risePct = 0): Withdrawal {
   const i = annualPct / 1200;
   let bal = corpus, amt = monthly, total = 0, lasts: number | undefined;
+  let closeBefore = rupee(corpus), takenBefore = 0; // last year's figures as printed
   const rows: WithdrawRow[] = [];
   for (let y = 1; y <= years; y++) {
-    const open = bal; let out = 0, grown = 0;
     for (let m = 1; m <= 12; m++) {
       if (bal <= 0) break;
       const take = Math.min(amt, bal);
-      bal -= take; out += take;
+      bal -= take; total += take;
       if (take < amt - 1e-9 || bal <= 1e-9) { lasts ??= (y - 1) * 12 + m; bal = 0; break; }
-      const g = bal * i; bal += g; grown += g;
+      bal += bal * i;
     }
-    total += out;
-    rows.push({ year: y, open: rupee(open), withdrawn: rupee(out), growth: rupee(grown), close: rupee(bal), monthly: rupee(amt) });
+    // At no return nothing is earned, and the balance is printed as what was there less what was taken.
+    const close = i === 0 ? closeBefore - (rupee(total) - takenBefore) : rupee(bal);
+    const withdrawn = Math.max(rupee(total) - takenBefore, closeBefore - close);
+    rows.push({ year: y, open: closeBefore, withdrawn, growth: close - closeBefore + withdrawn, close, monthly: rupee(amt) });
+    closeBefore = close; takenBefore += withdrawn;
     if (bal <= 0) break;
     amt *= 1 + risePct / 100;
   }
-  return { rows, totalWithdrawn: rupee(total), left: rupee(bal), lastsMonths: lasts, firstMonthly: rupee(monthly), lastMonthly: rows[rows.length - 1]!.monthly };
+  return { rows, totalWithdrawn: takenBefore, totalGrowth: closeBefore - rupee(corpus) + takenBefore, left: closeBefore, lastsMonths: lasts, firstMonthly: rupee(monthly),
+    lastMonthly: rows[rows.length - 1]!.monthly };
 }

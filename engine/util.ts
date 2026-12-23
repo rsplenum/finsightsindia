@@ -208,6 +208,18 @@ export function castToTotal(parts: number[], total = parts.reduce((t, x) => t + 
 }
 
 /**
+ * Figures of a run printed to the rupee so that they add up as printed at every step, not only at the end: each is the
+ * running total to the rupee, less the running total before it to the rupee. A column cast this way adds to its total to
+ * the rupee, and so does every part of it from the top, which is what a year-by-year ledger needs. Each figure is within a
+ * rupee of its own unrounded value. (`castToTotal` above keeps more figures at their own rounding but lets the running
+ * total drift; a ledger wants the running total right.)
+ */
+export function castRunning(parts: number[]): number[] {
+  let sum = 0, before = 0;
+  return parts.map((x) => { sum += x; const now = Math.round(sum + Math.sign(sum) * 1e-9); const out = now - before; before = now; return out; });
+}
+
+/**
  * A pure function of loan terms with its answers kept, by the JSON of the terms (PROVE4): a search for the largest loan
  * works the report some hundreds of times, and each run worked the same schedule and its check up to six times. The
  * rows are frozen, so a caller that changed one would throw rather than change the next caller's. Each route keeps its

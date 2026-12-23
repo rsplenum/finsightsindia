@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { NPS_DATA, npsExit, npsGrowth, type NpsSector } from '../../engine/schemes';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
@@ -6,6 +6,11 @@ import { noAnswer } from '../kit/scheme';
 
 const N = NPS_DATA, OTHER = N.sectors.other, GOVT = N.sectors.government, EXIT_AGE = N.exit.orAtAge;
 const SECTOR: Record<number, NpsSector> = { 1: 'other', 2: 'government' };
+/** The money at the exit age and how the rule splits it, for the figures in the boxes or for another monthly contribution. */
+const run = (v: Values, monthly = v.monthly!) => {
+  const g = npsGrowth(monthly, v.rate!, EXIT_AGE - v.age!, v.rise!);
+  return { g, e: npsExit(g.value, v.share!, v.annuity!, SECTOR[v.sector!] ?? 'other') };
+};
 
 const spec: Spec = {
   slug: 'nps-calculator',
@@ -29,8 +34,7 @@ const spec: Spec = {
     const years = EXIT_AGE - v.age!;
     const caseLine = `${rs(v.monthly!)} a month from age ${v.age} to ${EXIT_AGE} at ${pct(v.rate!)} a year`;
     if (years < 1) return noAnswer(caseLine, `This page works the money up to age ${EXIT_AGE}. Type an age below ${EXIT_AGE}.`);
-    const g = npsGrowth(v.monthly!, v.rate!, years, v.rise!);
-    const e = npsExit(g.value, v.share!, v.annuity!, SECTOR[v.sector!] ?? 'other');
+    const { g, e } = run(v);
     return {
       caseLine,
       headline: { label: `NPS value at ${EXIT_AGE}`, value: short(g.value) },
@@ -63,17 +67,23 @@ const spec: Spec = {
   },
   title: (r) => `NPS Calculator: ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}`,
   description: (r) => `NPS at ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}: ${r.figures[0]!.value} paid at once and a pension of ${r.figures[2]!.value} a month under the 2026 exit rule.`,
-  capsule: (r, v) => `The National Pension System invests a monthly contribution until ${EXIT_AGE}; part of the money must then buy a pension. ${rs(v.monthly!)} a month from age ${v.age}, if the funds return ${pct(v.rate!)} a year, builds ${r.headline.value}. With ${r.working[1]!.lines[1]!.value} buying a pension, ${r.figures[0]!.value} is paid at once and the pension is ${r.figures[2]!.value} a month at the example rate.`,
-  quick() {
-    const d = { age: 30, rate: 10, rise: 0, share: OTHER.minAnnuityPct, annuity: 6, sector: 1 };
+  capsule: (r, v) => {
+    const used = run(v).e.usedPct;
+    return `The National Pension System invests a monthly contribution until ${EXIT_AGE}; part of the money must then buy a pension. ${rs(v.monthly!)} a month from age ${v.age}${v.rise ? `, raised ${pct(v.rise)} a year` : ''}, if the funds return ${pct(v.rate!)} a year, builds ${r.headline.value}. ` + (used === 0
+      ? `At this size the rule asks for no pension and none is chosen, so the whole ${r.figures[0]!.value} is paid at once.`
+      : used === 100
+        ? `With all of it buying a pension, nothing is paid at once and the pension is ${r.figures[2]!.value} a month at the example rate.`
+        : `With ${pct(used)} buying a pension, ${r.figures[0]!.value} is paid at once and the pension is ${r.figures[2]!.value} a month at the example rate.`);
+  },
+  quick(v) {
     return {
-      caption: `NPS at ${EXIT_AGE} by monthly contribution, from age ${d.age} at ${pct(d.rate)}`,
-      head: ['A month', `Value at ${EXIT_AGE} (₹)`, 'Paid at once (₹)', 'Pension a month (₹)'],
+      caption: `NPS at ${EXIT_AGE} by monthly contribution, from age ${v.age} at ${pct(v.rate!)}${v.rise ? `, raised ${pct(v.rise)} a year` : ''}`,
+      head: [v.rise ? 'A month at first' : 'A month', `Value at ${EXIT_AGE} (₹)`, 'Paid at once (₹)', 'Pension a month (₹)'],
       rows: [1000, 2000, 5000, 10000, 20000, 50000].map((monthly) => {
-        const g = npsGrowth(monthly, d.rate, EXIT_AGE - d.age), e = npsExit(g.value, d.share, d.annuity);
-        return { cells: [rs(monthly), rs(g.value).slice(1), rs(e.lumpSum).slice(1), rs(e.pensionMonth).slice(1)], set: { monthly, ...d } };
+        const { g, e } = run(v, monthly);
+        return { cells: [rs(monthly), rs(g.value).slice(1), rs(e.lumpSum).slice(1), rs(e.pensionMonth).slice(1)], set: { monthly } };
       }),
-      note: `${pct(d.share)} buying a pension that pays ${pct(d.annuity)} a year, an example rate. Tap a row to set the calculator to it.`,
+      note: `The share that buys a pension is ${pct(v.share!)}, or the rule's least where that is more; the pension pays ${pct(v.annuity!)} a year, an example rate. Tap an amount to set the monthly contribution to it. The other figures stay as you set them.`,
     };
   },
   sections: [

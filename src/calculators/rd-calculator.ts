@@ -20,7 +20,7 @@ const spec: Spec = {
     const first = Math.round(v.monthly! * Math.pow(1 + v.rate! / 400, v.months! / 3)), last = Math.round(v.monthly! * Math.pow(1 + v.rate! / 400, 1 / 3));
     return {
       caseLine: `${rs(v.monthly!)} a month at ${pct(v.rate!)} a year for ${span(v.months!)}`,
-      headline: { label: 'You get at maturity', value: rs(d.maturity) },
+      headline: { label: 'You get at maturity', brief: 'At maturity', value: rs(d.maturity) },
       figures: [
         { label: 'You deposit', value: short(d.principal) },
         { label: 'Interest earned', value: rs(d.interest), tone: 'good' },
@@ -43,16 +43,15 @@ const spec: Spec = {
   title: (r) => `RD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `A recurring deposit of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[1]!.value} of it interest. Quarterly compounding, with the working shown.`,
   capsule: (r, v) => `A recurring deposit takes the same amount every month and pays it back with interest at the end. ${rs(v.monthly!)} a month for ${span(v.months!)} at ${pct(v.rate!)} a year pays ${r.headline.value}. You deposit ${r.figures[0]!.value}; the interest is ${r.figures[1]!.value}, compounded every quarter.`,
-  quick() {
-    const d = { rate: 6.7, months: 60 };
+  quick(v) {
     return {
-      caption: `RD maturity by monthly deposit, at ${pct(d.rate)} for ${span(d.months)}`,
+      caption: `RD maturity by monthly deposit, at ${pct(v.rate!)} for ${span(v.months!)}`,
       head: ['Every month', 'You deposit (₹)', 'Interest (₹)', 'At maturity (₹)'],
       rows: [500, 1000, 2000, 5000, 10000, 25000].map((monthly) => {
-        const x = recurringDeposit(monthly, d.rate, d.months);
-        return { cells: [rs(monthly), rs(x.principal).slice(1), rs(x.interest).slice(1), rs(x.maturity).slice(1)], set: { monthly, ...d } };
+        const x = recurringDeposit(monthly, v.rate!, v.months!);
+        return { cells: [rs(monthly), rs(x.principal).slice(1), rs(x.interest).slice(1), rs(x.maturity).slice(1)], set: { monthly } };
       }),
-      note: 'Tap an amount to set the calculator to it.',
+      note: 'Tap an amount to set the monthly deposit to it. The other figures stay as you set them.',
     };
   },
   sections: [

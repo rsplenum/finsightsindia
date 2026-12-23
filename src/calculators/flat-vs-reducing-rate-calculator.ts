@@ -1,7 +1,7 @@
 import type { Result, Spec } from '../kit/types';
 import { flatLoan } from '../../engine/loans';
 import RULES from '../../engine/data/loans.json';
-import { inr } from '../../engine/util';
+import { castRunning, inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
@@ -25,9 +25,14 @@ const spec: Spec = {
     const months = v.years! * 12, f = flatLoan({ amount: v.amount!, flatPct: v.flat!, months });
     if (!f) return none(caseLine, 'These figures do not make a loan. Check the amount and the tenure.');
     const r1 = f.asReducing.rows[0]!, extra = f.extra;
+    // Figures printed to the paisa or the rupee are cast, so each sum and each year adds up as printed.
+    const paise = (x: number) => Math.round(x * 100), p2 = (n: number) => `₹${inr(n / 100, 2)}`;
+    const repaid = castRunning(f.asReducing.years.map((y) => y.principal)), interest = castRunning(f.asReducing.years.map((y) => y.interest));
+    let owed = Math.round(v.amount!);
+    const yearRows = repaid.map((p, i) => { owed -= p; return { repaid: p, interest: interest[i]!, owed }; });
     return {
       caseLine,
-      headline: { label: 'The same loan as a reducing-balance rate', value: pct(f.truePct), unit: 'a year' },
+      headline: { label: 'The same loan as a reducing-balance rate', brief: 'On a reducing balance', value: pct(f.truePct), unit: 'a year' },
       figures: [
         { label: 'Instalment a month', value: rs(f.instalment) },
         { label: 'Interest at the flat rate', value: rs(f.interest) },
@@ -50,9 +55,9 @@ const spec: Spec = {
           { op: '=', label: 'Instalment a month', note: 'collected to the rupee above', value: `₹${inr(f.exact, 2)}` },
         ] },
         { title: 'The rate on what is owed that gives the same instalment', lines: [
-          { label: 'Month 1: interest on the full loan', note: `${rs(v.amount!)} × ${pct(f.truePct)} ÷ 12`, value: `₹${inr(r1.interest, 2)}` },
-          { op: '+', label: 'Month 1: loan repaid', value: `₹${inr(r1.principal, 2)}` },
-          { op: '=', label: 'Instalment a month', value: `₹${inr(f.asReducing.first, 2)}` },
+          { label: 'Month 1: interest on the full loan', note: `${rs(v.amount!)} × ${pct(f.truePct)} ÷ 12`, value: p2(paise(r1.interest)) },
+          { op: '+', label: 'Month 1: loan repaid', value: p2(paise(f.asReducing.first) - paise(r1.interest)) },
+          { op: '=', label: 'Instalment a month', value: p2(paise(f.asReducing.first)) },
           { label: `Owed after ${months} such instalments`, note: 'each month\'s interest on what is still owed', value: rs(Math.abs(f.asReducing.rows.at(-1)!.closing)) },
           { op: '=', label: 'Reducing-balance rate', note: 'found by trial until the loan ends at nothing', value: pct(f.truePct) },
         ] },
@@ -60,23 +65,24 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest inside the instalments (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest'],
-        rows: f.asReducing.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(Math.abs(y.closing)).slice(1)], parts: [y.principal, y.interest] })),
-        foot: ['All years', rs(v.amount!).slice(1), rs(f.interest).slice(1), '0'],
+        ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
+        rows: yearRows.map((y, i) => ({ label: String(i + 1), cells: [rs(y.repaid).slice(1), rs(y.interest).slice(1), rs(y.owed).slice(1)], parts: [y.repaid, y.interest] })),
+        foot: ['All years', rs(repaid.reduce((a, b) => a + b, 0)).slice(1), rs(interest.reduce((a, b) => a + b, 0)).slice(1), rs(owed).slice(1)],
       },
     };
   },
   title: (r) => `Flat to Reducing Rate Calculator: ${r.caseLine.split(' at ')[1]!.split(' over ')[0]} is really ${r.headline.value}`,
   description: (r) => `${r.caseLine} costs the same as ${r.headline.value} a year on a reducing balance. See the instalment, the extra interest and the working.`,
   capsule: (r, v) => `A flat rate charges interest on the full loan for the whole tenure, even as the loan is repaid. On ${short(v.amount!)} at ${pct(v.flat!)} flat over ${yrs(v.years!)}, the interest is ${r.figures[1]!.value} and the instalment ${r.figures[0]!.value}. The same instalments on a reducing balance, where interest is charged only on what is still owed, work out to ${r.headline.value} a year.`,
-  quick() {
+  quick(v) {
     return {
-      caption: `What a flat rate really is, on a ${D.years}-year loan`,
-      head: ['Flat rate (%)', 'Reducing-balance rate (%)', `Instalment on ${short(D.amount)} (₹)`, 'Interest (₹)'],
-      rows: [5, 6, 7, 8, 10, 12, 15].map((flat) => {
-        const f = flatLoan({ amount: D.amount, flatPct: flat, months: D.years * 12 })!;
-        return { cells: [String(flat), f.truePct.toFixed(2), rs(f.instalment).slice(1), rs(f.interest).slice(1)], set: { ...D, flat } };
+      caption: `What a flat rate really is, on ${short(v.amount!)} over ${yrs(v.years!)}`,
+      head: ['Flat rate (%)', 'Reducing-balance rate (%)', 'Instalment a month (₹)', 'Interest (₹)'],
+      rows: [5, 6, 7, 8, 10, 12, 15].flatMap((flat) => {
+        const f = flatLoan({ amount: v.amount!, flatPct: flat, months: v.years! * 12 });
+        return f ? [{ cells: [String(flat), f.truePct.toFixed(2), rs(f.instalment).slice(1), rs(f.interest).slice(1)], set: { flat } }] : [];
       }),
-      note: 'Tap a flat rate to set the calculator to it.',
+      note: 'Tap a flat rate to set the calculator to it. The amount and the tenure stay as you set them.',
     };
   },
   sections: [

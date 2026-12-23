@@ -158,7 +158,13 @@ describe('NSC', () => {
   it('second check on convention: fincalculator.in/nsc-calculator, read 22-12-2026 (₹1,00,000 → ₹1,44,903; interest by year 7,700 / 8,293 / 8,931 / 9,619 / 10,360)', () => {
     const p = nsc(100000, 7.7);
     expect(p.maturity).toBe(144903);
-    expect(p.years.map((y) => y.growth)).toEqual([7700, 8293, 8931, 9619, 10360]);
+    // Their five yearly figures are each rounded alone, and here happen to add to the interest. Ours are a ledger: each year
+    // is what the certificate's value, to the rupee, rose by, so the five always add to the interest and each is within a
+    // rupee of theirs (a year's 9,619.18 can print as 9,620 when the value before it was rounded down).
+    const theirs = [7700, 8293, 8931, 9619, 10360], ours = p.years.map((y) => y.growth);
+    ours.forEach((g, k) => expect(Math.abs(g - theirs[k]!)).toBeLessThanOrEqual(1));
+    expect(ours.reduce((a, b) => a + b, 0)).toBe(theirs.reduce((a, b) => a + b, 0));
+    expect(100000 + ours.reduce((a, b) => a + b, 0)).toBe(p.maturity);
   });
 });
 
@@ -363,7 +369,7 @@ describe('the ten pages: a clean answer for every figure a reader can set', () =
       expect(words, `${spec.slug} capsule`).toBeLessThanOrEqual(60);
       for (const text of [spec.title(r), spec.description(r), spec.capsule(r, v), r.insight ?? '', ...spec.conventions, ...spec.sections.flatMap((s) => [s.h, ...s.body])])
         expect(/—|!|first principles|\bshould\b/i.test(text), `${spec.slug}: ${text.slice(0, 80)}`).toBe(false);
-      for (const row of spec.quick?.().rows ?? []) expect(clean(spec, { ...v, ...row.set }).problem, `${spec.slug} quick row`).toBeUndefined();
+      for (const row of spec.quick?.(v).rows ?? []) expect(clean(spec, { ...v, ...row.set }).problem, `${spec.slug} quick row`).toBeUndefined();
       for (const s of spec.sources ?? []) expect(s.href, spec.slug).toMatch(/^https:\/\/(www\.)?(indiapost\.gov\.in|labour\.gov\.in|pib\.gov\.in|pfrda\.org\.in)\//);
     }
   });

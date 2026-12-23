@@ -22,7 +22,7 @@ const spec: Spec = {
     const over = growthOvertakes(g.years);
     return {
       caseLine: `${rs(v.monthly!)} a month at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
-      headline: { label: `Value after ${yrs(v.years!)}`, value: short(g.value) },
+      headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
         { label: 'You put in', value: short(g.invested) },
         { label: 'Growth', value: short(g.gain), tone: 'good' },
@@ -51,17 +51,16 @@ const spec: Spec = {
   },
   title: (r) => `SIP Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of your own money and ${r.figures[1]!.value} of growth. Year-by-year table and the working shown.`,
-  capsule: (r, v) => `A SIP puts the same amount into a mutual fund every month. ${rs(v.monthly!)} a month for ${yrs(v.years!)}, if the fund returns ${pct(v.rate!)} a year, grows to ${r.headline.value}. You put in ${r.figures[0]!.value}; the other ${r.figures[1]!.value} is growth on money that stayed invested. At today's prices that amount would buy what ${r.figures[2]!.value} buys now.`,
-  quick() {
-    const d = { rate: 12, years: 15 };
+  capsule: (r, v) => `A SIP puts the same amount into a mutual fund every month. ${rs(v.monthly!)} a month for ${yrs(v.years!)}, if the fund returns ${pct(v.rate!)} a year, grows to ${r.headline.value}. You put in ${r.figures[0]!.value}; the other ${r.figures[1]!.value} is growth on money that stayed invested.${v.inflation ? ` With prices rising ${pct(v.inflation)} a year, that amount would buy what ${r.figures[2]!.value} buys now.` : ''}`,
+  quick(v) {
     return {
-      caption: `What a monthly SIP becomes, at ${pct(d.rate)} for ${yrs(d.years)}`,
+      caption: `What a monthly SIP becomes, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
       head: ['Monthly SIP', 'You put in (₹)', 'Growth (₹)', 'Value (₹)'],
       rows: [1000, 2000, 5000, 10000, 20000, 50000, 100000].map((monthly) => {
-        const g = grow({ monthly, annualPct: d.rate, years: d.years });
-        return { cells: [rs(monthly), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { monthly, ...d } };
+        const g = grow({ monthly, annualPct: v.rate!, years: v.years! });
+        return { cells: [rs(monthly), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { monthly } };
       }),
-      note: 'Tap an amount to set the calculator to it.',
+      note: 'Tap an amount to set the monthly investment to it. The return and the years stay as you set them.',
     };
   },
   sections: [

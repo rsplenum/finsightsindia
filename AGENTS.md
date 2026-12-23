@@ -70,6 +70,24 @@ words, the working as a paper sum, the year-by-year chart and table, the table o
 explanation, how it is worked and who reviewed it, related tools. On a phone the answer is on the first
 screen; the check enforces it.
 
+## One state, and sums that add up as printed
+
+- **One state.** The boxes are the only state. One `compute(v)` gives one `Result`, and every part that shows a figure is
+  drawn from it by the same code at build time and in the browser: the answer card, the thin bar, "In short"
+  (`capsule(r, v)`), the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
+  into it, or drawn from a second sum, will fall out of step.
+- **Ready cases.** `quick(v)` is worked from the reader's own boxes. A row's `set` holds only the figure the table
+  varies, so a tap changes that one box, and the row's figures are the answer the tap gives. A table of links to worked
+  pages uses `href` and no `set`.
+- **A ledger adds up to the rupee.** A year table with a balance says how it adds up (`years.ledger`). The balance is the
+  true balance to the rupee; money in and out each year is the rounded running total less last year's rounded running
+  total; growth is what makes the row add up. So opening + growth − withdrawals = closing, exactly, and the foot is the
+  column's own sum. Never round each year alone and then add.
+- **A paper sum adds up as printed.** Build one with `paperSum()` (`src/kit/parts.ts`). Where a rule rounds a figure
+  (income tax, to the nearest ₹10), the rounding is a line of its own.
+- `tests/pages-add-up.test.ts` reads every page as its reader does and holds all of this, with no knowledge of any
+  page's sum. `scripts/check.mjs` holds the same in a browser, with the thin bar on one line at 360 px.
+
 ## Words
 
 Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading. No "first

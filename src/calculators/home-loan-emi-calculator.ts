@@ -78,6 +78,7 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
+        ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
         foot: ['All years', rs(v.amount!).slice(1), rs(s.interest).slice(1), '0'],
       },
@@ -86,20 +87,20 @@ const spec: Spec = {
   title: (r) => `Home Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `A home loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. See the EMI by tenure and what a rate rise does.`,
   capsule: (r, v) => `A home loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value}. Over the whole tenure the interest comes to ${r.figures[0]!.value}, so ${r.figures[1]!.value} is repaid in all. Most home loans carry a floating rate: when it rises, either the EMI goes up or the loan runs longer.`,
-  quick() {
+  quick(v) {
     return {
-      caption: `EMI of a ${short(D.amount)} home loan by tenure, at ${pct(D.rate)}`,
+      caption: `EMI of a ${short(v.amount!)} home loan by tenure, at ${pct(v.rate!)}`,
       head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Interest on every ₹100 borrowed (₹)'],
-      rows: [10, 15, 20, 25, 30].map((y) => {
-        const s = at(y);
-        return { cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / D.amount) * 100))], set: { ...D, years: y } };
+      rows: [10, 15, 20, 25, 30].flatMap((y) => {
+        const s = emiLoan({ amount: v.amount!, ratePct: v.rate!, months: y * 12 });
+        return s ? [{ cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / v.amount!) * 100))], set: { years: y } }] : [];
       }),
-      note: 'Tap a tenure to set the calculator to it.',
+      note: 'Tap a tenure to set the loan to it. The amount and the rate stay as you set them.',
     };
   },
   sections: [
     { h: 'A long tenure buys a low EMI with a lot of interest', body: [
-      `A home costs several years of income, so the loan is spread over 15, 20 or 30 years to bring the monthly payment within a salary. The price of that spread is interest on money owed for a very long time. On ${short(D.amount)} at ${pct(D.rate)}, stretching the loan from 20 years to 30 lowers the EMI from ${rs(short20.first)} to ${rs(long30.first)}, and raises the total interest from ${short(short20.interest)} to ${short(long30.interest)}. The table above shows each step. The length of a loan is its tenure.`,
+      `A home costs several years of income, so the loan is spread over 15, 20 or 30 years to bring the monthly payment within a salary. The price of that spread is interest on money owed for a very long time. On ${short(D.amount)} at ${pct(D.rate)}, stretching the loan from 20 years to 30 lowers the EMI from ${rs(short20.first)} to ${rs(long30.first)}, and raises the total interest from ${short(short20.interest)} to ${short(long30.interest)}. The table above works each tenure for the loan in the boxes. The length of a loan is its tenure.`,
     ] },
     { h: 'When the rate changes, the loan usually gets longer', body: [
       'Most home loans follow a benchmark rate, so the rate moves during the loan. After a rise the same EMI pays more interest and repays less of the loan each month, and the loan takes longer to finish. Lenders often leave the EMI alone and add months, which is why a borrower can find, years in, that the end date has moved out. Such a loan is called a floating-rate loan.',

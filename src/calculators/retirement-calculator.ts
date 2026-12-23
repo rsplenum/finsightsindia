@@ -30,7 +30,7 @@ const spec: Spec = {
     const months = v.yearsTo! * 12;
     return {
       caseLine: `${short(v.spend!)} a month today, retiring in ${yrs(v.yearsTo!)}, for ${yrs(v.yearsIn!)}`,
-      headline: { label: r.alreadyThere ? 'Monthly SIP needed' : 'Monthly SIP from now', value: rs(r.monthly) },
+      headline: { label: r.alreadyThere ? 'Monthly SIP needed' : 'Monthly SIP from now', brief: 'Monthly SIP', value: rs(r.monthly) },
       figures: [
         { label: 'You need at retirement', value: short(r.corpus) },
         { label: 'Monthly spending when you retire', value: short(r.spendThen) },
@@ -54,32 +54,43 @@ const spec: Spec = {
           ...(r.need.left > 0 ? [{ op: '+' as const, label: 'Left after the last month', note: 'the need is a whole number of rupees', value: rs(r.need.left) }] : []),
           { op: '=', label: 'You need at retirement', value: rs(r.corpus) },
         ] },
-        { title: 'The SIP that reaches it', lines: [
-          { label: 'You need at retirement', value: rs(r.corpus) },
-          ...(v.saved! > 0 ? [{ op: '−' as const, label: 'What your savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) }] : []),
-          ...(r.alreadyThere ? [] : [{ op: '÷' as const, label: `What ₹1 a month becomes in ${yrs(v.yearsTo!)}`, note: `${months} instalments at ${pct(v.before!)} a year`, value: sipFactor(v.before!, months).toFixed(2) }]),
-          { op: '=', label: r.alreadyThere ? 'Monthly SIP needed' : 'Monthly SIP from now', note: r.alreadyThere ? 'the savings cover it' : 'rounded up to the next rupee', value: rs(r.monthly) },
-        ] },
+        r.alreadyThere
+          ? { title: 'No SIP is needed', lines: [
+            { label: 'What your savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) },
+            { op: '−', label: 'You need at retirement', value: rs(r.corpus) },
+            { op: '=', label: 'The savings cover the need, and leave over', value: rs(r.fromSaved - r.corpus) },
+            { label: 'Monthly SIP needed', value: rs(r.monthly) },
+          ] }
+          : { title: 'The SIP that reaches it', lines: [
+            { label: 'You need at retirement', value: rs(r.corpus) },
+            ...(v.saved! > 0 ? [{ op: '−' as const, label: 'What your savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) }, { op: '=' as const, label: 'Left for the SIP to make', value: rs(r.corpus - r.fromSaved) }] : []),
+            { op: '÷', label: `What ₹1 a month becomes in ${yrs(v.yearsTo!)}`, note: `${months} instalments at ${pct(v.before!)} a year`, value: sipFactor(v.before!, months).toFixed(2) },
+            { op: '=', label: 'Monthly SIP from now', note: 'rounded up to the next rupee', value: rs(r.monthly) },
+          ] },
       ],
       years: {
         head: ['Year', 'Paid in (₹)', 'Taken out (₹)', 'Growth (₹)', 'Value at year end (₹)'],
         partLabels: ['Value at year end'],
+        ledger: { balance: 3, plus: [0, 2], minus: [1], open: '0' },
         rows: r.years.map((y) => ({ label: String(y.year), cells: [rs(y.paidIn).slice(1), rs(y.takenOut).slice(1), rs(y.growth).slice(1), rs(y.value).slice(1)], parts: [y.value] })),
       },
     };
   },
   title: (r) => `Retirement Calculator: ${r.figures[0]!.value} needed, SIP ${r.headline.value}`,
   description: (r) => `Spending ${r.caseLine.split(', ')[0]} and ${r.caseLine.split(', ')[1]} needs ${r.figures[0]!.value}, reached by a SIP of ${r.headline.value} a month. Change the years, inflation and returns.`,
-  capsule: (r, v) => `To keep spending what ${short(v.spend!)} buys today, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month by then, if prices rise ${pct(v.inflation!)} a year. Paying that for ${yrs(v.yearsIn!)}, with the money earning ${pct(v.after!)}, takes ${r.figures[0]!.value} on the day of retiring. A SIP of ${r.headline.value} a month at ${pct(v.before!)} reaches it.`,
-  quick() {
+  // The answer card names the SIP "needed" only when today's savings already cover the need, and the SIP is nothing.
+  capsule: (r, v) => `To keep spending what ${short(v.spend!)} buys today, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month by then, ${v.inflation ? `if prices rise ${pct(v.inflation)} a year` : 'if prices do not rise'}. Paying that for ${yrs(v.yearsIn!)}, with the money earning ${v.after ? pct(v.after) : 'nothing'}, takes ${r.figures[0]!.value} on the day of retiring. ` + (r.headline.label === 'Monthly SIP needed'
+    ? `The ${short(v.saved!)} already saved ${v.before ? `grows at ${pct(v.before)} to cover that` : 'covers that'} on its own, so no SIP is needed.`
+    : `A SIP of ${r.headline.value} a month${v.before ? ` at ${pct(v.before)}` : ' that earns nothing'}${v.saved ? `, on top of the ${short(v.saved)} already saved,` : ''} reaches it.`),
+  quick(v) {
     return {
-      caption: `What retirement needs, by monthly spending today (retiring in ${yrs(D.yearsTo!)}, for ${yrs(D.yearsIn!)})`,
+      caption: `What retirement needs, by monthly spending today (retiring in ${yrs(v.yearsTo!)}, for ${yrs(v.yearsIn!)})`,
       head: ['Monthly spending today', 'Monthly spending at retirement (₹)', 'Needed at retirement (₹)', 'Monthly SIP from now (₹)'],
       rows: [30000, 50000, 75000, 100000, 150000, 200000].map((spend) => {
-        const r = plan({ ...D, spend });
-        return { cells: [short(spend), rs(r.spendThen).slice(1), rs(r.corpus).slice(1), rs(r.monthly).slice(1)], set: { ...D, spend } };
+        const r = plan({ ...v, spend });
+        return { cells: [short(spend), rs(r.spendThen).slice(1), rs(r.corpus).slice(1), rs(r.monthly).slice(1)], set: { spend } };
       }),
-      note: 'Tap an amount to set the calculator to it.',
+      note: 'Tap an amount to set the monthly spending to it. The other figures stay as you set them.',
     };
   },
   sections: [

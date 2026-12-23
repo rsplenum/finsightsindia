@@ -6,6 +6,7 @@ import { noAnswer, notified, oneRate, postOfficeSources } from '../kit/scheme';
 
 const S = SAVINGS.schemes.ssa, PAY = S.depositYears, TERM = S.termYears;
 const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3: 'marchEnd' };
+const HOW: Record<number, string> = { 1: 'paid by 5 April', 2: 'paid in twelve parts by the 5th of each month', 3: 'paid in March' };
 
 const spec: Spec = {
   slug: 'sukanya-samriddhi-calculator',
@@ -28,7 +29,7 @@ const spec: Spec = {
     const endAge = v.age! + TERM;
     return {
       caseLine,
-      headline: { label: `She gets at ${endAge}, after ${yrs(TERM)}`, value: short(p.maturity) },
+      headline: { label: `She gets at ${endAge}, after ${yrs(TERM)}`, brief: `She gets at ${endAge}`, value: short(p.maturity) },
       figures: [
         { label: `You put in, over ${yrs(PAY)}`, value: short(p.deposited) },
         { label: 'Interest', value: short(p.interest), tone: 'good' },
@@ -56,16 +57,15 @@ const spec: Spec = {
   title: (r) => `Sukanya Samriddhi Calculator: ${r.caseLine.split(' at ')[0]}, ${r.headline.value}`,
   description: (r) => `Sukanya Samriddhi at ${r.caseLine}: ${r.headline.value} after 21 years, from ${r.figures[0]!.value} of deposits. Year-by-year balance shown.`,
   capsule: (r, v) => `A Sukanya Samriddhi account is opened for a girl under ${S.maxAgeAtOpening}. Deposits go in for ${yrs(PAY)} and the account pays out ${yrs(TERM)} after opening. ${short(v.yearly!)} a year at ${pct(v.rate!)}, opened at age ${v.age}, pays ${r.headline.value} when she is ${v.age! + TERM}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest.`,
-  quick() {
-    const d = { rate: S.ratePct, age: 1, when: 1 };
+  quick(v) {
     return {
-      caption: `Sukanya Samriddhi maturity by yearly deposit, at ${pct(d.rate)}`,
-      head: ['Deposit a year', `You put in over ${yrs(PAY)} (₹)`, 'Interest (₹)', `Paid after ${yrs(TERM)} (₹)`],
-      rows: [3000, 12000, 24000, 60000, 100000, 150000].map((yearly) => {
-        const p = sukanya(yearly, d.rate);
-        return { cells: [rs(yearly), rs(p.deposited).slice(1), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { yearly, ...d } };
+      caption: `Sukanya Samriddhi maturity by yearly deposit, at ${pct(v.rate!)}`,
+      head: ['Deposit a year', `You put in over ${yrs(PAY)} (₹)`, 'Interest (₹)', `She gets at ${v.age! + TERM}, after ${yrs(TERM)} (₹)`],
+      rows: [...new Set([3000, 12000, 24000, 60000, 100000, S.maxYear])].filter((yearly) => yearly <= S.maxYear).map((yearly) => {
+        const p = sukanya(yearly, v.rate!, HABITS[v.when!] ?? HABITS[1]);
+        return { cells: [rs(yearly), rs(p.deposited).slice(1), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { yearly } };
       }),
-      note: 'Each deposit made by 5 April. Tap a row to set the calculator to it.',
+      note: `Each year's deposit is ${HOW[v.when!] ?? HOW[1]}. Tap a row to set the yearly deposit to it. The other figures stay as you set them.`,
     };
   },
   sections: [

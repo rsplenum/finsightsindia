@@ -1,7 +1,17 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { goalSip, grow, sipFactor } from '../../engine/everyday';
 import { pct, rs, short, yrs } from '../kit/format';
 import { growthYears, percent, rupees, years } from '../kit/parts';
+
+/** The SIP for the figures in the boxes, or for the same figures with another target or another number of years. */
+const goal = (v: Values, target = v.target!, years = v.years!) => goalSip({ target, years, annualPct: v.rate!, start: v.start!, stepUpPct: v.step! });
+/** The table's four periods: 5, 10, 15 and 20 years, with the one nearest the reader's own period giving way to it, so the
+ * answer card's figure is always in the row tapped. */
+const PERIODS = (years: number) => {
+  const list = [5, 10, 15, 20];
+  if (!list.includes(years)) list[list.reduce((best, y, i) => (Math.abs(y - years) < Math.abs(list[best]! - years) ? i : best), 0)] = years;
+  return list;
+};
 
 const spec: Spec = {
   slug: 'sip-goal-calculator',
@@ -18,7 +28,7 @@ const spec: Spec = {
     percent('step', 'Raise the SIP every year by', 0, 0, 50, 1, [0, 5, 10], { more: true }),
   ],
   compute(v) {
-    const g = goalSip({ target: v.target!, years: v.years!, annualPct: v.rate!, start: v.start!, stepUpPct: v.step! });
+    const g = goal(v);
     const caseLine = `${short(v.target!)} in ${yrs(v.years!)} at ${pct(v.rate!)} a year`;
     if (g.alreadyThere) {
       return { caseLine, headline: { label: 'Monthly SIP needed', value: '₹0' },
@@ -30,19 +40,21 @@ const spec: Spec = {
           { op: '=', label: 'It grows to', value: rs(g.fromStart) }] }] };
     }
     const run = grow({ start: v.start!, monthly: g.monthly, stepUpPct: v.step!, annualPct: v.rate!, years: v.years! });
-    const n = v.years! * 12, late = goalSip({ target: v.target!, years: Math.max(1, v.years! - 5), annualPct: v.rate!, start: v.start!, stepUpPct: v.step! });
+    const n = v.years! * 12, late = goal(v, v.target!, Math.max(1, v.years! - 5)), growth = g.reached - g.invested;
     return {
       caseLine,
-      headline: { label: v.step! ? 'Monthly SIP in the first year' : 'Monthly SIP needed', value: rs(g.monthly) },
+      headline: { label: v.step! ? 'Monthly SIP in the first year' : 'Monthly SIP needed', brief: v.step! ? 'SIP in year 1' : undefined, value: rs(g.monthly) },
       figures: [
         { label: 'You put in', value: short(g.invested) },
-        { label: 'Growth does the rest', value: short(g.reached - g.invested), tone: 'good' },
+        { label: 'Growth does the rest', value: short(growth), tone: 'good' },
         ...(v.years! > 5 ? [{ label: 'If you start 5 years later', value: `${rs(late.monthly)} a month`, tone: 'bad' as const }] : []),
       ],
-      split: [{ label: 'You put in', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.reached - g.invested, shown: short(g.reached - g.invested) }],
+      split: [{ label: 'You put in', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: growth, shown: short(growth) }],
       insight: v.years! > 5
         ? `Waiting 5 years raises the monthly amount from ${rs(g.monthly)} to ${rs(late.monthly)}, because the money has less time to grow.`
-        : `With only ${yrs(v.years!)}, most of the target has to come from your own instalments, not from growth.`,
+        : growth < g.invested
+          ? `With only ${yrs(v.years!)}, most of the target has to come from the money you put in, not from growth.`
+          : `Even in ${yrs(v.years!)}, a return of ${pct(v.rate!)} a year makes more of the target than the money you put in.`,
       working: [
         { title: 'What the SIP has to make', lines: [
           { label: 'Amount you want', value: rs(v.target!) },
@@ -64,18 +76,19 @@ const spec: Spec = {
   },
   title: (r) => `SIP for ${r.caseLine.replace(' at ', ': ').replace(/: .*/, '')}: ${r.headline.value} a month`,
   description: (r) => `To reach ${r.caseLine}, invest ${r.headline.value} a month. You put in ${r.figures[0]!.value}; growth makes the rest. See what waiting five years costs.`,
-  capsule: (r, v) => `To have ${short(v.target!)} in ${yrs(v.years!)}, a SIP of ${r.headline.value} a month is needed if the fund returns ${pct(v.rate!)} a year. Your own instalments add up to ${r.figures[0]!.value}; growth on them makes the other ${r.figures[1]!.value}. Starting five years later needs ${r.figures[2]?.value ?? 'far more'} for the same target.`,
-  quick() {
-    const d = { rate: 12, start: 0, step: 0 };
-    const targets = [2500000, 5000000, 10000000, 20000000, 50000000];
+  capsule: (r, v) => goal(v).alreadyThere
+    ? `To have ${short(v.target!)} in ${yrs(v.years!)}, no SIP is needed if the money returns ${pct(v.rate!)} a year. The ${short(v.start!)} already invested grows to ${r.figures[0]!.value} by then on its own, which is the target or more. Any instalment added on top takes the total past it.`
+    : `To have ${short(v.target!)} in ${yrs(v.years!)}, a SIP of ${r.headline.value} a month is needed if the fund returns ${pct(v.rate!)} a year${v.step ? `: that is the first year's amount, raised ${pct(v.step)} every year after` : ''}. ${v.start ? `With the ${short(v.start)} already invested, you put in ${r.figures[0]!.value} in all; growth` : `Your own instalments add up to ${r.figures[0]!.value}; growth on them`} makes the other ${r.figures[1]!.value}.${r.figures[2] ? ` Starting five years later needs ${r.figures[2].value} for the same target.` : ''}`,
+  quick(v) {
+    const periods = PERIODS(v.years!);
     return {
-      caption: `Monthly SIP for a target, at ${pct(d.rate)} a year`,
-      head: ['Target', 'In 5 years (₹)', 'In 10 years (₹)', 'In 15 years (₹)', 'In 20 years (₹)'],
-      rows: targets.map((target) => ({
-        cells: [short(target), ...[5, 10, 15, 20].map((y) => rs(goalSip({ target, years: y, annualPct: d.rate }).monthly).slice(1))],
-        set: { target, years: 15, ...d },
+      caption: `${v.step ? 'First year\'s monthly SIP' : 'Monthly SIP'} for a target, at ${pct(v.rate!)} a year${v.step ? `, raised ${pct(v.step)} every year` : ''}${v.start ? `, with ${short(v.start)} already invested` : ''}`,
+      head: ['Target', ...periods.map((y) => `In ${yrs(y)} (₹)`)],
+      rows: [2500000, 5000000, 10000000, 20000000, 50000000].map((target) => ({
+        cells: [short(target), ...periods.map((y) => rs(goal(v, target, y).monthly).slice(1))],
+        set: { target },
       })),
-      note: 'Tap a target to set the calculator to it, at 15 years.',
+      note: `Tap a target to set the amount you want to it. The answer is then the figure under "In ${yrs(v.years!)}"; the other figures stay as you set them.`,
     };
   },
   sections: [

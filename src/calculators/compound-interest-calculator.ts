@@ -1,4 +1,4 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { compoundInterest, type Compounding } from '../../engine/everyday';
 import { pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
@@ -28,7 +28,7 @@ const spec: Spec = {
     });
     return {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, interest added ${HOW[v.per!]}`,
-      headline: { label: `Amount after ${yrs(v.years!)}`, value: rs(c.total) },
+      headline: { label: `Amount after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: rs(c.total) },
       figures: [
         { label: 'Interest in all', value: rs(c.interest), tone: 'good' },
         { label: 'Simple interest would pay', value: rs(c.simple) },
@@ -55,17 +55,16 @@ const spec: Spec = {
   },
   title: (r) => `Compound Interest Calculator: ${r.caseLine.split(',')[0]!.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(',')[0]} grows to ${r.headline.value} with compound interest, against ${r.figures[1]!.value} of simple interest. See the interest earned on interest, year by year.`,
-  capsule: (r, v) => `Compound interest adds each period's interest to the amount, so the next period's interest is worked on a larger sum. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} becomes ${r.headline.value}. Simple interest on the same figures would pay ${r.figures[1]!.value}; the extra ${r.figures[2]!.value} is interest earned on interest.`,
-  quick() {
-    const d = { amount: 100000, rate: 8, per: 1 };
+  capsule: (r, v) => `Compound interest adds each period's interest to the amount, so the next period's interest is worked on a larger sum. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, with interest added ${HOW[v.per!]}, becomes ${r.headline.value}. Simple interest on the same figures would pay ${r.figures[1]!.value}; ${r.figures[2]!.value === rs(0) ? 'one year with interest added once pays the same, so nothing has yet been earned on interest' : `the extra ${r.figures[2]!.value} is interest earned on interest`}.`,
+  quick(v: Values) {
     return {
-      caption: `Simple against compound interest on ${short(d.amount)} at ${pct(d.rate)}`,
+      caption: `Simple against compound interest on ${short(v.amount!)} at ${pct(v.rate!)}, added ${HOW[v.per!]}`,
       head: ['After', 'Simple interest (₹)', 'Compound interest (₹)', 'Extra from compounding (₹)'],
       rows: [1, 5, 10, 20, 30].map((y) => {
-        const c = compoundInterest(d.amount, d.rate, y, 1);
-        return { cells: [yrs(y), rs(c.simple).slice(1), rs(c.interest).slice(1), rs(c.extra).slice(1)], set: { ...d, years: y } };
+        const c = compoundInterest(v.amount!, v.rate!, y, v.per as Compounding);
+        return { cells: [yrs(y), rs(c.simple).slice(1), rs(c.interest).slice(1), rs(c.extra).slice(1)], set: { years: y } };
       }),
-      note: 'Tap a period to set the calculator to it.',
+      note: 'Tap a period to set how long the money stays to it. The other figures stay as you set them.',
     };
   },
   sections: [

@@ -167,13 +167,14 @@ describe('withdrawal plan', () => {
   });
   it('every year adds up, and money that runs out says when', () => {
     const w = withdraw(3000000, 40000, 7, 30, 6);
-    for (const r of w.rows) expect(Math.abs(r.open - r.withdrawn + r.growth - r.close)).toBeLessThanOrEqual(2);
+    for (const r of w.rows) expect(r.open - r.withdrawn + r.growth).toBe(r.close);
     expect(w.left).toBe(0);
     expect(w.lastsMonths).toBeGreaterThan(60);
     expect(w.lastsMonths).toBeLessThan(120);
     expect(w.rows.length).toBe(Math.ceil(w.lastsMonths! / 12));
     // Nothing is created or lost: all that came out is the corpus plus what it earned.
-    expect(Math.abs(w.totalWithdrawn - (3000000 + w.rows.reduce((s, r) => s + r.growth, 0)))).toBeLessThanOrEqual(w.rows.length);
+    expect(w.totalWithdrawn).toBe(3000000 + w.rows.reduce((s, r) => s + r.growth, 0));
+    expect(w.totalGrowth).toBe(w.rows.reduce((s, r) => s + r.growth, 0));
   });
   it('at no return, the money lasts corpus ÷ monthly months', () => {
     expect(withdraw(1200000, 10000, 0, 20).lastsMonths).toBe(120);

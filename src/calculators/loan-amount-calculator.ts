@@ -28,7 +28,7 @@ const spec: Spec = {
     const first = s.rows[0]!;
     return {
       caseLine,
-      headline: { label: 'Loan this EMI can repay', value: short(loan) },
+      headline: { label: 'Loan this EMI can repay', brief: 'Loan from this EMI', value: short(loan) },
       figures: [
         { label: 'Total interest', value: short(s.interest) },
         { label: 'Total you repay', value: short(s.paid) },
@@ -56,6 +56,7 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
+        ledger: { balance: 2, minus: [0], open: rs(loan).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
         foot: ['All years', rs(loan).slice(1), rs(s.interest).slice(1), '0'],
       },
@@ -64,15 +65,15 @@ const spec: Spec = {
   title: (r) => `Loan Amount Calculator: ${r.caseLine.split(' at ')[0]} repays ${r.headline.value}`,
   description: (r) => `An EMI of ${r.caseLine} repays a loan of ${r.headline.value}. See the loan for any EMI, rate and tenure, with the working shown.`,
   capsule: (r, v) => `The loan an EMI can repay depends on the rate and the tenure. ${rs(v.emi!)} a month at ${pct(v.rate!)} a year over ${yrs(v.years!)} repays a loan of ${r.headline.value}. Of the ${r.figures[1]!.value} paid over those years, ${r.figures[0]!.value} is interest. Every ₹1,000 added to the EMI adds ${r.figures[2]!.value} to the loan.`,
-  quick() {
+  quick(v) {
     return {
-      caption: `Loan by EMI, at ${pct(D.rate)} over ${yrs(D.years)}`,
+      caption: `Loan by EMI, at ${pct(v.rate!)} over ${yrs(v.years!)}`,
       head: ['EMI a month', 'Loan (₹)', 'Total interest (₹)'],
-      rows: [10000, 20000, 30000, 40000, 50000, 75000, 100000].map((emi) => {
-        const loan = carry(emi, D.rate, D.years), s = emiLoan({ amount: loan, ratePct: D.rate, months: D.years * 12 })!;
-        return { cells: [rs(emi), rs(loan).slice(1), rs(s.interest).slice(1)], set: { ...D, emi } };
+      rows: [10000, 20000, 30000, 40000, 50000, 75000, 100000].flatMap((emi) => {
+        const loan = carry(emi, v.rate!, v.years!), s = loan > 0 ? emiLoan({ amount: loan, ratePct: v.rate!, months: v.years! * 12 }) : undefined;
+        return s ? [{ cells: [rs(emi), rs(loan).slice(1), rs(s.interest).slice(1)], set: { emi } }] : [];
       }),
-      note: 'Tap an EMI to set the calculator to it.',
+      note: 'Tap an EMI to set the EMI to it. The rate and the tenure stay as you set them.',
     };
   },
   sections: [

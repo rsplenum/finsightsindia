@@ -93,9 +93,11 @@ factory. Nothing was deleted; anything in `legacy/` can be brought back.
   interest, CAGR, inflation, effective annual rate, doubling time, present value, depreciation.
 - A hub page for each family, an all-calculators page, `llms.txt`, the sitemap, About with the maker's
   credential, How we check, Privacy, Terms, Contact.
-- Checks: 671 tests on the maths; a browser check that opens every page at three screen sizes and fails
-  on an error, a request to another site, a broken link, a line wider than the screen, a broken figure, a
-  misaligned table, or an answer that is off the first phone screen.
+- Checks: 770 tests on the maths and on every page's printed sums; a browser check that opens every page at
+  three screen sizes and fails on an error, a request to another site, a broken link, a line wider than the
+  screen, a broken figure, a misaligned table, an answer that is off the first phone screen, a part of the
+  page that does not follow the boxes, a thin bar that wraps, a ready case that changes more than its own
+  figure, or an address a search engine could index from a preview.
 
 **One engine module for each kind of sum** (the owner's call, 22 December): loans, growth and deposits,
 schemes, income tax, salary, arithmetic, planning. A page is only its boxes and words. See `AGENTS.md`.

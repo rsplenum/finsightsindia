@@ -31,7 +31,7 @@ const spec: Spec = {
     const first = p.years[0]!;
     return {
       caseLine,
-      headline: { label: `Balance after ${yrs(v.years!)}`, value: short(p.maturity) },
+      headline: { label: `Balance after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(p.maturity) },
       figures: [
         { label: 'You put in', value: short(p.deposited) },
         { label: 'Interest', value: short(p.interest), tone: 'good' },
@@ -61,16 +61,15 @@ const spec: Spec = {
   title: (r) => `PPF Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `PPF of ${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. Deposit dates worked in.`,
   capsule: (r, v) => `A Public Provident Fund account takes up to ${rs(S.maxYear)} a year and adds interest every 31 March. ${short(v.yearly!)} a year for ${yrs(v.years!)} at ${pct(v.rate!)} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. A month's interest counts only money in the account by the 5th, so the date of each deposit changes the result.`,
-  quick() {
-    const d = { rate: S.ratePct, years: S.termYears, when: 1 };
+  quick(v) {
     return {
-      caption: `PPF after ${yrs(d.years)}, by yearly deposit, at ${pct(d.rate)}`,
-      head: ['Deposit a year', 'You put in (₹)', 'Interest (₹)', `Balance after ${yrs(d.years)} (₹)`],
-      rows: [6000, 12000, 30000, 60000, 100000, 150000].map((yearly) => {
-        const p = ppf(yearly, d.rate, d.years);
-        return { cells: [rs(yearly), rs(p.deposited).slice(1), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { yearly, ...d } };
+      caption: `PPF after ${yrs(v.years!)}, by yearly deposit, at ${pct(v.rate!)}`,
+      head: ['Deposit a year', 'You put in (₹)', 'Interest (₹)', `Balance after ${yrs(v.years!)} (₹)`],
+      rows: [...new Set([6000, 12000, 30000, 60000, 100000, S.maxYear])].filter((yearly) => yearly <= S.maxYear).map((yearly) => {
+        const p = ppf(yearly, v.rate!, v.years!, HABITS[v.when!]);
+        return { cells: [rs(yearly), rs(p.deposited).slice(1), rs(p.interest).slice(1), rs(p.maturity).slice(1)], set: { yearly } };
       }),
-      note: 'Each deposit made by 5 April. Tap a row to set the calculator to it.',
+      note: `The deposit is ${HOW[v.when!]}. Tap a row to set the yearly deposit to it. The other figures stay as you set them.`,
     };
   },
   sections: [

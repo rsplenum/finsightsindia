@@ -1,7 +1,7 @@
-import type { Spec } from '../kit/types';
+import type { Spec, Values } from '../kit/types';
 import { discount, percentOf, whatPercent } from '../../engine/arithmetic';
 import { inr } from '../../engine/util';
-import { pct, short } from '../kit/format';
+import { pct } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
 
 /** Rupees with paise only when there are any. */
@@ -69,17 +69,27 @@ const spec: Spec = {
   },
   title: (r) => `Discount Calculator: ${r.caseLine} is ${r.headline.value}`,
   description: (r) => `${r.caseLine} is ${r.headline.value}: you save ${r.figures[0]!.value}. Add a second discount on top and see why ${pct(EG.addedPct - 10)} and 10% make ${pct(EG.totalPct)}, not ${pct(EG.addedPct)}.`,
-  capsule: (r, v) => `A discount is a percent taken off the marked price. ${money(v.price!)} at ${pct(v.off!)} off costs ${r.headline.value}, a saving of ${r.figures[0]!.value}. A second discount on top is worked on the price already cut, so ${pct(v.off!)} and then ${pct(TRY)} come to ${pct(discount(v.price!, v.off!, TRY).totalPct)} off in all, not ${pct(v.off! + TRY)}: the two percentages do not add.`,
-  quick() {
-    const price = 5000;
+  capsule: (r, v) => {
+    const two = v.extra! > 0, second = two ? v.extra! : TRY, both = discount(v.price!, v.off!, second);
+    const offer = v.off! > 0 ? `${money(v.price!)} at ${pct(v.off!)} off${two ? ` and then ${pct(v.extra!)} off` : ''}` : `${money(v.price!)} with only the extra ${pct(v.extra!)} off`;
+    const answer = v.off! > 0 || two ? `${offer} costs ${r.headline.value}, a saving of ${r.figures[0]!.value}.` : `With no discount set, ${money(v.price!)} is the price to pay.`;
+    // The worked pair is said only where it shows the point: two real discounts whose sum differs from what they come to.
+    const pair = v.off! > 0 && v.off! < 100 && second < 100 && pct(both.totalPct) !== pct(both.addedPct);
+    return `A discount is a percent taken off the marked price. ${answer} A second discount on top is worked on the price already cut, ${pair
+      ? `so ${pct(v.off!)} and then ${pct(second)} come to ${pct(both.totalPct)} off in all, not ${pct(both.addedPct)}: the two percentages do not add.`
+      : 'not on the marked price, so two discounts together come to less than their percentages added up.'}`;
+  },
+  quick(v: Values) {
+    // With an extra discount set, every row carries it, as the answer does; with none, the last column tries one.
+    const two = v.extra! > 0;
     return {
-      caption: `What a discount takes off ${short(price)}`,
-      head: ['Discount', 'You save (₹)', 'You pay (₹)', `With ${pct(TRY)} more on top, you pay (₹)`],
+      caption: `What a discount takes off ${money(v.price!)}${two ? `, with ${pct(v.extra!)} more on top` : ''}`,
+      head: two ? ['First discount', 'You save (₹)', 'You pay (₹)', 'The two together (%)'] : ['Discount', 'You save (₹)', 'You pay (₹)', `With ${pct(TRY)} more on top, you pay (₹)`],
       rows: [10, 20, 25, 30, 40, 50, 70].map((off) => {
-        const d = discount(price, off), e = discount(price, off, TRY);
-        return { cells: [pct(off), money(d.saved).slice(1), money(d.price).slice(1), money(e.price).slice(1)], set: { price, off, extra: 0 } };
+        const d = discount(v.price!, off, v.extra!);
+        return { cells: [pct(off), money(d.saved).slice(1), money(d.price).slice(1), two ? pct(d.totalPct).slice(0, -1) : money(discount(v.price!, off, TRY).price).slice(1)], set: { off } };
       }),
-      note: 'Tap a discount to set the calculator to it.',
+      note: `Tap a discount to set the discount to it. The price${two ? ' and the extra discount stay' : ' stays'} as you set ${two ? 'them' : 'it'}.`,
     };
   },
   sections: [

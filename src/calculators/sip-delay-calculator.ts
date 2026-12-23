@@ -26,7 +26,7 @@ const spec: Spec = {
     const left = v.years! - v.delay!;
     return {
       caseLine,
-      headline: { label: `Cost of waiting ${yrs(v.delay!)}`, value: short(d.cost) },
+      headline: { label: `Cost of waiting ${yrs(v.delay!)}`, brief: 'Cost of waiting', value: short(d.cost) },
       figures: [
         { label: 'Starting today', value: short(d.now.value) },
         { label: `Starting ${yrs(v.delay!)} later`, value: short(d.later.value) },
@@ -62,15 +62,16 @@ const spec: Spec = {
   title: (r) => `SIP Delay Calculator: waiting ${r.headline.label.replace('Cost of waiting ', '')} costs ${r.headline.value}`,
   description: (r) => `${r.caseLine}, ends ${r.headline.value} short for ${r.figures[2]!.value} skipped. With the SIP that catches up.`,
   capsule: (r, v) => `Starting a SIP late costs more than the instalments skipped. ${rs(v.monthly!)} a month at ${pct(v.rate!)} for ${yrs(v.years!)} grows to ${r.figures[0]!.value}. Started ${yrs(v.delay!)} later with the same end date, it reaches ${r.figures[1]!.value}: ${r.headline.value} less, for skipping ${r.figures[2]!.value}. Catching up from then takes ${r.figures[3]!.value} a month.`,
-  quick() {
+  quick(v) {
     return {
-      caption: `What waiting costs on ${rs(D.monthly)} a month at ${pct(D.rate)}, with the money needed in ${yrs(D.years)}`,
+      caption: `What waiting costs on ${rs(v.monthly!)} a month at ${pct(v.rate!)}, with the money needed in ${yrs(v.years!)}`,
       head: ['Wait', 'Ends with (₹)', 'Cost of waiting (₹)', 'SIP needed to catch up (₹)'],
-      rows: [1, 2, 3, 5, 7, 10].map((delay) => {
-        const d = sipDelay(D.monthly, D.rate, D.years, delay)!;
-        return { cells: [yrs(delay), rs(d.later.value).slice(1), rs(d.cost).slice(1), rs(d.catchUp).slice(1)], set: { ...D, delay } };
+      // A wait as long as the whole period leaves no SIP to work, so that row is left out.
+      rows: [1, 2, 3, 5, 7, 10].flatMap((delay) => {
+        const d = sipDelay(v.monthly!, v.rate!, v.years!, delay);
+        return d ? [{ cells: [yrs(delay), rs(d.later.value).slice(1), rs(d.cost).slice(1), rs(d.catchUp).slice(1)], set: { delay } }] : [];
       }),
-      note: 'Tap a wait to set the calculator to it.',
+      note: 'Tap a wait to set the years you wait to it. The other figures stay as you set them.',
     };
   },
   sections: [

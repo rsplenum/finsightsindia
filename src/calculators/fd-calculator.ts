@@ -23,13 +23,15 @@ const spec: Spec = {
   compute(v) {
     const d = fixedDeposit(v.amount!, v.rate!, v.months!, v.per as Compounding);
     const simple = Math.round((v.amount! * v.rate! * v.months!) / 1200);
+    // A term shorter than one step earns a part of a step, which comes to a little less than simple interest for the same days.
+    const extra = d.interest - simple, steps = (v.per! * v.months!) / 12;
     return {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)}`,
-      headline: { label: 'You get at maturity', value: rs(d.maturity) },
+      headline: { label: 'You get at maturity', brief: 'At maturity', value: rs(d.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(d.interest), tone: 'good' },
         { label: 'Real yearly rate', value: pct(d.effectivePct) },
-        { label: 'Interest earned on interest', value: rs(d.interest - simple) },
+        extra >= 0 ? { label: 'Interest earned on interest', value: rs(extra) } : { label: 'Short of simple interest by', value: rs(-extra) },
       ],
       split: [{ label: 'Deposit', value: d.principal, shown: short(d.principal) }, { label: 'Interest', value: d.interest, shown: short(d.interest) }],
       insight: `Because interest is added ${HOW[v.per!]} and then earns interest itself, ${pct(v.rate!)} works out to ${pct(d.effectivePct)} a year.`,
@@ -43,7 +45,9 @@ const spec: Spec = {
         ] },
         { title: 'Where the interest comes from', lines: [
           { label: 'Interest on the deposit alone', note: 'what simple interest would pay', value: rs(simple) },
-          { op: '+', label: 'Interest earned on interest', value: rs(d.interest - simple) },
+          extra >= 0
+            ? { op: '+', label: 'Interest earned on interest', value: rs(extra) }
+            : { op: '−', label: steps < 1 ? 'Less, as the term is shorter than one step' : 'Less, to the nearest rupee', note: steps < 1 ? 'part of a step earns a little under simple interest' : undefined, value: rs(-extra) },
           { op: '=', label: 'Interest earned', value: rs(d.interest) },
         ] },
       ],
@@ -52,17 +56,16 @@ const spec: Spec = {
   },
   title: (r) => `FD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `An FD of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[0]!.value} of it interest. Quarterly compounding, with the working shown.`,
-  capsule: (r, v) => `A fixed deposit locks money with a bank at a set rate. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)} pays ${r.headline.value} at maturity: ${r.figures[0]!.value} of interest. Banks add the interest every quarter and it then earns interest too, so the real yearly rate is ${r.figures[1]!.value}.`,
-  quick() {
-    const d = { rate: 7, months: 60, per: 4 };
+  capsule: (r, v) => `A fixed deposit locks money with a bank at a set rate. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)} pays ${r.headline.value} at maturity: ${r.figures[0]!.value} of interest. The interest is added ${HOW[v.per!]} and then earns interest too, so the real yearly rate is ${r.figures[1]!.value}.`,
+  quick(v) {
     return {
-      caption: `FD maturity by deposit, at ${pct(d.rate)} for ${span(d.months)}`,
+      caption: `FD maturity by deposit, at ${pct(v.rate!)} for ${span(v.months!)}, interest added ${HOW[v.per!]}`,
       head: ['Deposit', 'Interest earned (₹)', 'At maturity (₹)'],
       rows: [50000, 100000, 200000, 500000, 1000000, 2500000].map((amount) => {
-        const x = fixedDeposit(amount, d.rate, d.months, 4);
-        return { cells: [short(amount), rs(x.interest).slice(1), rs(x.maturity).slice(1)], set: { amount, ...d } };
+        const x = fixedDeposit(amount, v.rate!, v.months!, v.per as Compounding);
+        return { cells: [short(amount), rs(x.interest).slice(1), rs(x.maturity).slice(1)], set: { amount } };
       }),
-      note: 'Tap a deposit to set the calculator to it.',
+      note: 'Tap a row to set the deposit to it. The other figures stay as you set them.',
     };
   },
   sections: [

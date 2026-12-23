@@ -1,5 +1,5 @@
-import type { Result, Spec } from '../kit/types';
-import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, caseForSalary, eligibility, rbiCeiling } from '../../engine/home-loan';
+import type { Result, Spec, Values } from '../kit/types';
+import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, eligibility, rbiCeiling } from '../../engine/home-loan';
 import { loanFromEmi } from '../../engine/loans';
 import { pct, rs, short, yrs } from '../kit/format';
 import { number, percent, rupees, years } from '../kit/parts';
@@ -14,6 +14,20 @@ const BANDS = LTV.bands.map((b, i, all) => {
 // The example the words use: a home whose 90% share passes the first band's top.
 const EDGE = 3500000, edge = rbiCeiling(EDGE);
 const per1000 = loanFromEmi({ emi: 1000, ratePct: BASE.rate, months: BASE.years * 12 });
+/** The case in the boxes, at the salary typed or at another one: the answer card and the table of salaries are both this. */
+const at = (v: Values, salary = v.salary!) => eligibility({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age! });
+const cashOf = (v: Values) => (v.down! > 0 ? `${short(v.down!)} of cash` : 'no cash');
+/** Ready salaries that give a loan at the other figures. EMIs already paid take their share of a salary first; when they
+ * leave most of the usual list with no room for a new EMI, the list starts above the salary those EMIs alone use up. */
+const SALARIES = (v: Values) => {
+  const gives = (salary: number) => { const a = at(v, salary); return !!a && a.loan > 0 && !!a.schedule; };
+  const usual = [25000, 30000, 40000, 50000, 75000, 100000, 150000].filter(gives);
+  if (usual.length >= 3) return usual;
+  const need = (v.other! * 100) / v.foir!;
+  const round = (x: number) => { const unit = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.min(10000000, Math.ceil(x / unit) * unit); };
+  const above = [...new Set([1.25, 1.5, 2, 3, 5].map((k) => round(need * k)))].filter(gives);
+  return above.length ? above : [10000000];
+};
 
 const spec: Spec = {
   slug: 'home-loan-eligibility-calculator',
@@ -33,8 +47,8 @@ const spec: Spec = {
     number('age', 'Your age', 30, 18, 70, 1, 'years', undefined, { more: true, hint: 'Used only to say how old you are at the last EMI.' }),
   ],
   compute(v) {
-    const caseLine = `${rs(v.salary!)} a month in hand, a ${short(v.value!)} home, ${short(v.down!)} of cash`;
-    const a = eligibility({ salary: v.salary!, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age! });
+    const caseLine = `${rs(v.salary!)} a month in hand, a ${short(v.value!)} home, ${cashOf(v)}`;
+    const a = at(v);
     if (!a) return none(caseLine, 'These figures do not make a case. Check the salary and the price of the home.');
     if (a.loan <= 0 || !a.schedule) {
       if (a.byDown <= 0) return none(caseLine, 'Your cash covers the price of the home, so no loan is needed.');
@@ -47,11 +61,11 @@ const spec: Spec = {
       : a.sets === 'rbi'
         ? `RBI's limit sets this loan: ${a.rbiTop ? `${a.rbiPct}% of the price is allowed only on loans up to ${short(a.rbiTop)}, so that is the most a bank may lend here` : `a bank may lend ${a.rbiPct}% of this home's price`}. Your salary could carry ${short(a.bySalary)}, and your cash leaves ${short(a.byDown)} to borrow.`
         : `Your cash sets this loan: it is the price less what you put down. Your salary could carry ${short(a.bySalary)} and RBI's limit would allow ${short(a.byRbi)}.`;
-    const cash = a.short > 0 ? ` The home needs ${short(a.short)} more cash than the ${short(v.down!)} you have.` : '';
+    const cash = a.short > 0 ? (v.down! > 0 ? ` The home needs ${short(a.short)} more cash than the ${short(v.down!)} you have.` : ` The home needs ${short(a.short)} of cash, and none is typed.`) : '';
     const old = a.pastRetire ? ` At ${v.age} now, the last EMI falls at ${a.ageAtEnd}, past the age of ${RETIRE_AGE} by which many lenders want a salaried borrower's loan repaid.` : '';
     return {
       caseLine,
-      headline: { label: 'Home loan you can get', value: short(a.loan) },
+      headline: { label: 'Home loan you can get', brief: 'Loan you can get', value: short(a.loan) },
       figures: [
         { label: 'EMI a month', value: rs(a.emi) },
         { label: 'Down payment the home needs', value: short(a.downNeeded) },
@@ -103,6 +117,7 @@ const spec: Spec = {
       years: {
         head: ['Year', 'Loan repaid (₹)', 'Interest paid (₹)', 'Still owed at year end (₹)'],
         partLabels: ['Loan repaid', 'Interest paid'],
+        ledger: { balance: 2, minus: [0], open: rs(a.loan).slice(1) },
         rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
         foot: ['All years', rs(a.loan).slice(1), rs(a.interest).slice(1), '0'],
       },
@@ -110,17 +125,18 @@ const spec: Spec = {
   },
   title: (r) => `Home Loan Eligibility: ${r.headline.value} on ${r.caseLine.split(' a month')[0]} a month`,
   description: (r) => `On ${r.caseLine.split(' in hand')[0]} in hand, a home loan of ${r.headline.value} at an EMI of ${r.figures[0]!.value}. See which limit set it: salary, RBI's rule or your cash.`,
-  capsule: (r, v) => `A home loan is the smallest of three amounts: what your salary can carry, what RBI lets a bank lend on the home's price, and the price less your cash. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${short(v.down!)} of cash, the loan is ${r.headline.value} at an EMI of ${r.figures[0]!.value}.`,
-  quick() {
-    const b = { foirPct: BASE.foir, otherEmi: 0, ratePct: BASE.rate, years: BASE.years };
+  capsule: (r, v) => `A home loan is the smallest of three amounts: what your salary can carry, what RBI lets a bank lend on the home's price, and the price less your cash. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, the loan is ${r.headline.value} at an EMI of ${r.figures[0]!.value}.`,
+  quick(v) {
+    // Each row is the reader's own home and cash at another salary: the loan rises with the salary until RBI's limit or the cash holds it.
+    const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', down: 'Your cash', none: '' };
     return {
-      caption: `Home loan by in-hand salary, at ${pct(BASE.rate)} over ${yrs(BASE.years)}`,
-      head: ['In-hand salary a month (₹)', 'Home loan (₹)', 'EMI a month (₹)', 'Price of home (₹)', 'Down payment (₹)'],
-      rows: [25000, 30000, 40000, 50000, 75000, 100000, 150000].flatMap((salary) => {
-        const c = caseForSalary(salary, b);
-        return c ? [{ cells: [rs(salary).slice(1), rs(c.a.loan).slice(1), rs(c.a.emi).slice(1), rs(c.x.value).slice(1), rs(c.a.downNeeded).slice(1)], set: { salary, value: c.x.value, down: c.x.down, ...BASE } }] : [];
+      caption: `Home loan by in-hand salary, on a ${short(v.value!)} home with ${cashOf(v)}`,
+      head: ['In-hand salary a month (₹)', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment the home needs (₹)', 'Set by'],
+      rows: SALARIES(v).flatMap((salary) => {
+        const a = at(v, salary);
+        return a ? [{ cells: [rs(salary).slice(1), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.downNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
       }),
-      note: `All EMIs together may take ${pct(BASE.foir)} of the salary, and no other EMI is being paid. The price is the lowest at which RBI's limit allows the whole loan; the down payment is the rest of it. Tap a salary to set the calculator to it.`,
+      note: `At ${pct(v.rate!)} over ${yrs(v.years!)}. All EMIs together may take ${pct(v.foir!)} of the salary, ${v.other! > 0 ? `and ${rs(v.other!)} a month of that goes to EMIs already paid` : 'and no other EMI is being paid'}. Tap a salary to set the salary to it. The price of the home and your cash stay as you set them.`,
     };
   },
   sections: [
