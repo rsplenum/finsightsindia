@@ -6,7 +6,7 @@
  * convention, not a source of ours.
  */
 import { describe, expect, it } from 'vitest';
-import { cagr, compoundInterest, fixedDeposit, goalSip, grow, inflation, recurringDeposit, simpleInterest, sipFactor, withdraw } from '../engine/everyday';
+import { cagr, compoundInterest, fixedDeposit, goalSip, grow, inflation, purchasingPower, recurringDeposit, simpleInterest, sipFactor, withdraw } from '../engine/everyday';
 import { emiLoan, prepayEffect } from '../engine/loans';
 import { emi } from '../engine/util';
 
@@ -153,6 +153,59 @@ describe('rates and prices', () => {
     expect(x.later).toBe(Math.round(100000 * 1.06 ** 20));
     expect(x.buys).toBe(Math.round(100000 / 1.06 ** 20));
     expect(Math.abs(x.later * x.buys - 100000 * 100000) / 1e10).toBeLessThan(1e-4);
+  });
+});
+
+describe('purchasing power', () => {
+  // The second working: walk the years one at a time. Each year the balance is multiplied by what it earns and the price
+  // of a fixed basket by the rise in prices; what the money buys is how many baskets it pays for, at today's basket price.
+  const walk = (amount: number, pricesPct: number, years: number, earnPct: number) => {
+    let balance = amount, basket = 1;
+    for (let y = 0; y < years; y++) { balance *= 1 + earnPct / 100; basket *= 1 + pricesPct / 100; }
+    return { balance, basket, buys: balance / basket };
+  };
+  it('idle money: ₹1 lakh after 20 years of 6% buys what ₹31,180 buys today', () => {
+    // By hand: 1.06^20 = 3.20713547; 1,00,000 ÷ 3.20713547 = 31,180.47; to buy the same takes 3,20,713.55.
+    const x = purchasingPower(100000, 6, 20);
+    expect(x.prices).toBeCloseTo(3.20713547, 8);
+    expect([x.value, x.buys, x.lost, x.needs]).toEqual([100000, 31180, 68820, 320714]);
+    expect(x.keptPct).toBeCloseTo(31.18, 10);
+    // Halving time: ln 2 ÷ ln 1.06 = 11.8957 years.
+    expect(x.halvesIn).toBeCloseTo(11.8957, 4);
+    expect(x.doublesIn).toBeUndefined();
+  });
+  it('agrees with the year-by-year walk at every year, for money that earns less than, the same as and more than prices rise', () => {
+    for (const [amount, prices, years, earn] of [[100000, 6, 20, 0], [100000, 6, 20, 5], [250000, 7.5, 33, 7.5], [1000000, 4, 60, 9], [1, 30, 60, 0], [987654, 0.1, 1, 30]] as const) {
+      const x = purchasingPower(amount, prices, years, earn);
+      expect(x.rows).toHaveLength(years);
+      for (const r of x.rows) {
+        const w = walk(amount, prices, r.year, earn);
+        expect(Math.abs(r.value - w.balance)).toBeLessThanOrEqual(0.5 + 1e-6 * w.balance);
+        expect(Math.abs(r.buys - w.buys)).toBeLessThanOrEqual(0.5 + 1e-6 * w.buys);
+        expect(r.value - r.buys).toBe(r.taken);
+        expect(r.taken).toBeGreaterThanOrEqual(0);
+      }
+      const end = walk(amount, prices, years, earn);
+      expect(x.prices).toBeCloseTo(end.basket, 6);
+      expect(x.rows.at(-1)).toEqual({ year: years, value: x.value, buys: x.buys, taken: x.value - x.buys });
+    }
+  });
+  it('holds when the money earns what prices rise by, falls behind below it and gains above it', () => {
+    const level = purchasingPower(100000, 6, 20, 6), slow = purchasingPower(100000, 6, 20, 5), fast = purchasingPower(100000, 6, 20, 9);
+    expect([level.buys, level.lost, level.halvesIn, level.doublesIn]).toEqual([100000, 0, undefined, undefined]);
+    // By logarithms, apart from the engine: exp(20 ln(1.05 ÷ 1.06)) = 0.827311; exp(20 ln(1.09 ÷ 1.06)) = 1.747482.
+    expect(slow.buys).toBe(82731); expect(slow.lost).toBe(17269);
+    expect(fast.buys).toBe(174748); expect(fast.lost).toBe(-74748);
+    expect(slow.halvesIn).toBeGreaterThan(0); expect(fast.doublesIn).toBeGreaterThan(0);
+  });
+  it('is the inflation sum seen from the money\'s side: the same two figures', () => {
+    const p = purchasingPower(500000, 5, 12), i = inflation(500000, 5, 12);
+    expect([p.buys, p.needs, p.lost]).toEqual([i.buys, i.later, i.lost]);
+  });
+  it('buys less the longer it waits and the faster prices rise, and more the more it earns', () => {
+    for (let n = 1; n < 60; n++) expect(purchasingPower(100000, 6, n + 1).buys).toBeLessThan(purchasingPower(100000, 6, n).buys);
+    for (let r = 1; r < 30; r++) expect(purchasingPower(100000, r + 1, 10).buys).toBeLessThan(purchasingPower(100000, r, 10).buys);
+    for (let e = 0; e < 30; e++) expect(purchasingPower(100000, 6, 10, e + 1).buys).toBeGreaterThan(purchasingPower(100000, 6, 10, e).buys);
   });
 });
 

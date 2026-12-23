@@ -47,6 +47,7 @@ export const WORDS: Record<string, { also: string[]; for: string[] }> = {
   'compound-interest-calculator': { also: ['ci', 'compounding', 'cumulative interest'], for: ['interest on interest', 'power of compounding'] },
   'simple-interest-calculator': { also: ['si', 'flat interest'], for: ['interest on principal', 'principal rate time'] },
   'cagr-calculator': { also: ['compound annual growth rate', 'annualised return', 'annualized return', 'growth rate'], for: ['return per year', 'mutual fund return', 'stock return'] },
+  'purchasing-power-calculator': { also: ['buying power', 'value of money', 'value of rupee', 'rupee value', 'worth of money', 'real value'], for: ['what money will buy later', 'money losing value', 'cash kept idle', 'erosion'] },
   'inflation-calculator': { also: ['price rise', 'cost of living', 'future cost'], for: ['what it will cost later', 'value of money', 'purchasing power'] },
   'effective-annual-rate-calculator': { also: ['ear', 'apy', 'annual percentage yield', 'effective rate', 'effective yield', 'nominal rate'], for: ['quarterly compounding', 'real rate on an fd', 'annualised yield'] },
   'doubling-time-calculator': { also: ['rule of 72', 'rule 72', 'double money'], for: ['how long to double', 'triple'] },

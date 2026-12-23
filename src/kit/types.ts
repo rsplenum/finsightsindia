@@ -114,6 +114,6 @@ export const GROUPS: Record<Group, { name: string; blurb: string; hub: string; h
     intro: 'A deposit or a government savings scheme pays a rate fixed in advance, so its sum is certain once the rule is known: how often interest is added, whether it is paid out or kept, and for how long. Each calculator follows its own scheme\'s rule and names the rate it starts from.' },
   tax: { name: 'Tax and salary', blurb: 'What the tax comes to, and what reaches your account each month.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
     intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department.' },
-  basics: { name: 'Money basics', blurb: 'Growth rates, interest and rising prices, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
-    intro: 'The sums underneath everything else: a percentage, a growth rate, interest that is simple or compounded, prices that rise. Short pages, each with its working shown.' },
+  basics: { name: 'Money basics', blurb: 'What money will buy later, then interest, growth rates and percentages, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
+    intro: 'The sums underneath everything else. The first is purchasing power: what an amount of money will buy once prices have risen, which is the measure every return, salary and goal is held against. After it come a percentage, a growth rate and interest that is simple or compounded. Short pages, each with its working shown.' },
 };
