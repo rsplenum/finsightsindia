@@ -281,7 +281,9 @@ export function prepayOrInvest(x: { owed: number; ratePct: number; months: numbe
   const freed = effect.without.rows.map((r, k) => r.paid - (effect.withIt.rows[k]?.paid ?? 0));
   const pot = (putIn: number, value: number): Pot => {
     const gain = value - putIn, tax = Math.max(0, (gain * taxPct) / 100);
-    return { putIn, value: Math.round(value), gain: Math.round(gain), tax: Math.round(tax), leaves: Math.round(value - tax) };
+    // The growth printed is the figure that makes the sum cast: put in + growth − tax = what is left, each to the rupee.
+    const leaves = Math.round(value - tax);
+    return { putIn, value: Math.round(value), gain: leaves + Math.round(tax) - Math.round(putIn), tax: Math.round(tax), leaves };
   };
   const at = (pct: number) => {
     const g = 1 + pct / 1200;
