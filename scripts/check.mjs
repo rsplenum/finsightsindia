@@ -21,6 +21,7 @@
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
+// CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -60,8 +61,18 @@ const server = await serve(DIST, PORT);
 // Chromium on Linux takes its font hinting from the machine. With hinting on (GitHub's runner), every letter is fitted to
 // whole pixels and a line of words comes out a little wider than on a phone, which never hints: a name that fits a 360 px
 // phone then wraps here, and the check would fault pages no reader of theirs sees wrong. Hinting is turned off, so the
-// check measures what a phone draws, and the same on every machine.
-const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=none'] } : {});
+// check measures what a phone draws, and the same on every machine. CHECK_HINTING=full brings the whole pixels back.
+// No two devices draw a line of words to the same width, though, so a layout that fits with a pixel to spare is one that
+// wraps on somebody's phone. CHECK_WIDER=4 draws every word 4% wider (the font's own size-adjust; no box or gap grows),
+// which is more than whole-pixel hinting adds. A layout must pass that way too: run it before a push that changes words,
+// type or spacing. Both at once is the hardest case.
+const HINTING = process.env.CHECK_HINTING || 'none', WIDER = Number(process.env.CHECK_WIDER) || 0;
+const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=' + HINTING] } : {});
+const widen = (ctx) => ctx.route('**/*', async (route) => {
+  if (route.request().resourceType() !== 'document') return route.continue();
+  const res = await route.fetch(), html = await res.text();
+  await route.fulfill({ response: res, body: html.replaceAll('font-display:swap;', `font-display:swap;size-adjust:${100 + WIDER}%;`) });
+});
 const faults = [];
 
 /** The parts every page shares, checked once at each screen size: the theme, the search, the header's row of families,
@@ -533,6 +544,7 @@ async function tables(page, name, fault, when) {
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
+  if (WIDER) await widen(ctx);
   await frame(ctx, name, viewport);
   if (name === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('pf-theme', 'dark'); } catch { /* no storage */ } });
   return ctx;
@@ -542,7 +554,7 @@ const jobs = VIEWS.flatMap(([name, viewport], i) => pages.map((path) => [ctxs[i]
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await visit(...job).catch((e) => faults.push(`${job[3]} [${job[1]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(ctxs.map((ctx) => ctx.close()));
 await browser.close(); server.close();
-console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
+console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

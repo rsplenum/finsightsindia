@@ -58,7 +58,7 @@ p { margin: 0; }
 .brand { grid-area: brand; justify-self: start; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 3.25rem; white-space: nowrap; }
 /* The mark: an F standing on a ledger rule, the line a paper sum draws above its total. It is drawn in the ink of the page,
    with no tile and no colour of its own, so it is dark on light and light on dark by the same rule as the words beside it.
-   public/favicon.svg is the same drawing on a tile, for a browser's tab. */
+   public/favicon.svg is its own drawing of the same mark, on a tile, for a browser's tab: see the note in AGENTS.md. */
 .brand svg { flex: none; fill: currentColor; }
 .acts { grid-area: acts; display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
 .find, .icon { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; text-decoration: none; cursor: pointer; }
@@ -133,6 +133,8 @@ main .find-list { background: var(--paper); border: 1px solid var(--line); borde
 .page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.2rem; max-width: var(--measure); }
 .calc { display: grid; gap: 0.75rem; align-items: start; }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; box-shadow: var(--lift); }
+/* On the smallest phones a card's sides draw in with the page's own margin, so what is inside has 8 px more. */
+@media (max-width: 23.49rem) { .card { padding-inline: 0.75rem; } }
 @media (min-width: 60rem) { .calc { grid-template-columns: minmax(19rem, 23rem) 1fr; gap: 1rem; } .calc .answer { order: 2; position: -webkit-sticky; position: sticky; top: 1rem; } .card { padding: 1.25rem; } }
 /* The answer card measures itself, so its headline can be as large as one line of the card allows. The small square of
    the family's note colour before the case is the one that stands before a calculator's name on the home page. */
@@ -151,10 +153,12 @@ main .find-list { background: var(--paper); border: 1px solid var(--line); borde
 /* The figures beside the headline: two to a row on a phone, so four make a square and none takes a row to itself. A
    name and its figure share their rows with the pair beside them (subgrid), so the figures of a row stand on one line
    even where one name runs to two. */
-.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0.7rem 0 0; }
-@media (min-width: 34rem) { .figures { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); } }
+/* Two columns on a phone, 8 px apart: a name over a figure must hold one line with room to spare, since no two devices
+   draw words to quite the same width. On a 360 px screen each name has 151 px and the longest takes 139. */
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.7rem 0 0; }
+@media (min-width: 34rem) { .figures { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); column-gap: 1rem; } }
 .figures > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0.1rem; }
-.figures dt { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.3; } .figures dd { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.figures dt { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.3; letter-spacing: -0.01em; } .figures dd { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .figures .good { color: var(--good); } .figures .bad { color: var(--bad); }
 .split { display: flex; height: 0.5rem; border-radius: 999px; overflow: hidden; margin-top: 0.75rem; gap: 2px; }
 .split-0, .bar-0 { background: var(--note-2); fill: var(--note-2); } .split-1, .bar-1 { background: var(--note); fill: var(--note); } .split-2, .bar-2 { background: var(--edge); fill: var(--edge); }
@@ -355,6 +359,9 @@ html:not(.js) .rows { display: none; }
 .sheet-sum { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
 .sheet-sum .sum { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
 .sheet-sum .sum h3 { font-size: 0.9375rem; } .sheet-sum .sum table { font-size: 0.9375rem; }
+/* On the smallest phones the sheet's sides draw in and its sum is set a size down: the longest name ("Loan repaid this
+   month", beside ₹1 crore's figures) then has 22 px to spare where it had 2. */
+@media (max-width: 23.49rem) { .sheet { padding-inline: 0.85rem; } .sheet-sum .sum table { font-size: 0.875rem; } }
 /* The way on is one button that says all of it. Where the sheet is too narrow for one line it takes the sheet's width and
    parts between its two halves, so no word is left outside it. */
 .sheet-go { margin-top: 1rem; }

@@ -84,7 +84,13 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 
 - **The mark.** An F standing on a ledger rule, the line a paper sum draws above its total. In the header it is drawn in
   the page's ink, with no tile and no colour of its own, so light and dark need no second drawing; `public/favicon.svg` is
-  the same drawing on an ink tile, which turns light where the browser is set to dark.
+  the same mark on an ink tile, which turns light where the browser is set to dark, drawn again for a tab's 16 px: every
+  edge on a whole pixel, two clear pixels between the F and the rule, and the rule one pixel at 60%, so the eye reads F
+  first and never an E. `docs/rebuild/shots/favicon/sheet.mjs` draws it as a tab does, at 16, 32 and 64 px.
+- **Room to spare.** Words that must hold one line (a name over a figure, a line of a paper sum, the crumbs) need room
+  over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
+  ("Tax and salary"), and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
+  word 4% wider; run it when words, type or spacing change.
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
   are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
@@ -154,7 +160,8 @@ names live only in sample figures.
 - The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
   Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about 75 seconds).
   It runs Chromium with font hinting off (`--font-render-hinting=none`), as a phone draws: with the hinting of GitHub's
-  Linux runner, words came out wider and three layouts that fit a phone wrapped there (the first CI run, 23-12-2026).
+  Linux runner, words came out wider and three layouts that fit a phone with 1 to 2.5 px to spare wrapped there (the first
+  CI run, 23-12-2026). `CHECK_HINTING=full` brings that drawing back and `CHECK_WIDER=4` draws every word 4% wider.
   `CHECK_BROWSER=webkit` runs it in Safari's engine, which is installed apart; there run `CHECK_WORKERS=1`, as with
   several pages at once a tap is sometimes lost. `CHECK_ONLY=/sip-calculator/,/` opens only the pages named.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees

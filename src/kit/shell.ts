@@ -91,14 +91,21 @@ if (cats && strip) {
     cats.toggleAttribute('data-right', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4);
   };
   const here = strip.querySelector<HTMLElement>('[aria-current]');
-  if (here) {
+  const place = () => {
+    if (!here) return;
     strip.scrollLeft = here.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
     // Centred, the row can end exactly between two names, with nothing under the fade to say it goes on. It then moves
     // on a little, so the next name shows its first letters.
     const pad = parseFloat(getComputedStyle(here).paddingLeft), edge = strip.scrollLeft + strip.clientWidth;
     const next = [...strip.querySelectorAll<HTMLElement>('a')].find((a) => a.offsetLeft + a.offsetWidth - pad > edge - 12);
     if (strip.scrollLeft > 0 && next && next !== here) strip.scrollLeft += Math.max(0, next.offsetLeft + pad + 28 - edge);
-  }
+  };
+  place();
+  // On a first visit the font can arrive after this has run, and every name then changes width: the row is placed once
+  // more, unless the reader has already moved it.
+  let touched = false;
+  for (const e of ['pointerdown', 'wheel', 'keydown'] as const) strip.addEventListener(e, () => { touched = true; }, { passive: true, once: true });
+  document.fonts?.ready.then(() => { if (!touched) { place(); ends(); } });
   strip.addEventListener('scroll', ends, { passive: true });
   addEventListener('resize', ends);
   ends();
