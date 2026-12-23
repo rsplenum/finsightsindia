@@ -5,7 +5,6 @@
     "what": "The yearly cost of a loan with its charges counted: worked on the money that reaches the borrower, by the rate that the instalments amount to on the falling balance.",
     "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (updated as on October 1, 2026), paragraph 348(3) and its illustration",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
-    "quote": "The KFS shall also include a computation sheet of Annual Percentage Rate (APR), and the amortisation schedule of the loan over the loan tenor. APR will include all charges which are levied by the bank.",
     "illustration": "Sanctioned Loan amount 20,000; Monthly 970, 24; Rate of Interest 15%; Total Interest Amount 3,274; Fee/ Charges payable 400; Net disbursed amount 19,600; Annual Percentage Rate - Effective annualized interest rate: Note: Computed on net disbursed amount using IRR approach and reducing balance method: 17.07%. The difference in repayment amount ... is due to rounding off the instalment amount of ₹969.73 to ₹970.",
     "method": "17.07% is the rate on the unrounded instalment of ₹969.73 (on ₹970 it comes to 17.10%), a monthly rate times 12. The engine does the same (feeLoan, rateFromPayment).",
     "read": "2026-12-22"
@@ -14,14 +13,12 @@
     "what": "When a floating rate is reset, the borrower chooses a higher EMI, a longer loan or both; a longer loan must still repay something each month.",
     "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (updated as on October 1, 2026), paragraph 349",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
-    "quote": "The borrower shall also be given the choice to opt for (i) enhancement in EMI or elongation of tenor or for a combination of both options; and, (ii) to prepay, either in part or in full, at any point during the tenor of the loan. ... A bank shall ensure that the elongation of tenor in case of floating rate loan does not result in negative amortisation.",
     "read": "2026-12-22"
   },
   "prepaymentCharges": {
     "what": "A bank may not charge for prepaying a floating-rate loan given to an individual for a purpose other than business.",
     "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (updated as on October 1, 2026), paragraphs 352 and 353(1)",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
-    "quote": "352. In case of existing floating rate term loans sanctioned before December 31, 2025 for purposes other than business to individual borrowers with or without co-obligant(s), a bank shall not charge pre-payment charges. 353. ... (1) For all floating rate loans granted for purposes other than business to individuals, with or without co-obligant(s), a bank shall not levy pre-payment charges",
     "scope": "Read for commercial banks only. Housing finance companies and other lenders have their own Directions, not read here; fixed-rate loans are not covered by these two paragraphs.",
     "read": "2026-12-22"
   },
@@ -29,7 +26,6 @@
     "what": "A credit card's minimum due must at least cover the month's interest and charges; unpaid taxes and charges do not bear interest; the interest-free period is lost while any of the last bill is unpaid.",
     "source": "Reserve Bank of India (Commercial Banks - Credit Cards and Debit Cards: Issuance and Conduct) Directions, 2025 (updated as on October 1, 2026), paragraph 23(2) and 23(3)",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13155",
-    "quote": "(2) The terms and conditions for payment of credit card dues, including the minimum amount due, shall be stipulated so as to ensure there is no negative amortization. Card-issuers shall not capitalize i.e., levy interest or any other charges, on the unpaid taxes/levies/charges. Illustration: The outstanding amount of a credit card account at the end of month A is ₹10,000. Interest is calculated at a rate of 2% per month. Therefore, if the total outstanding is not paid on or before the due date, it would require payment of interest of ₹200 (2% of 10,000) along with tax and other charges of ₹50 (indicative figure) totalling to ₹250 in addition to the outstanding. ... (3) ... \"Making only the minimum payment every month would result in the repayment stretching over months / years with consequential compounded interest payment on your outstanding balance\" ... The MITC shall specifically explain that the 'interest-free credit period' is suspended if any balance of the previous month's bill is outstanding.",
     "read": "2026-12-22"
   },
   "cardGst": {

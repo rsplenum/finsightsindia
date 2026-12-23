@@ -10,12 +10,10 @@
     ],
     "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraph 111",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
-    "quote": "The bank shall abide by the following Loan to Value (LTV) and Risk Weights (RWs) while deciding the quantum of loan to be granted as housing finance: Category of Loan / LTV Ratio (%) / Risk Weight (%): (a) Individual Housing Loans: Up to ₹30 lakh: ≤ 80 (35), > 80 and ≤ 90 (50); Above ₹30 lakh & up to ₹75 lakh: ≤ 80 (35); Above ₹75 lakh: ≤ 75 (50)",
     "read": "2026-12-22",
     "earlier": {
       "source": "RBI circular RBI/2016-17/317, DBR.BP.BC.No.72/08.12.015/2016-17, June 7, 2017, 'Individual Housing Loans: Rationalisation of Risk-Weights and Loan to Value (LTV) Ratios', paragraph 2",
       "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=10995&Mode=0",
-      "quote": "the LTV ratios, risk weights and standard asset provisioning rate for individual housing loans sanctioned on or after the date of this circular shall be as under: Outstanding loan / LTV ratio (%): Up to Rs.30 lakh: ≤ 80, > 80 and ≤ 90; Above Rs.30 lakh and up to Rs.75 lakh: ≤ 80; Above Rs.75 lakh: ≤ 75",
       "read": "2026-12-22"
     }
   },
@@ -24,7 +22,6 @@
     "upTo": 1000000,
     "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraph 113",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
-    "quote": "bank shall not include stamp duty, registration and other documentation charges in the cost of the housing property it finances so that the effectiveness of LTV norms is not diluted. Exemption: In cases where the cost of the house / dwelling units does not exceed ₹10 lakh, the bank may add stamp duty, registration and other documentation charges to the cost of the house/dwelling unit for the purpose of calculating LTV ratio.",
     "read": "2026-12-22",
     "handled": "The exemption is not worked: the value typed is taken without these charges at every price."
   },
@@ -57,7 +54,6 @@
     "value": 8.45,
     "source": "RBI press release 2026-2027/1602, 'Lending and Deposit Rates of Scheduled Commercial Banks - November 2026'",
     "url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64080",
-    "quote": "The WALR on fresh rupee loans of SCBs increased to 8.45 per cent in October 2026 from 8.33 per cent in September 2026.",
     "read": "2026-12-22"
   }
 }
