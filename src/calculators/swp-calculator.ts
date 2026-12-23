@@ -77,11 +77,11 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `How long ${short(v.corpus!)} lasts at ${pct(v.rate!)}, ${rising(v)}`,
-      head: ['First monthly withdrawal (₹)', 'First year, share of the amount', 'The money lasts', `Left after ${yrs(v.years!)} (₹)`],
+      head: ['First monthly withdrawal', 'First year, share of the amount', 'The money lasts', `Left after ${yrs(v.years!)} (₹)`],
       rows: WITHDRAWALS(v.corpus!).map((monthly) => {
         // Two runs of the same sum: one for as long as the money lasts, one for the years in the box, which the answer card shows.
         const long = withdraw(v.corpus!, monthly, v.rate!, 60, v.rise!), asked = withdraw(v.corpus!, monthly, v.rate!, v.years!, v.rise!);
-        return { cells: [rs(monthly).slice(1), pct((monthly * 1200) / v.corpus!, 1), long.lastsMonths ? span(long.lastsMonths) : 'More than 60 years', rs(asked.left).slice(1)], set: { monthly } };
+        return { cells: [rs(monthly), pct((monthly * 1200) / v.corpus!, 1), long.lastsMonths ? span(long.lastsMonths) : 'More than 60 years', rs(asked.left).slice(1)], set: { monthly } };
       }),
       note: 'Tap an amount to set the monthly withdrawal to it. The other figures stay as you set them.',
     };

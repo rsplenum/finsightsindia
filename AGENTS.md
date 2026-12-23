@@ -59,7 +59,8 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 - `npm run dev`: the site at localhost:4321.
 - `npm test`: the maths.
-- `npm run verify`: tests, build, then the page check. Run it before every push.
+- `npm run verify`: tests, build, then the page check. Run it before every push. GitHub runs the same three on every pull
+  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build and the page check in another.
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 
 ## Adding a calculator
@@ -81,6 +82,9 @@ are on the first screen; the check enforces it.
 Fix these in the shared part, never on one page; every calculator takes them from `src/kit/render.ts` and
 `src/styles/global.css`.
 
+- **The mark.** An F standing on a ledger rule, the line a paper sum draws above its total. In the header it is drawn in
+  the page's ink, with no tile and no colour of its own, so light and dark need no second drawing; `public/favicon.svg` is
+  the same drawing on an ink tile, which turns light where the browser is set to dark.
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
   are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
@@ -93,7 +97,14 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 - **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
   pointer or the arrow keys move it), and one year pointed out: `years.mark` from the page, or the highest
   year of a balance that rises and falls.
-- **A table.** Rupees are said once, in the line over it ("All amounts in ₹"), never in each heading. Up to four columns
+- **A table.** Its rupees are said once (`rupeesSaid` in `src/kit/render.ts`). Where every column of figures is in rupees, the
+  line over it says so ("All amounts in ₹") and no heading does. Where rupees stand beside a rate, a time or a count (SWP's
+  ready cases), there is no such line: each rupee column says "(₹)" in its own heading, as the others say "(%)" or "(months)".
+  A page writes "(₹)" at the end of every rupee heading and the shared part decides which of the two is shown.
+- **A ready case's name.** The first column of a table of ready cases is the row's name and what a tap sets, so it is said
+  whole, with its unit: "₹30,000", "₹10 lakh", "8%", "10 years". Never a bare figure under a heading that holds the unit.
+  `tests/shell.test.ts` holds both rules for every table; `scripts/check.mjs` holds them in a browser at 360, 390 and 1440 px.
+- **A table's width.** Up to four columns
   fit a phone with nothing cut. With more, it scrolls in its frame: the first column stays, the right edge fades while
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
 - **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
@@ -140,7 +151,8 @@ names live only in sample figures.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
 - A "full page" screenshot at 1440 px paints the header's search on the home page, which no real window shows (the capture
   resizes the page under the observer that hides it). For a review picture of the whole page, open a window as tall as the page.
-- The page check needs Playwright and runs locally, not yet in CI. It opens six pages at a time (about 75 seconds).
+- The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
+  Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about 75 seconds).
   `CHECK_BROWSER=webkit` runs it in Safari's engine, which is installed apart; there run `CHECK_WORKERS=1`, as with
   several pages at once a tap is sometimes lost. `CHECK_ONLY=/sip-calculator/,/` opens only the pages named.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees

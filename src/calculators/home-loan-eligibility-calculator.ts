@@ -131,10 +131,10 @@ const spec: Spec = {
     const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', down: 'Your cash', none: '' };
     return {
       caption: `Home loan by in-hand salary, on a ${short(v.value!)} home with ${cashOf(v)}`,
-      head: ['In-hand salary a month (₹)', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment needed (₹)', 'Set by'],
+      head: ['In-hand salary a month', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment needed (₹)', 'Set by'],
       rows: SALARIES(v).flatMap((salary) => {
         const a = at(v, salary);
-        return a ? [{ cells: [rs(salary).slice(1), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.downNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
+        return a ? [{ cells: [rs(salary), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.downNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
       }),
       note: `At ${pct(v.rate!)} over ${yrs(v.years!)}. All EMIs together may take ${pct(v.foir!)} of the salary, ${v.other! > 0 ? `and ${rs(v.other!)} a month of that goes to EMIs already paid` : 'and no other EMI is being paid'}. Tap a salary to set the salary to it. The price of the home and your cash stay as you set them.`,
     };

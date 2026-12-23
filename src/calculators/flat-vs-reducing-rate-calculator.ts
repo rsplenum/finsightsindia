@@ -77,10 +77,10 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `What a flat rate really is, on ${short(v.amount!)} over ${yrs(v.years!)}`,
-      head: ['Flat rate (%)', 'Reducing-balance rate (%)', 'Instalment a month (₹)', 'Interest (₹)'],
+      head: ['Flat rate', 'Reducing-balance rate (%)', 'Instalment a month (₹)', 'Interest (₹)'],
       rows: [5, 6, 7, 8, 10, 12, 15].flatMap((flat) => {
         const f = flatLoan({ amount: v.amount!, flatPct: flat, months: v.years! * 12 });
-        return f ? [{ cells: [String(flat), f.truePct.toFixed(2), rs(f.instalment).slice(1), rs(f.interest).slice(1)], set: { flat } }] : [];
+        return f ? [{ cells: [pct(flat), f.truePct.toFixed(2), rs(f.instalment).slice(1), rs(f.interest).slice(1)], set: { flat } }] : [];
       }),
       note: 'Tap a flat rate to set the calculator to it. The amount and the tenure stay as you set them.',
     };

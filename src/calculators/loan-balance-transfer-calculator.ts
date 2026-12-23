@@ -96,11 +96,11 @@ const spec: Spec = {
     const now = emiLoan({ amount: v.owed!, ratePct: v.old!, months: v.left! }), costs = v.fees! > 0;
     return {
       caption: `What a lower rate saves on ${short(v.owed!)} owed for ${span(v.left!)} at ${pct(v.old!)}`,
-      head: ['Rate on offer (%)', 'New EMI (₹)', ...(costs ? ['Saved after costs (₹)', 'Costs earned back in (months)'] : ['Interest saved (₹)'])],
+      head: ['Rate on offer', 'New EMI (₹)', ...(costs ? ['Saved after costs (₹)', 'Costs earned back in (months)'] : ['Interest saved (₹)'])],
       rows: OFFERS(v.old!).flatMap((next) => {
         const t = balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: next, fees: v.fees! });
         // A move that loses money says so, as the answer does: the costs it falls short of, never a bare nought.
-        return t ? [{ cells: [String(next), rs(t.next.first).slice(1), t.net >= 0 ? rs(t.net).slice(1) : `${rs(-t.net).slice(1)} lost`, ...(costs ? [t.paysBackIn ? String(t.paysBackIn) : 'never'] : [])], set: { next } }] : [];
+        return t ? [{ cells: [pct(next), rs(t.next.first).slice(1), t.net >= 0 ? rs(t.net).slice(1) : `${rs(-t.net).slice(1)} lost`, ...(costs ? [t.paysBackIn ? String(t.paysBackIn) : 'never'] : [])], set: { next } }] : [];
       }),
       note: `With ${costs ? costsOf(v) : 'no costs of moving'}${now ? `; the EMI now is ${rs(now.first)}` : ''}. Tap a rate to set the rate on offer to it. The other figures stay as you set them.`,
     };

@@ -90,10 +90,10 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `EMI of a ${short(v.amount!)} home loan by tenure, at ${pct(v.rate!)}`,
-      head: ['Tenure (years)', 'EMI a month (₹)', 'Total interest (₹)', 'Interest per ₹100 (₹)'],
+      head: ['Tenure', 'EMI a month (₹)', 'Total interest (₹)', 'Interest per ₹100 (₹)'],
       rows: [10, 15, 20, 25, 30].flatMap((y) => {
         const s = emiLoan({ amount: v.amount!, ratePct: v.rate!, months: y * 12 });
-        return s ? [{ cells: [String(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / v.amount!) * 100))], set: { years: y } }] : [];
+        return s ? [{ cells: [yrs(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / v.amount!) * 100))], set: { years: y } }] : [];
       }),
       note: 'Tap a tenure to set the loan to it. The amount and the rate stay as you set them.',
     };

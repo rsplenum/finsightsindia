@@ -1,0 +1,65 @@
+# Every pull request to main, and main itself: the maths, the build, and every built page opened in Chromium at 360, 390
+# and 1440 px (scripts/check.mjs). The two jobs run side by side, and the page check opens six pages at a time, so a run
+# takes two to three minutes. npm's downloads and the Chromium build are kept between runs.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A new push to the same branch or pull request stops the run it replaces.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  pages:
+    name: Build and page check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The browser is kept under the exact Playwright version in package-lock.json: a new version fetches its own build.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Chromium, kept between runs
+        id: chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      - name: Fetch Chromium
+        if: steps.chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --only-shell chromium
+
+      - name: Production build
+        run: npm run build
+      - name: Page check, every page at 360, 390 and 1440 px
+        run: npm run check
+        env:
+          CHECK_WORKERS: 6

@@ -98,15 +98,30 @@ export function chartHtml(r: Result): string {
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at)}</figcaption></figure>`;
 }
 
-/** A table in its frame. The rupee sign is said once, in a line over the table, and not in every heading, so four columns
- * of figures fit a small phone. A table still wider than its frame scrolls sideways inside it: its first column stays in
- * place, its right edge fades while more lies beyond it, and the line over it says so (src/kit/shell.ts sets the three). */
+/** Where a table says its rupees. A column of figures is in rupees when its heading ends "(₹)" or each of its figures
+ * carries the sign itself; the first column is the row's name and says its own unit ("₹30,000", "8%", "10 years").
+ *  - 'over': every column of figures is in rupees, so the sign is said once, in a line over the table ("All amounts in
+ *    ₹"), and in no heading: four columns of figures then fit a small phone.
+ *  - 'heads': rupees stand beside a rate, a time or a count, so no line speaks for the whole table; each rupee column
+ *    says "(₹)" in its own heading, as the others say "(%)" or "(months)".
+ *  - 'none': the table has no rupee column.
+ * `rows` are the body's cells as printed, the first column included. */
 const RUPEES = / \(₹\)$/;
-function tableHtml(label: string, cls: string, head: string[], body: string, foot = ''): string {
-  const money = head.some((h) => RUPEES.test(h));
-  return `<div class="tbl" data-tbl><p class="tbl-note">${money ? '<span>All amounts in ₹</span>' : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
-    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${money ? ', all amounts in rupees' : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
-    head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${esc(h.replace(RUPEES, ''))}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
+export function rupeesSaid(head: string[], rows: string[][]): 'over' | 'heads' | 'none' {
+  if (!head.some((h, j) => j && RUPEES.test(h))) return 'none';
+  const figures = (j: number) => rows.map((r) => r[j] ?? '').filter((c) => /\d/.test(c));
+  return head.every((h, j) => !j || RUPEES.test(h) || figures(j).every((c) => c.includes('₹'))) ? 'over' : 'heads';
+}
+
+/** A table in its frame, with its rupees said as `rupeesSaid` rules. A table still wider than its frame scrolls sideways
+ * inside it: its first column stays in place, its right edge fades while more lies beyond it, and the line over it says
+ * so (src/kit/shell.ts sets the three). A heading's "(₹)" never parts from the word before it. */
+function tableHtml(label: string, cls: string, head: string[], rows: string[][], body: string, foot = ''): string {
+  const said = rupeesSaid(head, rows), over = said === 'over';
+  const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : '&nbsp;(₹)') : esc(h));
+  return `<div class="tbl" data-tbl><p class="tbl-note">${over ? '<span>All amounts in ₹</span>' : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
+    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? ', all amounts in rupees' : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
+    head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${th(h)}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
 }
 
 /** A long table opens short: the first five years, every fifth year, the year the chart points out and the last. */
@@ -120,7 +135,7 @@ export function yearsHtml(r: Result): string {
   // Without script every row shows. With it, the rows between the milestones wait behind one button, and a double rule
   // marks each place where years are left out.
   const cls = (i: number) => !long ? '' : milestone(i, n, mark) ? (i > 0 && !milestone(i - 1, n, mark) ? ' class="gap"' : '') : ' class="rest"';
-  return tableHtml('Year by year', `grid${long ? ' long' : ''}`, y.head,
+  return tableHtml('Year by year', `grid${long ? ' long' : ''}`, y.head, y.rows.map((row) => [row.label, ...row.cells]),
     y.rows.map((row, i) => `<tr${cls(i)}><th scope="row">${esc(row.label)}</th>` + row.cells.map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join(''),
     y.foot ? `<tfoot><tr>` + y.foot.map((c, i) => (i ? `<td class="num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('') + `</tr></tfoot>` : '') +
     (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
@@ -134,13 +149,16 @@ export function barHtml(r: Result): string {
 }
 
 /** The ready cases, with their heading. The row that is the case in the boxes is marked, so the table and the answer are
- * seen to agree. */
+ * seen to agree. A row's first cell is its name and what a tap sets, so it is said whole, with its unit: "₹30,000",
+ * "₹10 lakh", "8%", "10 years"; never a bare figure under a heading that holds the unit. */
 export function quickHtml(q: QuickTable, v: Values): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
-  const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${esc(row.cells[0]!)}</a>` : row.set ? `<button type="button">${esc(row.cells[0]!)}</button>` : esc(row.cells[0]!);
-  return `<h2>${esc(q.caption)}</h2>` + tableHtml(q.caption, 'grid quick', q.head,
+  // A figure never parts from its unit at the end of a line: "28 years" and "8 months", not "28 years 8" and "months".
+  const cell = (c: string) => esc(c).replace(/(\d) (?=(?:years?|months?|days?|times|lakh|crore|LPA)(?![a-z]))/g, '$1&nbsp;');
+  const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${cell(row.cells[0]!)}</a>` : row.set ? `<button type="button">${cell(row.cells[0]!)}</button>` : cell(row.cells[0]!);
+  return `<h2>${esc(q.caption)}</h2>` + tableHtml(q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
-      row.cells.slice(1).map((c) => `<td class="num">${esc(c)}</td>`).join('') + `</tr>`).join('')) +
+      row.cells.slice(1).map((c) => `<td class="num">${cell(c)}</td>`).join('') + `</tr>`).join('')) +
     (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
 

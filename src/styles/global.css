@@ -56,7 +56,10 @@ p { margin: 0; }
 .top { background: var(--paper); border-bottom: 1px solid var(--line); }
 .top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'brand acts' 'cats cats'; align-items: center; column-gap: 0.75rem; }
 .brand { grid-area: brand; justify-self: start; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 3.25rem; white-space: nowrap; }
-.brand svg { flex: none; } .brand rect { fill: var(--accent); } .brand path { fill: var(--on-accent); }
+/* The mark: an F standing on a ledger rule, the line a paper sum draws above its total. It is drawn in the ink of the page,
+   with no tile and no colour of its own, so it is dark on light and light on dark by the same rule as the words beside it.
+   public/favicon.svg is the same drawing on a tile, for a browser's tab. */
+.brand svg { flex: none; fill: currentColor; }
 .acts { grid-area: acts; display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
 .find, .icon { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; text-decoration: none; cursor: pointer; }
 .find:hover, .icon:hover { background: var(--wash); }

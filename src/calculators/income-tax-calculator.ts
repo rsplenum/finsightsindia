@@ -83,10 +83,10 @@ const spec: Spec = {
   },
   quick: (v) => ({
     caption: `Income tax by salary, tax year 2026-27${v.other ? `, with ${short(v.other)} of other income` : ''}`,
-    head: ['Salary a year (₹ lakh)', 'New regime tax (₹)', `Old regime tax, ${deducted(v.deductions!)} (₹)`, 'New regime, a month (₹)', 'Deductions that beat the new (₹)'],
+    head: ['Salary a year', 'New regime tax (₹)', `Old regime tax, ${deducted(v.deductions!)} (₹)`, 'New regime, a month (₹)', 'Deductions that beat the new (₹)'],
     rows: [700000, 1000000, NIL_NEW, 1500000, 2000000, 2500000, 3000000, 5000000].map((salary) => {
       const c = compare(input({ ...v, salary }));
-      return { cells: [String(+(salary / 1e5).toFixed(2)), rs(c.new.tax).slice(1), rs(c.old.tax).slice(1), rs(c.new.tax / 12).slice(1), c.breakEven === undefined ? 'None can' : rs(c.breakEven).slice(1)], set: { salary } };
+      return { cells: [short(salary), rs(c.new.tax).slice(1), rs(c.old.tax).slice(1), rs(c.new.tax / 12).slice(1), c.breakEven === undefined ? 'None can' : rs(c.breakEven).slice(1)], set: { salary } };
     }),
     note: 'Worked with the other income, deductions and age set above. Tap a salary to set it; the rest stays as you set it.',
   }),

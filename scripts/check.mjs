@@ -13,6 +13,9 @@
 // And it holds what a phone must never cut: a table of four columns or fewer fits a 360 and a 390 px screen whole; a wider
 // table scrolls inside its frame with its first column in place, its right edge faded and a line that says to swipe, and
 // loses all three when its end is reached; no cell's figures are out of sight without them. The headline's unit stays
+// A table says its rupees once: in a line over it when every column of figures is in rupees, in the headings of its rupee
+// columns when a rate, a time or a count stands beside them; and a ready case is named whole in its first column, the
+// figure with its unit ("₹30,000", "8%", "10 years"), at every size. The headline's unit stays
 // beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; "More" is
 // offered only where it opens a line or more; a row of ready values fills its width; and a tap on each ready value in
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
@@ -202,7 +205,21 @@ const tablesSeen = () => [...document.querySelectorAll('[data-tbl]')].filter((t)
     wide: t.hasAttribute('data-wide'), left: t.hasAttribute('data-left'), right: t.hasAttribute('data-right'), hint: hint.getClientRects().length ? hint.innerText.trim() : '',
     hintOver: Math.round(t.querySelector('.tbl-note').scrollWidth - t.querySelector('.tbl-note').clientWidth), fade: Number(getComputedStyle(t.querySelector('.tbl-box'), '::after').opacity),
     sticky: /sticky/.test(style.position) && !/rgba\(.*, 0\)|transparent/.test(style.backgroundColor), firstLeft: Math.round(first.getBoundingClientRect().left - box.left), shadow: style.boxShadow !== 'none',
-    headUnits: [...table.tHead.rows[0].cells].filter((c) => /\(₹\)\s*$/.test(c.textContent)).length };
+    ...(() => {
+      // How the table says its rupees, read from what is printed. A figure that is plainly not rupees is a rate, a figure
+      // with a decimal point, a time or a multiple; a heading may name a unit of its own in brackets.
+      const heads = [...table.tHead.rows[0].cells].map((c) => c.textContent.replace(/\u00a0/g, ' ').trim()), rows = [...table.tBodies[0].rows].map((r) => [...r.cells].map((c) => c.textContent.trim()));
+      const line = [...t.querySelectorAll('.tbl-note > span:not(.swipe)')].some((n) => n.getClientRects().length && /All amounts in ₹/.test(n.textContent));
+      const notRupees = (c) => !c.includes('₹') && /%|\d\.\d|\b(years?|months?|days?|times)\b/.test(c), bare = (c) => /^−?\d{1,3}(,\d{2,3})+$/.test(c);
+      const col = (j) => rows.map((r) => r[j] ?? ''), signed = heads.filter((h) => /\(₹\)$/.test(h));
+      const wrong = !line ? [] : heads.filter((h, j) => j && (/\((?!₹\))[^()]*\)$/.test(h) || col(j).some(notRupees)));
+      const unsaid = line ? [] : heads.filter((h, j) => j && !/\([^()]*\)$/.test(h) && col(j).some(bare));
+      // A heading's "(₹)" stands on the line of the word before it.
+      const alone = [...table.tHead.rows[0].cells].filter((c) => { const n = c.lastChild; if (!n || n.nodeType !== 3 || !/\(₹\)$/.test(n.data) || n.data.length < 5) return false;
+        const at = (i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().top; }; return Math.abs(at(n.data.length - 2) - at(n.data.length - 5)) > 2; }).length;
+      const quick = table.classList.contains('quick');
+      return { line, signed: signed.length, wrong, unsaid, alone, quick, firstHead: heads[0], bareNames: quick ? col(0).filter((c) => !/[^\d\s,.−-]/.test(c)) : [] };
+    })() };
 });
 
 let heaviest = 0;
@@ -478,7 +495,12 @@ async function tables(page, name, fault, when) {
   for (let tries = 0; tries < 5 && seen.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); seen = await page.evaluate(tablesSeen); }
   for (const t of seen) {
     const said = `the ${t.name} (${t.cols} columns) ${when}`;
-    if (t.headUnits) fault(`${said} repeats the rupee sign in ${t.headUnits} heading(s)`);
+    if (t.line && t.signed) fault(`${said} says its rupees over the table and again in ${t.signed} heading(s)`);
+    if (t.wrong.length) fault(`${said} says "All amounts in ₹" over what is not in rupees: ${t.wrong.join('; ')}`);
+    if (t.unsaid.length) fault(`${said} holds amounts with nothing to say what they are in: ${t.unsaid.join('; ')}`);
+    if (t.alone) fault(`${said} parts the (₹) of ${t.alone} heading(s) from the word before it`);
+    if (t.quick && /\([^()]*\)$/.test(t.firstHead)) fault(`${said} keeps a unit in its first heading, "${t.firstHead}", that each ready case should say`);
+    if (t.bareNames.length) fault(`${said} names ready cases by a bare figure: ${t.bareNames.join(', ')}`);
     if (phone && t.cols <= 4 && t.over > 0) fault(`${said} is ${t.over}px wider than its frame: four columns must fit a phone whole`);
     if (t.cut && !(t.wide && t.right && t.fade === 1 && t.hint && t.sticky)) fault(`${said} has ${t.cut} cell(s) out of sight and does not say so: ${JSON.stringify({ wide: t.wide, right: t.right, fade: t.fade, hint: t.hint, sticky: t.sticky })}`);
     if (!t.cut && t.over <= 0 && (t.wide || t.hint || t.fade)) fault(`${said} fits its frame but says there is more to the side`);
