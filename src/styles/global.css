@@ -319,11 +319,59 @@ html:not(.js) .rows { display: none; }
 /* Advertisement: a fixed-height box, so the page never jumps when an advert loads. Never above the answer or the boxes. */
 .ad { max-width: 52rem; } .ad > span { display: block; font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.25rem; } .ad ins { display: block; min-height: 280px; }
 
-/* Home. */
+/* Home. The page opens by doing what it says: beside the heading lies one sum, worked, with a few ready cases to try. From
+   60rem the sum stands at the right, and the three things a reader can hold the site to sit under the search. */
 .hero { padding-block: 2.25rem 1rem; } .hero h1 { font-size: clamp(2rem, 1.3rem + 3.6vw, 3.5rem); letter-spacing: -0.035em; max-width: 18ch; }
-.hero p { margin-top: 0.9rem; font-size: 1.0625rem; color: var(--ink-2); max-width: 54ch; }
+.intro p { margin-top: 0.9rem; font-size: 1.0625rem; color: var(--ink-2); max-width: 54ch; }
 .hero .finder { margin-top: 1.25rem; }
+.home { display: grid; gap: 1.5rem; } .home > * { min-width: 0; }
+@media (min-width: 60rem) { .home { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); column-gap: 3rem; row-gap: 2.5rem; padding-block: 2.5rem 1rem; } .intro { align-self: center; padding-bottom: 2rem; } .facts { grid-column: 1 / -1; } }
+/* The worked sum: a sheet of paper. Over it, the sums on offer, the chosen one in ink with a rule in its family's colour. */
+.try fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.try legend { padding: 0; font-size: 0.8125rem; color: var(--ink-2); }
+.tabs { display: flex; align-items: center; column-gap: 0.25rem; margin-left: 0.5rem !important; } .tabs legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tabs label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.6rem; color: var(--ink-2); font-size: 0.9375rem; cursor: pointer; }
+.tabs input { position: absolute; opacity: 0; width: 0; }
+.tabs label:hover { color: var(--ink); } .tabs label:has(:checked) { color: var(--ink); font-weight: 600; }
+.tabs label:has(:checked)::after { content: ''; position: absolute; inset: auto 0.6rem 0 0.6rem; height: 3px; background: var(--note); border-radius: 2px 2px 0 0; }
+.tabs label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.1rem 1.25rem; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -16px rgb(15 23 42 / 0.18); }
+:root.dark .sheet { box-shadow: var(--lift); }
+.sheet .case { padding-right: 0; }
+.sheet-answer { margin-top: 0.35rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.45rem; }
+.sheet-answer span { flex-basis: 100%; font-weight: 600; font-size: 0.9375rem; }
+.sheet-answer strong { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.25rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; }
+.sheet-answer small { color: var(--ink-2); font-size: 0.875rem; }
+.vary { margin-top: 0.9rem !important; } .vary legend { margin-bottom: 0.35rem; }
+.sheet-sum { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.sheet-sum .sum { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+.sheet-sum .sum h3 { font-size: 0.9375rem; } .sheet-sum .sum table { font-size: 0.9375rem; }
+.sheet-go { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; font-size: 0.875rem; color: var(--ink-2); }
+.go { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.go:hover { filter: brightness(1.1); }
+/* What the site can be held to: three plain lines, ruled like the rows of a sum. */
+.facts { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; color: var(--ink-2); display: grid; }
+.facts li { padding-block: 0.6rem; border-top: 1px solid var(--line); } .facts b { color: var(--ink); font-weight: 600; }
+.facts-more { font-weight: 600; }
+@media (min-width: 60rem) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; } .facts li { border-top-color: var(--ink); padding-block: 0.75rem 0; } .facts b { display: block; margin-bottom: 0.15rem; } .facts .facts-more { grid-column: 1 / -1; border-top: 0; padding-top: 0.5rem; } }
+
+/* A family on the home page is a board of worked answers, not a wall of cards: a calculator to a line, its case in the
+   middle and its answer at the right in digits of one width, so the answers read down as a column. On a phone the case
+   and the answer go under the name. */
 .family { margin-top: 2.25rem; } .family h2 { font-size: 1.375rem; } .family > p { color: var(--ink-2); margin: 0.2rem 0 0.9rem; }
+.ledger { margin-top: 2.5rem; } .ledger-head p { color: var(--ink-2); margin-top: 0.2rem; }
+.ledger h2::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--note); margin-right: 0.55rem; vertical-align: 0.08em; }
+.board { list-style: none; margin: 0.75rem 0 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift); overflow: hidden; }
+.board li + li { border-top: 1px solid var(--line); }
+.board a { display: block; padding: 0.7rem 1rem; min-height: 2.75rem; box-sizing: border-box; color: var(--ink); text-decoration: none; }
+.board a:hover { background: var(--wash); } .board a:hover b { color: var(--accent); }
+.board b { display: block; font-weight: 600; } .board .eg { color: var(--ink-2); font-size: 0.9375rem; } .board .eg:not(:empty)::after { content: ': '; }
+.board .ans { display: inline-block; font-weight: 600; font-size: 0.9375rem; }
+@media (min-width: 44rem) {
+  .board a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 7fr) minmax(0, 5fr); column-gap: 1rem; align-items: baseline; }
+  .board .eg:not(:empty)::after { content: none; } .board .ans { text-align: right; }
+}
+@media (min-width: 60rem) { .ledger { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; align-items: start; } .ledger .board { margin-top: 0; } .ledger-head { position: -webkit-sticky; position: sticky; top: 1rem; } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
