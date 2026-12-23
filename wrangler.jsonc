@@ -10,5 +10,7 @@
     "not_found_handling": "404-page"
   },
   // Each branch other than main gets its own preview address.
-  "preview_urls": true
+  "preview_urls": true,
+  // `wrangler preview` stops without this block. It may be empty: a preview takes the settings above.
+  "previews": {}
 }
