@@ -95,7 +95,7 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
   word 4% wider; run it when words, type or spacing change.
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
-  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
+  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px and closer again under 376 px, and a centred row moves on a little).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
@@ -118,6 +118,8 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 - **A table's width.** Up to four columns
   fit a phone with nothing cut. With more, it scrolls in its frame: the first column stays, the right edge fades while
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
+  A table of up to four columns that would still run past a phone's frame (wider letters, or a reader's longer figures)
+  draws in before it scrolls: `tableFit` in `shell.ts` marks it `data-tight`. A table that fits is never marked.
 - **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
@@ -125,7 +127,9 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 - **The home page.** The hero shows one block of a calculator's working, alone, under its case: that block starts at the
   case's first figure (the salary one at the CTC), so every rupee is in it. A board row is a calculator's `card`, which reads
   "case: answer" and is parted at the colon; the board is laid out by its own width (three lines on a phone, three columns
-  from 46rem). The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
+  from 46rem). The column of names is a preference: at the board's full width a name, a case and an answer each keep one
+  line, and the names' column gives its unused room to a long case before anything wraps. So fit the layout to the words,
+  not a name to the column. The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
 

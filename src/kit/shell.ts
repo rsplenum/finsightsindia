@@ -130,14 +130,23 @@ function tableEdges() {
     else if (t.hasAttribute('style')) t.removeAttribute('style');
   });
 }
+// A table of up to four columns is meant to fit its frame whole. Where it would not (a phone that draws its letters wider
+// than ours, or figures longer than the ready ones), it is marked tight and draws in before it scrolls: the stylesheet
+// holds how. It is measured as it would stand unmarked, so a table that fits again is let out again.
+function tableFit() {
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-tbl]')].filter((t) => t.querySelector('.scroller') && !t.querySelector('table.many'));
+  for (const t of frames) t.removeAttribute('data-tight');
+  for (const t of frames.filter((t) => { const s = t.querySelector<HTMLElement>('.scroller')!; return s.scrollWidth > s.clientWidth; })) t.setAttribute('data-tight', '');
+  tableEdges();
+}
 // A scroll does not bubble, so it is caught on its way down to the table's frame.
 document.addEventListener('scroll', (e) => { if ((e.target as HTMLElement).classList?.contains('scroller')) tableEdges(); }, { capture: true, passive: true });
-document.addEventListener('pf:drawn', tableEdges);
-addEventListener('resize', tableEdges);
+document.addEventListener('pf:drawn', tableFit);
+addEventListener('resize', tableFit);
 // Safari says its fonts are ready before it has fetched them, so the arrival of each is heard as well.
-document.fonts?.ready.then(tableEdges);
-document.fonts?.addEventListener?.('loadingdone', tableEdges);
-tableEdges();
+document.fonts?.ready.then(tableFit);
+document.fonts?.addEventListener?.('loadingdone', tableFit);
+tableFit();
 
 // "How we check": a link to one calculator's rules opens them.
 function openRules() {

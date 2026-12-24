@@ -180,6 +180,8 @@ async function frame(ctx, name, viewport) {
       if (!eg.textContent.trim() || !ans.textContent.trim()) out.push(`on its board, "${name}" has an empty ${eg.textContent.trim() ? 'answer' : 'case'}`);
       for (const el of [eg, ans, ...a.querySelectorAll('.whole'), ...(desktop ? [a.querySelector('b')] : [])]) if (el.textContent.trim() && rows(el) > 1) out.push(`on its board, "${el.textContent}" of "${name}" runs to ${rows(el)} lines`);
       if (getComputedStyle(a.querySelector('i')).display === 'none') out.push(`on its board, "${name}" has no arrow to say it is a link`);
+      // At the board's full width a row's parts hold one line each and do not give way, so a row with too many words would run past its edge and be cut.
+      if (a.scrollWidth > a.clientWidth + 1) out.push(`on its board, the row of "${name}" is ${a.scrollWidth - a.clientWidth}px wider than the board: its words are cut at the edge`);
     }
     if (desktop) for (const sel of ['.facts-more a', '.sheet:not([hidden])']) { const b = document.querySelector(sel).getBoundingClientRect(); if (b.bottom > innerHeight) out.push(`the home page's hero runs past the first screen: ${sel} ends at ${Math.round(b.bottom)} px of ${innerHeight}`); }
     return out;
