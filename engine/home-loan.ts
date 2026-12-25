@@ -94,3 +94,58 @@ export function caseForSalary(salary: number, b: Pick<EligibilityIn, 'foirPct' |
   const x = { ...b, salary, value, down: value - loan }, a = eligibility(x);
   return a && a.loan === loan && a.downNeeded === x.down ? { x, a } : undefined;
 }
+
+/** The largest loan a sum of cash can be the down payment for, on any home. RBI leaves a share of every home's price to
+ * the buyer, so cash of C reaches a loan of C × pct ÷ (100 − pct) in a band: ₹12 lakh at 80% reaches ₹48 lakh, on a
+ * ₹60 lakh home. The loan is held at a band's top where the next band's smaller share cannot pass it: ₹24 lakh at 80%
+ * would reach ₹96 lakh, but the 80% share ends at loans of ₹75 lakh, and at 75% the same cash reaches only ₹72 lakh, so
+ * ₹75 lakh it is. Worked band by band, and again by halving on `rbiCeiling` (the largest loan L, to the thousand, that the
+ * ceiling lends on a home of L + C); undefined when the two disagree.
+ * `share` is the band's reach before its top, `top` that top when the loan is held at it, `home` the loan and the cash together. */
+export function cashCeiling(down: number): { amount: number; pct: number; share: number; top?: number; home: number } | undefined {
+  if (!Number.isFinite(down) || down < 0) return undefined;
+  let best = 0, pct = LTV.bands[0]!.pct, share = 0, top: number | undefined, lo = 0, widest = 0;
+  for (const b of LTV.bands) {
+    const hi = b.upTo ?? Infinity, reach = (down * b.pct) / (100 - b.pct), x = Math.min(reach, hi);
+    if (x > lo && x > best) { best = x; pct = b.pct; share = reach; top = reach > hi ? hi : undefined; }
+    lo = hi; widest = Math.max(widest, reach);
+  }
+  const one = down1000(best);
+  const two = (leastWhole(0, Math.floor(widest / ROUND_TO) + 2, (k) => rbiCeiling(k * ROUND_TO + down).amount < k * ROUND_TO) - 1) * ROUND_TO;
+  return one === two ? { amount: one, pct, share, ...(top !== undefined ? { top } : {}), home: one + down } : undefined;
+}
+
+export type Holds = 'salary' | 'rbi' | 'cash' | 'none';
+export interface InReach {
+  /** The least of the three ceilings, to the thousand below; 0 when nothing can be borrowed. */
+  loan: number;
+  /** Which of the three set it. On a tie the first of salary, RBI, cash is named. */
+  sets: Holds;
+  /** The share of the salary all EMIs together may take, in rupees a month, and what is left of it for the new EMI. */
+  share: number; room: number;
+  bySalary: number; byRbi: number; rbiPct: number;
+  /** What the cash can be the down payment for (`cashCeiling`): the loan, its band's share, the band's reach before its
+   * top, that top when the loan is held at it, and the dearest home the cash and that loan buy. */
+  byCash: number; cashPct: number; cashShare: number; cashTop?: number; cashHome: number;
+  /** The home the loan and the cash buy together, never more than the home priced; what the home priced would need as a
+   * down payment at this loan; and how far the cash falls short of that. */
+  home: number; downNeeded: number; short: number;
+}
+
+/** The home loan in reach with the cash read as a ceiling of its own: the least of what the salary can carry, what RBI
+ * lets a bank lend on the home priced, and what the cash can be the down payment for. All three are upper limits, and each
+ * rises with what it is named for. `eligibility` above reads the cash the other way, as the price less the cash, which is
+ * what the home needs borrowed and not a limit on it; the eligibility page still shows that reading. Where the loan and the
+ * cash together fall short of the home priced, `home` is the home they do buy, and RBI's ceiling lends the loan on it. */
+export function loanInReach(x: EligibilityIn): InReach | undefined {
+  const a = eligibility(x), c = a && cashCeiling(x.down);
+  if (!a || !c) return undefined;
+  const loan = Math.min(a.bySalary, a.byRbi, c.amount);
+  const sets: Holds = loan <= 0 ? 'none' : loan === a.bySalary ? 'salary' : loan === a.byRbi ? 'rbi' : 'cash';
+  const downNeeded = x.value - loan;
+  return {
+    loan, sets, share: a.share, room: a.room, bySalary: a.bySalary, byRbi: a.byRbi, rbiPct: a.rbiPct,
+    byCash: c.amount, cashPct: c.pct, cashShare: c.share, ...(c.top !== undefined ? { cashTop: c.top } : {}), cashHome: c.home,
+    home: Math.min(x.value, loan + x.down), downNeeded, short: Math.max(0, downNeeded - x.down),
+  };
+}

@@ -9,7 +9,7 @@ import { inWords, pct, rs, short, span, yrs } from '../kit/format';
 import { IN_LOCALE } from '../kit/locale';
 import { SLIDE, toPos } from '../kit/render';
 import { showDate } from '../kit/site';
-import { eligibility } from '../../engine/home-loan';
+import { loanInReach, type Holds } from '../../engine/home-loan';
 import { hraExemption, type HraLimit } from '../../engine/hra';
 import { compare, type Age } from '../../engine/income-tax';
 import { emiLoan, rateChange } from '../../engine/loans';
@@ -144,24 +144,18 @@ export const swp = (() => {
 // ── 3. Old regime or new: the two taxes on one salary, at three amounts of deductions, and where the old one wins. ──
 export const tax = (() => {
   const s = spec('income-tax-calculator'), v = defaults(s);
-  const runs = [150000, 350000, 550000].map((deductions) => ({ deductions, r: s.compute({ ...v, deductions }), c: compare({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions }) }));
+  const runs = [150000, 350000, 550000].map((deductions) => ({ deductions, c: compare({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions }) }));
   const even = runs[0]!.c.breakEven;
   if (even === undefined) throw new Error('preview: the tax card needs a salary on which deductions can make the old regime lower');
   const most = Math.max(...runs.flatMap((x) => [x.c.new.tax, x.c.old.tax]));
-  // The scale of deductions runs a little past the largest figure on it, to a whole lakh.
-  const reach = Math.ceil((Math.max(even, ...runs.map((x) => x.deductions)) * 1.2) / 1e5) * 1e5;
-  const states = runs.map(({ deductions, r, c }) => ({
+  const states = runs.map(({ deductions, c }) => ({
     label: IN_LOCALE.chip(deductions), caseLine: `${short(v.salary!)} salary, ${short(deductions)} of deductions in the old regime`,
-    // How far these deductions stand from the point where the old regime becomes the lower one.
-    foot: deductions < even ? `${rs(even - deductions)} more in deductions would make the old regime the lower one.` : `These deductions are ${rs(deductions - even)} past the point where the old regime becomes the lower one.`,
     head: c.lower === 'same' ? 'Both regimes come to' : `Lower in the ${c.lower} regime by`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
     rows: [{ shown: rs(c.new.tax), width: round2((c.new.tax / most) * 100), low: c.lower === 'new' }, { shown: rs(c.old.tax), width: round2((c.old.tax / most) * 100), low: c.lower === 'old' }],
-    at: round2((deductions / reach) * 100), claim: `You claim ${short(deductions)}`, href: link(s, { ...v, deductions }),
+    href: link(s, { ...v, deductions }),
   }));
-  return {
-    name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'],
-    evenAt: round2((even / reach) * 100), even: `Old regime is lower from ${rs(even)}`, reach: short(reach),
-  };
+  // The engine's break-even is the least deductions at which the old regime's tax is the lower one: it wins from that figure.
+  return { name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'], even: `Old regime wins from ${rs(even)} in deductions` };
 })();
 
 // ── 4. Step-up SIP: what was put in against what it grew by, at three yearly rises. ──
@@ -189,31 +183,39 @@ export const sip = (() => {
   return { name: s.name, on: 1, span: years, states, names: ['You put in', 'Growth', 'Value'], restNames: [r.figures[0]!.label, r.figures[1]!.label, r.figures[2]!.label] };
 })();
 
-// ── 5. Home loan eligibility: three limits, and the lowest is the loan. Three salaries and two amounts of cash. ──
+// ── 5. The home loan in reach: three ceilings, each of which rises with what it is named for, and the lowest is the loan.
+// The cash is read as a ceiling of its own (engine/home-loan.ts `loanInReach`): the loan it can be the down payment for.
+// Three salaries and two amounts of cash, on one home. Every bar is drawn on one scale, the largest figure of the six cases.
 export const gates = (() => {
   const s = spec('home-loan-eligibility-calculator'), v = defaults(s);
   const PAY = [50000, 100000, 150000], CASH = [1200000, 2400000], VALUE = 8000000;
   const runs = PAY.flatMap((salary) => CASH.map((down) => {
-    const vv: Values = { ...v, salary, value: VALUE, down }, r = s.compute(vv);
-    const e = eligibility({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: VALUE, down, age: v.age });
-    if (!e || e.sets === 'none') throw new Error('preview: the eligibility card needs cases with a loan');
-    return { vv, r, e };
+    const vv: Values = { ...v, salary, value: VALUE, down };
+    const a = loanInReach({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: VALUE, down });
+    if (!a || a.sets === 'none') throw new Error('preview: the eligibility card needs cases with a loan');
+    return { vv, a, caseLine: s.compute(vv).caseLine };
   }));
-  const top = Math.max(...runs.flatMap(({ e }) => [e.bySalary, e.byRbi, e.byDown]));
-  const KEYS = ['salary', 'rbi', 'down'] as const;
-  const states = runs.map(({ vv, r, e }) => {
-    const amounts = [e.bySalary, e.byRbi, e.byDown];
+  const top = Math.max(...runs.flatMap(({ a }) => [a.bySalary, a.byRbi, a.byCash]));
+  const KEYS: Holds[] = ['salary', 'rbi', 'cash'], SETS: Record<Holds, string> = { salary: 'Your salary', rbi: 'RBI\'s limit', cash: 'Your cash', none: '' };
+  const states = runs.map(({ vv, a, caseLine }) => {
+    const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `${short(vv.down!)} of cash`;
+    must(a.loan === Math.min(...amounts) && amounts[on] === a.loan, 'the loan is not the lowest of the three bars');
     const why = [
-      `${pct(v.foir!)} of ${rs(vv.salary!)} in hand is ${rs(e.share)} a month for EMIs. At ${pct(v.rate!)} over ${yrs(v.years!)}, that carries a loan of ${short(e.bySalary)}.`,
-      `On a ${short(VALUE)} home, RBI lets a bank lend ${pct(e.rbiPct)} of the price: ${short(e.byRbi)}.`,
-      `A ${short(VALUE)} home less ${short(vv.down!)} of cash for the down payment leaves ${short(e.byDown)} to borrow.`,
+      `${pct(v.foir!)} of ${rs(vv.salary!)} in hand is ${rs(a.share)} a month for EMIs. At ${pct(v.rate!)} over ${yrs(v.years!)}, that carries a loan of ${short(a.bySalary)}.`,
+      `On a ${short(VALUE)} home, RBI lets a bank lend ${pct(a.rbiPct)} of the price: ${short(a.byRbi)}.`,
+      // Held at a band's top: the band's share would reach further, but the share ends at loans of that size.
+      a.cashTop !== undefined
+        ? `At RBI's ${pct(a.cashPct)} share, ${cash} would reach a loan of ${short(a.cashShare)}. That share ends at loans of ${short(a.cashTop)}, and the smaller share above it asks for more cash. So ${short(a.byCash)}.`
+        : `${cash} is the buyer's ${pct(100 - a.cashPct)} of a ${short(a.cashHome)} home at most. A bank lends the other ${pct(a.cashPct)}: ${short(a.byCash)}.`,
     ];
-    // Where the loan is less than the price less the cash, the buyer has to find the rest.
-    const gap = e.short > 0 ? ` The down payment is then ${short(e.downNeeded)}: ${short(e.short)} more than the cash in hand.` : '';
+    // What the loan means for the home priced: it and the cash buy it, or they buy a cheaper one and this one costs more.
+    const then = a.short > 0
+      ? (a.sets === 'cash' && a.cashTop === undefined ? ` This home costs ${short(a.short)} more.` : ` With the ${cash} it buys a ${short(a.home)} home; this one costs ${short(a.short)} more.`)
+      : ` The home then needs ${short(a.downNeeded)} down, within the ${cash}.`;
     return {
-      caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, href: link(s, vv),
-      on: KEYS.indexOf(e.sets as (typeof KEYS)[number]), cap: round2((e.loan / top) * 100), capText: `${r.figures.find((f) => f.label === 'Set by')!.value} sets the loan`,
-      all: amounts.map((a, i) => ({ shown: short(a), height: round2((a / top) * 100), why: why[i]! + (i === KEYS.indexOf(e.sets as (typeof KEYS)[number]) ? gap : '') })),
+      caseLine, head: 'Home loan you can get', value: short(a.loan), href: link(s, vv),
+      on, cap: round2((a.loan / top) * 100), capText: `${SETS[a.sets]} sets the loan`,
+      all: amounts.map((x, i) => ({ shown: short(x), height: round2((x / top) * 100), why: why[i]! + (i === on ? then : '') })),
     };
   });
   return {
@@ -255,8 +257,8 @@ export const families = ORDER.filter((g) => inGroup(g).length).map((g) => ({
 }));
 
 export const count = TOOLS.length;
-/** Two figures for the hero's inline marks: the rate the EMI page opens at, and the tax year the tax pages work. */
-export const marks = { rate: pct(spec('emi-calculator').fields.find((f) => f.id === 'rate')!.value), year: `FY ${TAX.taxYear}` };
+/** The tax year the tax pages work, for the hero's sentence. */
+export const year = `FY ${TAX.taxYear}`;
 
 /** Words the prototype's search also knows a page by, beyond the site's own list (src/kit/search-words.ts), so the live
  * search is left as it is. Only what the page truly answers: these are the pages whose own boxes ask for an 80C figure. */

@@ -62,10 +62,18 @@ strong, b { font-weight: 650; }
 .bar .wrap { height: 100%; display: flex; align-items: center; gap: 10px; }
 .brand { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
 .brand svg { fill: currentColor; }
-.proto { flex: none; padding: 2px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-3); font-size: .75rem; font-weight: 550; }
-/* The families are in the bar from 900 px. Where the bar is too narrow for all six, the row scrolls and its end fades
-   only while more lies beyond it, as the live header's does. */
-.cats { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+/* The families. From 900 px they are in the bar. On a phone they are a row of their own under it, as on the live site:
+   the row scrolls sideways and its end fades only while more lies beyond it, and it scrolls away with the page while the
+   bar stays. The two read as one header: the bar draws its lower edge only once the row has gone. */
+.cats-desk { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+.cats-phone { --pad: .6rem; background: color-mix(in srgb, var(--canvas) 72%, transparent); box-shadow: 0 1px 0 var(--edge); }
+.cats-phone .cats-row { gap: .25rem; padding-inline: calc(clamp(16px, 4vw, 40px) - var(--pad)); }
+.cats-phone .cats-row a { padding: 0 var(--pad); border-radius: 0; font-size: .9375rem; font-weight: 400; }
+/* Under 400 px the names sit a little closer, and closer again under 376 px, so the first name that does not fit starts
+   before the fade and shows its first letters (the live header's own steps). */
+@media (max-width: 24.99rem) { .cats-phone { --pad: .5rem; } .cats-phone .cats-row { gap: .125rem; } }
+@media (max-width: 23.49rem) { .cats-phone { --pad: .375rem; } }
+@media (max-width: 899.98px) { .bar:not([data-alone]) { box-shadow: none; } }
 .cats-row { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .cats-row::-webkit-scrollbar { display: none; }
 .cats-row a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 10px; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .2s, background-color .2s; }
@@ -79,18 +87,13 @@ strong, b { font-weight: 650; }
 .find span, .find kbd { display: none; }
 .theme { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; transition: color .2s, transform .5s var(--ease); }
 .theme:hover { color: var(--ink); transform: rotate(180deg); }
-@media (max-width: 359.98px) { .proto { display: none; } }
-@media (min-width: 900px) {
-  .cats { display: block; } .find { margin-left: 0; }
-  .proto { display: none; }
-}
+@media (min-width: 900px) { .cats-desk { display: block; } .cats-phone { display: none; } .find { margin-left: 0; } }
 /* From 900 px to 1240 px the six names draw in a little, so all of them are in sight with nothing to scroll. */
 @media (min-width: 900px) and (max-width: 1239.98px) {
-  .bar .wrap { gap: 4px; } .cats { margin-left: 4px; } .cats-row { gap: 0; }
-  .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
+  .bar .wrap { gap: 4px; } .cats-desk { margin-left: 4px; } .cats-desk .cats-row { gap: 0; }
+  .cats-desk .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
 }
 @media (min-width: 1240px) {
-  .proto { display: inline; }
   .find { min-width: 8.75rem; height: 38px; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
   .find:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
   .find span { display: inline; flex: 1; text-align: left; }
@@ -98,31 +101,13 @@ strong, b { font-weight: 650; }
 }
 
 /* ── Act 1: the statement and one worked sum. Side by side from 900 px, each column to the edge the cards below keep.
-   Nothing here starts out of sight: the first paint is the whole sentence, its marks included. ── */
+   Nothing here starts out of sight: the first paint is the whole sentence. ── */
 .hero { display: grid; gap: 40px; padding-block: clamp(32px, 6vw, 80px) clamp(44px, 7vw, 92px); align-items: start; }
 @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: clamp(32px, 4.4vw, 72px); } .pitch { padding-top: 14px; } }
 h1 { font-size: clamp(2.5rem, 4.9vw, 4.4rem); font-weight: 680; line-height: .98; letter-spacing: -.048em; text-wrap: balance; }
 h1 span { display: block; white-space: nowrap; }
 .h1-b { color: var(--ink-3); }
 .say { margin-top: clamp(20px, 2.6vw, 32px); max-width: 34em; text-wrap: pretty; color: var(--ink-2); font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.75; letter-spacing: -.012em; }
-
-/* The marks set in the sentence: a ledger sheet, a rate in its box, the tax year's tag, a tick. They are part of the
-   sentence from the first paint, with no space of their own before a comma; under a pointer each lifts a little. */
-.tok { display: inline-flex; align-items: center; vertical-align: -.34em; margin: 0; transform: rotate(var(--r, 0deg)); white-space: nowrap; transition: transform .45s var(--pop); }
-@media (hover: hover) { .tok:hover { transform: translateY(-2px) rotate(calc(var(--r, 0deg) * -.5)) scale(1.06); } }
-.tok-sheet { --r: -8deg; margin-inline: .04em .1em; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .14)) drop-shadow(0 6px 8px rgba(15, 23, 42, .12)); }
-.tok-sheet .pg { fill: #fff; stroke: rgba(15, 23, 42, .28); stroke-width: 1; stroke-linejoin: round; }
-.tok-sheet .fold { fill: #eef0f4; stroke: rgba(15, 23, 42, .28); stroke-width: 1; stroke-linejoin: round; }
-.tok-sheet .ln { fill: none; stroke: #c3c7d1; stroke-width: 1.5; stroke-linecap: round; }
-.tok-sheet .rule { fill: none; stroke: #0b8a62; stroke-width: 2.2; stroke-linecap: round; }
-.tok-rate { gap: .38em; padding: .14em .5em .14em .68em; border-radius: 999px; background: var(--card); color: var(--ink); font-size: .86em; font-weight: 650; line-height: 1.5; font-variant-numeric: tabular-nums;
-  vertical-align: -.2em; box-shadow: inset 0 0 0 1px var(--edge), 0 1px 2px rgba(15, 23, 42, .08), 0 6px 14px -6px rgba(15, 23, 42, .2); }
-.tok-rate svg { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.tok-year { --r: 1.5deg; padding: .1em .52em; border-radius: 7px; color: var(--ink); font-size: .8em; font-weight: 650; line-height: 1.5; vertical-align: -.16em; box-shadow: inset 0 0 0 1.5px currentColor; }
-.tok-tick { margin-left: .04em; }
-.tok-tick circle { fill: var(--ok); }
-.tok-tick path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-html.dark .tok-tick path { stroke: #06281c; }
 
 /* The search: a name, or a figure with a name. Each result carries a worked line. */
 .seek { position: relative; margin-top: clamp(24px, 3vw, 36px); max-width: 36rem; z-index: 6; }
@@ -209,6 +194,8 @@ html:not(.js) .seg-tabs, html:not(.js) .ask { display: none; }
 .chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
 .chip:active { transform: scale(.96); }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--card); box-shadow: none; }
+/* In dark the chosen figure is a lit surface, not a white slab: the cards below are lit the same way. */
+html.dark .chip[aria-pressed='true'] { background: rgba(255, 255, 255, .15); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .42), 0 6px 16px -8px rgba(0, 0, 0, .8); }
 .mix-bar { display: flex; gap: 3px; height: 12px; }
 .mix-bar i { flex: 0 1 0; min-width: 0; border-radius: 4px; transition: flex-grow .6s var(--ease), margin .6s var(--ease); }
 .mix-bar i.nil { margin-left: -3px; }
@@ -239,6 +226,9 @@ html:not(.js) .seg-tabs, html:not(.js) .ask { display: none; }
   box-shadow: 0 1px 1px rgba(0, 0, 0, .2), 0 10px 22px -10px rgba(15, 23, 42, .5); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .cta:hover { transform: translateY(-1px); box-shadow: 0 1px 1px rgba(0, 0, 0, .2), 0 16px 30px -12px rgba(15, 23, 42, .6); }
 .cta:active { transform: scale(.985); }
+/* In dark the way on is the page's one green, with dark words on it. */
+html.dark .cta { background: linear-gradient(180deg, #62dfb1 0%, #35c28f 100%); color: #03231a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 14px 30px -14px rgba(52, 211, 153, .6); }
+html.dark .cta:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 18px 36px -14px rgba(52, 211, 153, .75); }
 
 /* ── Acts 2 and 3: the headings ── */
 .acts, .all { padding-block: clamp(28px, 5vw, 56px); }
@@ -293,6 +283,10 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .axis span { position: absolute; top: 0; left: calc((var(--at) - var(--shift)) / var(--n) * 100%); transform: translateX(-50%); white-space: nowrap; }
 .axis span:first-child { transform: translateX(-12%); }
 .curve + .axis span:last-child { transform: translateX(-100%); }
+/* A line's last year keeps clear of the card's edge, so its dot and the light round it are whole; and the line stands
+   on a ruled ground, so it reads all the way down to nothing. */
+.curve, .curve + .axis { margin-right: clamp(14px, 4cqi, 22px); }
+.curve::before { content: ''; position: absolute; left: 0; right: calc(clamp(14px, 4cqi, 22px) * -1); bottom: 0; height: 1px; background: color-mix(in srgb, var(--c-ink) 26%, transparent); pointer-events: none; }
 
 /* 1. Home loan: each year's EMIs, parted into loan repaid and interest. When the rate rises and the EMI is kept, the
    years at the higher rate turn warm, their interest grows, and more years join the row. */
@@ -336,72 +330,65 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .c-swp.lasts { --hue: #6fe3b9; --end: #c9f7e5; --c-glow: radial-gradient(85% 70% at 100% 100%, rgba(52, 211, 153, .26), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
 .pin-peak i { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--c-ink); box-shadow: none; }
 .pin-peak em { left: 0; bottom: 10px; transform: translateX(-28%); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; color: var(--c-ink-2); }
-.pin-end em { right: 2px; bottom: 16px; color: var(--end); }
+/* Where the money runs out, the note sits on the ground to the left of the point, under the line and clear of it. Where
+   it lasts, the note is under the point, inside the lit ground. Neither covers the line. */
+.pin-end em { right: 30px; bottom: 7px; color: var(--end); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; font-weight: 620; }
+.c-swp.lasts .pin-end em { right: 0; bottom: auto; top: 14px; }
 .pin-end i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--hue); animation: ring 2.6s var(--ease) infinite; }
 @keyframes ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
 
 .c-sip { --hue: #f8cf68; --hue-2: #c98f55; --c-solid: #1a120a; --c-bg: linear-gradient(158deg, #33230f 0%, #1c130a 52%, #130d07 100%); --c-glow: radial-gradient(70% 60% at 12% 0%, rgba(245, 190, 80, .28), transparent 70%), radial-gradient(60% 50% at 100% 100%, rgba(201, 143, 85, .16), transparent 70%); }
 .c-sip .sw-0 { background: var(--hue-2); }
 .pin-cross i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2), 0 0 18px 2px var(--hue); }
-.pin-cross em { right: 12px; bottom: 14px; white-space: normal; width: max-content; max-width: 13.5rem; color: var(--c-ink); }
+/* The note stands over the point the two lines cross at, joined to it by a hairline. */
+.pin-cross u { position: absolute; left: 0; bottom: 6px; width: 1px; height: 30px; background: linear-gradient(to top, rgba(255, 255, 255, .85), rgba(255, 255, 255, .35)); }
+.pin-cross em { right: -15px; bottom: 36px; white-space: normal; width: max-content; max-width: 13.5rem; color: var(--c-ink); }
 .pin-cross b { display: block; color: var(--hue); }
 
-/* 3. Old regime or new: the two taxes side by side, and a scale of deductions with the point where the old one wins. */
-.c-tax { --hue: #4f46e5; --c-ink: #1d1d1f; --c-ink-2: #55555f; --c-edge: rgba(15, 23, 42, .08); --c-wash: rgba(49, 46, 129, .07); --c-solid: #fff; --c-spec: rgba(79, 70, 229, .55);
-  --seg-bg: rgba(49, 46, 129, .07); --seg-edge: rgba(49, 46, 129, .10); --seg-thumb: #fff; --seg-ink: #1d1d1f; --seg-ink-2: #55555f;
-  --c-bg: linear-gradient(180deg, #ffffff 0%, #f3f3ff 100%); --c-glow: radial-gradient(75% 60% at 100% 0%, rgba(99, 102, 241, .20), transparent 68%), radial-gradient(60% 50% at 0% 100%, rgba(129, 140, 248, .14), transparent 70%); }
-html.dark .c-tax { --hue: #9b97ff; --c-ink: #f4f4fb; --c-ink-2: rgba(244, 244, 251, .72); --c-edge: rgba(255, 255, 255, .12); --c-wash: rgba(255, 255, 255, .08); --c-solid: #17182a; --c-spec: rgba(165, 160, 255, .8);
-  --seg-bg: rgba(255, 255, 255, .08); --seg-edge: rgba(255, 255, 255, .12); --seg-thumb: rgba(255, 255, 255, .16); --seg-ink: #fff; --seg-ink-2: rgba(255, 255, 255, .72);
-  --c-bg: linear-gradient(180deg, #1d1e38 0%, #121326 100%); --c-glow: radial-gradient(75% 60% at 100% 0%, rgba(99, 102, 241, .36), transparent 68%), radial-gradient(60% 50% at 0% 100%, rgba(129, 140, 248, .14), transparent 70%); }
-.limbs.duel { flex: 0 0 auto; }
-.reach { --at: 0; --even: 0; display: grid; gap: 6px; margin-top: auto; padding: 14px 16px; border-radius: 18px; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); }
-.reach-name { color: var(--c-ink-2); font-size: .75rem; }
-.reach-track { position: relative; height: 10px; margin: 10px 9px 2px; border-radius: 5px; background: color-mix(in srgb, var(--c-ink) 12%, transparent); }
-/* From the mark to the end of the scale, deductions make the old regime the lower one: that stretch is hatched. */
-.reach-won { position: absolute; top: 0; bottom: 0; left: calc(var(--even) * 1%); right: 0; border-radius: 0 5px 5px 0; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--hue) 46%, transparent) 0 3px, transparent 3px 7px); }
-.reach-fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--at) * 1%); border-radius: 5px; background: var(--hue); transition: width .8s var(--ease); }
-.reach-even { position: absolute; top: -6px; bottom: -6px; left: calc(var(--even) * 1%); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--c-ink); }
-.reach-dot { position: absolute; top: 50%; left: calc(var(--at) * 1%); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--c-solid); box-shadow: inset 0 0 0 3px var(--hue), 0 2px 6px rgba(15, 23, 42, .3); transition: left .8s var(--ease); }
-.reach-ends { display: flex; justify-content: space-between; color: var(--c-ink-2); font-size: .6875rem; font-variant-numeric: tabular-nums; }
-.reach-say { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; color: var(--c-ink-2); font-size: .8125rem; }
-.reach-say b { color: var(--c-ink); font-weight: 620; font-variant-numeric: tabular-nums; }
+/* 3. Old regime or new: the two taxes side by side, and one line that says where the old one wins. The card is a dark
+   surface in light and in dark, as the other five are. */
+.c-tax { --hue: #b7a8ff; --c-solid: #150f2e; --c-spec: rgba(190, 175, 255, .8);
+  --c-bg: linear-gradient(164deg, #2d2068 0%, #1a1340 50%, #100b29 100%); --c-glow: radial-gradient(75% 60% at 100% 0%, rgba(139, 92, 246, .34), transparent 68%), radial-gradient(60% 50% at 0% 100%, rgba(192, 132, 252, .14), transparent 70%); }
+.c-tax .limb-bar { height: 22px; border-radius: 11px; }
+.c-tax .card-foot .even { flex-basis: 100%; color: var(--c-ink); font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 
-/* 5. Home loan eligibility: three gates, and the loan is as tall as the lowest one. A salary and an amount of cash
-   choose the case; the dashed line moves to whichever gate then sets the loan. */
+/* 5. Home loan eligibility: three bars on one scale, each as tall as the loan its limit allows, and a dashed line at the
+   lowest, which is the loan. What stands above the line is out of reach, and is drawn hollow. A salary and an amount of
+   cash choose the case; the line moves to whichever bar then sets the loan. */
 .c-gate { --hue: #a9c7ff; --c-solid: #0a1130; --c-bg: linear-gradient(172deg, #142257 0%, #0b1335 52%, #070c24 100%); --c-glow: radial-gradient(80% 60% at 50% 0%, rgba(96, 140, 255, .30), transparent 70%); }
 .segs { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .seg-named { display: grid; gap: 5px; justify-items: start; min-width: 0; }
 .seg-named > span { color: var(--c-ink-2); font-size: .75rem; }
 .c-gate .seg button { padding: 0 12px; }
-.gates { --plot: clamp(150px, 42cqi, 250px); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); margin-top: 26px; }
+.gates { --plot: clamp(170px, 46cqi, 240px); position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 20px); margin-top: 34px; }
 .gate { display: grid; grid-template-rows: var(--plot) auto auto; justify-items: center; gap: 2px; padding: 0 0 8px; border: 0; border-radius: 14px; background: none; cursor: pointer; text-align: center; }
-.arch { position: relative; align-self: end; width: min(84%, 140px); height: calc(var(--h) * 1%); padding: clamp(8px, 2.4vw, 12px) clamp(8px, 2.4vw, 12px) 0; border-radius: 14px 14px 0 0;
-  background: linear-gradient(to bottom, rgba(169, 199, 255, .34), rgba(169, 199, 255, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .08); transform-origin: bottom;
-  transition: transform 1s var(--ease) calc(var(--i) * 90ms), height .8s var(--ease), background .35s, box-shadow .35s; }
-.arch i { display: block; height: 100%; border-radius: 999px 999px 0 0; background: linear-gradient(to bottom, #050a1e, #0a1233 70%, #0d1740); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7), 0 -1px 0 rgba(255, 255, 255, .14); }
+/* A bar's height is its amount's share of the scale and nothing else: no least height, nothing added at its head. */
+.pier { position: relative; align-self: end; overflow: hidden; width: min(62%, 104px); height: calc(var(--h) * 1%); border-radius: 5px 5px 0 0;
+  background: linear-gradient(to bottom, rgba(169, 199, 255, .62), rgba(169, 199, 255, .34)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); transform-origin: bottom;
+  transition: transform 1s var(--ease) calc(var(--i) * 90ms), height .5s var(--ease), background .35s, box-shadow .35s; }
+.pier::after { content: ''; position: absolute; inset: 0 0 auto 0; height: calc((var(--h) - var(--cap)) / var(--h) * 100%); transition: height .5s var(--ease);
+  background: repeating-linear-gradient(-45deg, rgba(169, 199, 255, .26) 0 1.5px, transparent 1.5px 7px), #0c1540; box-shadow: inset 0 0 0 1px rgba(169, 199, 255, .34); border-radius: 5px 5px 0 0; }
 .gates::after { content: ''; position: absolute; left: -6px; right: -6px; top: var(--plot); height: 1px; background: rgba(169, 199, 255, .3); }
-.js .card:not(.in) .arch { transform: scaleY(0); }
-/* The gate that sets the loan is always the lit one; the gate being read glows. */
-.gate.binds .arch { background: linear-gradient(to bottom, #d6e4ff, #8fb2ff); box-shadow: inset 0 1px 0 #fff; }
-.gate[aria-pressed='true'] .arch { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 -8px 34px -4px rgba(140, 175, 255, .85); }
-.gate[aria-pressed='true']:not(.binds) .arch { background: linear-gradient(to bottom, rgba(169, 199, 255, .6), rgba(169, 199, 255, .3)); }
+.js .card:not(.in) .pier { transform: scaleY(0); }
+/* The bar that sets the loan is always the lit one; the bar being read glows. */
+.gate.binds .pier { background: linear-gradient(to bottom, #e3ecff, #8fb2ff); box-shadow: inset 0 1px 0 #fff, 0 0 26px -4px rgba(140, 175, 255, .7); }
+.gate[aria-pressed='true']:not(.binds) .pier { background: linear-gradient(to bottom, rgba(169, 199, 255, .82), rgba(169, 199, 255, .5)); }
 .gate-name { margin-top: 10px; color: var(--c-ink-2); font-size: .8125rem; transition: color .3s; }
 .gate b { font-size: 1rem; font-weight: 640; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gate[aria-pressed='true'] .gate-name { color: var(--c-ink); }
-.cap { position: absolute; left: -6px; right: -6px; top: calc(var(--plot) * (100 - var(--cap)) / 100); height: 2px; z-index: 2; pointer-events: none;
-  background: repeating-linear-gradient(to right, #fff 0 7px, transparent 7px 13px); transform-origin: left; transition: transform 1.1s var(--ease) .5s, top .8s var(--ease); }
+.gate[aria-pressed='true'] .gate-name, .gate.binds .gate-name { color: var(--c-ink); }
+.cap { position: absolute; left: -6px; right: -6px; top: calc(var(--plot) * (100 - var(--cap)) / 100 - 1px); height: 2px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(to right, #fff 0 7px, transparent 7px 12px); transform-origin: left; transition: transform 1.1s var(--ease) .5s, top .5s var(--ease); }
 .js .card:not(.in) .cap { transform: scaleX(0); }
-.cap span { position: absolute; left: 6px; bottom: 9px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #0a1130; font-size: .75rem; font-weight: 650; white-space: nowrap; transition: opacity .5s var(--ease) 1.4s, transform .6s var(--pop) 1.4s; }
+.cap span { position: absolute; left: 6px; bottom: 8px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #0a1130; font-size: .75rem; font-weight: 650; white-space: nowrap; transition: opacity .5s var(--ease) 1.4s, transform .6s var(--pop) 1.4s; }
 .js .card:not(.in) .cap span { opacity: 0; transform: translateY(6px) scale(.8); }
-.why { min-height: 4.4em; color: var(--c-ink-2); font-size: .875rem; line-height: 1.45; text-wrap: pretty; }
+/* Room for the longest of the six readings, so the card keeps its height as the switches are flipped. */
+.why { min-height: 7.25em; color: var(--c-ink-2); font-size: .875rem; line-height: 1.45; text-wrap: pretty; }
+@container (min-width: 460px) { .why { min-height: 4.35em; } }
 
-/* 6. HRA: three limits side by side, and a switch between a named city and anywhere else. */
-.c-hra { --hue: #b4522c; --c-ink: #231915; --c-ink-2: #6a5a52; --c-edge: rgba(74, 40, 22, .10); --c-wash: rgba(120, 62, 30, .09); --c-solid: #fffaf4; --c-spec: rgba(180, 82, 44, .6);
-  --seg-bg: rgba(120, 62, 30, .08); --seg-edge: rgba(120, 62, 30, .10); --seg-thumb: #fff; --seg-ink: #231915; --seg-ink-2: #6a5a52;
-  --c-bg: linear-gradient(180deg, #fffdf9 0%, #f9f0e6 100%); --c-glow: radial-gradient(70% 60% at 0% 0%, rgba(208, 108, 62, .18), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgba(226, 160, 110, .16), transparent 70%); }
-html.dark .c-hra { --hue: #ee9468; --c-ink: #fbf3ec; --c-ink-2: rgba(251, 243, 236, .7); --c-edge: rgba(255, 255, 255, .12); --c-wash: rgba(255, 255, 255, .09); --c-solid: #1f1612; --c-spec: rgba(238, 148, 104, .8);
-  --seg-bg: rgba(255, 255, 255, .08); --seg-edge: rgba(255, 255, 255, .12); --seg-thumb: rgba(255, 255, 255, .16); --seg-ink: #fff; --seg-ink-2: rgba(255, 255, 255, .7);
-  --c-bg: linear-gradient(180deg, #2a1d17 0%, #17100d 100%); --c-glow: radial-gradient(70% 60% at 0% 0%, rgba(208, 108, 62, .30), transparent 68%); }
+/* 6. HRA: three limits side by side, and a switch between a named city and anywhere else. A dark surface in light and
+   in dark, as the other five are. */
+.c-hra { --hue: #f29a6c; --c-solid: #1f120d; --c-spec: rgba(242, 154, 108, .8);
+  --c-bg: linear-gradient(166deg, #47211a 0%, #27130f 50%, #190c09 100%); --c-glow: radial-gradient(70% 60% at 0% 0%, rgba(226, 110, 70, .34), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgba(226, 160, 110, .12), transparent 70%); }
 .c-hra .seg button { flex-direction: column; gap: 0; min-height: 48px; padding: 3px 18px; line-height: 1.2; }
 .limbs { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: 16px; }
 .limb-name em { white-space: nowrap; }
@@ -411,13 +398,14 @@ html.dark .c-hra { --hue: #ee9468; --c-ink: #fbf3ec; --c-ink-2: rgba(251, 243, 2
 .side b { font-size: 1rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 .limbs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
 .limb-name { display: inline-flex; align-items: center; gap: 8px; color: var(--c-ink-2); font-size: .875rem; transition: color .3s; }
-.limb-name em { padding: 1px 8px; border-radius: 999px; background: var(--hue); color: var(--c-solid); font-style: normal; font-size: .6875rem; font-weight: 650; line-height: 1.6; opacity: 0; visibility: hidden; transform: scale(.6); transition: opacity .3s, transform .45s var(--pop), visibility 0s .3s; }
+.limb-name em { padding: 1px 8px; border-radius: 999px; background: var(--hue); color: var(--c-solid); font-style: normal; font-size: .6875rem; font-weight: 650; line-height: 1.6; opacity: 0; visibility: hidden; transform: scale(.6); }
 .limbs b { font-variant-numeric: tabular-nums; font-weight: 620; }
 .limb-bar { grid-column: 1 / -1; height: 18px; border-radius: 9px; background: var(--c-wash); }
-.limb-bar i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--c-ink) 26%, transparent); transform-origin: left; transition: width .9s var(--ease), background-color .5s, transform 1s var(--ease), box-shadow .5s; }
+.limb-bar i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--c-ink) 26%, transparent); transform-origin: left; transition: width .5s var(--ease), background-color .5s, transform 1s var(--ease), box-shadow .5s; }
 .js .card:not(.in) .limb-bar i { transform: scaleX(0); }
 .limbs .low .limb-name { color: var(--c-ink); font-weight: 600; }
-.limbs .low .limb-name em { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* The badge leaves the row that lost it at once and settles on the row that won it, so two rows never wear it together. */
+.limbs .low .limb-name em { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .4s var(--pop); }
 .limbs .low .limb-bar i { background: var(--hue); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--hue) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35); }
 
 /* ── Act 3: every calculator. On a desk (900 px and wider) all of them are in sight at once, family by family, three to
@@ -452,16 +440,25 @@ html:not(.js) .fams { display: none; }
   .board .pv { grid-column: auto; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; } .board .ans { text-align: right; }
   .board a > i { grid-column: auto; text-align: right; }
 }
+/* On a desk each calculator is a tile in a ruled grid, three to a row: its name, its case, and its answer set to the
+   right as a sum's total is. A tile under the pointer lifts off the sheet. */
 @media (min-width: 900px) {
-  .board ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 8px; }
-  .board a { height: 100%; align-content: start; padding: 12px 14px; }
-  .board .pv { grid-column: 1 / -1; font-size: .875rem; }
-  .board .ans { color: var(--ink); }
+  .board ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; overflow: hidden; }
+  .board li { position: relative; box-shadow: 1px 0 0 var(--edge), 0 1px 0 var(--edge); }
+  .board a { height: 100%; grid-template-rows: auto 1fr; align-content: start; gap: 6px 12px; padding: 18px 20px 16px; border-radius: 0; transition: background-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease), border-radius .35s var(--ease); }
+  .board a > b { font-size: 1rem; }
+  .board .pv { grid-column: 1 / -1; grid-template-rows: auto 1fr; gap: 10px; font-size: .875rem; }
+  .board .ans { align-self: end; justify-self: end; text-align: right; color: var(--ink); font-size: 1rem; font-weight: 650; letter-spacing: -.012em; }
+  .board a > i { color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
+  .board li:hover, .board li:focus-within { z-index: 1; }
+  .board a:hover { background: var(--card); border-radius: 16px; transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-2); }
+  html.dark .board a:hover { background: #1c1e23; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), var(--lift-2); }
 }
 .all-more { margin-top: 14px; padding-inline: 14px; }
 
 .foot { padding-block: 40px 56px; color: var(--ink-3); font-size: .875rem; }
 .foot p { padding-top: 24px; border-top: 1px solid var(--edge); }
+.foot .foot-proto { padding-top: 6px; border-top: 0; font-size: .8125rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }

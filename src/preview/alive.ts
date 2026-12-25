@@ -21,7 +21,7 @@ interface Data {
   home: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; shock: string[]; turn: number; foot: string; rest: string[]; href: string; years: { hRepaid: number; hInterest: number; hot: boolean; cells: string[] }[] }[] };
   swp: { names: string[]; restNames: string[]; states: { lasts: boolean; caseLine: string; head: string; value: string; note: string; rest: string[]; href: string; line: string; area: string; ys: number[]; end: [number, number]; peak?: { at: [number, number]; text: string }; steps: Step[] }[] };
   sip: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; value: string; href: string; rest: string[]; put: string; grew: string; putYs: number[]; grewYs: number[]; cross?: { year: number; at: [number, number] }; steps: Step[] }[] };
-  tax: { caseLine: string; head: string; value: string; rows: Limb[]; at: number; claim: string; href: string }[];
+  tax: { caseLine: string; head: string; value: string; rows: Limb[]; href: string }[];
   gates: { caseLine: string; head: string; value: string; href: string; on: number; cap: number; capText: string; all: { shown: string; height: number; why: string }[] }[];
   hra: { exempt: string; taxed: string; href: string; badge: string; limbs: (Limb & { name: string })[] }[];
   cards: Record<string, [string, string]>;
@@ -33,8 +33,7 @@ const D: Data = JSON.parse(document.getElementById('alive-data')!.textContent!);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const one = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
-const EASE = 'cubic-bezier(.22, 1, .36, 1)';
-/** The same curve as EASE, near enough, for a figure that counts to its new value. */
+/** The curve everything on the page settles by, near enough, for a line that moves to another case. */
 const ease = (t: number) => 1 - Math.pow(1 - t, 4);
 
 // ── The calculators, each loaded when first wanted ──
@@ -50,31 +49,15 @@ function calculator(slug: string): Promise<Spec | undefined> {
   return p;
 }
 
-// ── A figure that rolls to its new value ──
-const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
-const rolling = new WeakMap<HTMLElement, number>();
-/** A quick dip and return, for words that change and cannot count. They never go fully out of sight. */
-const blink = (el: HTMLElement) => { if (!still && el.animate) el.animate([{ opacity: 0.35, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE }); };
-/** Sets the element to `to`. Where the old and new words are one number in the same setting ("₹43,392" to "₹86,784"), the
- * number counts across; anything else changes at once. The last frame is always `to` itself, to the letter. */
-function roll(el: HTMLElement, to: string, ms = 700): void {
-  cancelAnimationFrame(rolling.get(el) ?? 0);
-  const from = el.textContent ?? '';
-  if (from === to) return;
-  const a = from.match(NUMBER), b = to.match(NUMBER);
-  if (still || ms <= 0 || !a || !b || a.length !== 1 || b.length !== 1 || from.replace(NUMBER, '#') !== to.replace(NUMBER, '#')) { el.textContent = to; if (ms > 0) blink(el); return; }
-  const x0 = Number(a[0].replace(/,/g, '')), x1 = Number(b[0].replace(/,/g, '')), places = (b[0].split('.')[1] ?? '').length;
-  const [before, after] = to.split(b[0]) as [string, string];
-  const start = performance.now();
-  const frame = (now: number) => {
-    const t = Math.min(1, (now - start) / ms);
-    if (t === 1) { el.textContent = to; return; }
-    el.textContent = before + (x0 + (x1 - x0) * ease(t)).toLocaleString('en-IN', { minimumFractionDigits: places, maximumFractionDigits: places }) + after;
-    rolling.set(el, requestAnimationFrame(frame));
-  };
-  rolling.set(el, requestAnimationFrame(frame));
+// ── A figure or a line of words that changes ──
+/** The new words are in place at once and settle with a short lift; they are never out of sight. Nothing counts across:
+ * every figure of a card is set in the same turn, so no frame shows a figure of the old case beside one of the new, or a
+ * sum whose parts are part of the way to their new amounts. `lift` is off while a slider is dragged. */
+function write(el: HTMLElement, to: string, lift = true): void {
+  if (el.textContent === to) return;
+  el.textContent = to;
+  if (lift && !still && el.animate) el.animate([{ opacity: 0.45, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 140, easing: 'ease-out' });
 }
-const say = (el: HTMLElement, to: string) => { if (el.textContent !== to) { el.textContent = to; blink(el); } };
 
 // ── A segmented switch whose thumb slides to the choice ──
 function seg(name: string, pick: (k: number, button: HTMLElement) => void): { set(k: number): void } {
@@ -102,7 +85,7 @@ function poly(ys: number[]): { d: string; end: number } {
   for (let x = 0; x < ys.length; x++) { d += `${x ? 'L' : 'M'}${x} ${ys[x]!.toFixed(2)}`; end = x; if (x > 0 && ys[x]! >= 100) break; }
   return { d, end };
 }
-function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[], to: number[], last: { line: string; area?: string }, ms = 800): void {
+function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[], to: number[], last: { line: string; area?: string }, ms = 520): void {
   const begin = drawn.get(line) ?? from;
   const done = () => { drawn.set(line, to); line.setAttribute('d', last.line); if (area && last.area) area.setAttribute('d', last.area); };
   if (still) return done();
@@ -139,22 +122,22 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     tr.append(op, th, num);
     return tr;
   };
-  /** Writes one answer into the card. `fresh` is another calculator's sum: its lines are written again. `ms` is how long a
-   * figure takes to count across: short while a slider is being dragged, so the card keeps up with the hand. */
-  function draw(c: View, href: string, fresh: boolean, ms: number): void {
-    say(s('case'), c.caseLine); s('head').textContent = c.head; roll(s('value'), c.value, ms); s('unit').textContent = c.unit;
+  /** Writes one answer into the card, every figure in the same turn. `fresh` is another calculator's sum: its lines are
+   * written again. `lift` is off while the slider is dragged, so the card keeps up with the hand. */
+  function draw(c: View, href: string, fresh: boolean, lift: boolean): void {
+    write(s('case'), c.caseLine, lift); s('head').textContent = c.head; write(s('value'), c.value, lift); s('unit').textContent = c.unit;
     bars.forEach((bar, i) => { bar.style.flexGrow = String(c.mix[i]?.share ?? 0); bar.classList.toggle('nil', !c.mix[i]); });
-    keys.forEach((li, i) => { const m = c.mix[i]; li.hidden = !m; if (m) { one('span', li).textContent = m.label; roll(one('b', li), m.shown, ms); } });
+    keys.forEach((li, i) => { const m = c.mix[i]; li.hidden = !m; if (m) { one('span', li).textContent = m.label; write(one('b', li), m.shown, lift); } });
     (s('cta') as HTMLAnchorElement).href = href; s('cta-text').textContent = H[tab]!.cta;
     const rows = all<HTMLTableRowElement>('tr', body);
     if (!fresh && rows.length === c.lines.length) {
-      // The same sum at another figure: each line keeps its place and its amount counts across.
+      // The same sum at another figure: each line keeps its place and takes its new amount.
       rows.forEach((tr, i) => {
         const l = c.lines[i]!, th = tr.children[1] as HTMLElement, text = th.firstChild as Text;
         if (text.data !== l.label) text.data = l.label;
         const small = th.querySelector('small');
         if (l.note) { if (small) small.textContent = l.note; else { const n = document.createElement('small'); n.textContent = l.note; th.append(n); } } else small?.remove();
-        roll(tr.children[2] as HTMLElement, l.value, ms);
+        write(tr.children[2] as HTMLElement, l.value, lift);
       });
       return;
     }
@@ -184,7 +167,7 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     all('.chip', chips).forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.v) === v)));
   }
   /** Works the calculator on the figure held and draws its answer. */
-  async function answer(fresh: boolean, from?: 'box' | 'slide', ms = 700): Promise<void> {
+  async function answer(fresh: boolean, from?: 'box' | 'slide', lift = true): Promise<void> {
     const h = H[tab]!, mine = ++run, spec = await calculator(h.slug);
     if (!spec || mine !== run) return;
     const f = spec.fields.find((x) => x.id === h.field)!, values: Values = { ...defaultsOf(spec), [h.field]: amounts[tab]! }, r = spec.compute(values);
@@ -192,7 +175,7 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     // A figure the calculator cannot work (a PPF deposit over the year's limit) is said, and the last answer stays.
     if (r.problem) { note(r.problem, true); amounts[tab] = worked[tab]!; return; }
     worked[tab] = amounts[tab]!;
-    draw(view(r), link(spec, values), fresh, ms);
+    draw(view(r), link(spec, values), fresh, lift);
   }
   function field(): void {
     const h = H[tab]!;
@@ -217,7 +200,7 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     clearTimeout(wait);
     if (v === undefined || !Number.isFinite(v) || v < h.min || v > h.max) { wait = window.setTimeout(() => note(`Type an amount from ${short(h.min)} to ${short(h.max)}.`, true), 700); return; }
     amounts[tab] = Math.round(v);
-    answer(false, 'box', 350);
+    answer(false, 'box');
   });
   box.addEventListener('blur', () => paint());
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter') box.blur(); });
@@ -225,7 +208,7 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     const h = H[tab]!, spec = await calculator(h.slug), f = spec?.fields.find((x) => x.id === h.field);
     if (!f || h !== H[tab]) return;
     amounts[tab] = fromPos(f, Number(slide.value) / SLIDE);
-    answer(false, 'slide', 0);
+    answer(false, 'slide', false);
   });
   // The four calculators are fetched once the page is at rest, so the first figure typed is answered at once.
   const warm = () => H.forEach((h) => calculator(h.slug));
@@ -352,14 +335,16 @@ function filled(spec: Spec, q: Asked): { values: Values; with: string[] } | unde
   one('[data-seek-open]').addEventListener('click', open);
 })();
 
-// ── The header's row of families: its end fades only while more lies beyond it ──
-(() => {
-  const nav = one('[data-cats]'), row = one('.cats-row', nav);
+// ── The row of families, in the bar on a desk and under it on a phone: its end fades only while more lies beyond it ──
+all('[data-cats]').forEach((nav) => {
+  const row = one('.cats-row', nav);
   const edges = () => { nav.toggleAttribute('data-left', row.scrollLeft > 2); nav.toggleAttribute('data-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 2); };
   row.addEventListener('scroll', edges, { passive: true });
   new ResizeObserver(edges).observe(row);
   edges();
-})();
+});
+// On a phone the bar and the row under it read as one header; the bar draws its own lower edge only once the row has scrolled away.
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => one('[data-bar]').toggleAttribute('data-alone', !e!.isIntersecting), { rootMargin: '-52px 0px 0px 0px' }).observe(one('[data-cats-phone]'));
 
 // ── Act 2: a chart to drag across. `now` gives the case the card's switch is on. ──
 function scrub(card: HTMLElement, now: () => Scrub): { rest(): void } {
@@ -437,9 +422,8 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
       if (y) { one('.int', col).style.height = `${y.hInterest}%`; one('.rep', col).style.height = `${y.hRepaid}%`; }
     });
     axis.style.setProperty('--n', String(s.years.length));
-    say(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; say(one('[data-foot]', card), s.foot);
-    shock.replaceChildren(...s.shock.map((x) => { const el = document.createElement('span'); el.textContent = x; return el; }));
-    blink(shock);
+    write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-foot]', card), s.foot);
+    shock.replaceChildren(...s.shock.map((x) => { const el = document.createElement('span'); write(el, x); return el; }));
     chart.rest(); go(card, s.href);
   });
 })();
@@ -459,20 +443,18 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     place(end, s.end); one('em', end).textContent = s.note;
     peak.hidden = !s.peak;
     if (s.peak) { place(peak, s.peak.at); one('em', peak).textContent = s.peak.text; }
-    say(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; say(one('[data-value]', card), s.value);
+    write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
     chart.rest(); go(card, s.href);
   });
 })();
 
-// ── 3. Old regime or new, at three amounts of deductions ──
+// ── 3. Old regime or new, at three amounts of deductions: the two taxes and the gap between them change in one turn ──
 (() => {
-  const card = one('[data-tax]'), limbs = all('[data-limb]', card), reach = one('[data-reach]', card);
+  const card = one('[data-tax]'), limbs = all('[data-limb]', card);
   seg('tax', (k) => {
     const s = D.tax[k]!;
-    limbs.forEach((li, i) => { const l = s.rows[i]!; li.classList.toggle('low', l.low); roll(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
-    reach.style.setProperty('--at', String(s.at));
-    reach.classList.toggle('won', s.rows[1]!.low);
-    say(one('[data-case]', card), s.caseLine); say(one('[data-head]', card), s.head); roll(one('[data-value]', card), s.value, 900); say(one('[data-claim]', card), s.claim); say(one('[data-foot]', card), s.foot);
+    limbs.forEach((li, i) => { const l = s.rows[i]!; li.classList.toggle('low', l.low); write(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
+    write(one('[data-case]', card), s.caseLine); write(one('[data-head]', card), s.head); write(one('[data-value]', card), s.value);
     go(card, s.href);
   });
 })();
@@ -491,25 +473,25 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     morph(put, putArea, from.putYs, s.putYs, { line: s.put, area: `${s.put}L100 100L0 100Z` });
     morph(grew, grewArea, from.grewYs, s.grewYs, { line: s.grew, area: `${s.grew}L100 100L0 100Z` });
     cross.hidden = !s.cross;
-    if (s.cross) { place(cross, s.cross.at); say(one('[data-cross-year]', card), `Year ${s.cross.year}`); cross.classList.toggle('late', s.cross.at[0] > 86); }
-    say(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; roll(one('[data-value]', card), s.value, 900);
+    if (s.cross) { place(cross, s.cross.at); write(one('[data-cross-year]', card), `Year ${s.cross.year}`); }
+    write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
     chart.rest(); go(card, s.href);
   });
 })();
 
-// ── 5. The three limits on a home loan: a salary and an amount of cash choose the case; each gate says what it rests on ──
+// ── 5. The three limits on a home loan: a salary and an amount of cash choose the case; each bar says what it rests on ──
 (() => {
   const card = one('[data-gates]'), plot = one('[data-gate-plot]', card), gates = all('.gate', card), why = one('[data-why]', card);
   const cash = all('[data-seg="gate-cash"] button', card).length;
   let pay = pressed('gate-pay'), down = pressed('gate-cash');
   const state = () => D.gates[pay * cash + down]!;
-  const read = (g: number) => { gates.forEach((el, i) => el.setAttribute('aria-pressed', String(i === g))); say(why, state().all[g]!.why); };
+  const read = (g: number) => { gates.forEach((el, i) => el.setAttribute('aria-pressed', String(i === g))); write(why, state().all[g]!.why); };
   const show = () => {
     const s = state();
     plot.style.setProperty('--cap', String(s.cap));
-    gates.forEach((el, i) => { const g = s.all[i]!; el.style.setProperty('--h', String(g.height)); el.classList.toggle('binds', i === s.on); roll(one('[data-v]', el), g.shown); });
-    say(one('[data-cap-text]', card), s.capText);
-    say(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; roll(one('[data-value]', card), s.value, 900);
+    gates.forEach((el, i) => { const g = s.all[i]!; el.style.setProperty('--h', String(g.height)); el.classList.toggle('binds', i === s.on); write(one('[data-v]', el), g.shown); });
+    write(one('[data-cap-text]', card), s.capText);
+    write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
     read(s.on); go(card, s.href);
   };
   seg('gate-pay', (k) => { pay = k; show(); });
@@ -527,8 +509,8 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
   const card = one('[data-hra]'), limbs = all('[data-limb]', card);
   seg('hra', (k) => {
     const s = D.hra[k]!;
-    limbs.forEach((li, i) => { const l = s.limbs[i]!; li.classList.toggle('low', l.low); one('[data-badge]', li).textContent = s.badge; say(one('[data-n]', li), l.name); roll(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
-    roll(one('[data-hra-exempt]', card), s.exempt, 900); roll(one('[data-hra-taxed]', card), s.taxed, 900);
+    limbs.forEach((li, i) => { const l = s.limbs[i]!; li.classList.toggle('low', l.low); one('[data-badge]', li).textContent = s.badge; write(one('[data-n]', li), l.name); write(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
+    write(one('[data-hra-exempt]', card), s.exempt); write(one('[data-hra-taxed]', card), s.taxed);
     go(card, s.href);
   });
 })();

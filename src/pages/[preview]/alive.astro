@@ -5,7 +5,7 @@
 import '../../preview/alive.css';
 import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../../kit/theme';
 import { SITE } from '../../kit/site';
-import { count, families, forScript, gates, hero, home, hra, marks, sip, swp, tax } from '../../preview/data';
+import { count, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../../preview/data';
 export const getStaticPaths = () => [{ params: { preview: '_preview' } }];
 
 const first = hero[0]!, open = first.view;
@@ -13,6 +13,7 @@ const homeOn = home.states[home.on]!, swpOn = swp.states[swp.on]!, taxOn = tax.s
 const gateOn = gates.states[gates.payOn * gates.cash.length + gates.cashOn]!;
 const ticks = (n: number) => [1, ...Array.from({ length: Math.floor(n / 5) }, (_, i) => (i + 1) * 5)];
 const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
+const cats = [...families.map((f) => ({ href: f.hub, name: f.name })), { href: '/how-we-check/', name: 'How we check' }];
 const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 4.25';
 ---
 <!doctype html>
@@ -30,27 +31,27 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
 </head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>
-  <header class="bar">
+  <header class="bar" data-bar>
     <div class="wrap">
       <a class="brand" href="/"><svg viewBox="0 0 16 24" width="14" height="21" aria-hidden="true"><path d="M1 1h14v4H5v3h8v4H5v6H1zM1 21h14v2H1z"/></svg>{SITE.name}</a>
-      <span class="proto">Prototype</span>
-      <nav class="cats" aria-label="Calculators by kind" data-cats>
-        <div class="cats-row">
-          {families.map((f) => <a href={f.hub}>{f.name}</a>)}
-          <a href="/how-we-check/">How we check</a>
-        </div>
+      <nav class="cats cats-desk" aria-label="Calculators by kind" data-cats>
+        <div class="cats-row">{cats.map((c) => <a href={c.href}>{c.name}</a>)}</div>
       </nav>
       <button class="find" type="button" data-seek-open aria-label="Search calculators"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={lens}/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
       <button class="theme" type="button" data-theme aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
+  <!-- On a phone the families are a row of their own under the bar, as on the live site: it scrolls sideways, and away with the page. -->
+  <nav class="cats cats-phone" aria-label="Calculators by kind" data-cats data-cats-phone>
+    <div class="cats-row">{cats.map((c) => <a href={c.href}>{c.name}</a>)}</div>
+  </nav>
 
   <main id="main">
     <!-- Act 1: the statement, the search, and one worked sum on the reader's own figure. -->
     <section class="hero wrap">
       <div class="pitch">
         <h1><span class="h1-a">The answer first.</span> <span class="h1-b">Then the working.</span></h1>
-        <p class="say">Money sums for India, each worked on <span class="keep">paper <span class="tok tok-sheet" aria-hidden="true"><svg viewBox="0 0 24 28" width="24" height="28"><path class="pg" d="M3 1.5h13.2L21 6.3V26.5H3z"/><path class="fold" d="M16.2 1.5v4.8H21"/><path class="ln" d="M6.5 10.5h11M6.5 14h11M6.5 17.5h7"/><path class="rule" d="M6.5 22h11"/></svg></span></span> at the rate you <span class="keep">set <span class="tok tok-rate" aria-hidden="true">{marks.rate}<svg viewBox="0 0 8 14" width="8" height="14"><path d="M1.5 5 4 2.5 6.5 5M1.5 9 4 11.5 6.5 9"/></svg></span>,</span> by the rules <span class="keep">of <span class="tok tok-year">{marks.year}</span>,</span> with every line adding <span class="keep">up <span class="tok tok-tick" aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><circle cx="11" cy="11" r="10"/><path d="m6.4 11.4 3.1 3.1 6.1-6.6"/></svg></span>.</span></p>
+        <p class="say">Money sums for India, each worked on paper at the rate you set, by the rules of {year}, with every line adding up.</p>
         <div class="seek" data-seek>
           <label class="seek-box">
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={lens}/></svg>
@@ -164,13 +165,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
             </li>)}
           </ul>
-          <div class="reach" data-reach style={`--at:${taxOn.at};--even:${tax.evenAt}`}>
-            <p class="reach-name">Deductions in the old regime</p>
-            <div class="reach-track" aria-hidden="true"><i class="reach-won"></i><i class="reach-fill"></i><i class="reach-even"></i><i class="reach-dot"></i></div>
-            <p class="reach-ends" aria-hidden="true"><span>₹0</span><span>{tax.reach}</span></p>
-            <p class="reach-say"><span data-claim>{taxOn.claim}</span><b>{tax.even}</b></p>
-          </div>
-          <footer class="card-foot"><p data-foot>{taxOn.foot}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-sip" data-card data-sip>
@@ -192,7 +187,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <path class="area" data-grew-area d={`${sipOn.grew}L100 100L0 100Z`} fill="url(#sip-grew)"/>
               <path class="line" data-grew d={sipOn.grew} vector-effect="non-scaling-stroke"/>
             </svg>
-            <span class="pin pin-cross" data-cross hidden={!sipOn.cross} style={sipOn.cross && `left:${sipOn.cross.at[0]}%;top:${sipOn.cross.at[1]}%`}><i></i><em><b data-cross-year>{sipOn.cross && `Year ${sipOn.cross.year}`}</b> growth passes what you put in</em></span>
+            <span class="pin pin-cross" data-cross hidden={!sipOn.cross} style={sipOn.cross && `left:${sipOn.cross.at[0]}%;top:${sipOn.cross.at[1]}%`}><u aria-hidden="true"></u><i></i><em><b data-cross-year>{sipOn.cross && `Year ${sipOn.cross.year}`}</b> growth passes what you put in</em></span>
             <span class="dot dot-2" data-dot aria-hidden="true"></span>
             <span class="dot" data-dot aria-hidden="true"></span>
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
@@ -221,7 +216,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <div class="gates" data-gate-plot style={`--cap:${gateOn.cap}`}>
             <div class="cap" aria-hidden="true"><span data-cap-text>{gateOn.capText}</span></div>
             {gateOn.all.map((g, i) => <button type="button" class={i === gateOn.on ? 'gate binds' : 'gate'} data-k={i} aria-pressed={i === gateOn.on ? 'true' : 'false'} style={`--h:${g.height};--i:${i}`}>
-              <span class="arch" aria-hidden="true"><i></i></span>
+              <span class="pier" aria-hidden="true"></span>
               <span class="gate-name">{gates.gateNames[i]}</span><b data-v>{g.shown}</b>
             </button>)}
           </div>
@@ -275,7 +270,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     </section>
   </main>
 
-  <footer class="foot wrap"><p>Reference arithmetic worked on the figures you enter. Not financial, tax or investment advice.</p></footer>
+  <footer class="foot wrap"><p>Reference arithmetic worked on the figures you enter. Not financial, tax or investment advice.</p><p class="foot-proto">A prototype of the home page, to try. Not a live page.</p></footer>
 
   <script type="application/json" id="alive-data" set:html={json} />
   <script is:inline set:html={THEME_TOGGLE} />
