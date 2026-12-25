@@ -26,7 +26,7 @@ const CASE_PAGES: Spec[] = Object.values(mods).flatMap((m) => m.variants ?? []);
 /** Tables that set two plans side by side, or list a figure by year, and so have no balance to cast. A new year table is
  * either a ledger or is added here on purpose. */
 const COMPARES = new Set(['cagr-calculator', 'compound-interest-calculator', 'depreciation-calculator', 'doubling-time-calculator', 'inflation-calculator',
-  'loan-balance-transfer-calculator', 'loan-prepayment-calculator', 'prepay-or-invest-calculator', 'present-value-calculator', 'real-return-calculator',
+  'loan-balance-transfer-calculator', 'loan-prepayment-calculator', 'prepay-or-invest-calculator', 'present-value-calculator', 'purchasing-power-calculator', 'real-return-calculator',
   'rent-vs-buy-calculator', 'sip-delay-calculator', 'sip-vs-lumpsum-calculator']);
 
 const BAD = ['NaN', 'undefined', 'Infinity', '[object', '₹-', '−₹0'];

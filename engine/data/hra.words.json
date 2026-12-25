@@ -1,0 +1,41 @@
+{
+  "title": "The words read at each source of hra.json, in the same order",
+  "why": "Kept apart so that the page does not send them to every reader: the page lists each source by its name and link, and the tests hold the two files together.",
+  "read": "2026-12-23",
+  "words": [
+    {
+      "what": "The three limits, the least of which is not taxed; what counts as salary; the period it is worked for",
+      "words": "279. Limits for the purposes of Schedule III [Table: Sl.No. 11] to the Act.– (1) The amount, which is not to be included in the total income of an assessee in respect of the special allowance referred to in Schedule III [Table: Sl.No. 11] to the Act, shall be the least of the following: (a) the actual amount of such allowance received by the assessee in respect of the relevant period; or (b) the amount by which the expenditure actually incurred by the assessee in payment of rent in respect of residential accommodation occupied by him exceeds one-tenth of the amount of salary due to the assessee for the relevant period; or (c) in case of an assessee employed in the location mentioned in column B of the following Table, an amount equal to such percentage of salary, mentioned in column C thereof, due to the assessee in respect of the relevant period [...] (2)(a) \"relevant period\" means the period during which the said accommodation was occupied by the assessee during the tax year; (2)(b) \"salary\" includes dearness allowance, if provided for under the terms of employment, but excludes all other allowances and perquisites."
+    },
+    {
+      "what": "Eight named cities at 50% of salary and 40% anywhere else, in force from 1 April 2026",
+      "words": "1. Mumbai, Kolkata, Delhi, Chennai, Hyderabad, Pune, Ahmedabad and Bengaluru. 50% 2. Any other place. 40% [...] They shall come into force on the 1st April, 2026."
+    },
+    {
+      "what": "The allowance that is not taxed, and its conditions: rent actually paid, for a home the employee does not own",
+      "words": "11. Any special allowance from employer. (a) Such allowance is specifically granted to meet expenditure actually incurred on payment of rent [...] (b) such allowance is to such extent as may be prescribed [...] (c) the residential accommodation occupied by the assessee is not owned by him; and (d) the assessee has actually incurred expenditure on payment of rent",
+      "note": "Read from Parliament's copy of the Bill as passed by both Houses, stamped as assented to on 21 August 2025, not from the Gazette."
+    },
+    {
+      "what": "Not allowed in the new regime",
+      "words": "without any exemption or deduction under–– (i) Schedule III (Table: Sl. No. 5 or 6 or 7 or 8 or 11 or 17)"
+    },
+    {
+      "what": "The declaration to the employer, and the landlord's details where the year's rent is above ₹1,00,000",
+      "words": "House rent allowance. Name, address and Permanent Account Number of the landlord or landlords, where the aggregate rent paid during the tax year exceeds ₹ 100000 and relationship with the landlord, if any."
+    },
+    {
+      "what": "Tax deducted by a tenant from rent above ₹50,000 a month, at 2%",
+      "words": "2. Rent (i) Any income by way of rent. [payer] Person other than specified person. Rate: 2% Threshold limit: ₹ 50,000 for a month or part of a month.",
+      "note": "The Finance Act, 2026 amends section 393; no change to this entry was found on reading it."
+    },
+    {
+      "what": "The deduction for rent where no house rent allowance is received",
+      "words": "134. Deductions in respect of rents paid. (2) [...] allowable on payment of such rent exceeding 10% of his total income, subject to a maximum of ₹ 5000 per month, or 25% of total income for tax year, whichever is less."
+    },
+    {
+      "what": "The four cities that stood at 50% until 31 March 2026",
+      "words": "Not re-read. The 2026 Rules name eight cities; that four of them (Bengaluru, Hyderabad, Pune, Ahmedabad) were not in the old rule is the owner's statement."
+    }
+  ]
+}

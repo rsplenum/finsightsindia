@@ -1,6 +1,8 @@
 /** One calculator is one Spec: what it asks, how it answers, and the words around it. The same Spec is run at build time
  * (so the page is complete before any script loads) and in the browser (so it answers as the reader types). */
 
+import type { LocaleConfig } from './locale';
+
 export type Group = 'loans' | 'invest' | 'save' | 'tax' | 'basics';
 export type Values = Record<string, number>;
 
@@ -8,6 +10,7 @@ export interface Field {
   id: string;
   label: string;
   kind: 'rupees' | 'percent' | 'years' | 'months' | 'number' | 'choice';
+  /** 'rupees' is a box of money, in whatever currency the page's locale writes; the name is from the first country built. */
   /** `number` only: the word after the box ("years old", "days"). */
   unit?: string;
   value: number;
@@ -26,6 +29,11 @@ export interface Field {
   hint?: string;
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
+  /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.
+   * The box keeps its figure while it is away. */
+  when?: (v: Values) => boolean;
+  /** How a figure that is not an amount is read back beside the box's name and on its ready values: 2015 as "2015-16". */
+  read?: (v: number) => string;
 }
 
 export interface Line { op?: '+' | '−' | '×' | '÷' | '='; label: string; value: string; note?: string }
@@ -96,6 +104,9 @@ export interface Spec {
   /** Set while a rate or rule on the page is not yet read from its primary source: says what is missing. A held page is
    * not built, so nothing unverified can go live. */
   hold?: string;
+  /** The country whose money the page writes (its sign, commas, short forms and words). Left unset on every India page:
+   * the shared frame then uses `IN_LOCALE` (src/kit/locale.ts). */
+  locale?: LocaleConfig;
 }
 
 /** Each family has one hub page: its address, its heading, and what the family answers. */
@@ -106,8 +117,8 @@ export const GROUPS: Record<Group, { name: string; blurb: string; hub: string; h
     intro: 'Money put aside grows on itself: each year the growth is on a larger amount. These calculators show what a monthly amount or a lump sum becomes at a return you assume, what a goal needs, and how long a corpus lasts once you start drawing on it. Every return here is your assumption, not a forecast.' },
   save: { name: 'Deposits and schemes', blurb: 'What a bank deposit, a post office scheme or a provident fund pays at the end.', hub: 'savings-scheme-calculators', h1: 'Deposit and savings scheme calculators',
     intro: 'A deposit or a government savings scheme pays a rate fixed in advance, so its sum is certain once the rule is known: how often interest is added, whether it is paid out or kept, and for how long. Each calculator follows its own scheme\'s rule and names the rate it starts from.' },
-  tax: { name: 'Tax and salary', blurb: 'What the tax comes to, and what reaches your account each month.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
-    intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department.' },
-  basics: { name: 'Money basics', blurb: 'Growth rates, interest and rising prices, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
-    intro: 'The sums underneath everything else: a percentage, a growth rate, interest that is simple or compounded, prices that rise. Short pages, each with its working shown.' },
+  tax: { name: 'Tax and salary', blurb: 'What the tax comes to on a salary, a rent allowance or a sale, and what reaches your account.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
+    intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department. Two more take the questions that come up at the same desk: how much of a house rent allowance is free of tax, and the tax on selling shares, property, gold or debt funds.' },
+  basics: { name: 'Money basics', blurb: 'What money will buy later, then interest, growth rates and percentages, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
+    intro: 'The sums underneath everything else. The first is purchasing power: what an amount of money will buy once prices have risen, which is the measure every return, salary and goal is held against. After it come a percentage, a growth rate and interest that is simple or compounded. Short pages, each with its working shown.' },
 };

@@ -1,0 +1,103 @@
+{
+  "title": "Tax on capital gains of a resident individual, tax year 2026-27",
+  "taxYear": "2026-27",
+  "saleYear": 2026,
+  "period": "1 April 2026 to 31 March 2027",
+  "read": "2026-12-23",
+  "status": "Rates read on 23-12-2026 from the Income-tax Act, 2025 as passed (Parliament's copy) and the Finance Act, 2026 as passed. A search of the Finance Act, 2026 found no amendment to sections 76, 108, 111, 156 or 196 to 198; it amends sections 2, 70, 202 and 393.",
+  "holding": {
+    "listedMonths": 12,
+    "otherMonths": 24
+  },
+  "listedEquity": {
+    "shortPct": 20,
+    "longPct": 12.5,
+    "longExemptAYear": 125000,
+    "shortLaw": "Section 196",
+    "longLaw": "Section 198"
+  },
+  "other": {
+    "longPct": 12.5,
+    "law": "Section 197"
+  },
+  "landOrBuilding": {
+    "boughtBefore": "2024-07-23",
+    "indexedPct": 20,
+    "law": "Section 197(3)"
+  },
+  "debtFund": {
+    "alwaysShortIfBoughtFrom": "2023-04-01",
+    "law": "Section 76"
+  },
+  "surchargeCapPct": 15,
+  "lossCarriedForYears": 8,
+  "sources": [
+    {
+      "what": "Long or short term: 24 months, or 12 months for a listed security, a unit of an equity-oriented fund and a zero-coupon bond",
+      "label": "Income-tax Act, 2025 (Act No. 30 of 2025), section 2(101), page 42",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Short-term gain on listed shares and equity fund units on which securities transaction tax is paid: 20%",
+      "label": "Income-tax Act, 2025, section 196, page 242",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Long-term gain on the same: 12.5% on the gain above ₹1,25,000; the rebate is not set against this tax",
+      "label": "Income-tax Act, 2025, section 198, page 244",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Long-term gain on any other asset: 12.5%; land or a building bought before 23 July 2024 by a resident individual or HUF: no more than 20% with indexation",
+      "label": "Income-tax Act, 2025, section 197(1) and (3), page 243",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Units of a debt fund bought on or after 1 April 2023: always a short-term gain",
+      "label": "Income-tax Act, 2025, section 76, page 145",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Sovereign Gold Bonds: redemption is free of tax only for an individual who held the bond from its original issue to maturity, from 1 April 2026",
+      "label": "Finance Act, 2026 (Act No. 4 of 2026), section 43, page 51; Memorandum to the Finance Bill, 2026, page 65",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/finance47202624824PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "A capital loss: short-term against any capital gain, long-term only against a long-term gain, carried forward for eight tax years",
+      "label": "Income-tax Act, 2025, sections 108(2) and 111, pages 169 and 170",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Surcharge on tax on these gains is not above 15%; cess of 4% applies in all cases",
+      "label": "Memorandum explaining the provisions in the Finance Bill, 2026, paragraph 4.1 (page 8) and page 13",
+      "url": "https://www.indiabudget.gov.in/doc/memo.pdf",
+      "read": "2026-12-23",
+      "sure": "verified"
+    }
+  ],
+  "sourceWords": "The words read at each source are in capital-gains.words.json, in the same order.",
+  "cessPct": 4,
+  "slabRatesPct": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "sharedWith": "cessPct and slabRatesPct repeat income-tax.json so that this page need not carry that file; tests/capital-gains.test.ts holds them equal."
+}

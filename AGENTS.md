@@ -25,7 +25,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
-| `src/kit/` | The shared parts: `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
+| `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/global.css` | All colours, type and layout. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
@@ -42,9 +42,12 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | Module | The sum | Pages that draw on it |
 |---|---|---|
 | `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
-| `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation |
+| `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates; what money buys after prices rise | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation, purchasing power |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
+| `engine/hra.ts` | The part of house rent allowance that is not taxed: the least of three limits, from `data/hra.json` | HRA |
+| `engine/capital-gains.ts` | Tax on one capital gain: the term, the rate, the two ways for property bought before 23 July 2024; from `data/capital-gains.json` and `data/cost-inflation-index.json` | Capital gains |
+| `engine/policy.ts` | The yearly return of a set of payments in and out (IRR), and a term plan with the rest invested | Insurance policy return |
 | `engine/schemes.ts` | One plan of deposits, month by month: what goes in, one rate, how often interest is added, whether it is paid out | Every scheme page, through its own thin module |
 | `engine/schemes/<scheme>.ts` | One scheme each: it reads that scheme's own data file (`engine/data/small-savings/ppf.json`, `epf.json`, `nps.json`, `gratuity.json`) and builds the plan | PPF, Sukanya, NSC, KVP, SCSS, monthly income, post office FD, EPF, NPS, gratuity |
 | `engine/deep/` | The old site's simulators, insurance and options maths | Not yet on a page |
@@ -92,14 +95,16 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
   word 4% wider; run it when words, type or spacing change.
 - **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
-  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px, and a centred row moves on a little).
+  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px and closer again under 376 px, and a centred row moves on a little).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
   figures only) on a track of its own, so the thumb says where the figure stands: a fixed reach set by the ready values
   (`track` in `src/kit/render.ts`; `Field.slide` sets it by hand), in equal stops of 1, 2, 5 for rupees and a straight
   line otherwise. A figure typed past the track is kept, and the thumb waits at that end. Under it, ready values
-  in equal columns with none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall.
+  in equal columns with none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall. A box may be shown only
+  while an earlier answer calls for it (`Field.when`: the capital gains page asks the year bought only for property), and a figure
+  that is not an amount may be read back in its own words (`Field.read`: 2015 as "2015-16").
 - **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
   pointer or the arrow keys move it), and one year pointed out: `years.mark` from the page, or the highest
   year of a balance that rises and falls.
@@ -113,6 +118,8 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 - **A table's width.** Up to four columns
   fit a phone with nothing cut. With more, it scrolls in its frame: the first column stays, the right edge fades while
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
+  A table of up to four columns that would still run past a phone's frame (wider letters, or a reader's longer figures)
+  draws in before it scrolls: `tableFit` in `shell.ts` marks it `data-tight`. A table that fits is never marked.
 - **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
@@ -120,7 +127,9 @@ Fix these in the shared part, never on one page; every calculator takes them fro
 - **The home page.** The hero shows one block of a calculator's working, alone, under its case: that block starts at the
   case's first figure (the salary one at the CTC), so every rupee is in it. A board row is a calculator's `card`, which reads
   "case: answer" and is parted at the colon; the board is laid out by its own width (three lines on a phone, three columns
-  from 46rem). The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
+  from 46rem). The column of names is a preference: at the board's full width a name, a case and an answer each keep one
+  line, and the names' column gives its unused room to a long case before anything wraps. So fit the layout to the words,
+  not a name to the column. The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
 
@@ -167,5 +176,11 @@ names live only in sample figures.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
-- The heaviest page loads 77 KB of script before compression (the in-hand salary pages; 28 KB gzipped, measured 23-12-2026). The check's budget is 78 KB.
+- The heaviest page loads 76 KB of script before compression (the in-hand salary pages; 26 KB gzipped, measured 23-12-2026). The check's budget is 78 KB.
+  The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `hra.words.json`, `capital-gains.words.json`),
+  which only the tests read, so no page sends them to its reader. A new data file does the same.
+- The Cost Inflation Index (`engine/data/cost-inflation-index.json`, 384 for 2026-27) is the owner's table: on 23-12-2026 neither the
+  notification nor the department's table could be opened from here. The file and the capital gains page say so. Confirm it at the source.
+- No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
+  the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).
   A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.

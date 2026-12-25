@@ -76,7 +76,7 @@ factory. Nothing was deleted; anything in `legacy/` can be brought back.
 
 ## What is built (22 December, evening)
 
-49 calculators and 35 worked-case pages, 97 pages in all.
+49 calculators and 35 worked-case pages, 97 pages in all. On 23 December four more calculators came: purchasing power (first in Money basics), insurance policy return, HRA and capital gains. That makes 53 calculators and 101 pages. The shared frame also took a seam for a second country (`src/kit/locale.ts`); no page for another country is built.
 
 - **Loans (12):** EMI, home loan EMI, home loan eligibility (from Finance_tools: the least of salary, RBI's
   limit and cash), personal, car and education loan EMI, prepayment, flat against reducing rate, loan
@@ -129,7 +129,7 @@ them, fold them back into the tables on the two main pages.
 | **Go live**: the owner's three steps in `03-owner-steps.md` (buy the domain, connect the repo to Cloudflare, set `PUBLIC_LIVE`) | S | Nothing else matters until this is done |
 | **Search Console and the sitemap** | S | Tells Google the pages exist |
 | **SIP with bad years** and **Will my money last** (the two simulators in `engine/deep/`, each with a new simple screen) | L | The depth nobody else has; the reason to come back |
-| **HRA**: the exempt part of house rent allowance. Held until the rule under the Income-tax Rules for 2026-27 is read from its source | M | Asked with salary and tax |
+| ~~**HRA**: the exempt part of house rent allowance~~ Built 23 December from rule 279 of the Income-tax Rules, 2026, read at its source | M | Asked with salary and tax |
 | **Articles**: bring over the best 10 to 15 of the old tax articles after a read for accuracy | M | AdSense wants a site with something to read |
 | **Checks in CI**: tests, build and the page check on every pull request | S | So a red figure cannot merge |
 | Whole-site walk on a phone, fixes, the AdSense application | M | Before applying |
@@ -157,12 +157,12 @@ marked honestly as not yet measured.
 - Salary hike: what a rise is worth after tax
 - Rent or buy, for a given city, rent and stay
 - SIP with bad years; SWP survival odds
-- What a policy really returns (the insurance analyser): the yield on an endowment or ULIP against a term plan plus an investment
+- ~~What a policy really returns (the insurance analyser)~~ Built 23 December: the yearly return of an endowment or income plan against a term plan with the rest invested. A ULIP's charges are not yet worked
 - XIRR for irregular investments
 
 **Tax (the old site's articles already hold working sums for several)**
 - Advance tax instalments and interest for paying late
-- Capital gains on shares, funds and property
+- ~~Capital gains on shares, funds and property~~ Built 23 December, with gold and debt funds. The Cost Inflation Index is the owner's table and waits to be confirmed at its source
 - Tax on sale of property and TDS on purchase
 - Old or new regime: the break-even deduction for a given salary
 - Penalty and interest estimators, each tied to its section

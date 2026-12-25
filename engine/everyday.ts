@@ -1,5 +1,5 @@
 /**
- * The everyday sums: SIP, step-up SIP, lumpsum, goal SIP, FD, RD, CAGR, simple and compound interest, inflation and a plain
+ * The everyday sums: SIP, step-up SIP, lumpsum, goal SIP, FD, RD, CAGR, simple and compound interest, inflation, purchasing power and a plain
  * withdrawal plan. Pure TypeScript, no DOM, no dates, no law: nothing here depends on a rate or rule that a government sets,
  * so nothing here needs a dated data file. Every function states its convention, because two honest calculators differ only
  * in convention. Each is worked a second way in tests/everyday.test.ts.
@@ -158,6 +158,38 @@ export function inflation(amount: number, annualPct: number, years: number): Inf
   const f = Math.pow(1 + annualPct / 100, years);
   const later = rupee(amount * f), buys = rupee(amount / f);
   return { later, rise: later - rupee(amount), buys, lost: rupee(amount) - buys };
+}
+
+export interface BuyingRow { year: number; value: number; buys: number; taken: number }
+export interface BuyingPower {
+  /** How many times over prices stand after the years, against today. */
+  prices: number;
+  /** What the money has become by then: itself, if it earns nothing. */
+  value: number;
+  /** What that buys at today's prices, and the share of today's buying power it is. */
+  buys: number; keptPct: number;
+  /** Today's buying power less what is left; below nothing when the money has out-earned prices. */
+  lost: number;
+  /** What it takes then to buy what the amount buys today. */
+  needs: number;
+  /** Years for the buying power to halve (or to double, where the money out-earns prices); undefined where it stands still. */
+  halvesIn: number | undefined; doublesIn: number | undefined;
+  rows: BuyingRow[];
+}
+
+/**
+ * What an amount of money buys after `years` of rising prices: its purchasing power, at today's prices.
+ * Convention: prices rise once a year at one rate; the money grows once a year at `earnPct` (0 for money that earns
+ * nothing), a rate after tax. What it buys = the balance then ÷ the rise in prices. Each year is worked from the start,
+ * never from the year before's rounded figure.
+ */
+export function purchasingPower(amount: number, inflationPct: number, years: number, earnPct = 0): BuyingPower {
+  const up = 1 + inflationPct / 100, grow = 1 + earnPct / 100, real = grow / up;
+  const at = (n: number): BuyingRow => { const value = rupee(amount * Math.pow(grow, n)), buys = rupee((amount * Math.pow(grow, n)) / Math.pow(up, n)); return { year: n, value, buys, taken: value - buys }; };
+  const end = at(years), a = rupee(amount);
+  const span = Math.abs(real - 1) < 1e-12 ? undefined : Math.log(2) / Math.abs(Math.log(real));
+  return { prices: Math.pow(up, years), value: end.value, buys: end.buys, keptPct: amount > 0 ? (end.buys / a) * 100 : 0, lost: a - end.buys, needs: rupee(amount * Math.pow(up, years)),
+    halvesIn: real < 1 ? span : undefined, doublesIn: real > 1 ? span : undefined, rows: Array.from({ length: years }, (_, i) => at(i + 1)) };
 }
 
 export interface WithdrawRow { year: number; open: number; withdrawn: number; growth: number; close: number; monthly: number }

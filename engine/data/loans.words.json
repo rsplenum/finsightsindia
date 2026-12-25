@@ -1,0 +1,22 @@
+{
+  "title": "The words read at each source of loans.json",
+  "why": "Kept apart so that the page does not send them to every reader. Each entry names the place in loans.json whose source it quotes; tests/source-words.test.ts holds the two files together.",
+  "words": [
+    {
+      "at": "apr",
+      "words": "The KFS shall also include a computation sheet of Annual Percentage Rate (APR), and the amortisation schedule of the loan over the loan tenor. APR will include all charges which are levied by the bank."
+    },
+    {
+      "at": "floatingReset",
+      "words": "The borrower shall also be given the choice to opt for (i) enhancement in EMI or elongation of tenor or for a combination of both options; and, (ii) to prepay, either in part or in full, at any point during the tenor of the loan. ... A bank shall ensure that the elongation of tenor in case of floating rate loan does not result in negative amortisation."
+    },
+    {
+      "at": "prepaymentCharges",
+      "words": "352. In case of existing floating rate term loans sanctioned before December 31, 2025 for purposes other than business to individual borrowers with or without co-obligant(s), a bank shall not charge pre-payment charges. 353. ... (1) For all floating rate loans granted for purposes other than business to individuals, with or without co-obligant(s), a bank shall not levy pre-payment charges"
+    },
+    {
+      "at": "cards",
+      "words": "(2) The terms and conditions for payment of credit card dues, including the minimum amount due, shall be stipulated so as to ensure there is no negative amortization. Card-issuers shall not capitalize i.e., levy interest or any other charges, on the unpaid taxes/levies/charges. Illustration: The outstanding amount of a credit card account at the end of month A is ₹10,000. Interest is calculated at a rate of 2% per month. Therefore, if the total outstanding is not paid on or before the due date, it would require payment of interest of ₹200 (2% of 10,000) along with tax and other charges of ₹50 (indicative figure) totalling to ₹250 in addition to the outstanding. ... (3) ... \"Making only the minimum payment every month would result in the repayment stretching over months / years with consequential compounded interest payment on your outstanding balance\" ... The MITC shall specifically explain that the 'interest-free credit period' is suspended if any balance of the previous month's bill is outstanding."
+    }
+  ]
+}

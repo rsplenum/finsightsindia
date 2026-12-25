@@ -1,0 +1,22 @@
+{
+  "title": "The words read at each source of home-loan.json",
+  "why": "Kept apart so that the page does not send them to every reader. Each entry names the place in home-loan.json whose source it quotes; tests/source-words.test.ts holds the two files together.",
+  "words": [
+    {
+      "at": "ltv",
+      "words": "The bank shall abide by the following Loan to Value (LTV) and Risk Weights (RWs) while deciding the quantum of loan to be granted as housing finance: Category of Loan / LTV Ratio (%) / Risk Weight (%): (a) Individual Housing Loans: Up to ₹30 lakh: ≤ 80 (35), > 80 and ≤ 90 (50); Above ₹30 lakh & up to ₹75 lakh: ≤ 80 (35); Above ₹75 lakh: ≤ 75 (50)"
+    },
+    {
+      "at": "ltv.earlier",
+      "words": "the LTV ratios, risk weights and standard asset provisioning rate for individual housing loans sanctioned on or after the date of this circular shall be as under: Outstanding loan / LTV ratio (%): Up to Rs.30 lakh: ≤ 80, > 80 and ≤ 90; Above Rs.30 lakh and up to Rs.75 lakh: ≤ 80; Above Rs.75 lakh: ≤ 75"
+    },
+    {
+      "at": "charges",
+      "words": "bank shall not include stamp duty, registration and other documentation charges in the cost of the housing property it finances so that the effectiveness of LTV norms is not diluted. Exemption: In cases where the cost of the house / dwelling units does not exceed ₹10 lakh, the bank may add stamp duty, registration and other documentation charges to the cost of the house/dwelling unit for the purpose of calculating LTV ratio."
+    },
+    {
+      "at": "rate",
+      "words": "The WALR on fresh rupee loans of SCBs increased to 8.45 per cent in October 2026 from 8.33 per cent in September 2026."
+    }
+  ]
+}

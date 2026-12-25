@@ -1,0 +1,117 @@
+{
+  "title": "House rent allowance: the part that is not taxed, tax year 2026-27",
+  "taxYear": "2026-27",
+  "period": "1 April 2026 to 31 March 2027",
+  "read": "2026-12-23",
+  "law": "Schedule III, Table, Sl. No. 11 of the Income-tax Act, 2025, with rule 279 of the Income-tax Rules, 2026",
+  "rentAboveSalaryPct": 10,
+  "namedCitiesPct": 50,
+  "otherPlacesPct": 40,
+  "namedCities": [
+    "Mumbai",
+    "Kolkata",
+    "Delhi",
+    "Chennai",
+    "Hyderabad",
+    "Pune",
+    "Ahmedabad",
+    "Bengaluru"
+  ],
+  "addedOn": "2026-04-01",
+  "citiesBefore": [
+    "Delhi",
+    "Mumbai",
+    "Kolkata",
+    "Chennai"
+  ],
+  "citiesAdded": [
+    "Bengaluru",
+    "Hyderabad",
+    "Pune",
+    "Ahmedabad"
+  ],
+  "newRegimeDenies": "Section 202(2)(i) of the Income-tax Act, 2025",
+  "declaration": {
+    "form": "124",
+    "rule": 205,
+    "landlordPanWhereRentAbove": 100000
+  },
+  "tdsOnRent": {
+    "law": "Section 393(1), Table, Sl. No. 2 of the Income-tax Act, 2025",
+    "ratePct": 2,
+    "rentAMonthAbove": 50000
+  },
+  "noAllowance": {
+    "law": "Section 134 of the Income-tax Act, 2025",
+    "rentAboveIncomePct": 10,
+    "capAMonth": 5000,
+    "capIncomePct": 25,
+    "form": "31"
+  },
+  "sources": [
+    {
+      "what": "The three limits, the least of which is not taxed; what counts as salary; the period it is worked for",
+      "label": "Income-tax Rules, 2026 (Notification No. 22/2026, G.S.R. 198(E), 20 March 2026), rule 279, page 244",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Eight named cities at 50% of salary and 40% anywhere else, in force from 1 April 2026",
+      "label": "Income-tax Rules, 2026, rule 279(1)(c), Table, pages 244 and 1",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "The allowance that is not taxed, and its conditions: rent actually paid, for a home the employee does not own",
+      "label": "Income-tax Act, 2025 (Act No. 30 of 2025), Schedule III, Table, Sl. No. 11, page 528",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Not allowed in the new regime",
+      "label": "Income-tax Act, 2025, section 202(2)(i), page 248",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "The declaration to the employer, and the landlord's details where the year's rent is above ₹1,00,000",
+      "label": "Income-tax Rules, 2026, rule 205 and Form No. 124, pages 155 and 719",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "Tax deducted by a tenant from rent above ₹50,000 a month, at 2%",
+      "label": "Income-tax Act, 2025, section 393(1), Table, Sl. No. 2, page 420",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "The deduction for rent where no house rent allowance is received",
+      "label": "Income-tax Act, 2025, section 134, page 192",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-23",
+      "sure": "verified"
+    },
+    {
+      "what": "The four cities that stood at 50% until 31 March 2026",
+      "label": "Rule 2A of the Income-tax Rules, 1962, as the owner gave it on 23-12-2026",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf",
+      "read": "2026-12-23",
+      "sure": "owner"
+    }
+  ],
+  "sourceWords": "The words read at each source are in hra.words.json, in the same order.",
+  "cessPct": 4,
+  "oldRegimeSlabRatesPct": [
+    5,
+    20,
+    30
+  ],
+  "sharedWith": "cessPct and oldRegimeSlabRatesPct repeat income-tax.json so that this page need not carry that file; tests/hra.test.ts holds them equal."
+}

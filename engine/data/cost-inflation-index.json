@@ -1,0 +1,32 @@
+{
+  "title": "Cost Inflation Index, notified by the Central Government for each financial year",
+  "use": "The cost of land or a building bought before 23 July 2024 may be lifted by index of the year of sale ÷ index of the year of purchase (section 72(8)(b) with section 197(3) of the Income-tax Act, 2025).",
+  "baseYear": "2001-02",
+  "read": "2026-12-23",
+  "sure": "owner",
+  "status": "NOT READ FROM ITS SOURCE. The whole table, with 384 for 2026-27 (CBDT Notification No. 85/2026 dated 15 July 2026), was given by the owner on 23-12-2026. On that day the Income Tax Department's site (incometaxindia.gov.in) refused this build's requests and the Gazette's site failed its certificate check, so neither the notification nor the department's table could be opened. The owner is to confirm 384 against the notification before the capital gains page goes live; the figures for 2001-02 to 2025-26 are as the owner gave them.",
+  "index": {
+    "2001": 100, "2002": 105, "2003": 109, "2004": 113, "2005": 117, "2006": 122, "2007": 129, "2008": 137, "2009": 148, "2010": 167,
+    "2011": 184, "2012": 200, "2013": 220, "2014": 240, "2015": 254, "2016": 264, "2017": 272, "2018": 280, "2019": 289, "2020": 301,
+    "2021": 317, "2022": 331, "2023": 348, "2024": 363, "2025": 376, "2026": 384
+  },
+  "keys": "Each key is the calendar year in which the financial year begins: 2015 is the financial year 2015-16.",
+  "sources": [
+    {
+      "what": "The index for every financial year from 2001-02 to 2026-27",
+      "label": "CBDT Notification No. 85/2026 dated 15 July 2026 and the earlier yearly notifications, as given by the owner",
+      "url": "https://incometaxindia.gov.in/Pages/communications/notifications.aspx",
+      "words": "Not read. Given by the owner on 23-12-2026: 100, 105, 109, 113, 117, 122, 129, 137, 148, 167, 184, 200, 220, 240, 254, 264, 272, 280, 289, 301, 317, 331, 348, 363, 376, 384.",
+      "read": "2026-12-23",
+      "sure": "owner"
+    },
+    {
+      "what": "How the index is used: the year of sale against the first year the asset was held, or the year beginning 1 April 2001 if later",
+      "label": "Income-tax Act, 2025 (Act No. 30 of 2025), section 72(8)(b), page 140",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "words": "Cost Inflation Index for the year in which the asset is transferred bears to the Cost Inflation Index for the first year in which the asset was held by the assessee or for the year beginning on 1st April, 2001, whichever is later",
+      "read": "2026-12-23",
+      "sure": "verified"
+    }
+  ]
+}
