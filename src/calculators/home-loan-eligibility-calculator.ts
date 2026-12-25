@@ -73,6 +73,11 @@ const spec: Spec = {
         { label: 'Set by', value: a.sets === 'salary' ? 'Your salary' : a.sets === 'rbi' ? 'RBI\'s limit' : 'Your cash' },
       ],
       split: [{ label: 'Loan', value: a.loan, shown: short(a.loan) }, { label: 'Down payment', value: a.downNeeded, shown: short(a.downNeeded) }],
+      compare: [
+        { label: 'Your salary allows', value: a.bySalary, shown: short(a.bySalary), on: a.sets === 'salary' },
+        { label: 'RBI\'s limit on this home', value: a.byRbi, shown: short(a.byRbi), on: a.sets === 'rbi' },
+        { label: 'Your cash leaves to borrow', value: a.byDown, shown: short(a.byDown), on: a.sets === 'down' },
+      ],
       insight: others + cash + old,
       working: [
         { title: 'What your salary can carry', lines: [

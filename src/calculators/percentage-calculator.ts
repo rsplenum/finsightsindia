@@ -22,6 +22,7 @@ function work(v: Values): Result {
         ...(x <= y ? [{ label: `The rest of ${num(y)}`, value: num(y - x) }, { label: 'Its share', value: pct(100 - w) }] : [{ label: `${num(x)} is`, value: `${times(w / 100)} ${num(y)}` }]),
         ...(back === undefined ? [] : [{ label: `${num(y)} as a percent of ${num(x)}`, value: pct(back) }]),
       ],
+      compare: x > 0 && y > 0 ? [{ label: 'The part', value: x, shown: num(x), on: true }, { label: 'The whole', value: y, shown: num(y) }] : undefined,
       insight: x <= y
         ? `The other ${num(y - x)} is ${pct(100 - w)} of ${num(y)}. The two shares always make 100%.`
         : `${num(x)} is larger than ${num(y)}, so the answer is above 100%.`,
@@ -47,6 +48,7 @@ function work(v: Values): Result {
         { label: `To get back to ${num(x)}`, value: c.by === 0 ? 'nothing needed' : c.backPct === undefined ? 'no rise can' : `a ${pct(Math.abs(c.backPct))} ${up ? 'fall' : 'rise'}` },
         { label: 'Y is', value: `${times(c.times)} X` },
       ],
+      compare: x > 0 && y > 0 ? [{ label: 'Where it started', value: x, shown: num(x) }, { label: 'Where it ended', value: y, shown: num(y), on: true }] : undefined,
       insight: c.by === 0
         ? 'The two figures are the same, so there is no change.'
         : c.backPct === undefined
@@ -73,6 +75,7 @@ function work(v: Values): Result {
       ...(x <= 100 ? [{ label: `${num(y)} less ${num(x)}%`, value: num(afterChange(y, -x)) }] : []),
       { label: `1% of ${num(y)}`, value: num(percentOf(1, y)) },
     ],
+    compare: p > 0 && y > 0 ? [{ label: `${num(x)}% of ${num(y)}`, value: p, shown: num(p), on: true }, { label: 'The whole', value: y, shown: num(y) }] : undefined,
     insight: `${num(x)}% of ${num(y)} and ${num(y)}% of ${num(x)} are the same figure, ${num(p)}. Whichever is easier in the head gives the same answer.`,
     working: [{ title: 'One percent, then as many as asked', lines: [
       { label: 'Y', value: num(y) },

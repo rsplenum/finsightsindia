@@ -5,6 +5,9 @@ import { ORDER, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry
 import { GROUPS, type Result, type Spec } from '../kit/types';
 import { SITE } from '../kit/site';
 import { workingHtml } from '../kit/render';
+import { figure, glyph, named, parted } from '../kit/graphics';
+import { HOME } from '../kit/showcase';
+import Bento from '../components/Bento.astro';
 const groups = ORDER.filter((g) => inGroup(g).length);
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'en-IN' },
@@ -30,25 +33,20 @@ const sums = SHOWN.map(({ slug, pick, on }) => {
     const page = row.href ? (bySlug(row.href.replace(/\//g, '')) as Spec) : spec;
     const r = row.href ? worked(page) : spec.compute({ ...v, ...row.set });
     const href = row.href ?? (v[key] === to ? `/${slug}/` : `/${slug}/?${key}=${to}`);
-    return [{ id: String(to).replace(/\W/g, ''), label: row.cells[0]!, r, href, on: to === on, working: workingHtml({ ...r, working: [block(r)] }) }];
+    return [{ id: String(to).replace(/\W/g, ''), label: row.cells[0]!, r, href, on: to === on, working: workingHtml({ ...r, working: [block(r)] }),
+      // What the answer is made of, as one bar with its key: the loan against its interest, what went in against its growth.
+      parts: figure(r, { kind: 'split', values: true }) }];
   });
   return { spec, slug, cases, vary: q.head[0]!.replace(/ \(.*\)$/, '') };
 });
-/** A card's line, parted at its colon into the board's two columns: the case, then its answer, which opens its own column
- * and so takes a capital. Every card has both; the build stops on one that does not, so no row is left with a blank. */
-const parted = (s: Spec) => {
-  const line = s.card(worked(s)), at = line.indexOf(': ');
-  if (at < 1 || at + 2 >= line.length) throw new Error(`${s.slug}: its card must read "case: answer", but reads "${line}"`);
-  return [line.slice(0, at), line.charAt(at + 2).toUpperCase() + line.slice(at + 3)];
-};
-/** A calculator's name with its tax year kept whole, so "2026-27" never parts at its hyphen. */
-const named = (name: string) => name.split(/(FY \d{4}-\d{2})/);
+/** A board's row: the calculator's line parted at its colon into the case and its answer, and a small graphic of that answer. */
+const row = (s: Spec) => { const r = worked(s), [eg, answer] = parted(s.slug, s.card(r)); return { eg, answer, glyph: glyph(r) }; };
 ---
-<Base title={`${SITE.name}: money sums for India, answered first and worked in full`} description="Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and nothing you type leaves your phone." jsonLd={jsonLd}>
+<Base title={`${SITE.name}: money sums for India, answered first and worked in full`} description="Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and every rate is read from its source." jsonLd={jsonLd}>
   <div class="hero home">
     <header class="intro">
       <h1>The answer first. Then the working.</h1>
-      <p>Money sums for India, each worked line by line the way you would on paper. Try one here, or search <a href="/all-calculators/">all {TOOLS.length} calculators</a>.</p>
+      <p>Money sums for India: {groups.map((g, i) => <Fragment>{i === groups.length - 1 ? ' and ' : i ? ', ' : ''}<a class="kind" data-group={g} href={`#${g}`}>{GROUPS[g].name.toLowerCase()}</a></Fragment>)}, each worked line by line the way you would on paper. Try one here, or search <a href="/all-calculators/">all {TOOLS.length} calculators</a>.</p>
       <Finder mode="page" label={`Search ${TOOLS.length} calculators`} />
     </header>
 
@@ -75,6 +73,7 @@ const named = (name: string) => name.split(/(FY \d{4}-\d{2})/);
           </fieldset>
           {s.cases.map((c) => (
             <div class="shown" data-of={s.slug} data-is={c.id} hidden={!c.on}>
+              <Fragment set:html={c.parts} />
               <div class="sheet-sum" set:html={c.working} />
               <p class="sheet-go"><a class="go" href={c.href}><span>Open the {/^[A-Z]+$/.test(s.spec.name) ? s.spec.name : s.spec.name.toLowerCase()} calculator</span> <span>with these figures<i aria-hidden="true">→</i></span></a></p>
             </div>
@@ -86,10 +85,14 @@ const named = (name: string) => name.split(/(FY \d{4}-\d{2})/);
     <ul class="facts" data-browse>
       <li><b>Every sum is worked twice.</b> Each calculation has a second, separate working in its tests. The two must agree to the rupee.</li>
       <li><b>Rates come from the source.</b> Tax slabs and scheme rates are read from the Government's own pages, each with the date it was read.</li>
-      <li><b>Your figures stay with you.</b> Every sum is worked in your browser. Nothing you type is sent or saved.</li>
       <li class="facts-more"><a href="/how-we-check/">How we check the numbers</a></li>
     </ul>
   </div>
+
+  <section class="showcase" data-browse aria-labelledby="worked">
+    <div class="showcase-head"><h2 id="worked">Six worked answers</h2><p>Each card is one calculator's opening case, with a graphic drawn from its own working. Open one to put in your figures.</p></div>
+    <ul class="bentos">{HOME.map((show) => <li><Bento show={show} /></li>)}</ul>
+  </section>
 
   {groups.map((g) => (
     <section class="family ledger" id={g} data-group={g} data-browse>
@@ -99,8 +102,8 @@ const named = (name: string) => name.split(/(FY \d{4}-\d{2})/);
         {inGroup(g).length > 6 && <p class="more"><a href={`/${GROUPS[g].hub}/`}>All {inGroup(g).length} {GROUPS[g].h1.toLowerCase()}</a></p>}
       </div>
       <ul class="board">
-        {inGroup(g).slice(0, 6).map((s) => { const [eg, answer] = parted(s); return (
-          <li><a href={`/${s.slug}/`}><b>{named(s.h1).map((part, i) => i % 2 ? <span class="whole">{part}</span> : part)}</b><span class="eg">{eg}</span><span class="ans">{answer}</span><i aria-hidden="true">→</i></a></li>
+        {inGroup(g).slice(0, 6).map((s) => { const { eg, answer, glyph } = row(s); return (
+          <li><a href={`/${s.slug}/`}><b>{named(s.h1).map((part, i) => i % 2 ? <span class="whole">{part}</span> : part)}</b><span class="eg">{eg}</span><span class="ans">{answer}</span><Fragment set:html={glyph} /><i aria-hidden="true">→</i></a></li>
         ); })}
       </ul>
     </section>

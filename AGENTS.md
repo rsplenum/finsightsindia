@@ -25,7 +25,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/deep/` | The old site's deep maths and its tests: tax, SIP and SWP simulators, insurance, options. Not yet on a page |
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
-| `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
+| `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type; `graphics.ts` draws a calculator's result as a small picture when the site is built, and `showcase.ts` says which calculators stand on a coloured card |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/global.css` | All colours, type and layout. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
@@ -129,7 +129,24 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   "case: answer" and is parted at the colon; the board is laid out by its own width (three lines on a phone, three columns
   from 46rem). The column of names is a preference: at the board's full width a name, a case and an answer each keep one
   line, and the names' column gives its unused room to a long case before anything wraps. So fit the layout to the words,
-  not a name to the column. The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
+  not a name to the column. The way on is one button with all its words inside. Between the ready cases and the working
+  the sum's parts stand as one bar to scale, each part named with its amount, the name never parted from the amount; the
+  bar is the rule over the working. Under the hero are six worked answers on coloured cards, then the boards, where each
+  row ends in a picture of its own sum, 44 by 14 px. `scripts/check.mjs` holds each of these, and that the home page's
+  script stays under 10 KB: every picture is in the HTML, and none is drawn by script.
+- **A drawn result.** `src/kit/graphics.ts` draws any calculator's `Result` in one of four forms, picked from what the
+  result holds (`kindOf`): amounts side by side with the deciding one marked (`Result.compare`: the three limits on a
+  home loan, the three limits of HRA, the two tax regimes), one balance over the years as a line (`years` with one part),
+  the years as stacked columns (`years` with two parts or more, five years or more), or the parts of the answer as one bar
+  (`split`). `glyph` is the small one for a board's row; `figure` is the one on a card, with its key. Nothing is drawn by
+  hand: a picture is the engine's own figures to scale, and `tests/graphics.test.ts` holds that. No page's script imports
+  the module. A coloured card (`src/components/Bento.astro`) is a surface of its own: its `data-tone` sets the page's
+  colour tokens again for that card, so words and marks are drawn by the same rules in light and dark. The home page shows
+  six (`HOME` in `showcase.ts`); each hub opens with its family's first two, and the rest are plain cards in the same
+  order: name, picture, answer, case. The check holds, on every page that has them, words at 4.5 to 1 and marks at 3 to 1
+  against the card, nothing past a card's edge, and an answer on one line.
+- **No boast.** The footer says what the site is: reference arithmetic, not advice. That the sums run on the reader's own
+  device is said on `/privacy/` and nowhere else; the check fails the home page or a footer that says it.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
 

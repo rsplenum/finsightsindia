@@ -4,9 +4,15 @@ import Base from '../layouts/Base.astro';
 import { GROUPS, type Group } from '../kit/types';
 import { inGroup, worked, ORDER } from '../kit/registry';
 import { SITE } from '../kit/site';
+import { figure, named, parted, tied } from '../kit/graphics';
+import { featured } from '../kit/showcase';
+import Bento from './Bento.astro';
 interface Props { group: Group }
 const { group } = Astro.props;
 const g = GROUPS[group], tools = inGroup(group), url = `${SITE.url}/${g.hub}/`;
+// The family's first two open the page on coloured cards; the rest follow as plain cards, each with its answer said first.
+const top = featured(group), rest = tools.filter((s) => !top.some((t) => t.slug === s.slug));
+const card = (s: (typeof tools)[number]) => { const r = worked(s), [eg, answer] = parted(s.slug, s.card(r)); return { eg, answer, fig: figure(r) }; };
 const others = ORDER.filter((o) => o !== group && inGroup(o).length);
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: g.h1, url, inLanguage: 'en-IN',
@@ -18,8 +24,16 @@ const jsonLd = [
 <Base title={`${g.h1} for India, free, with the working shown`} description={`${g.blurb} ${tools.slice(0, 4).map((s) => s.name).join(', ')} and more, each worked line by line.`} group={group} jsonLd={jsonLd}>
   <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / {g.h1}</nav>
   <header class="page-head"><h1>{g.h1}</h1><p>{g.intro}</p></header>
-  <ul class="tools" data-group={group} style="margin-top:1rem">
-    {tools.map((s) => <li><a class="tool" href={`/${s.slug}/`}><b>{s.h1}</b><span>{s.lede}</span><span class="eg">{s.card(worked(s))}</span></a></li>)}
+  <ul class="bentos two">{top.map((show) => <li><Bento show={show} /></li>)}</ul>
+  <ul class="cards" data-group={group}>
+    {rest.map((s) => { const c = card(s); return (
+      <li><a class="acard" href={`/${s.slug}/`}>
+        <b>{named(s.h1).map((part, i) => i % 2 ? <span class="whole">{part}</span> : part)}</b>
+        <Fragment set:html={c.fig} />
+        <strong>{tied(c.answer)}</strong>
+        <span>{tied(c.eg)}</span>
+      </a></li>
+    ); })}
   </ul>
   <section class="family"><h2>Other calculators</h2>
     <ul class="list">{others.map((o) => <li><a href={`/${GROUPS[o].hub}/`}>{GROUPS[o].h1}</a>: {GROUPS[o].blurb}</li>)}</ul>

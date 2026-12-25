@@ -33,6 +33,7 @@ const spec: Spec = {
         { label: `After ${pct(v.prices!)} inflation`, value: worth },
         { label: `A ${pct(v.hike!)} hike would give`, value: rs(h.pay) },
       ],
+      compare: [{ label: 'Pay now', value: v.old!, shown: rs(v.old!) }, { label: 'New pay', value: v.next!, shown: rs(v.next!), on: true }],
       insight: cut
         ? `Getting back from ${rs(v.next!)} to ${rs(v.old!)} would take a ${pct(c.backPct!)} hike, not ${pct(-c.pct)}: it would be measured on the lower pay.`
         : c.realPct > 0.005

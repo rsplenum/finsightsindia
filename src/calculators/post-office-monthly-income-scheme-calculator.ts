@@ -33,6 +33,7 @@ const spec: Spec = {
         { label: `Over ${TERM}`, value: short(p.paidOut) },
         { label: 'Deposit returned', value: short(p.maturity) },
       ],
+      split: [{ label: 'Deposit', value: p.maturity, shown: short(p.maturity) }, { label: `Interest over ${TERM}`, value: p.paidOut, shown: short(p.paidOut) }],
       insight: `The deposit can come out after one year, at a cost: ${rs(closureCut(v.amount!, C.cutPctBeforeYears3))} (${pct(C.cutPctBeforeYears3)}) before three years, ${rs(closureCut(v.amount!, C.cutPctAfter))} (${pct(C.cutPctAfter)}) after.`,
       working: [
         { title: 'One month', lines: [

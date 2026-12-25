@@ -22,6 +22,10 @@
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
+// The graphics drawn from each calculator's worked answer are held too (drawnFaults): a coloured card's words at 4.5 to 1
+// and its marks at 3 to 1 against its surface, in light and in dark; no word past a card's edge; a board's small graphic
+// inside its row and clear of its words; six cards on the home page and two at the head of each family's page. The home
+// page's script stays under 10 KB, and neither it nor any footer says how the site works: the privacy page does.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -35,6 +39,71 @@ const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `ht
 // heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
 // travelled in one file; split by scheme they load about 50 KB. The heaviest pages are now the in-hand salary ones, at 76 KB.
 const SCRIPT_BUDGET_KB = 78;
+// The home page draws every graphic when the site is built and works nothing in the browser: its script is the search and
+// the switch between answers already in the page. It loaded 6 KB when the graphics were added (25-12-2026).
+const HOME_SCRIPT_BUDGET_KB = 10;
+// What the home page and the footer no longer say of themselves; how a page works is said on the privacy page alone.
+const BOAST = /your (own )?(browser|phone|device)|nothing you type|no sign[- ]?up|stays? with you/i;
+
+/** The graphics drawn from a calculator's worked answer, wherever a page has them (the home page, a family's page), as a
+ * reader meets them. A coloured card: a graphic, an answer on one line, no word past the card's edge, every word at 4.5 to
+ * 1 or more against the card and every mark at 3 to 1 or more, in the theme the page is in. A plain card: a graphic, an
+ * answer, its case, nothing cut, its words at 4.5 to 1. A board's row: a small graphic that stands inside the row and
+ * clear of the row's words. And on every page, a footer that does not boast. */
+const drawnFaults = (boast) => {
+  const out = [], BOAST = new RegExp(boast, 'i');
+  const text = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r; };
+  const rows = (el) => new Set([...text(el).getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size;
+  const said = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+  const rgb = (c) => { const m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(c); return m && (m[4] === undefined || Number(m[4]) === 1) ? [+m[1], +m[2], +m[3]] : null; };
+  const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = rgb(a), y = rgb(b); if (!x || !y) return null; const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
+  const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  const words = (card, name, kind) => {
+    const box = card.getBoundingClientRect(), ground = getComputedStyle(card).backgroundColor;
+    for (const el of card.querySelectorAll('*')) {
+      if (!own(el) || el.closest('[aria-hidden="true"]') || !el.getClientRects().length) continue;
+      const r = text(el).getBoundingClientRect(), c = ratio(getComputedStyle(el).color, ground);
+      if (r.right > box.right + 0.5 || r.left < box.left - 0.5) out.push(`on the ${kind} of "${name}", "${said(el)}" runs past the card's edge`);
+      if (c === null) out.push(`on the ${kind} of "${name}", the colour of "${said(el)}" or of the card cannot be read as a plain colour`);
+      else if (c < 4.5) out.push(`on the ${kind} of "${name}", "${said(el)}" stands at ${c.toFixed(2)} to 1 against the card, under 4.5`);
+    }
+    return ground;
+  };
+  for (const card of document.querySelectorAll('.bento')) {
+    if (!card.getClientRects().length) continue;
+    const name = said(card.querySelector('.bento-head b')), ground = words(card, name, 'coloured card'), fig = card.querySelector('.bento-foot strong');
+    if (!card.querySelector('.fig svg')) out.push(`the coloured card of "${name}" has no graphic`);
+    if (!said(fig) || rows(fig) > 1) out.push(`the coloured card of "${name}" has ${said(fig) ? 'an answer cut in two' : 'no answer'}`);
+    for (const m of card.querySelectorAll('.fig svg [class]')) {
+      const st = getComputedStyle(m), paint = st.fill !== 'none' ? st.fill : st.stroke, c = ratio(paint, ground);
+      // The wash under a line is a tint, and a ring is the surface itself: neither is a mark that is read.
+      if (m.classList.contains('g-wash') || m.classList.contains('g-ring') || m.classList.contains('g-base')) continue;
+      if (c !== null && c < 3) out.push(`on the coloured card of "${name}", a mark (${m.getAttribute('class')}) stands at ${c.toFixed(2)} to 1 against the card, under 3`);
+    }
+  }
+  for (const card of document.querySelectorAll('.acard')) {
+    if (!card.getClientRects().length) continue;
+    const name = said(card.querySelector('b'));
+    words(card, name, 'card');
+    if (!card.querySelector('.fig svg')) out.push(`the card of "${name}" has no graphic`);
+    if (!said(card.querySelector(':scope > strong')) || !said(card.querySelector(':scope > span'))) out.push(`the card of "${name}" lacks its answer or its case`);
+    if (card.scrollWidth > card.clientWidth + 1) out.push(`the card of "${name}" is wider than its frame`);
+  }
+  for (const a of document.querySelectorAll('.board a')) {
+    if (!a.getClientRects().length) continue;
+    const name = said(a.querySelector('b')), g = a.querySelector('.glyph');
+    if (!g) { out.push(`on its board, "${name}" has no graphic`); continue; }
+    const box = g.getBoundingClientRect(), row = a.getBoundingClientRect();
+    if (Math.abs(box.width - 44) > 0.5 || Math.abs(box.height - 14) > 0.5) out.push(`on its board, the graphic of "${name}" is ${Math.round(box.width)} by ${Math.round(box.height)}, not 44 by 14`);
+    if (box.left < row.left || box.right > row.right + 0.5 || box.top < row.top || box.bottom > row.bottom + 0.5) out.push(`on its board, the graphic of "${name}" stands outside its row`);
+    for (const el of a.querySelectorAll('b, .eg, .ans, i')) for (const t of text(el).getClientRects())
+      if (t.width > 0 && t.left < box.right && t.right > box.left && t.top < box.bottom && t.bottom > box.top) { out.push(`on its board, the graphic of "${name}" lies over "${said(el)}"`); break; }
+  }
+  const foot = document.querySelector('footer.foot');
+  if (foot && BOAST.test(foot.innerText)) out.push(`the footer still says "${BOAST.exec(foot.innerText)[0]}"`);
+  return out;
+};
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -165,6 +234,10 @@ async function frame(ctx, name, viewport) {
     for (const p of shown('.sheet-go')) { const go = p.querySelector('.go'), b = go.getBoundingClientRect();
       if (p.textContent.trim() !== go.textContent.trim()) out.push('words of the hero\'s way on stand outside its button');
       if (b.left < edge.left || b.right > edge.right + 0.5 || rows(go) > 2) out.push(`the hero's button for ${what} does not fit its sheet in two lines`); }
+    // Between the ready values and the sum stands one bar of what the answer is made of, each part named with its figure on one line.
+    const bar = shown('.sheet .fig'), parts = shown('.sheet .fig-key li');
+    if (bar.length !== 1 || !bar[0].querySelector('svg rect') || parts.length < 2) out.push(`the hero's sum for ${what} has no bar of its parts`);
+    for (const li of parts) if (li.getBoundingClientRect().height > 1.6 * parseFloat(getComputedStyle(li).lineHeight)) out.push(`in the hero's bar for ${what}, "${li.textContent}" parts its name from its amount`);
     return out;
   });
   await go('/');
@@ -335,6 +408,18 @@ async function visit(ctx, name, viewport, path) {
     if (seen.dark !== (name === 'desktop')) fault(seen.dark ? 'is dark though the reader never chose dark' : 'is light though the reader chose dark');
     for (const c of seen.chips) fault(c);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
+    for (const m of await page.evaluate(drawnFaults, BOAST.source)) fault(m);
+    if (path === '/') {
+      const told = await page.evaluate(() => [document.querySelector('main').innerText, document.querySelector('meta[name="description"]').content].join(' '));
+      if (BOAST.test(told)) fault(`the home page still says "${BOAST.exec(told)[0]}"`);
+      const cards = await page.locator('.showcase .bento').count();
+      if (cards !== 6) fault(`the home page shows ${cards} coloured cards, not 6`);
+    }
+    if (/-calculators\/$/.test(path) && path !== '/all-calculators/') {
+      const cards = await page.locator('.bentos.two .bento').count(), plain = await page.locator('.acard').count();
+      if (cards !== 2) fault(`a family's page opens with ${cards} coloured cards, not 2`);
+      if (!plain) fault("a family's page lists no calculator after its two coloured cards");
+    }
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
@@ -502,6 +587,7 @@ async function visit(ctx, name, viewport, path) {
       const txt = await page.evaluate(() => document.body.innerText);
       for (const bad of ['NaN', 'undefined', 'Infinity']) if (txt.includes(bad)) fault(`shows "${bad}" after a change`);
     }
+    if (path === '/' && loaded / 1024 > HOME_SCRIPT_BUDGET_KB) fault(`the home page loads ${(loaded / 1024).toFixed(1)} KB of script, over its ${HOME_SCRIPT_BUDGET_KB} KB budget`);
     if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
     heaviest = Math.max(heaviest, loaded);
     await page.close();

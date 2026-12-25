@@ -46,6 +46,7 @@ const spec: Spec = {
         { label: 'Years counted', value: count(g.countedYears) },
         g.capped ? { label: 'Cut off by the ceiling', value: rs(g.worked - g.payable), tone: 'bad' as const } : { label: 'Under the ceiling by', value: short(CEILING - g.payable) },
       ],
+      compare: [{ label: 'Gratuity payable', value: g.payable, shown: short(g.payable), on: true }, { label: 'The ceiling', value: CEILING, shown: short(CEILING) }],
       insight,
       working: [
         { title: 'Fifteen days\' pay for one year', lines: [

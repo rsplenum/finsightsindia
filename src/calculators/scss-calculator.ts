@@ -31,6 +31,7 @@ const spec: Spec = {
         { label: `Over ${TERM}`, value: short(p.paidOut) },
         { label: 'Deposit returned', value: short(p.maturity) },
       ],
+      split: [{ label: 'Deposit', value: p.maturity, shown: short(p.maturity) }, { label: `Interest over ${TERM}`, value: p.paidOut, shown: short(p.paidOut) }],
       insight: `Closing between the first and second year costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears2))}, which is ${pct(C.cutPctBeforeYears2)} of the deposit. After two years it costs ${rs(closureCut(v.amount!, C.cutPctAfter))}.`,
       working: [
         { title: 'One quarter', lines: [

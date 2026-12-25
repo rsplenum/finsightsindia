@@ -63,6 +63,7 @@ const spec: Spec = {
         ...(savedTax ? [{ label: `Tax saved at ${rate}%, about`, value: savedTax, tone: 'good' as const }] : []),
       ],
       split: x.received > 0 ? [{ label: 'Exempt', value: x.exempt, shown: rs(x.exempt) }, { label: 'Taxable', value: x.taxable, shown: rs(x.taxable) }] : undefined,
+      compare: x.received > 0 ? ([['received', x.received], ['rent', x.rentOver], ['city', x.cityLimit]] as [HraLimit, number][]).map(([k, n]) => ({ label: limitName(k, x), value: n, shown: rs(n), on: k === x.limit })) : undefined,
       insight: why + ' The exemption is for the old regime only.',
       working: [
         { title: 'Limit 2: rent above one-tenth of salary', lines: rentLines },

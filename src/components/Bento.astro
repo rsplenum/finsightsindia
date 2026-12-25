@@ -1,0 +1,19 @@
+---
+// One calculator on a coloured card: its name and case, a graphic drawn from its own worked answer, and the answer itself,
+// large. The home page shows six; each family's page opens with its first two. Nothing on a card is typed: the case, the
+// marks, the key and the figure all come from the calculator's `compute` at build time (src/kit/graphics.ts).
+import { bySlug, worked } from '../kit/registry';
+import { figure, named, tied } from '../kit/graphics';
+import type { Show } from '../kit/showcase';
+interface Props { show: Show }
+const { show } = Astro.props;
+const s = bySlug(show.slug);
+if (!s) throw new Error(`A coloured card names "${show.slug}", which is not a calculator on the site`);
+const r = worked(s), h = r.headline, fig = figure(r, { kind: show.kind, big: true, values: true });
+if (!fig) throw new Error(`${show.slug}: its worked case has nothing a card's graphic can be drawn from`);
+---
+<a class="bento" data-tone={show.tone} href={`/${s.slug}/`}>
+  <div class="bento-head"><b>{named(s.h1).map((part, i) => i % 2 ? <span class="whole">{part}</span> : part)}</b><p>{tied(r.caseLine)}</p></div>
+  <Fragment set:html={fig} />
+  <div class="bento-foot"><span>{h.label}</span><p style={`--n:${Math.max(6, h.value.length)};--u:${h.unit?.length ?? 0}`}><strong>{h.value}</strong>{h.unit && <small>{h.unit}</small>}</p><i aria-hidden="true">→</i></div>
+</a>

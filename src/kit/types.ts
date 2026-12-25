@@ -46,6 +46,11 @@ export interface Result {
   figures: { label: string; value: string; tone?: 'good' | 'bad' }[];
   /** Parts of one whole, drawn to scale. */
   split?: { label: string; value: number; shown: string }[];
+  /** Amounts of one kind set side by side on one scale, where the answer is one of them or the gap between them: the three
+   * limits on a home loan, the tax in each regime, the pay before and after a hike. `on` marks the one the answer rests on.
+   * The home page and the family pages draw their small graphics from this, from `split` and from `years`
+   * (src/kit/graphics.ts); nothing in those graphics is typed by hand. */
+  compare?: { label: string; value: number; shown: string; on?: boolean }[];
   /** One plain sentence on what the figures mean for the decision. */
   insight?: string;
   /** The sum laid out as on paper: each block ends in the line it works out. */
@@ -119,6 +124,6 @@ export const GROUPS: Record<Group, { name: string; blurb: string; hub: string; h
     intro: 'A deposit or a government savings scheme pays a rate fixed in advance, so its sum is certain once the rule is known: how often interest is added, whether it is paid out or kept, and for how long. Each calculator follows its own scheme\'s rule and names the rate it starts from.' },
   tax: { name: 'Tax and salary', blurb: 'What the tax comes to on a salary, a rent allowance or a sale, and what reaches your account.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
     intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department. Two more take the questions that come up at the same desk: how much of a house rent allowance is free of tax, and the tax on selling shares, property, gold or debt funds.' },
-  basics: { name: 'Money basics', blurb: 'What money will buy later, then interest, growth rates and percentages, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
+  basics: { name: 'Money basics', blurb: 'What money will buy later, then interest, growth rates and percentages.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
     intro: 'The sums underneath everything else. The first is purchasing power: what an amount of money will buy once prices have risen, which is the measure every return, salary and goal is held against. After it come a percentage, a growth rate and interest that is simple or compounded. Short pages, each with its working shown.' },
 };

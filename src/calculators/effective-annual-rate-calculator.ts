@@ -30,6 +30,7 @@ const spec: Spec = {
         { label: "Year's interest", value: rs(t.interest) },
         { label: 'At the quoted rate', value: rs(t.plainInterest) },
       ],
+      compare: [{ label: 'Quoted rate', value: v.rate!, shown: pct(v.rate!) }, { label: 'True yearly rate', value: t.effectivePct, shown: pct(t.effectivePct), on: true }],
       insight: `To match this, a rate added once a year would have to be quoted at ${pct(t.effectivePct)}, and one added ${HOW[other]} at ${pct(quotedFor(t.effectivePct, other))}. Two offers compare fairly only on the true yearly rate.`,
       working: [
         { title: 'One step', lines: [

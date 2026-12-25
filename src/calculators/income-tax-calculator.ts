@@ -67,6 +67,7 @@ const spec: Spec = {
         { label: 'Tax a month', value: rs(low.tax / 12) },
         { label: 'Effective tax rate', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
       ],
+      compare: [c.new, c.old].map((t) => ({ label: NAME[t.regime].replace(/^./, (l) => l.toUpperCase()), value: t.tax, shown: rs(t.tax), on: c.lower !== 'same' && t === low })),
       split: gross > 0 ? [{ label: 'You keep', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
       insight,
       working: [...blocks(c.new, x), ...blocks(c.old, x)],

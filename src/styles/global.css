@@ -349,9 +349,13 @@ html:not(.js) .rows { display: none; }
 .hero { padding-block: 2.25rem 1rem; } .hero h1 { font-size: clamp(2rem, 1.3rem + 3.6vw, 3.5rem); letter-spacing: -0.035em; max-width: 18ch; }
 .intro p { margin-top: 0.9rem; font-size: 1.0625rem; color: var(--ink-2); max-width: 54ch; }
 .hero .finder { margin-top: 1.25rem; }
+/* Each family is named once in the opening line, in ink on a rule of its own colour: the colour that stands before its
+   name on its board below, where the word leads. */
+.intro .kind { color: var(--ink); font-weight: 500; text-decoration-line: underline; text-decoration-color: var(--note); text-decoration-thickness: 0.15em; text-underline-offset: 0.24em; text-decoration-skip-ink: none; }
+.intro .kind:hover { text-decoration-color: currentColor; }
 .home { display: grid; gap: 1.5rem; } .home > * { min-width: 0; }
 @media (min-width: 60rem) {
-  .home { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); grid-template-areas: 'intro try' 'facts try'; grid-template-rows: auto 1fr; column-gap: 3rem; row-gap: 1.75rem; padding-block: 2rem 1rem; }
+  .home { grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem); grid-template-areas: 'intro try' 'facts try'; grid-template-rows: auto 1fr; column-gap: 3rem; row-gap: 1.75rem; padding-block: 0.75rem 1rem; }
   .intro { grid-area: intro; padding-top: 3rem; } .try { grid-area: try; } .facts { grid-area: facts; align-self: start; max-width: 34rem; }
 }
 /* The worked sum: a sheet of paper. Over it, the sums on offer, the chosen one in ink with a rule in its family's colour. */
@@ -372,7 +376,13 @@ html:not(.js) .rows { display: none; }
 .sheet-answer small { color: var(--ink-2); font-size: 0.875rem; }
 .vary { margin-top: 0.9rem !important; } .vary legend { margin-bottom: 0.35rem; } .vary .chip { white-space: nowrap; }
 @media (max-width: 23.49rem) { .vary .chip { font-size: 0.8125rem; } }
-.sheet-sum { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+/* The sum's parts as one bar, to scale, between the ready cases and the working. Where it stands it is the rule over the
+   working, so no hairline follows it. Each part's name and amount hold together; from 72rem the sheet is wide enough for
+   three parts on one row, which keeps the longest sum (the salary) on a laptop's first screen. */
+.sheet .fig { margin-top: 0.9rem; } .sheet .fig-key { column-gap: 0.75rem; } .sheet .fig-key li { white-space: nowrap; }
+.sheet-sum { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.sheet .fig + .sheet-sum { margin-top: 1rem; padding-top: 0; border-top: 0; } .sheet-sum .sum tr.total + tr > * { padding-top: 0.7rem; }
+@media (min-width: 72rem) { .home { grid-template-columns: minmax(0, 1fr) 32rem; } }
 .sheet-sum .sum { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
 .sheet-sum .sum h3 { font-size: 0.9375rem; } .sheet-sum .sum table { font-size: 0.9375rem; }
 /* On the smallest phones the sheet's sides draw in and its sum is set a size down: the longest name ("Loan repaid this
@@ -406,20 +416,26 @@ html:not(.js) .rows { display: none; }
 .board a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: baseline; padding: 0.7rem 1rem; min-height: 2.75rem; box-sizing: border-box; color: var(--ink); text-decoration: none; }
 .board a:hover { background: var(--wash); } .board a:hover b { color: var(--accent); }
 .board b { font-weight: 600; text-wrap: balance; } .board .whole { white-space: nowrap; }
-.board .eg, .board .ans { grid-column: 1 / -1; font-size: 0.9375rem; text-wrap: balance; } .board .eg { color: var(--ink-2); }
+.board .eg, .board .ans { grid-column: 1 / -1; font-size: 0.9375rem; text-wrap: balance; } .board .eg { grid-row: 2; color: var(--ink-2); }
+/* A row ends in a small graphic of its answer (src/kit/graphics.ts), 44 by 14. On a phone it stands at the end of the
+   answer's line, which keeps clear of it; wider, it has a column of its own before the arrow, so the graphics read down
+   the board as the answers do. */
+.board .ans { grid-row: 3; padding-right: 3.5rem; }
+.board .glyph { grid-area: 2 / 1 / 4 / -1; justify-self: end; align-self: end; margin-bottom: 0.25rem; }
 .board .ans { font-weight: 600; font-variant-numeric: tabular-nums; }
 .board i { grid-area: 1 / 2; font-style: normal; color: var(--edge); }
 .board a:hover i, .board a:focus-visible i { color: var(--accent); transform: translateX(3px); }
 @media (prefers-reduced-motion: no-preference) { .board i, .go i { transition: transform 0.15s, color 0.15s; } .go:hover i { transform: translateX(3px); } }
 @container (min-width: 30rem) {
-  .board a { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 1rem; }
-  .board .eg { grid-area: 2 / 1; } .board .ans { grid-area: 1 / 2 / span 2; align-self: center; text-align: right; max-width: 15rem; } .board i { grid-area: 1 / 3 / span 2; align-self: center; }
+  .board a { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 1rem; }
+  .board .eg { grid-area: 2 / 1; } .board .ans { grid-area: 1 / 2 / span 2; align-self: center; text-align: right; max-width: 15rem; padding-right: 0; }
+  .board .glyph { grid-area: 1 / 3 / span 2; align-self: center; margin: 0; } .board i { grid-area: 1 / 4 / span 2; align-self: center; }
 }
 @container (min-width: 46rem) {
-  .board a { grid-template-columns: minmax(max-content, 19.25rem) minmax(0, 1fr) auto auto; }
-  .board .eg { grid-area: 1 / 2; } .board .ans { grid-area: 1 / 3; align-self: baseline; } .board i { grid-area: 1 / 4; align-self: baseline; }
+  .board a { grid-template-columns: minmax(max-content, 19.25rem) minmax(0, 1fr) auto auto auto; }
+  .board .eg { grid-area: 1 / 2; } .board .ans { grid-area: 1 / 3; align-self: baseline; } .board .glyph { grid-area: 1 / 4; } .board i { grid-area: 1 / 5; align-self: baseline; }
 }
-@container (min-width: 52rem) { .board a { grid-template-columns: minmax(max-content, 19.25rem) minmax(max-content, 1fr) max-content auto; } }
+@container (min-width: 52rem) { .board a { grid-template-columns: minmax(max-content, 19.25rem) minmax(max-content, 1fr) max-content auto auto; } }
 @media (min-width: 60rem) { .ledger { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 2rem; align-items: start; } .ledger .board { margin-top: 0; } .ledger-head { position: -webkit-sticky; position: sticky; top: 1rem; } }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -453,3 +469,90 @@ html:not(.js) .rows { display: none; }
 .rule > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.6rem 1rem; font-weight: 600; cursor: pointer; list-style: none; border-radius: 12px; } .rule > summary::-webkit-details-marker { display: none; }
 .rule > summary::after { content: '+'; flex: none; font-size: 1.25rem; font-weight: 400; line-height: 1; color: var(--ink-2); } .rule[open] > summary::after { content: '−'; }
 .rule > .list { padding: 0.25rem 1rem 0 2.1rem; max-width: none; } .rule > .fine { padding: 0 1rem 0.9rem; margin-top: 0.75rem; }
+
+/* Graphics drawn from a calculator's own worked answer (src/kit/graphics.ts): written when the site is built, with no
+   script. Marks are SVG in the three colours a chart already has (ink, the family's colour, the quiet third); the names
+   and figures beside them are text in the page's inks, so nothing is read from colour alone. */
+.glyph { flex: none; display: block; overflow: visible; }
+.g-line, .g-dot, .g-ring, .g-base { fill: none; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.g-line { stroke: var(--note-2); } .g-ring { stroke: var(--paper); } .g-base { stroke: var(--line); stroke-width: 1; }
+.g-dot { stroke: var(--note-2); background: var(--note-2); } .g-dot.bad { stroke: var(--bad); background: var(--bad); }
+.g-wash { fill: var(--note); opacity: 0.35; }
+.fig { display: grid; gap: 0.45rem; min-width: 0; }
+.fig-bar { display: block; width: 100%; height: 0.625rem; border-radius: 3px; }
+.fig-plot { display: block; width: 100%; height: 2.5rem; overflow: visible; } .fig.big .fig-plot { height: 5.75rem; }
+.fig-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+.fig-key i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.4rem; } .fig-key i.g-dot { border-radius: 50%; }
+.fig-key b { color: var(--ink); font-weight: 600; }
+.fig-ends { display: flex; justify-content: space-between; gap: 1rem; margin-top: -0.15rem; font-size: 0.75rem; line-height: 1.3; color: var(--ink-2); }
+/* Amounts side by side: each a name and its figure over a bar on one scale; the one the answer rests on is in ink. */
+.cmp { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.cmp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; align-items: baseline; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-2); }
+.cmp b { font-weight: 600; color: var(--ink); } .cmp .on span { color: var(--ink); font-weight: 600; }
+.cmp svg { grid-column: 1 / -1; display: block; width: 100%; height: 0.375rem; border-radius: 2px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+
+/* A calculator on a coloured card (src/components/Bento.astro): its name and case, a graphic of its answer, and the
+   answer, large. A card is a small page of its own: it sets the paper, the inks and the three chart colours again for its
+   surface, and everything inside follows. Five surfaces are deep with light ink; amber is light with dark ink. Every
+   pairing of words and surface is held above 4.5 to 1 (scripts/check.mjs), in light and in dark. */
+.showcase { margin-top: 2.5rem; }
+.showcase-head h2 { font-size: 1.375rem; } .showcase-head p { color: var(--ink-2); margin-top: 0.2rem; max-width: var(--measure); }
+.bentos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+.bentos > li { display: grid; min-width: 0; }
+@media (min-width: 40rem) { .bentos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
+@media (min-width: 64rem) { .bentos:not(.two) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bento { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 1.1rem; min-width: 0; padding: 1.25rem; border-radius: 18px; background: var(--paper); color: var(--ink); text-decoration: none;
+  --line: color-mix(in srgb, var(--ink) 28%, var(--paper)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent); }
+@media (max-width: 23.49rem) { .bento { padding: 1rem; } }
+.bento[data-tone='forest'] { --paper: #0e4a35; --ink: #f3faf5; --ink-2: #bcdccb; --note-2: #f3faf5; --note: #86caa8; --edge: #4f9f7d; --bad: #ffd27a; }
+.bento[data-tone='navy'] { --paper: #17264a; --ink: #f2f5fb; --ink-2: #b9c6e0; --note-2: #f2f5fb; --note: #94acea; --edge: #5f7dc9; --bad: #ffd27a; }
+.bento[data-tone='amber'] { --paper: #f1b340; --ink: #231700; --ink-2: #4d3704; --note-2: #231700; --note: #734900; --edge: #8c5d07; --bad: #8f1d14; }
+.bento[data-tone='cobalt'] { --paper: #1d47c9; --ink: #f6f8ff; --ink-2: #d3ddfd; --note-2: #ffffff; --note: #b7c9fd; --edge: #86a2f7; --bad: #ffd27a; }
+.bento[data-tone='charcoal'] { --paper: #20252d; --ink: #f1f3f6; --ink-2: #b7bfca; --note-2: #f1f3f6; --note: #9ea9b8; --edge: #6d7889; --bad: #ff9078; }
+.bento[data-tone='terracotta'] { --paper: #8c3823; --ink: #fff6f1; --ink-2: #f6d3c6; --note-2: #fff6f1; --note: #f0b29c; --edge: #dc917a; --bad: #ffe08a; }
+/* Dark: the page under the cards is near black, so the two darkest surfaces rise a step to stand off it and amber is
+   toned down a step so that it does not glare. */
+:root.dark .bento[data-tone='navy'] { --paper: #22346a; --ink-2: #c3cfe8; --note: #a2b8ee; --edge: #7691d6; }
+:root.dark .bento[data-tone='amber'] { --paper: #dca234; --ink: #1f1400; --ink-2: #443003; --note-2: #1f1400; --note: #654100; --edge: #805506; --bad: #7f1810; }
+:root.dark .bento[data-tone='charcoal'] { --paper: #262c36; --ink-2: #bcc4cf; --note: #a3aebd; --edge: #748091; }
+.bento-head b { display: block; font-size: 1.0625rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; } .bento .whole { white-space: nowrap; }
+.bento-head p { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.bento .fig { align-self: end; }
+/* The parts of a whole on a card: a deep bar, and under it the parts as the lines of a small table, each with its figure. */
+.bento .fig.big .fig-bar { height: 2rem; border-radius: 6px; }
+.bento .fig-split { gap: 0.6rem; } .bento .fig-split .fig-key { display: grid; gap: 0; }
+.bento .fig-split .fig-key li { display: flex; align-items: baseline; padding-block: 0.3rem; } .bento .fig-split .fig-key li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.bento .fig-split .fig-key b { margin-left: auto; padding-left: 0.75rem; white-space: nowrap; }
+.bento .cmp { gap: 0.6rem; } .bento .cmp svg { height: 0.5rem; border-radius: 3px; }
+.bento .g-wash { opacity: 0.28; }
+/* The answer: its name, then the figure as large as one line of the card allows (it is told its own length, as the
+   answer card's headline is), with an arrow in the corner that moves on a pointer. */
+.bento-foot { position: relative; container-type: inline-size; display: grid; }
+.bento-foot > span { font-size: 0.875rem; line-height: 1.35; font-weight: 600; padding-right: 1.75rem; }
+.bento-foot p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4rem; margin-top: 0.1rem; }
+.bento-foot strong { font-size: 2rem; font-size: clamp(1.5rem, calc((100cqi - 1.75rem - var(--u, 0) * 0.5rem) / (var(--n, 8) * 0.56)), 3rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.bento-foot small { font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; }
+.bento-foot i { position: absolute; right: 0; bottom: 0.3rem; font-style: normal; font-size: 1.25rem; line-height: 1; color: var(--ink-2); }
+.bento:hover i, .bento:focus-visible i { color: var(--ink); transform: translateX(4px); }
+.bento:focus-visible { border-radius: 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .bento { transition: transform 0.18s, box-shadow 0.18s; } .bento-foot i { transition: transform 0.18s, color 0.18s; }
+  .bento:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), 0 14px 28px -16px rgb(15 23 42 / 0.55); }
+}
+
+/* A family's page: after its two coloured cards, every other calculator on a plain card that says its answer first. The
+   name, a graphic of the answer, the answer in bold figures, and the case under it, quietly. The four parts of every card
+   in a row share their lines (subgrid), so the answers of a row stand level whatever the height of each graphic. */
+.cards { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.cards > li { display: grid; min-width: 0; }
+.acard { display: grid; align-content: start; row-gap: 0.55rem; min-width: 0; padding: 0.95rem 1rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift); color: var(--ink); text-decoration: none; }
+@supports (grid-template-rows: subgrid) {
+  .cards > li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+  .acard { grid-row: 1 / -1; grid-template-rows: subgrid; }
+}
+.acard:hover { border-color: var(--edge); } .acard:hover > b { color: var(--accent); }
+.acard > b { font-size: 1rem; line-height: 1.3; font-weight: 600; text-wrap: balance; } .acard .whole { white-space: nowrap; }
+.acard > b::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--note); margin-right: 0.5rem; vertical-align: 0.1em; }
+.acard .fig { align-self: end; }
+.acard > strong { align-self: end; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; text-wrap: balance; }
+.acard > span { font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }

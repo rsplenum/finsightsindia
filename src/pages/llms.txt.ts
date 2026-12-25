@@ -3,7 +3,7 @@ import { SITE } from '../kit/site';
 import { GROUPS } from '../kit/types';
 import { ORDER, inGroup, worked } from '../kit/registry';
 export const GET = () => {
-  const lines = [`# ${SITE.name}`, '', `> ${SITE.tagline} Free calculators for India. Every figure is worked by tested code in the reader's browser; each page shows its working line by line and states its conventions and sources.`, ''];
+  const lines = [`# ${SITE.name}`, '', `> ${SITE.tagline} Free calculators for India. Every figure is worked by tested code, never by an AI; each page shows its working line by line and states its conventions and sources.`, ''];
   for (const g of ORDER) {
     const tools = inGroup(g);
     if (!tools.length) continue;
