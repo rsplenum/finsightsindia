@@ -32,6 +32,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
+| `src/preview/`, `src/pages/[preview]/` | A sandbox: prototypes served under `/_preview/` (the home page prototype is `/_preview/alive/`), each with its own stylesheet and script. Never indexed, in no menu, site map or search, and no live page links to one or imports from it. A prototype that runs the calculators imports its script with `?alive`, which gives it copies of its own of every file it draws on (`sandboxCopies` in `astro.config.mjs`), so a change to a prototype leaves every live page's files as they were, byte for byte. `scripts/check.mjs` holds a sandbox page only to opening clean, asking no other host and staying inside the screen; its look and its script's weight are for Rahul's eye |
 
 ## One engine module for each kind of sum
 

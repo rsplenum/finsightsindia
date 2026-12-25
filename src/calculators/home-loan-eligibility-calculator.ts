@@ -1,5 +1,5 @@
 import type { Result, Spec, Values } from '../kit/types';
-import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, eligibility, rbiCeiling } from '../../engine/home-loan';
+import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, cashCeiling, loanInReach, rbiCeiling } from '../../engine/home-loan';
 import { loanFromEmi } from '../../engine/loans';
 import { pct, rs, short, yrs } from '../kit/format';
 import { number, percent, rupees, years } from '../kit/parts';
@@ -13,9 +13,13 @@ const BANDS = LTV.bands.map((b, i, all) => {
 }).join(', ');
 // The example the words use: a home whose 90% share passes the first band's top.
 const EDGE = 3500000, edge = rbiCeiling(EDGE);
+// The example of the cash as a limit: the opening cash, and the loan it can be the down payment for.
+const CASH = 1200000, reach = cashCeiling(CASH)!;
+/** How many rupees of loan go with each rupee of cash where a bank lends `pct` of the price: 80% lent is 4 to 1. */
+const times = (pct: number) => { const k = pct / (100 - pct); return Number.isInteger(k) ? String(k) : k.toFixed(2); };
 const per1000 = loanFromEmi({ emi: 1000, ratePct: BASE.rate, months: BASE.years * 12 });
 /** The case in the boxes, at the salary typed or at another one: the answer card and the table of salaries are both this. */
-const at = (v: Values, salary = v.salary!) => eligibility({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age! });
+const at = (v: Values, salary = v.salary!) => loanInReach({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age! });
 const cashOf = (v: Values) => (v.down! > 0 ? `${short(v.down!)} of cash` : 'no cash');
 /** Ready salaries that give a loan at the other figures. EMIs already paid take their share of a salary first; when they
  * leave most of the usual list with no room for a new EMI, the list starts above the salary those EMIs alone use up. */
@@ -39,7 +43,7 @@ const spec: Spec = {
   fields: [
     rupees('salary', 'In-hand salary a month', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000, 200000]),
     rupees('value', 'Price of the home', 6000000, 500000, 500000000, 100000, [3000000, 5000000, 7500000, 10000000], { hint: 'Without stamp duty and registration.' }),
-    rupees('down', 'Cash you have for the down payment', 1200000, 0, 500000000, 50000),
+    rupees('down', 'Cash you have for the down payment', CASH, 0, 500000000, 50000),
     rupees('other', 'EMIs you already pay each month', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000] }),
     percent('rate', 'Interest rate a year', BASE.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { more: true, hint: 'Opens at the average rate on new bank loans in October 2026. Type the rate you are offered.' }),
     years('years', 'Loan tenure', BASE.years, 1, MAX_YEARS, [10, 15, 20, 25, 30], { more: true }),
@@ -51,28 +55,35 @@ const spec: Spec = {
     const a = at(v);
     if (!a) return none(caseLine, 'These figures do not make a case. Check the salary and the price of the home.');
     if (a.loan <= 0 || !a.schedule) {
-      if (a.byDown <= 0) return none(caseLine, 'Your cash covers the price of the home, so no loan is needed.');
       if (a.bySalary <= 0) return none(caseLine, `The EMIs you already pay take the whole ${pct(v.foir!)} of your salary that this page allows for EMIs, so there is no room for a new one.`);
+      if (a.byCash <= 0) return none(caseLine, `A bank may not lend the whole price of a home, so with no cash there is no loan. This ${short(v.value!)} home needs at least ${short(a.cashNeeded)} of cash.`);
       return none(caseLine, 'No loan can be worked from these figures. Check the price of the home.');
     }
     const s = a.schedule;
+    const have = cashOf(v), buyer = pct(100 - a.cashPct);
+    const byCash = `your cash could be the down payment for a loan of ${short(a.byCash)}`;
     const others = a.sets === 'salary'
-      ? `Your salary sets this loan. RBI's limit would allow ${short(a.byRbi)} on this home, and your cash leaves ${short(a.byDown)} to borrow.`
+      ? `Your salary sets this loan. RBI's limit would allow ${short(a.byRbi)} on this home, and ${byCash}.`
       : a.sets === 'rbi'
-        ? `RBI's limit sets this loan: ${a.rbiTop ? `${a.rbiPct}% of the price is allowed only on loans up to ${short(a.rbiTop)}, so that is the most a bank may lend here` : `a bank may lend ${a.rbiPct}% of this home's price`}. Your salary could carry ${short(a.bySalary)}, and your cash leaves ${short(a.byDown)} to borrow.`
-        : `Your cash sets this loan: it is the price less what you put down. Your salary could carry ${short(a.bySalary)} and RBI's limit would allow ${short(a.byRbi)}.`;
-    const cash = a.short > 0 ? (v.down! > 0 ? ` The home needs ${short(a.short)} more cash than the ${short(v.down!)} you have.` : ` The home needs ${short(a.short)} of cash, and none is typed.`) : '';
+        ? `RBI's limit sets this loan: ${a.rbiTop ? `${a.rbiPct}% of the price is allowed only on loans up to ${short(a.rbiTop)}, so that is the most a bank may lend here` : `a bank may lend ${a.rbiPct}% of this home's price`}. Your salary could carry ${short(a.bySalary)}, and ${byCash}.`
+        : `Your cash sets this loan: ${a.cashTop !== undefined
+          ? `a bank lends ${pct(a.cashPct)} of a price only on loans up to ${short(a.cashTop)}, and above that the buyer's share is larger than ${have} can meet`
+          : `the buyer pays at least ${buyer} of a home's price, and ${have} is ${buyer} of a ${short(a.cashHome)} home`}. Your salary could carry ${short(a.bySalary)} and RBI's limit would allow ${short(a.byRbi)} on this home.`;
+    const cash = a.short > 0
+      ? ` With your cash the loan buys a ${short(a.home)} home. The ${short(v.value!)} home needs ${short(a.cashShort)} more cash than you have.`
+      : a.spare ? (a.spare.needed > 0 ? ` This home needs only ${short(a.spare.needed)} of it borrowed.` : ' Your cash covers the price of this home, so it needs no loan.') : '';
     const old = a.pastRetire ? ` At ${v.age} now, the last EMI falls at ${a.ageAtEnd}, past the age of ${RETIRE_AGE} by which many lenders want a salaried borrower's loan repaid.` : '';
     return {
       caseLine,
       headline: { label: 'Home loan you can get', brief: 'Loan you can get', value: short(a.loan) },
       figures: [
         { label: 'EMI a month', value: rs(a.emi) },
-        { label: 'Down payment needed', value: short(a.downNeeded) },
-        a.short > 0 ? { label: 'More cash to find', value: short(a.short), tone: 'bad' as const } : { label: 'Total interest', value: short(a.interest) },
+        { label: 'Down payment needed', value: short(a.cashNeeded) },
+        a.short > 0 ? { label: 'More cash to find', value: short(a.cashShort), tone: 'bad' as const } : { label: 'Total interest', value: short(a.interest) },
         { label: 'Set by', value: a.sets === 'salary' ? 'Your salary' : a.sets === 'rbi' ? 'RBI\'s limit' : 'Your cash' },
       ],
-      split: [{ label: 'Loan', value: a.loan, shown: short(a.loan) }, { label: 'Down payment', value: a.downNeeded, shown: short(a.downNeeded) }],
+      // The home the loan buys: with the cash in hand where that falls short of the home priced, else the home priced.
+      split: [{ label: 'Loan', value: a.loan, shown: short(a.loan) }, a.short > 0 ? { label: 'Your cash', value: v.down!, shown: short(v.down!) } : { label: 'Down payment', value: a.downNeeded, shown: short(a.downNeeded) }],
       insight: others + cash + old,
       working: [
         { title: 'What your salary can carry', lines: [
@@ -90,23 +101,23 @@ const spec: Spec = {
           ...(a.rbiTop ? [{ op: '=' as const, label: `${a.rbiPct}% of the price`, value: rs(a.rbiShare) }, { label: `The ${a.rbiPct}% share is for loans up to`, value: rs(a.rbiTop) }] : []),
           { op: '=', label: 'Most a bank may lend', note: 'to the thousand below', value: rs(a.byRbi) },
         ] },
-        { title: 'What your cash leaves to borrow', lines: [
-          { label: 'Price of the home', value: rs(v.value!) },
-          { op: '−', label: 'Cash for the down payment', value: rs(v.down!) },
-          { op: '=', label: 'Left to borrow', note: 'to the thousand below', value: rs(a.byDown) },
+        { title: 'What your cash can be the down payment for', lines: [
+          { label: 'Cash for the down payment', value: rs(v.down!) },
+          { op: '×', label: 'Loan for each ₹1 of cash', note: `a bank lends ${pct(a.cashPct)} of the price, the buyer pays ${buyer}`, value: times(a.cashPct) },
+          ...(a.cashTop !== undefined ? [{ op: '=' as const, label: `Loan at the ${a.cashPct}% share`, value: rs(a.cashShare) }, { label: `The ${a.cashPct}% share is for loans up to`, value: rs(a.cashTop) }] : []),
+          { op: '=', label: 'Loan the cash allows', note: 'to the thousand below', value: rs(a.byCash) },
         ] },
         { title: 'The least of the three', lines: [
           { label: 'The salary can carry', value: rs(a.bySalary) },
           { label: 'RBI lets a bank lend', value: rs(a.byRbi) },
-          { label: 'Your cash leaves to borrow', value: rs(a.byDown) },
+          { label: 'The cash allows', value: rs(a.byCash) },
           { op: '=', label: 'Home loan you can get', note: 'the smallest of them', value: rs(a.loan) },
         ] },
-        { title: 'The cash the home needs', lines: [
+        { title: 'The cash this home needs', lines: [
           { label: 'Price of the home', value: rs(v.value!) },
-          { op: '−', label: 'Home loan', value: rs(a.loan) },
-          { op: '=', label: 'Down payment the home needs', value: rs(a.downNeeded) },
-          { op: '−', label: 'Cash you have', value: rs(v.down!) },
-          { op: '=', label: 'More cash to find', note: a.short > 0 ? undefined : 'your cash covers it', value: rs(a.short) },
+          { op: '−', label: 'Most the salary and RBI allow', note: 'the smaller of the two', value: rs(a.byHome) },
+          { op: '=', label: 'Least cash the home needs', note: a.cashShort > 0 ? undefined : 'your cash covers it', value: rs(a.cashNeeded) },
+          ...(a.cashShort > 0 ? [{ op: '−' as const, label: 'Cash you have', value: rs(v.down!) }, { op: '=' as const, label: 'More cash to find', value: rs(a.cashShort) }] : []),
         ] },
         ...(a.ageAtEnd !== undefined ? [{ title: 'Your age at the last EMI', lines: [
           { label: 'Age now', value: `${v.age} years` },
@@ -125,28 +136,31 @@ const spec: Spec = {
   },
   title: (r) => `Home Loan Eligibility: ${r.headline.value} on ${r.caseLine.split(' a month')[0]} a month`,
   description: (r) => `On ${r.caseLine.split(' in hand')[0]} in hand, a home loan of ${r.headline.value} at an EMI of ${r.figures[0]!.value}. See which limit set it: salary, RBI's rule or your cash.`,
-  capsule: (r, v) => `A home loan is the smallest of three amounts: what your salary can carry, what RBI lets a bank lend on the home's price, and the price less your cash. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, the loan is ${r.headline.value} at an EMI of ${r.figures[0]!.value}.`,
+  capsule: (r, v) => `A home loan is the smallest of three amounts: what your salary can carry, what RBI lets a bank lend on the home's price, and what your cash can be the down payment for. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, the loan is ${r.headline.value} at an EMI of ${r.figures[0]!.value}.`,
   quick(v) {
     // Each row is the reader's own home and cash at another salary: the loan rises with the salary until RBI's limit or the cash holds it.
-    const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', down: 'Your cash', none: '' };
+    const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', cash: 'Your cash', none: '' };
     return {
       caption: `Home loan by in-hand salary, on a ${short(v.value!)} home with ${cashOf(v)}`,
       head: ['In-hand salary a month', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment needed (₹)', 'Set by'],
       rows: SALARIES(v).flatMap((salary) => {
         const a = at(v, salary);
-        return a ? [{ cells: [rs(salary), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.downNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
+        return a ? [{ cells: [rs(salary), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.cashNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
       }),
       note: `At ${pct(v.rate!)} over ${yrs(v.years!)}. All EMIs together may take ${pct(v.foir!)} of the salary, ${v.other! > 0 ? `and ${rs(v.other!)} a month of that goes to EMIs already paid` : 'and no other EMI is being paid'}. Tap a salary to set the salary to it. The price of the home and your cash stay as you set them.`,
     };
   },
   sections: [
     { h: 'Three limits, and the lowest one is your loan', body: [
-      'A lender first asks how much of your salary can go to EMIs each month, and turns that monthly amount into a loan at its rate and tenure. It then asks what the home is worth, because it may lend only a share of that. Last comes your own cash: nobody borrows more than the price less what they put down. The loan is the smallest of the three, and the calculator names the one that held it.',
-      'This matters because each limit is moved by something different. If the salary set the loan, a longer tenure, a lower rate or closing another EMI raises it. If RBI\'s limit set it, only more cash or a cheaper home helps. If your cash set it, you are already borrowing all you need.',
+      'A lender first asks how much of your salary can go to EMIs each month, and turns that monthly amount into a loan at its rate and tenure. It then asks what the home is worth, because it may lend only a share of that. Last comes your own cash. The part of the price a bank does not lend is paid by the buyer, so the cash in hand decides how large a loan it can stand beside. The loan is the smallest of the three, and the calculator names the one that held it.',
+      'This matters because each limit is moved by something different. If the salary set the loan, a longer tenure, a lower rate or closing another EMI raises it. If RBI\'s limit set it, only more cash or a cheaper home helps. If your cash set it, more cash raises it, until the salary or RBI\'s limit takes over.',
     ] },
     { h: 'RBI\'s limit on the share of the price', body: [
       `A bank may not lend the whole price of a home. The share depends on the size of the loan: ${BANDS}. The rest is the down payment. A ${short(EDGE)} home shows the step between bands: ${edge.pct}% of it would be ${short(edge.share)}, but that share is only for loans up to ${short(edge.top ?? edge.amount)}, so the bank may lend ${short(edge.amount)} and the buyer puts down ${short(EDGE - edge.amount)}. Banks call this share the loan-to-value ratio, or LTV.`,
       `The price here leaves out stamp duty, registration and other documentation charges, so the buyer pays those in cash on top of the down payment. The one exception is a home of ${short(CHARGES.upTo)} or less, where a bank may count those charges in the price; this page does not work that exception.`,
+    ] },
+    { h: 'Your cash as a limit', body: [
+      `Where a bank lends ${pct(reach.pct)} of a price, the buyer pays the other ${pct(100 - reach.pct)}. So ${short(CASH)} of cash is the buyer's share of a ${short(reach.home)} home at most, and the loan beside it is ${short(reach.amount)}: ₹${times(reach.pct)} of loan for each ₹1 of cash. More cash raises this limit, and less lowers it.`,
     ] },
     { h: 'The EMIs you already pay count first', body: [
       `Lenders let all your EMIs together take only a share of your in-hand salary. A car loan or personal loan EMI comes out of that share before the home loan does. At ${pct(BASE.rate)} over ${yrs(BASE.years)}, every ₹1,000 a month of other EMIs lowers the home loan the salary can carry by ${rs(per1000)}. The share is called the fixed obligation to income ratio, or FOIR.`,
@@ -158,7 +172,8 @@ const spec: Spec = {
     ] },
   ],
   conventions: [
-    'The loan is the smallest of three amounts, each rounded down to the thousand: what the salary can carry, RBI\'s limit on the home\'s price, and the price less your cash.',
+    'The loan is the smallest of three amounts, each rounded down to the thousand: what the salary can carry, RBI\'s limit on the home\'s price, and the largest loan your cash can be the down payment for under the same RBI shares.',
+    'The EMI, the interest and the year table are for the whole loan you can get, even where the home priced needs less.',
     `The share of salary all EMIs may take opens at ${pct(FOIR.value)}. That is a stated assumption, not a rule and not any lender's figure; lenders set their own.`,
     `The rate opens at ${pct(OPENING_RATE.value)}, the average rate banks charged on new rupee loans of every kind in October 2026 (RBI). A home loan's own rate differs by lender and borrower.`,
     'The salary is the amount that reaches your account each month. Bonus, rent and a co-applicant\'s income are not added.',

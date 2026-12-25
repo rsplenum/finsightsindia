@@ -1,5 +1,5 @@
 {
-  "title": "The words read at each source of home-loan.json",
+  "title": "The words read at each source of home-loan.json, and the notes on each of its values",
   "why": "Kept apart so that the page does not send them to every reader. Each entry names the place in home-loan.json whose source it quotes; tests/source-words.test.ts holds the two files together.",
   "words": [
     {
@@ -7,8 +7,9 @@
       "words": "The bank shall abide by the following Loan to Value (LTV) and Risk Weights (RWs) while deciding the quantum of loan to be granted as housing finance: Category of Loan / LTV Ratio (%) / Risk Weight (%): (a) Individual Housing Loans: Up to ₹30 lakh: ≤ 80 (35), > 80 and ≤ 90 (50); Above ₹30 lakh & up to ₹75 lakh: ≤ 80 (35); Above ₹75 lakh: ≤ 75 (50)"
     },
     {
-      "at": "ltv.earlier",
-      "words": "the LTV ratios, risk weights and standard asset provisioning rate for individual housing loans sanctioned on or after the date of this circular shall be as under: Outstanding loan / LTV ratio (%): Up to Rs.30 lakh: ≤ 80, > 80 and ≤ 90; Above Rs.30 lakh and up to Rs.75 lakh: ≤ 80; Above Rs.75 lakh: ≤ 75"
+      "at": "ltv",
+      "words": "the LTV ratios, risk weights and standard asset provisioning rate for individual housing loans sanctioned on or after the date of this circular shall be as under: Outstanding loan / LTV ratio (%): Up to Rs.30 lakh: ≤ 80, > 80 and ≤ 90; Above Rs.30 lakh and up to Rs.75 lakh: ≤ 80; Above Rs.75 lakh: ≤ 75",
+      "of": "notes.ltv.earlier"
     },
     {
       "at": "charges",
@@ -18,5 +19,37 @@
       "at": "rate",
       "words": "The WALR on fresh rupee loans of SCBs increased to 8.45 per cent in October 2026 from 8.33 per cent in September 2026."
     }
-  ]
+  ],
+  "notes": {
+    "why": "What each value of home-loan.json is, in words. Kept here, with the words of the sources, so that the page does not send them to every reader.",
+    "title": "The ceilings on a home loan: RBI's loan-to-value limits, and the lender's norms the eligibility page takes as stated assumptions",
+    "ltv": {
+      "what": "The most a bank may lend on a home, as a share of the home's value, by the size of the loan",
+      "earlier": {
+        "what": "The same limits as first set, before the 2025 Directions took them in",
+        "source": "RBI circular RBI/2016-17/317, DBR.BP.BC.No.72/08.12.015/2016-17, June 7, 2017, 'Individual Housing Loans: Rationalisation of Risk-Weights and Loan to Value (LTV) Ratios', paragraph 2",
+        "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=10995&Mode=0",
+        "read": "2026-12-22"
+      }
+    },
+    "charges": {
+      "what": "Stamp duty, registration and other documentation charges are not part of the home's value for the limit, unless the home costs ₹10 lakh or less",
+      "handled": "The exemption is not worked: the value typed is taken without these charges at every price."
+    },
+    "roundTo": {
+      "why": "The loan is rounded down to the thousand, so its EMI stays inside what the salary leaves. A convention of ours, not a rule."
+    },
+    "foir": {
+      "what": "The share of the in-hand salary that all EMIs together may take. Each lender sets its own, often higher for a higher salary and lower for a smaller one; this is not a rule of RBI and not any one lender's figure."
+    },
+    "retireAge": {
+      "what": "The age by which many lenders want a salaried borrower's last EMI paid. Lenders differ, so it never cuts the tenure; the page only says when the last EMI falls after it."
+    },
+    "maxYears": {
+      "what": "The longest tenure the page offers"
+    },
+    "rate": {
+      "what": "The rate the page opens at: the average rate banks charged on new rupee loans of every kind in October 2026. A home loan's own rate differs by lender and borrower; the reader types theirs."
+    }
+  }
 }
