@@ -38,8 +38,16 @@ const SCRIPT_BUDGET_KB = 78;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
+// A page under /_preview/ is a sandbox: a prototype to look at on a preview address, built to be judged by eye. It is held
+// to none of the rules below for a live page (the frame, the first screen, the script budget, the tables), and no live
+// page may link to it: it is left out of the list here, so a link to one is a link to a page that is not built. It is
+// held instead to what keeps a sandbox harmless (see `sandbox` at the foot): never indexed, in no site map, no fault on
+// opening, nothing asked of another host, nothing past the screen's edge.
+const SANDBOX = '/_preview/';
+const sandboxes = pages.filter((p) => p.startsWith(SANDBOX));
+pages.splice(0, pages.length, ...pages.filter((p) => !p.startsWith(SANDBOX)));
 const everyPage = [...pages];
-if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','); pages.splice(0, pages.length, ...pages.filter((p) => only.some((o) => (o === '/' ? p === '/' : p.includes(o))))); }
+if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fits = (p) => only.some((o) => (o === '/' ? p === '/' : p.includes(o))); pages.splice(0, pages.length, ...pages.filter(fits)); sandboxes.splice(0, sandboxes.length, ...sandboxes.filter(fits)); }
 
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
@@ -54,6 +62,15 @@ for (const path of pages) {
   const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
   if (canonical !== SITE_URL + path) broken.add(`${path} has the canonical address ${canonical}, not ${SITE_URL + path}`);
   if (!liveBuild && !/<meta name="robots" content="noindex/.test(html)) broken.add(`${path} can be indexed from a build that is not the live site`);
+  for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) if (!built.has(m[1]) && !m[1].startsWith('/_astro/') && !m[1].startsWith('/fonts/')) broken.add(`${path} links to ${m[1]}, which is not built`);
+}
+
+// A sandbox says noindex in its own tag in every build, the live one included, and is in no site map.
+const siteMap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+if (siteMap.includes(SANDBOX)) broken.add(`the site map lists a page under ${SANDBOX}`);
+for (const path of sandboxes) {
+  const html = readFileSync(join(DIST, path, 'index.html'), 'utf8');
+  if (!/<meta name="robots" content="noindex, nofollow"/.test(html)) broken.add(`${path} is a sandbox page without noindex, nofollow`);
   for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) if (!built.has(m[1]) && !m[1].startsWith('/_astro/') && !m[1].startsWith('/fonts/')) broken.add(`${path} links to ${m[1]}, which is not built`);
 }
 
@@ -508,6 +525,25 @@ async function visit(ctx, name, viewport, path) {
   }
 }
 
+/** A sandbox page, opened and scrolled to its foot: no error, nothing from another host, nothing missing, nothing past
+ * the screen's edge. Its look, its motion and the weight of its script are for the eye. */
+async function sandbox(ctx, name, viewport, path) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
+  page.on('pageerror', (e) => fault(`page error: ${String(e).slice(0, 160)}`));
+  page.on('console', (m) => m.type() === 'error' && fault(`console error: ${m.text().slice(0, 160)}`));
+  page.on('request', (r) => { if (!r.url().startsWith(ORIGIN) && !r.url().startsWith('data:')) fault(`asks another host: ${r.url().slice(0, 100)}`); });
+  page.on('response', (r) => { if (r.status() >= 400) fault(`${r.status()} for ${r.url().slice(ORIGIN.length)}`); });
+  await page.goto(ORIGIN + path, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < tall; y += viewport.height) { await page.evaluate((to) => scrollTo({ top: to, behavior: 'instant' }), y); await page.waitForTimeout(60); }
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (over > 0) fault(`runs ${over} px past the screen's edge`);
+  const txt = await page.evaluate(() => document.body.innerText);
+  for (const bad of ['NaN', 'undefined', 'Infinity']) if (txt.includes(bad)) fault(`shows "${bad}"`);
+  await page.close();
+}
+
 /** Every table in view, held to the rule for its width. `when` says which state of the page a fault was met in. */
 async function tables(page, name, fault, when) {
   const phone = name !== 'desktop';
@@ -556,11 +592,11 @@ const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
   return ctx;
 }));
 // Every page at every size is one job; the workers take them in turn until none is left.
-const jobs = VIEWS.flatMap(([name, viewport], i) => pages.map((path) => [ctxs[i], name, viewport, path]));
-await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await visit(...job).catch((e) => faults.push(`${job[3]} [${job[1]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
+const jobs = VIEWS.flatMap(([name, viewport], i) => [...pages.map((path) => [visit, ctxs[i], name, viewport, path]), ...sandboxes.map((path) => [sandbox, ctxs[i], name, viewport, path])]);
+await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(ctxs.map((ctx) => ctx.close()));
 await browser.close(); server.close();
-console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.`);
+console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');
