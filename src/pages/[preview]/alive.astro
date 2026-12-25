@@ -5,13 +5,15 @@
 import '../../preview/alive.css';
 import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../../kit/theme';
 import { SITE } from '../../kit/site';
-import { count, families, forScript, gates, hero, home, hra, marks, pay, sip, swp } from '../../preview/data';
+import { count, families, forScript, gates, hero, home, hra, marks, sip, swp, tax } from '../../preview/data';
 export const getStaticPaths = () => [{ params: { preview: '_preview' } }];
 
-const first = hero[0]!, open = first.cases.find((c) => c.on)!;
-const payOn = pay.cases[pay.on]!, hraOn = hra.states[hra.on]!;
+const first = hero[0]!, open = first.view;
+const homeOn = home.states[home.on]!, swpOn = swp.states[swp.on]!, taxOn = tax.states[tax.on]!, sipOn = sip.states[sip.on]!, hraOn = hra.states[hra.on]!;
+const gateOn = gates.states[gates.payOn * gates.cash.length + gates.cashOn]!;
 const ticks = (n: number) => [1, ...Array.from({ length: Math.floor(n / 5) }, (_, i) => (i + 1) * 5)];
 const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
+const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 4.25';
 ---
 <!doctype html>
 <html lang="en-IN">
@@ -32,24 +34,27 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
     <div class="wrap">
       <a class="brand" href="/"><svg viewBox="0 0 16 24" width="14" height="21" aria-hidden="true"><path d="M1 1h14v4H5v3h8v4H5v6H1zM1 21h14v2H1z"/></svg>{SITE.name}</a>
       <span class="proto">Prototype</span>
-      <nav aria-label="Site">
-        <a href="/how-we-check/">How we check</a>
-        <a href="/all-calculators/">All calculators</a>
+      <nav class="cats" aria-label="Calculators by kind" data-cats>
+        <div class="cats-row">
+          {families.map((f) => <a href={f.hub}>{f.name}</a>)}
+          <a href="/how-we-check/">How we check</a>
+        </div>
       </nav>
+      <button class="find" type="button" data-seek-open aria-label="Search calculators"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={lens}/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
       <button class="theme" type="button" data-theme aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
     </div>
   </header>
 
   <main id="main">
-    <!-- Act 1: the statement, the search, and one worked sum to handle. -->
+    <!-- Act 1: the statement, the search, and one worked sum on the reader's own figure. -->
     <section class="hero wrap">
       <div class="pitch">
         <h1><span class="h1-a">The answer first.</span> <span class="h1-b">Then the working.</span></h1>
-        <p class="say">Money sums for India, each worked on <span class="keep">paper <span class="tok tok-sheet" style="--n:0" aria-hidden="true"><svg viewBox="0 0 24 28" width="24" height="28"><path class="pg" d="M3 1.5h13.2L21 6.3V26.5H3z"/><path class="fold" d="M16.2 1.5v4.8H21"/><path class="ln" d="M6.5 10.5h11M6.5 14h11M6.5 17.5h7"/><path class="rule" d="M6.5 22h11"/></svg></span></span> at the rate you <span class="keep">set <span class="tok tok-rate" style="--n:1" aria-hidden="true">{marks.rate}<svg viewBox="0 0 8 14" width="8" height="14"><path d="M1.5 5 4 2.5 6.5 5M1.5 9 4 11.5 6.5 9"/></svg></span>,</span> by the rules <span class="keep">of <span class="tok tok-year" style="--n:2">{marks.year}</span>,</span> with every line adding <span class="keep">up <span class="tok tok-tick" style="--n:3" aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><circle cx="11" cy="11" r="10"/><path d="m6.4 11.4 3.1 3.1 6.1-6.6"/></svg></span>.</span></p>
+        <p class="say">Money sums for India, each worked on <span class="keep">paper <span class="tok tok-sheet" aria-hidden="true"><svg viewBox="0 0 24 28" width="24" height="28"><path class="pg" d="M3 1.5h13.2L21 6.3V26.5H3z"/><path class="fold" d="M16.2 1.5v4.8H21"/><path class="ln" d="M6.5 10.5h11M6.5 14h11M6.5 17.5h7"/><path class="rule" d="M6.5 22h11"/></svg></span></span> at the rate you <span class="keep">set <span class="tok tok-rate" aria-hidden="true">{marks.rate}<svg viewBox="0 0 8 14" width="8" height="14"><path d="M1.5 5 4 2.5 6.5 5M1.5 9 4 11.5 6.5 9"/></svg></span>,</span> by the rules <span class="keep">of <span class="tok tok-year">{marks.year}</span>,</span> with every line adding <span class="keep">up <span class="tok tok-tick" aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><circle cx="11" cy="11" r="10"/><path d="m6.4 11.4 3.1 3.1 6.1-6.6"/></svg></span>.</span></p>
         <div class="seek" data-seek>
           <label class="seek-box">
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="8.75" cy="8.75" r="5.75"/><path d="m13 13 4.25 4.25"/></svg>
-            <input type="search" data-seek-input role="combobox" aria-expanded="false" aria-controls="seek-list" aria-autocomplete="list" aria-label={`Search ${count} calculators`} placeholder={`Search ${count} calculators — EMI, SIP, HRA, capital gains, SWP…`} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={lens}/></svg>
+            <input type="search" data-seek-input role="combobox" aria-expanded="false" aria-controls="seek-list" aria-autocomplete="list" aria-label={`Search ${count} calculators by name, or with an amount`} placeholder="Try 60 lakh emi, 22 lpa, 15000 sip, hra…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
           </label>
           <ul class="seek-list" id="seek-list" role="listbox" aria-label="Calculators found" data-seek-list hidden></ul>
           <p class="seek-none" data-seek-none role="status" hidden></p>
@@ -69,8 +74,15 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
             <p class="spec-name" data-s="head">{open.head}</p>
             <p class="spec-value"><strong data-s="value">{open.value}</strong><small data-s="unit">{open.unit}</small></p>
           </div>
-          <div class="chips" role="group" aria-label={first.vary} data-chips>
-            {first.cases.map((c, i) => <button type="button" class="chip" aria-pressed={c.on ? 'true' : 'false'} data-k={i}>{c.label}</button>)}
+          <div class="ask" data-ask>
+            <p class="ask-top"><label for="ask-box" data-s="ask">{first.ask}</label><span class="ask-said" id="ask-said" data-s="said" aria-live="polite">{first.said}</span></p>
+            <div class="ask-row">
+              <label class="ask-box"><span aria-hidden="true">₹</span><input id="ask-box" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-ask-box value={first.typed} aria-describedby="ask-said" /></label>
+              <input class="ask-slide" type="range" min="0" max="1000" step="1" value={first.at} data-ask-slide aria-label={`${first.ask}, on a slider`} style={`--f:${first.at / 1000}`} />
+            </div>
+            <div class="chips" role="group" aria-label={`${first.ask}: ready figures`} data-chips>
+              {first.picks.map((c) => <button type="button" class="chip" aria-pressed={c.v === first.value ? 'true' : 'false'} data-v={c.v}>{c.label}</button>)}
+            </div>
           </div>
           <div class="mix">
             <div class="mix-bar" data-mix-bar aria-hidden="true">{[0, 1, 2].map((i) => <i class={open.mix[i] ? undefined : 'nil'} style={`flex-grow:${open.mix[i]?.share ?? 0}`}></i>)}</div>
@@ -83,109 +95,138 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
               </tbody>
             </table>
           </div>
-          <a class="cta" data-s="cta" href={open.href}><span data-s="cta-text">{first.cta}</span><i aria-hidden="true">→</i></a>
+          <a class="cta" data-s="cta" href={first.href}><span data-s="cta-text">{first.cta}</span><i aria-hidden="true">→</i></a>
         </div>
       </div>
     </section>
 
-    <!-- Act 2: six worked answers, each a chart to drag across or a switch to flip. -->
+    <!-- Act 2: six decisions, each with a switch to flip and, where there are years, a chart to drag across. -->
     <section class="acts wrap" aria-labelledby="six">
       <header class="acts-head">
-        <h2 id="six">Six answers you can handle</h2>
-        <p>Drag across a chart to read any year. Flip a switch to change the case.</p>
+        <h2 id="six">Six decisions you can test</h2>
+        <p>Flip a switch to change the case. Drag across a chart to read any year.</p>
       </header>
       <div class="bento">
 
-        <article class="card c-home" data-card data-scrub="home">
-          <header class="card-head"><h3>{home.name}</h3><p>{home.caseLine}</p></header>
-          <p class="big"><strong>{home.value}</strong><small>{home.unit}</small></p>
-          <dl class="stats">{home.restNames.map((n, i) => <div><dt><i class={`sw sw-${i}`} aria-hidden="true"></i><span data-cell-name>{n}</span></dt><dd data-cell>{home.rest[i]}</dd></div>)}</dl>
-          <div class="plot stair" data-plot tabindex="0" role="slider" aria-label="A year of the loan" aria-valuemin="1" aria-valuemax={home.rows.length} aria-valuenow="1" aria-valuetext="All years">
+        <article class="card c-home" data-card data-home>
+          <header class="card-head"><h3>{home.name}</h3><p data-case>{homeOn.caseLine}</p></header>
+          <div class="seg" role="group" aria-label="The interest rate" data-seg="home">
+            <i class="seg-thumb" aria-hidden="true"></i>
+            {home.states.map((s, i) => <button type="button" aria-pressed={i === home.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
+          </div>
+          <div class="lead" aria-live="polite">
+            <p class="big"><span class="big-name" data-head>{homeOn.head}</span><strong>{home.value}</strong><small>{home.unit}</small></p>
+            <p class="shock" data-shock>{homeOn.shock.map((x) => <span>{x}</span>)}</p>
+          </div>
+          <dl class="stats">{home.restNames.map((n, i) => <div><dt><i class={`sw sw-${i}`} aria-hidden="true"></i><span data-cell-name>{n}</span></dt><dd data-cell>{homeOn.rest[i]}</dd></div>)}</dl>
+          <div class="plot stair" data-plot tabindex="0" role="slider" aria-label="A year of the loan" aria-valuemin="1" aria-valuemax={homeOn.years.length} aria-valuenow="1" aria-valuetext="All years">
             <div class="half" aria-hidden="true"><span>Half of a year's EMIs</span></div>
-            {home.rows.map((x, i) => <div class="col" data-i={i} style={`--i:${i}`} aria-hidden="true"><i class="int" style={`height:${x.hInterest}%`}></i><i class="rep" style={`height:${x.hRepaid}%`}></i></div>)}
+            {Array.from({ length: home.most }, (_, i) => { const y = homeOn.years[i]; return <div class={y ? 'col' : 'col off'} data-i={i} style={`--i:${i}`} aria-hidden="true"><i class="int" style={`height:${y?.hInterest ?? 0}%`}></i><i class="rep" style={`height:${y?.hRepaid ?? 0}%`}></i></div>; })}
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
-          <div class="axis" aria-hidden="true" style={`--n:${home.rows.length}`}>{ticks(home.rows.length).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot">{home.turn && <p>From year {home.turn}, more of the year's EMIs repays the loan than pays interest.</p>}<a class="go" href={home.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <div class="axis" aria-hidden="true" data-axis style={`--n:${homeOn.years.length}`}>{ticks(home.most).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
+          <footer class="card-foot"><p data-foot>{homeOn.foot}</p><a class="go" data-go href={homeOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-swp" data-card data-scrub="swp">
-          <header class="card-head"><h3>{swp.name}</h3><p>{swp.caseLine}</p></header>
-          <p class="big"><span class="big-name">{swp.head}</span><strong>{swp.value}</strong></p>
-          <dl class="stats">{swp.restNames.map((n, i) => <div><dt><span data-cell-name>{n}</span></dt><dd data-cell>{swp.rest[i]}</dd></div>)}</dl>
-          <div class="plot curve" data-plot tabindex="0" role="slider" aria-label="A year of the plan" aria-valuemin="1" aria-valuemax={swp.span} aria-valuenow="1" aria-valuetext="All years">
+        <article class={swpOn.lasts ? 'card c-swp lasts' : 'card c-swp'} data-card data-swp>
+          <header class="card-head"><h3>{swp.name}: how long the money lasts</h3><p data-case>{swpOn.caseLine}</p></header>
+          <div class="seg" role="group" aria-label="Withdrawn every month" data-seg="swp">
+            <i class="seg-thumb" aria-hidden="true"></i>
+            {swp.states.map((s, i) => <button type="button" aria-pressed={i === swp.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
+          </div>
+          <p class="big long" aria-live="polite"><span class="big-name" data-head>{swpOn.head}</span><strong data-value>{swpOn.value}</strong></p>
+          <dl class="stats">{swp.restNames.map((n, i) => <div><dt><span data-cell-name>{n}</span></dt><dd data-cell>{swpOn.rest[i]}</dd></div>)}</dl>
+          <div class="plot curve" data-plot tabindex="0" role="slider" aria-label="A year of the plan" aria-valuemin="1" aria-valuemax={swpOn.steps.length} aria-valuenow="1" aria-valuetext="All years">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs><linearGradient id="swp-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hue)" stop-opacity=".42"/><stop offset="1" stop-color="var(--hue)" stop-opacity="0"/></linearGradient></defs>
-              <path class="area" d={swp.area} fill="url(#swp-fill)"/>
-              <path class="line" d={swp.line} vector-effect="non-scaling-stroke"/>
+              <path class="area" data-area d={swpOn.area} fill="url(#swp-fill)"/>
+              <path class="line" data-line d={swpOn.line} vector-effect="non-scaling-stroke"/>
             </svg>
-            <span class="pin pin-peak" style={`left:${swp.peak.at[0]}%;top:${swp.peak.at[1]}%`} aria-hidden="true"><i></i><em>{swp.peak.text}</em></span>
-            <span class="pin pin-end" style={`left:${swp.end[0]}%;top:${swp.end[1]}%`}><i></i><em>{swp.note}</em></span>
+            <span class="pin pin-peak" data-peak hidden={!swpOn.peak} style={swpOn.peak && `left:${swpOn.peak.at[0]}%;top:${swpOn.peak.at[1]}%`} aria-hidden="true"><i></i><em>{swpOn.peak?.text}</em></span>
+            <span class="pin pin-end" data-end style={`left:${swpOn.end[0]}%;top:${swpOn.end[1]}%`}><i></i><em>{swpOn.note}</em></span>
             <span class="dot" data-dot aria-hidden="true"></span>
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
           <div class="axis" aria-hidden="true" style={`--n:${swp.span};--from:0`}>{ticks(swp.span).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot"><a class="go" href={swp.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><a class="go" data-go href={swpOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-pay" data-card data-pay>
-          <header class="card-head"><h3>{pay.name}, {pay.year}</h3><p data-pay-case>{payOn.caseLine}</p></header>
-          <div class="seg" role="group" aria-label="CTC" data-seg="pay">
+        <article class="card c-tax" data-card data-tax>
+          <header class="card-head"><h3>{tax.name}, {tax.year}</h3><p data-case>{taxOn.caseLine}</p></header>
+          <div class="seg" role="group" aria-label="Deductions claimed in the old regime" data-seg="tax">
             <i class="seg-thumb" aria-hidden="true"></i>
-            {pay.cases.map((c, i) => <button type="button" aria-pressed={i === pay.on ? 'true' : 'false'} data-k={i}>{c.label}</button>)}
+            {tax.states.map((s, i) => <button type="button" aria-pressed={i === tax.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
           </div>
-          <div class="slip" aria-live="polite">
-            <div class="slip-edge" aria-hidden="true"></div>
-            <table>
-              <tbody>
-                {pay.rowNames.map((n, i) => <tr class={i === 4 ? 'total' : i === 0 ? 'first' : undefined} data-pay-row>
-                  <td class="op">{pay.ops[i]}</td>
-                  <th scope="row">{n}<span class="fall" aria-hidden="true"><i style={`left:${payOn.rows[i]!.from}%;width:${payOn.rows[i]!.width}%`}></i></span></th>
-                  <td class="num" data-v>{payOn.rows[i]!.value}</td>
-                </tr>)}
-              </tbody>
-            </table>
-            <p class="slip-net"><span>In hand each month</span><strong data-pay-net>{payOn.monthly}</strong></p>
+          <p class="big" aria-live="polite"><span class="big-name" data-head>{taxOn.head}</span><strong data-value>{taxOn.value}</strong></p>
+          <ul class="limbs duel">
+            {taxOn.rows.map((l, i) => <li class={l.low ? 'low' : undefined} data-limb>
+              <span class="limb-name"><span>{tax.rowNames[i]}</span><em>Lower</em></span><b data-v>{l.shown}</b>
+              <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
+            </li>)}
+          </ul>
+          <div class="reach" data-reach style={`--at:${taxOn.at};--even:${tax.evenAt}`}>
+            <p class="reach-name">Deductions in the old regime</p>
+            <div class="reach-track" aria-hidden="true"><i class="reach-won"></i><i class="reach-fill"></i><i class="reach-even"></i><i class="reach-dot"></i></div>
+            <p class="reach-ends" aria-hidden="true"><span>₹0</span><span>{tax.reach}</span></p>
+            <p class="reach-say"><span data-claim>{taxOn.claim}</span><b>{tax.even}</b></p>
           </div>
-          <footer class="card-foot"><a class="go" data-pay-go href={payOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p data-foot>{taxOn.foot}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-sip" data-card data-scrub="sip">
-          <header class="card-head"><h3>{sip.name}</h3><p>{sip.caseLine}</p></header>
-          <p class="big"><span class="big-name">{sip.head}</span><strong>{sip.value}</strong></p>
-          <dl class="stats">{sip.restNames.map((n, i) => <div><dt>{i < 2 && <i class={`sw sw-${i}`} aria-hidden="true"></i>}<span data-cell-name>{n}</span></dt><dd data-cell>{sip.rest[i]}</dd></div>)}</dl>
+        <article class="card c-sip" data-card data-sip>
+          <header class="card-head"><h3>{sip.name}: when growth passes what you put in</h3><p data-case>{sipOn.caseLine}</p></header>
+          <div class="seg" role="group" aria-label="Raise the SIP every year by" data-seg="sip">
+            <i class="seg-thumb" aria-hidden="true"></i>
+            {sip.states.map((s, i) => <button type="button" aria-pressed={i === sip.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
+          </div>
+          <p class="big" aria-live="polite"><span class="big-name" data-head>{sipOn.head}</span><strong data-value>{sipOn.value}</strong></p>
+          <dl class="stats">{sip.restNames.map((n, i) => <div><dt>{i < 2 && <i class={`sw sw-${i}`} aria-hidden="true"></i>}<span data-cell-name>{n}</span></dt><dd data-cell>{sipOn.rest[i]}</dd></div>)}</dl>
           <div class="plot curve two" data-plot tabindex="0" role="slider" aria-label="A year of the SIP" aria-valuemin="1" aria-valuemax={sip.span} aria-valuenow="1" aria-valuetext="All years">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="sip-grew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hue)" stop-opacity=".5"/><stop offset="1" stop-color="var(--hue)" stop-opacity="0"/></linearGradient>
                 <linearGradient id="sip-put" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hue-2)" stop-opacity=".38"/><stop offset="1" stop-color="var(--hue-2)" stop-opacity=".04"/></linearGradient>
               </defs>
-              <path class="area" d={sip.putArea} fill="url(#sip-put)"/>
-              <path class="line line-2" d={sip.put} vector-effect="non-scaling-stroke"/>
-              <path class="area" d={sip.grewArea} fill="url(#sip-grew)"/>
-              <path class="line" d={sip.grew} vector-effect="non-scaling-stroke"/>
+              <path class="area" data-put-area d={`${sipOn.put}L100 100L0 100Z`} fill="url(#sip-put)"/>
+              <path class="line line-2" data-put d={sipOn.put} vector-effect="non-scaling-stroke"/>
+              <path class="area" data-grew-area d={`${sipOn.grew}L100 100L0 100Z`} fill="url(#sip-grew)"/>
+              <path class="line" data-grew d={sipOn.grew} vector-effect="non-scaling-stroke"/>
             </svg>
-            {sip.cross && <span class="pin pin-cross" style={`left:${sip.cross.at[0]}%;top:${sip.cross.at[1]}%`}><i></i><em><b>Year {sip.cross.year}</b> growth passes what you put in</em></span>}
+            <span class="pin pin-cross" data-cross hidden={!sipOn.cross} style={sipOn.cross && `left:${sipOn.cross.at[0]}%;top:${sipOn.cross.at[1]}%`}><i></i><em><b data-cross-year>{sipOn.cross && `Year ${sipOn.cross.year}`}</b> growth passes what you put in</em></span>
             <span class="dot dot-2" data-dot aria-hidden="true"></span>
             <span class="dot" data-dot aria-hidden="true"></span>
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
           <div class="axis" aria-hidden="true" style={`--n:${sip.span};--from:0`}>{ticks(sip.span).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot"><a class="go" href={sip.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><a class="go" data-go href={sipOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-gate" data-card data-gates>
-          <header class="card-head"><h3>{gates.name}</h3><p>{gates.caseLine}</p></header>
-          <p class="big"><span class="big-name">{gates.head}</span><strong>{gates.value}</strong></p>
-          <div class="gates" style={`--cap:${gates.cap}`}>
-            <div class="cap" aria-hidden="true"><span>{gates.capText}</span></div>
-            {gates.all.map((g, i) => <button type="button" class={i === gates.on ? 'gate binds' : 'gate'} data-k={i} aria-pressed={i === gates.on ? 'true' : 'false'} style={`--h:${g.height};--i:${i}`}>
+          <header class="card-head"><h3>{gates.name}: which limit sets the loan</h3><p data-case>{gateOn.caseLine}</p></header>
+          <div class="segs">
+            <div class="seg-named"><span id="gate-pay">In hand a month</span>
+              <div class="seg" role="group" aria-labelledby="gate-pay" data-seg="gate-pay">
+                <i class="seg-thumb" aria-hidden="true"></i>
+                {gates.pay.map((s, i) => <button type="button" aria-pressed={i === gates.payOn ? 'true' : 'false'} data-k={i}>{s}</button>)}
+              </div>
+            </div>
+            <div class="seg-named"><span id="gate-cash">Cash for the down payment</span>
+              <div class="seg" role="group" aria-labelledby="gate-cash" data-seg="gate-cash">
+                <i class="seg-thumb" aria-hidden="true"></i>
+                {gates.cash.map((s, i) => <button type="button" aria-pressed={i === gates.cashOn ? 'true' : 'false'} data-k={i}>{s}</button>)}
+              </div>
+            </div>
+          </div>
+          <p class="big" aria-live="polite"><span class="big-name" data-head>{gateOn.head}</span><strong data-value>{gateOn.value}</strong></p>
+          <div class="gates" data-gate-plot style={`--cap:${gateOn.cap}`}>
+            <div class="cap" aria-hidden="true"><span data-cap-text>{gateOn.capText}</span></div>
+            {gateOn.all.map((g, i) => <button type="button" class={i === gateOn.on ? 'gate binds' : 'gate'} data-k={i} aria-pressed={i === gateOn.on ? 'true' : 'false'} style={`--h:${g.height};--i:${i}`}>
               <span class="arch" aria-hidden="true"><i></i></span>
-              <span class="gate-name">{g.name}</span><b>{g.shown}</b>
+              <span class="gate-name">{gates.gateNames[i]}</span><b data-v>{g.shown}</b>
             </button>)}
           </div>
-          <p class="why" data-why aria-live="polite">{gates.all[gates.on]!.why}</p>
-          <footer class="card-foot"><a class="go" href={gates.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <p class="why" data-why aria-live="polite">{gateOn.all[gateOn.on]!.why}</p>
+          <footer class="card-foot"><a class="go" data-go href={gateOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-hra" data-card data-hra>
@@ -200,17 +241,17 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
           </div>
           <ul class="limbs">
             {hraOn.limbs.map((l) => <li class={l.low ? 'low' : undefined} data-limb>
-              <span class="limb-name"><span data-n>{l.name}</span><em>Lowest</em></span><b data-v>{l.shown}</b>
+              <span class="limb-name"><span data-n>{l.name}</span><em data-badge>{hraOn.badge}</em></span><b data-v>{l.shown}</b>
               <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
             </li>)}
           </ul>
-          <footer class="card-foot"><p>{hra.moved}</p><a class="go" data-hra-go href={hraOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p>{hra.moved}</p><a class="go" data-go href={hraOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
       </div>
     </section>
 
-    <!-- Act 3: every calculator, one family at a time. -->
-    <section class="all wrap" aria-labelledby="all" data-all>
+    <!-- Act 3: every calculator. On a desk all of them at once, family by family; on a phone one family at a time. -->
+    <section class="all wrap" aria-labelledby="all" data-all data-pick="all">
       <header class="acts-head">
         <h2 id="all">All {count} calculators</h2>
         <p>Each one opens on a worked case, with its answer in bold.</p>
@@ -218,18 +259,19 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
       <div class="fams" data-fams>
         <div class="seg seg-fams" role="group" aria-label="Kind of calculator" data-seg="fam">
           <i class="seg-thumb" aria-hidden="true"></i>
-          {families.map((f, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-k={i}>{f.name}<small>{f.count}</small></button>)}
+          <button type="button" class="fam-all" aria-pressed="true" data-k="-1">All<small>{count}</small></button>
+          {families.map((f, i) => <button type="button" aria-pressed="false" data-k={i}>{f.name}<small>{f.count}</small></button>)}
         </div>
       </div>
       {families.map((f, i) => (
-        <div class="board" data-board={i} data-on={i === 0 ? "" : undefined}>
-          <h3 class="board-name">{f.name}</h3>
+        <div class="board" data-board={i}>
+          <h3 class="board-name">{f.name}<small>{f.count}</small></h3>
           <ul>
-            {f.rows.map((r, n) => <li style={`--n:${n}`}><a href={r.href}><b>{r.name}</b><span class="eg">{r.eg}</span><span class="ans">{r.answer}</span><i aria-hidden="true">→</i></a></li>)}
+            {f.rows.map((r) => <li><a href={r.href}><b>{r.name}</b><span class="pv"><span class="eg">{r.eg}</span><span class="ans">{r.answer}</span></span><i aria-hidden="true">→</i></a></li>)}
           </ul>
         </div>
       ))}
-      <p class="all-more"><a class="go" href="/all-calculators/">All {count} calculators<i aria-hidden="true">→</i></a></p>
+      <p class="all-more"><a class="go" href="/all-calculators/">The full list, with search<i aria-hidden="true">→</i></a></p>
     </section>
   </main>
 
@@ -237,6 +279,6 @@ const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
 
   <script type="application/json" id="alive-data" set:html={json} />
   <script is:inline set:html={THEME_TOGGLE} />
-  <script>import '../../preview/alive.ts';</script>
+  <script>import '../../preview/alive.ts?alive';</script>
 </body>
 </html>
