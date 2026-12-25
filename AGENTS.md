@@ -182,6 +182,10 @@ names live only in sample figures.
   which only the tests read, so no page sends them to its reader. A new data file does the same.
 - The Cost Inflation Index (`engine/data/cost-inflation-index.json`, 384 for 2026-27) is the owner's table: on 23-12-2026 neither the
   notification nor the department's table could be opened from here. The file and the capital gains page say so. Confirm it at the source.
+- The home loan eligibility page reads the cash as "the price less the cash" (`eligibility` in `engine/home-loan.ts`), which falls as the
+  cash rises and can leave "more cash to find". The home page prototype reads it as a ceiling that rises with the cash (`cashCeiling`,
+  `loanInReach`: the loan the cash can be the down payment for, by RBI's bands), on Rahul's word of 25-12-2026. So the prototype's card and the
+  page it opens can show two loans for one case (₹48 lakh and ₹64 lakh on an ₹80 lakh home with ₹12 lakh of cash). Moving the page is Rahul's to decide.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).
   A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.
