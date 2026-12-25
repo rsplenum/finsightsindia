@@ -1,22 +1,28 @@
-/** Everything the home page prototype at /_preview/alive/ shows, worked when the site is built. Each figure is the engine's
- * own, read from a calculator's `Result` or from the engine module that page uses; this file only lays them out to scale
- * (a bar's width, a point on a curve). Nothing here is worked again in the browser: a tap or a drag shows a figure that is
- * already in the page. The prototype is a sandbox: no production page imports this file. */
-import { ORDER, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry';
-import { GROUPS, type Line, type Result, type Spec } from '../kit/types';
-import { pct, rs, short, yrs } from '../kit/format';
+/** Everything the home page prototype at /_preview/alive/ shows when it opens, worked when the site is built. Each figure
+ * is the engine's own, read from a calculator's `Result` or from the engine module that page uses; this file only lays them
+ * out to scale (a bar's width, a point on a curve). A card's switch chooses among cases worked here. The hero and the search
+ * go further: they run the calculators themselves in the browser, on the figure typed (src/preview/alive.ts).
+ * The prototype is a sandbox: no production page imports this file. */
+import { ORDER, SPECS, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry';
+import { GROUPS, type Spec, type Values } from '../kit/types';
+import { inWords, pct, rs, short, span, yrs } from '../kit/format';
+import { IN_LOCALE } from '../kit/locale';
+import { SLIDE, toPos } from '../kit/render';
 import { showDate } from '../kit/site';
 import { eligibility } from '../../engine/home-loan';
 import { hraExemption, type HraLimit } from '../../engine/hra';
+import { compare, type Age } from '../../engine/income-tax';
+import { emiLoan, rateChange } from '../../engine/loans';
 import HRA from '../../engine/data/hra.json';
 import TAX from '../../engine/data/income-tax.json';
+import { link, parted, view } from './view';
 
 const spec = (slug: string): Spec => { const s = bySlug(slug); if (!s) throw new Error(`preview: no calculator at ${slug}`); return s; };
 /** A printed figure back as a number, to place it on a scale: "₹2,400" is 2400. */
 const num = (s: string) => Number(s.replace(/[^\d.]/g, ''));
 const round2 = (x: number) => Math.round(x * 100) / 100;
 const list = (names: string[]) => `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-const link = (slug: string, set: Record<string, number> = {}) => { const q = new URLSearchParams(Object.entries(set).map(([k, v]) => [k, String(v)])).toString(); return `/${slug}/${q ? '?' + q : ''}`; };
+const must = (ok: boolean, what: string) => { if (!ok) throw new Error(`preview: ${what}`); };
 
 /** A smooth line through points that never rises above or dips below them between two points (monotone cubic), as an SVG
  * path in a 100 by 100 box. The points are the engine's; the curve between them is only the pen. */
@@ -33,170 +39,244 @@ function curve(pts: [number, number][]): string {
   }
   return d;
 }
-
-// ── The hero's worked sum: four calculators, each with its own ready cases (the same ones the home page offers). ──
-const SHOWN: { slug: string; tab: string; pick: (number | string)[]; on: number | string }[] = [
-  { slug: 'emi-calculator', tab: 'EMI', pick: [2000000, 3000000, 5000000, 10000000], on: 5000000 },
-  { slug: 'sip-calculator', tab: 'SIP', pick: [5000, 10000, 20000, 50000], on: 10000 },
-  { slug: 'ppf-calculator', tab: 'PPF', pick: [12000, 60000, 100000, 150000], on: 150000 },
-  { slug: 'salary-calculator', tab: 'In-hand salary', pick: ['/6-lpa-in-hand-salary/', '/12-lpa-in-hand-salary/', '/20-lpa-in-hand-salary/', '/30-lpa-in-hand-salary/'], on: '/12-lpa-in-hand-salary/' },
-];
-/** The part of the working that ends in the headline's own figure; failing that, the first part. */
-const block = (r: Result) => r.working.find((b) => b.lines.some((l) => l.op === '=' && l.label === r.headline.label)) ?? r.working[0]!;
-export interface HeroCase { label: string; caseLine: string; head: string; value: string; unit: string; href: string; on: boolean; mix: { label: string; shown: string; share: number }[]; lines: Line[] }
-export const hero = SHOWN.map(({ slug, tab, pick, on }) => {
-  const s = spec(slug), v = defaults(s), q = s.quick!(v);
-  const cases: HeroCase[] = q.rows.flatMap((row) => {
-    const [key, to] = row.set ? Object.entries(row.set)[0]! : ['', row.href!];
-    if (!pick.includes(to)) return [];
-    const r = row.href ? worked(spec(row.href.replace(/\//g, ''))) : s.compute({ ...v, ...row.set });
-    const whole = (r.split ?? []).reduce((a, p) => a + p.value, 0);
-    return [{
-      label: row.cells[0]!, caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, unit: r.headline.unit ?? '',
-      href: row.href ?? (v[key] === to ? `/${slug}/` : `/${slug}/?${key}=${to}`), on: to === on,
-      mix: (r.split ?? []).map((p) => ({ label: p.label.replace(/^Set aside for you: /, ''), shown: p.shown, share: round2((p.value / whole) * 100) })),
-      lines: block(r).lines,
-    }];
+/** The same points read at every whole step from 0 to 100 across, joined by straight lines: what the pen moves through
+ * while one case's line turns into another's. Past the last point the line lies on the ground (100). */
+function sampled(pts: [number, number][]): number[] {
+  return Array.from({ length: 101 }, (_, x) => {
+    const i = pts.findIndex((p) => p[0] >= x);
+    if (i < 0) return 100;
+    if (i === 0) return pts[0]![1];
+    const [x0, y0] = pts[i - 1]!, [x1, y1] = pts[i]!;
+    return round2(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
   });
+}
+
+// ── The hero's worked sum: four calculators, each with one figure to type, drag or tap. ──
+const SHOWN: { slug: string; tab: string; field: string; ask: string; picks: number[]; pick?: (v: number) => string }[] = [
+  { slug: 'emi-calculator', tab: 'EMI', field: 'amount', ask: 'Loan amount', picks: [2000000, 3000000, 5000000, 10000000] },
+  { slug: 'sip-calculator', tab: 'SIP', field: 'monthly', ask: 'Monthly SIP', picks: [5000, 10000, 20000, 50000] },
+  { slug: 'ppf-calculator', tab: 'PPF', field: 'yearly', ask: 'Annual deposit', picks: [12000, 60000, 100000, 150000] },
+  { slug: 'salary-calculator', tab: 'In-hand salary', field: 'ctc', ask: 'Annual CTC', picks: [600000, 1200000, 2000000, 3000000], pick: (v) => `${v / 1e5} LPA` },
+];
+export const hero = SHOWN.map(({ slug, tab, field, ask, picks, pick }) => {
+  const s = spec(slug), v = defaults(s), f = s.fields.find((x) => x.id === field);
+  if (!f || f.kind !== 'rupees') throw new Error(`preview: ${slug} has no amount box named ${field}`);
   const name = /^[A-Z]+$/.test(s.name) ? s.name : s.name.toLowerCase();
-  return { tab, vary: q.head[0]!.replace(/ \(.*\)$/, ''), cta: `Open the ${name} calculator with these figures`, cases };
+  return {
+    slug, tab, field, ask, value: f.value, min: f.min, max: f.max,
+    cta: `Open the ${name} calculator with these figures`,
+    picks: picks.map((p) => ({ v: p, label: (pick ?? IN_LOCALE.chip)(p) })),
+    // What the page shows before any script has run: the calculator's own opening case.
+    view: view(s.compute(v)), href: link(s, v), said: inWords(f.value), typed: IN_LOCALE.group(f.value), at: Math.round(toPos(f, f.value) * SLIDE),
+  };
 });
 
-// ── 1. Home loan EMI: each year's EMIs, parted into loan repaid and interest. ──
+// ── 1. Home loan EMI, and what a rise in a floating rate does to it when the EMI is kept. ──
 export const home = (() => {
-  const s = spec('home-loan-emi-calculator'), r = worked(s), y = r.years!;
-  const rows = y.rows.map((row) => ({ year: Number(row.label), repaid: row.parts[0]!, interest: row.parts[1]!, owed: num(row.cells[2]!) }));
-  const top = Math.max(...rows.map((x) => x.repaid + x.interest));
-  return {
-    name: s.name, href: `/${s.slug}/`, caseLine: r.caseLine, value: r.headline.value, unit: 'a month',
-    names: ['Loan repaid', 'Interest paid', 'Still owed'], restNames: ['Loan repaid', 'Interest paid', 'Repaid in all'],
-    rest: [r.split![0]!.shown, r.split![1]!.shown, r.figures[1]!.value],
-    rows: rows.map((x) => ({ ...x, hRepaid: round2((x.repaid / top) * 100), hInterest: round2((x.interest / top) * 100), cells: [short(x.repaid), short(x.interest), short(x.owed)] })),
-    /** The first year in which more of the EMIs repays the loan than pays interest. */
-    turn: rows.find((x) => x.repaid > x.interest)?.year,
-  };
-})();
-
-// ── 2. SWP: what is left at each year's end, until the money runs out. ──
-export const swp = (() => {
-  const s = spec('swp-calculator'), v = defaults(s), r = worked(s), y = r.years!;
-  if (!y.mark) throw new Error('preview: the SWP card is drawn for a plan that runs out');
-  const rows = y.rows.map((row) => ({ year: Number(row.label), monthly: num(row.cells[0]!), left: row.parts[0]! }));
-  const span = rows.length, top = Math.max(v.corpus!, ...rows.map((x) => x.left)), months = r.split![0]!.value;
-  const at = (year: number, left: number): [number, number] => [round2((year / span) * 100), round2(100 - (left / top) * 88)];
-  // The line ends where the money does, part of the way through its last year.
-  const pts: [number, number][] = [at(0, v.corpus!), ...rows.slice(0, -1).map((x) => at(x.year, x.left)), at(months / 12, 0)];
-  const line = curve(pts), end = pts.at(-1)!;
-  const peak = rows.reduce((a, b) => (b.left > a.left ? b : a));
-  return {
-    name: s.name, href: `/${s.slug}/`, caseLine: `${short(v.corpus!)}, ${rs(v.monthly!)} a month rising ${pct(v.rise!)} a year, at ${pct(v.rate!)}`,
-    head: r.headline.label, value: r.headline.value, note: y.mark.note, span,
-    names: ['Monthly draw', 'Left at year end'], restNames: ['First monthly draw', 'Withdrawn in all'], rest: [rs(v.monthly!), r.figures[0]!.value],
-    line, area: `${line}L${end[0]} 100L0 100Z`, end, peak: { at: at(peak.year, peak.left), text: `${short(peak.left)} in year ${peak.year}` },
-    rows: rows.map((x, i) => ({ year: x.year, at: i === rows.length - 1 ? end : at(x.year, x.left), cells: [rs(x.monthly), short(x.left)] })),
-  };
-})();
-
-// ── 3. In-hand salary: from the CTC down to what reaches the bank, at three salaries. ──
-export const pay = (() => {
-  const s = spec('salary-calculator'), v = defaults(s);
-  const cases = [1200000, 2000000, 3000000].map((ctc) => {
-    const r = s.compute({ ...v, ctc }), lines = r.working.at(-1)!.lines, of = (label: string) => { const l = lines.find((x) => x.label === label); if (!l) throw new Error(`preview: the salary working has no line "${label}"`); return num(l.value); };
-    const aside = Math.round(r.split![1]!.value), ptax = of('Professional tax'), tax = of('Income tax'), year = of('In hand for the year');
-    if (ctc - aside - ptax - tax !== year) throw new Error(`preview: the pay slip for ${ctc} does not add up to the rupee`);
-    const w = (x: number) => round2((x / ctc) * 100);
-    // Each row: where its bar starts and how wide it is, as shares of the CTC, so the slip steps down like a waterfall.
+  const s = spec('home-loan-emi-calculator'), v = defaults(s);
+  const loan = { amount: v.amount!, ratePct: v.rate!, months: v.years! * 12 }, base = emiLoan(loan);
+  if (!base) throw new Error('preview: the home loan card needs a loan');
+  must(base.years.every((y) => y.instalments === 12), 'the home loan card reads a loan in whole years');
+  const top = base.first * 12;
+  const states = [0, 0.5, 1].map((rise) => {
+    let years = base.years.map((y) => ({ repaid: y.principal, interest: y.interest, owed: y.closing, hot: false }));
+    let interest = base.interest, caseLine = s.compute({ ...v, rise: 0 }).caseLine, head = 'Monthly EMI';
+    let shock = [`${pct(v.rate!)} for all ${yrs(v.years!)}`], foot = '';
+    if (rise > 0) {
+      const newPct = +(v.rate! + rise).toFixed(2), c = rateChange({ ...loan, after: v.after! * 12, newPct });
+      if (!c || !c.keepEmi) throw new Error('preview: the home loan card needs a rise the EMI can bear');
+      // The years before the rise are the loan's own; the years after it are the balance paid down at the same EMI.
+      let owed = c.owed;
+      const later = c.keepEmi.years.map((y) => { const repaid = y.paid - y.interest; must(owed - repaid === y.closing, 'a year after the rise does not add up'); owed = y.closing; return { repaid, interest: y.interest, owed, hot: true }; });
+      years = [...years.slice(0, v.after!), ...later];
+      // The interest of every year, added up, against the engine's own total: the loan's interest and what the rise adds.
+      interest = years.reduce((a, y) => a + y.interest, 0);
+      must(interest === base.interest + c.moreIfEmiKept!, 'the years after the rise do not add up to the engine\'s interest');
+      caseLine = `${short(v.amount!)} at ${pct(v.rate!)}, rising to ${pct(newPct)} after ${yrs(v.after!)}`;
+      head = 'EMI kept at';
+      shock = [`${span(c.monthsMore!)} longer`, `${short(c.moreIfEmiKept!)} more interest`];
+      foot = `To finish in ${yrs(v.years!)} instead, the EMI rises to ${rs(c.emiAfter)}.`;
+    }
+    must(years.reduce((a, y) => a + y.repaid, 0) === v.amount, 'the years do not repay the loan');
+    const turn = years.findIndex((y) => y.repaid > y.interest) + 1;
     return {
-      label: `${ctc / 1e5} LPA`, caseLine: r.caseLine, monthly: r.headline.value, href: ctc === v.ctc ? `/${s.slug}/` : link(s.slug, { ctc }),
-      rows: [
-        { value: rs(ctc), from: 0, width: 100 },
-        { value: rs(aside), from: w(ctc - aside), width: w(aside) },
-        { value: rs(ptax), from: w(ctc - aside - ptax), width: w(ptax) },
-        { value: rs(tax), from: w(year), width: w(tax) },
-        { value: rs(year), from: 0, width: w(year) },
-      ],
+      label: rise ? `+${pct(rise)} hike` : pct(v.rate!), caseLine, head, shock, turn,
+      foot: foot || (turn ? `From year ${turn}, more of a year's EMIs repays the loan than pays interest.` : ''),
+      rest: [short(v.amount!), short(interest), short(v.amount! + interest)],
+      href: link(s, { ...v, rise }),
+      years: years.map((y) => ({ hRepaid: round2((y.repaid / top) * 100), hInterest: round2((y.interest / top) * 100), hot: y.hot, cells: [short(y.repaid), short(y.interest), short(y.owed)] })),
     };
   });
-  return { name: s.name, year: `FY ${TAX.taxYear}`, on: 0, cases, rowNames: ['CTC for the year', 'PF and gratuity, set aside', 'Professional tax', 'Income tax', 'In hand for the year'], ops: ['', '−', '−', '−', '='] };
+  return {
+    name: 'Home loan EMI and a rate rise', on: 0, states, most: Math.max(...states.map((x) => x.years.length)),
+    value: rs(base.first), unit: 'a month', names: ['Loan repaid', 'Interest paid', 'Still owed'], restNames: ['Loan repaid', 'Interest paid', 'Repaid in all'],
+  };
 })();
 
-// ── 4. Step-up SIP: what was put in against what it grew by, year by year. ──
+// ── 2. SWP: what is left at each year's end, at three monthly draws. One lasts; two run out. ──
+export const swp = (() => {
+  const s = spec('swp-calculator'), v = defaults(s);
+  const runs = [40000, 50000, 60000].map((monthly) => {
+    const vv = { ...v, monthly }, r = s.compute(vv);
+    return { vv, r, rows: r.years!.rows.map((row) => ({ year: Number(row.label), monthly: num(row.cells[0]!), left: row.parts[0]! })) };
+  });
+  const years = v.years!, top = Math.max(v.corpus!, ...runs.flatMap((x) => x.rows.map((y) => y.left)));
+  const at = (year: number, left: number): [number, number] => [round2((year / years) * 100), round2(100 - (left / top) * 88)];
+  const states = runs.map(({ vv, r, rows }) => {
+    const mark = r.years!.mark, lasts = !mark;
+    // A plan that runs out ends where the money does, part of the way through its last year.
+    const pts: [number, number][] = lasts
+      ? [at(0, v.corpus!), ...rows.map((x) => at(x.year, x.left))]
+      : [at(0, v.corpus!), ...rows.slice(0, -1).map((x) => at(x.year, x.left)), at(r.split![0]!.value / 12, 0)];
+    const line = curve(pts), end = pts.at(-1)!, peak = rows.reduce((a, b) => (b.left > a.left ? b : a));
+    return {
+      label: rs(vv.monthly!), lasts, caseLine: `${short(v.corpus!)}, ${rs(vv.monthly!)} a month rising ${pct(v.rise!)} a year, at ${pct(v.rate!)}`,
+      head: r.headline.label, value: r.headline.value, note: mark ? mark.note : `Lasts all ${yrs(years)}`,
+      rest: [rs(vv.monthly!), r.figures[0]!.value], href: link(s, vv),
+      line, area: `${line}L${end[0]} 100L0 100Z`, ys: sampled(pts), end,
+      peak: peak.left > v.corpus! ? { at: at(peak.year, peak.left), text: `${short(peak.left)} in year ${peak.year}` } : undefined,
+      steps: rows.map((x, i) => { const p = !lasts && i === rows.length - 1 ? end : at(x.year, x.left); return { x: p[0], ys: [p[1]], tag: `Year ${x.year}`, cells: [rs(x.monthly), short(x.left)] }; }),
+    };
+  });
+  return { name: s.name, on: 1, span: years, states, names: ['Monthly draw', 'Left at year end'], restNames: ['First monthly draw', 'Withdrawn in all'] };
+})();
+
+// ── 3. Old regime or new: the two taxes on one salary, at three amounts of deductions, and where the old one wins. ──
+export const tax = (() => {
+  const s = spec('income-tax-calculator'), v = defaults(s);
+  const runs = [150000, 350000, 550000].map((deductions) => ({ deductions, r: s.compute({ ...v, deductions }), c: compare({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions }) }));
+  const even = runs[0]!.c.breakEven;
+  if (even === undefined) throw new Error('preview: the tax card needs a salary on which deductions can make the old regime lower');
+  const most = Math.max(...runs.flatMap((x) => [x.c.new.tax, x.c.old.tax]));
+  // The scale of deductions runs a little past the largest figure on it, to a whole lakh.
+  const reach = Math.ceil((Math.max(even, ...runs.map((x) => x.deductions)) * 1.2) / 1e5) * 1e5;
+  const states = runs.map(({ deductions, r, c }) => ({
+    label: IN_LOCALE.chip(deductions), caseLine: `${short(v.salary!)} salary, ${short(deductions)} of deductions in the old regime`,
+    // How far these deductions stand from the point where the old regime becomes the lower one.
+    foot: deductions < even ? `${rs(even - deductions)} more in deductions would make the old regime the lower one.` : `These deductions are ${rs(deductions - even)} past the point where the old regime becomes the lower one.`,
+    head: c.lower === 'same' ? 'Both regimes come to' : `Lower in the ${c.lower} regime by`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
+    rows: [{ shown: rs(c.new.tax), width: round2((c.new.tax / most) * 100), low: c.lower === 'new' }, { shown: rs(c.old.tax), width: round2((c.old.tax / most) * 100), low: c.lower === 'old' }],
+    at: round2((deductions / reach) * 100), claim: `You claim ${short(deductions)}`, href: link(s, { ...v, deductions }),
+  }));
+  return {
+    name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'],
+    evenAt: round2((even / reach) * 100), even: `Old regime is lower from ${rs(even)}`, reach: short(reach),
+  };
+})();
+
+// ── 4. Step-up SIP: what was put in against what it grew by, at three yearly rises. ──
 export const sip = (() => {
-  const s = spec('step-up-sip-calculator'), r = worked(s), y = r.years!;
-  const rows = y.rows.map((row) => ({ year: Number(row.label), put: row.parts[0]!, grew: row.parts[1]! }));
-  const span = rows.length, top = Math.max(...rows.map((x) => Math.max(x.put, x.grew)));
-  const at = (year: number, v: number): [number, number] => [round2((year / span) * 100), round2(100 - (v / top) * 90)];
-  const put = curve([at(0, 0), ...rows.map((x) => at(x.year, x.put))]), grew = curve([at(0, 0), ...rows.map((x) => at(x.year, x.grew))]);
-  const i = rows.findIndex((x) => x.grew > x.put);
-  // Where the two lines cross, between the last year growth was behind and the first it is ahead: only to place the badge.
-  const cross = i > 0 ? (() => { const a = rows[i - 1]!, b = rows[i]!, f = (a.put - a.grew) / (a.put - a.grew + (b.grew - b.put)); return { year: b.year, at: at(a.year + f, a.put + (b.put - a.put) * f) }; })() : undefined;
-  return {
-    name: s.name, href: `/${s.slug}/`, caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, span,
-    names: ['You put in', 'Growth', 'Value'], restNames: ['You put in', 'Growth', r.figures[2]!.label], rest: [r.figures[0]!.value, r.figures[1]!.value, r.figures[2]!.value],
-    put, grew, putArea: `${put}L100 100L0 100Z`, grewArea: `${grew}L100 100L0 100Z`, cross,
-    rows: rows.map((x) => ({ year: x.year, at: [at(x.year, x.put), at(x.year, x.grew)], cells: [short(x.put), short(x.grew), short(x.put + x.grew)] })),
-  };
+  const s = spec('step-up-sip-calculator'), v = defaults(s);
+  const runs = [0, 10, 15].map((step) => {
+    const vv = { ...v, step }, r = s.compute(vv);
+    return { vv, r, rows: r.years!.rows.map((row) => ({ year: Number(row.label), put: row.parts[0]!, grew: row.parts[1]! })) };
+  });
+  const years = v.years!, top = Math.max(...runs.flatMap((x) => x.rows.flatMap((y) => [y.put, y.grew])));
+  const at = (year: number, x: number): [number, number] => [round2((year / years) * 100), round2(100 - (x / top) * 90)];
+  const states = runs.map(({ vv, r, rows }) => {
+    const put: [number, number][] = [at(0, 0), ...rows.map((x) => at(x.year, x.put))], grew: [number, number][] = [at(0, 0), ...rows.map((x) => at(x.year, x.grew))];
+    const i = rows.findIndex((x) => x.grew > x.put);
+    // Where the two lines cross, between the last year growth was behind and the first it is ahead: only to place the badge.
+    const cross = i > 0 ? (() => { const a = rows[i - 1]!, b = rows[i]!, f = (a.put - a.grew) / (a.put - a.grew + (b.grew - b.put)); return { year: b.year, at: at(a.year + f, a.put + (b.put - a.put) * f) }; })() : undefined;
+    return {
+      label: pct(vv.step!), caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, href: link(s, vv),
+      rest: [r.figures[0]!.value, r.figures[1]!.value, r.figures[2]!.value],
+      put: curve(put), grew: curve(grew), putYs: sampled(put), grewYs: sampled(grew), cross,
+      steps: rows.map((x) => ({ x: at(x.year, 0)[0], ys: [at(x.year, x.put)[1], at(x.year, x.grew)[1]], tag: `Year ${x.year}`, cells: [short(x.put), short(x.grew), short(x.put + x.grew)] })),
+    };
+  });
+  const r = runs[0]!.r;
+  return { name: s.name, on: 1, span: years, states, names: ['You put in', 'Growth', 'Value'], restNames: [r.figures[0]!.label, r.figures[1]!.label, r.figures[2]!.label] };
 })();
 
-// ── 5. Home loan eligibility: three limits, and the lowest is the loan. ──
+// ── 5. Home loan eligibility: three limits, and the lowest is the loan. Three salaries and two amounts of cash. ──
 export const gates = (() => {
-  const s = spec('home-loan-eligibility-calculator'), v = defaults(s), r = worked(s);
-  const e = eligibility({ salary: v.salary!, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age });
-  if (!e || e.sets === 'none') throw new Error('preview: the eligibility card needs a case with a loan');
-  const top = Math.max(e.bySalary, e.byRbi, e.byDown);
-  const all = [
-    { key: 'salary', name: 'Salary limit', amount: e.bySalary, why: `${pct(v.foir!)} of ${rs(v.salary!)} in hand is ${rs(e.share)} a month for EMIs. At ${pct(v.rate!)} over ${yrs(v.years!)}, that carries a loan of ${short(e.bySalary)}.` },
-    { key: 'rbi', name: 'RBI limit', amount: e.byRbi, why: `On a ${short(v.value!)} home, RBI lets a bank lend ${pct(e.rbiPct)} of the price: ${short(e.byRbi)}.` },
-    { key: 'down', name: 'Cash limit', amount: e.byDown, why: `A ${short(v.value!)} home less ${short(v.down!)} of cash for the down payment leaves ${short(e.byDown)} to borrow.` },
-  ];
+  const s = spec('home-loan-eligibility-calculator'), v = defaults(s);
+  const PAY = [50000, 100000, 150000], CASH = [1200000, 2400000], VALUE = 8000000;
+  const runs = PAY.flatMap((salary) => CASH.map((down) => {
+    const vv: Values = { ...v, salary, value: VALUE, down }, r = s.compute(vv);
+    const e = eligibility({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: VALUE, down, age: v.age });
+    if (!e || e.sets === 'none') throw new Error('preview: the eligibility card needs cases with a loan');
+    return { vv, r, e };
+  }));
+  const top = Math.max(...runs.flatMap(({ e }) => [e.bySalary, e.byRbi, e.byDown]));
+  const KEYS = ['salary', 'rbi', 'down'] as const;
+  const states = runs.map(({ vv, r, e }) => {
+    const amounts = [e.bySalary, e.byRbi, e.byDown];
+    const why = [
+      `${pct(v.foir!)} of ${rs(vv.salary!)} in hand is ${rs(e.share)} a month for EMIs. At ${pct(v.rate!)} over ${yrs(v.years!)}, that carries a loan of ${short(e.bySalary)}.`,
+      `On a ${short(VALUE)} home, RBI lets a bank lend ${pct(e.rbiPct)} of the price: ${short(e.byRbi)}.`,
+      `A ${short(VALUE)} home less ${short(vv.down!)} of cash for the down payment leaves ${short(e.byDown)} to borrow.`,
+    ];
+    // Where the loan is less than the price less the cash, the buyer has to find the rest.
+    const gap = e.short > 0 ? ` The down payment is then ${short(e.downNeeded)}: ${short(e.short)} more than the cash in hand.` : '';
+    return {
+      caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, href: link(s, vv),
+      on: KEYS.indexOf(e.sets as (typeof KEYS)[number]), cap: round2((e.loan / top) * 100), capText: `${r.figures.find((f) => f.label === 'Set by')!.value} sets the loan`,
+      all: amounts.map((a, i) => ({ shown: short(a), height: round2((a / top) * 100), why: why[i]! + (i === KEYS.indexOf(e.sets as (typeof KEYS)[number]) ? gap : '') })),
+    };
+  });
   return {
-    name: s.name, href: `/${s.slug}/`, caseLine: r.caseLine, head: r.headline.label, value: r.headline.value,
-    cap: round2((e.loan / top) * 100), capText: `${r.figures.find((f) => f.label === 'Set by')!.value} sets the cap`,
-    on: all.findIndex((g) => g.key === e.sets),
-    all: all.map((g) => ({ ...g, shown: short(g.amount), height: round2((g.amount / top) * 100) })),
+    name: s.name, pay: PAY.map((p) => IN_LOCALE.chip(p)), cash: CASH.map((c) => IN_LOCALE.chip(c)), payOn: 1, cashOn: 0, states,
+    gateNames: ['Salary limit', 'RBI limit', 'Cash limit'],
   };
 })();
 
-// ── 6. HRA: the three limits in a named city and anywhere else, on one case where the city's limit decides. ──
+// ── 6. HRA: the three limits in a named city and anywhere else, on one case where the city's limit decides in both. ──
 export const hra = (() => {
-  const s = spec('hra-calculator');
-  // The case the HRA page itself quotes for the four cities added on 1 April 2026.
-  const CASE = { salary: 1500000, received: 750000, rent: 960000 };
+  const s = spec('hra-calculator'), v = defaults(s);
+  const CASE = { salary: 1500000, received: 800000, rent: 960000 };
   const out = [false, true].map((namedCity) => hraExemption({ ...CASE, namedCity }));
   const top = Math.max(...out.flatMap((x) => [x.received, x.rentOver, x.cityLimit]));
   const names: Record<HraLimit, (p: number) => string> = { received: () => 'HRA received', rent: () => `Rent less ${HRA.rentAboveSalaryPct}% of salary`, city: (p) => `${p}% of salary` };
   const states = out.map((x, i) => ({
     label: i ? `Metro ${HRA.namedCitiesPct}%` : `Non-metro ${HRA.otherPlacesPct}%`, sub: i ? `${HRA.namedCities.length} cities` : '',
-    exempt: rs(x.exempt), taxed: rs(x.taxable), href: link(s.slug, { salary: CASE.salary, hra: CASE.received, rent: CASE.rent, city: i }),
+    exempt: rs(x.exempt), taxed: rs(x.taxable), href: link(s, { ...v, salary: CASE.salary, hra: CASE.received, rent: CASE.rent, city: i }),
+    // Two limits level at the lowest figure are both marked, and said to be tied.
+    badge: x.lowest.length > 1 ? 'Tied lowest' : 'Lowest',
     limbs: ([['received', x.received], ['rent', x.rentOver], ['city', x.cityLimit]] as [HraLimit, number][]).map(([k, amount]) => ({ name: names[k](x.cityPct), shown: rs(amount), width: round2((amount / top) * 100), low: x.lowest.includes(k) })),
   }));
   return {
-    name: 'HRA exemption', year: `FY ${HRA.taxYear}`, on: 1, states,
+    name: 'HRA exemption', year: `FY ${HRA.taxYear}`, on: 0, states,
     caseLine: `${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent a month, old regime`,
     moved: `${list(HRA.citiesAdded)} moved to ${HRA.namedCitiesPct}% on ${showDate(HRA.addedOn)}. On this pay and rent, that takes ${rs(out[1]!.exempt - out[0]!.exempt)} more out of tax.`,
   };
 })();
 
 // ── The catalogue: every family's calculators, each with its opening case and answer. ──
-const parted = (s: Spec) => {
-  const line = s.card(worked(s)), at = line.indexOf(': ');
-  if (at < 1) throw new Error(`preview: ${s.slug}'s card must read "case: answer"`);
-  return { eg: line.slice(0, at), answer: line.charAt(at + 2).toUpperCase() + line.slice(at + 3) };
+const card = (s: Spec) => {
+  const p = parted(s.card(worked(s)));
+  if (!p.eg) throw new Error(`preview: ${s.slug}'s card must read "case: answer"`);
+  return p;
 };
 export const families = ORDER.filter((g) => inGroup(g).length).map((g) => ({
   id: g, name: GROUPS[g].name, hub: `/${GROUPS[g].hub}/`, count: inGroup(g).length,
-  rows: inGroup(g).map((s) => ({ href: `/${s.slug}/`, name: s.h1.replace(/:? calculator(?=$|,)/, ''), ...parted(s) })),
+  rows: inGroup(g).map((s) => ({ href: `/${s.slug}/`, name: s.h1.replace(/:? calculator(?=$|,)/, ''), ...card(s) })),
 }));
 
 export const count = TOOLS.length;
 /** Two figures for the hero's inline marks: the rate the EMI page opens at, and the tax year the tax pages work. */
 export const marks = { rate: pct(spec('emi-calculator').fields.find((f) => f.id === 'rate')!.value), year: `FY ${TAX.taxYear}` };
 
-/** What the page's script needs to show a figure already worked here: sent once, inside the page. */
+/** Words the prototype's search also knows a page by, beyond the site's own list (src/kit/search-words.ts), so the live
+ * search is left as it is. Only what the page truly answers: these are the pages whose own boxes ask for an 80C figure. */
+const ALSO: Record<string, string> = {
+  'income-tax-calculator': '80c|80d|section 80c|deductions|old regime deductions',
+  'salary-calculator': '80c',
+};
+
+/** What the page's script needs: the cases worked here, and a little about each calculator for the search. */
 export const forScript = {
-  hero,
-  home: { names: home.names, restNames: home.restNames, rest: home.rest, steps: home.rows.map((x, i) => ({ x: round2(((i + 0.5) / home.rows.length) * 100), tag: `Year ${x.year}`, cells: x.cells })) },
-  swp: { names: swp.names, restNames: swp.restNames, rest: swp.rest, steps: swp.rows.map((x) => ({ x: x.at[0], ys: [x.at[1]], tag: `Year ${x.year}`, cells: x.cells })) },
-  sip: { names: sip.names, restNames: sip.restNames, rest: sip.rest, steps: sip.rows.map((x) => ({ x: x.at[0]![0], ys: [x.at[0]![1], x.at[1]![1]], tag: `Year ${x.year}`, cells: x.cells })) },
-  pay: pay.cases, hra: hra.states, gates: gates.all.map((g) => g.why),
+  hero: hero.map(({ slug, field, ask, cta, value, min, max, picks }) => ({ slug, field, ask, cta, value, min, max, picks })),
+  home: { names: home.names, restNames: home.restNames, states: home.states.map(({ label: _, ...x }) => x) },
+  swp: { names: swp.names, restNames: swp.restNames, states: swp.states.map(({ label: _, ...x }) => x) },
+  sip: { names: sip.names, restNames: sip.restNames, states: sip.states.map(({ label: _, ...x }) => x) },
+  tax: tax.states.map(({ label: _, ...x }) => x),
+  gates: gates.states,
+  hra: hra.states.map(({ label: _, sub: __, ...x }) => x),
+  /** Every page's card line, parted: what a search result shows until the reader's own figure is worked. */
+  cards: Object.fromEntries(SPECS.map((s) => { const p = parted(s.card(worked(s))); return [s.slug, [p.eg, p.answer]]; })),
+  /** Each calculator's amount boxes (name, opening figure, least, most), to tell which calculators a bare amount suits. */
+  boxes: Object.fromEntries(TOOLS.map((s) => [s.slug, s.fields.filter((f) => f.kind === 'rupees' && !f.more).map((f) => [f.id, f.value, f.min, f.max])])),
+  also: ALSO,
 };
