@@ -223,6 +223,50 @@ describe('the cash as a ceiling', () => {
     }
     expect(bad).toEqual([]);
   });
+  it('the eligibility page\'s cases: what the home priced needs in cash, the loan it leaves spare, and the EMI of the loan in reach', () => {
+    // By hand, on the page's opening salary (₹50,000, which carries ₹39,19,000) and an ₹80 lakh home at ₹1 lakh a month:
+    //  ₹60 lakh home, ₹12 lakh cash: RBI 80% is ₹48 lakh, the cash reaches ₹48 lakh, the salary holds it at ₹39.19 lakh. The home
+    //    needs 60,00,000 − 39,19,000 = ₹20,81,000 of cash, ₹8,81,000 more than the ₹12 lakh; the loan and the cash buy ₹51,19,000.
+    //  The same with ₹30 lakh cash: the loan in reach is still ₹39.19 lakh, and the home needs only ₹30 lakh of it.
+    //  ₹80 lakh home, ₹1 lakh salary, ₹12 lakh cash: the cash holds the loan at ₹48 lakh (the old reading gave ₹64 lakh, RBI's
+    //    limit). The home needs 80 − 64 = ₹16 lakh of cash, ₹4 lakh more; and with ₹16 lakh the cash reaches 4 × 16 = ₹64 lakh.
+    const base = { foirPct: 60, otherEmi: 0, ratePct: 8.45, years: 30 };
+    const a = loanInReach({ ...base, salary: 50000, value: 6000000, down: 1200000 })!;
+    expect([a.loan, a.sets, a.byHome, a.cashNeeded, a.cashShort, a.home, a.spare]).toEqual([3919000, 'salary', 3919000, 2081000, 881000, 5119000, undefined]);
+    const b = loanInReach({ ...base, salary: 50000, value: 6000000, down: 3000000 })!;
+    expect([b.loan, b.sets, b.cashNeeded, b.cashShort, b.short, b.spare]).toEqual([3919000, 'salary', 2081000, 0, 0, { needed: 3000000 }]);
+    const c = loanInReach({ ...base, salary: 100000, value: 8000000, down: 1200000 })!;
+    expect([c.loan, c.sets, c.byHome, c.cashNeeded, c.cashShort, c.home]).toEqual([4800000, 'cash', 6400000, 1600000, 400000, 6000000]);
+    expect(eligibility({ ...base, salary: 100000, value: 8000000, down: 1200000 })!.loan).toBe(6400000);
+    const d = loanInReach({ ...base, salary: 100000, value: 8000000, down: 1600000 })!;
+    expect([d.loan, d.byCash, d.cashShort, d.short, d.spare]).toEqual([6400000, 6400000, 0, 0, undefined]);
+    // Cash that covers the whole price still leaves a loan in reach; no cash leaves none.
+    expect(loanInReach({ ...base, salary: 50000, value: 2000000, down: 2000000 })!.spare).toEqual({ needed: 0 });
+    const none = loanInReach({ ...base, salary: 50000, value: 6000000, down: 0 })!;
+    expect([none.loan, none.sets, none.emi, none.schedule, none.cashNeeded]).toEqual([0, 'none', 0, undefined, 2081000]);
+    // The EMI is the room the salary leaves (₹30,000) where the salary holds the loan, and it clears the loan month by month.
+    expect(a.emi).toBeLessThanOrEqual(30000);
+    expect([runClears(a.loan, a.emi, 8.45, 360), a.schedule!.years.length, a.months]).toEqual([true, 30, 360]);
+    expect(runClears(c.loan, c.emi, 8.45, 360) && !runClears(c.loan, c.emi - 1, 8.45, 360)).toBe(true);
+  });
+  it('the cash the home priced needs is the least that buys it, found by trial; the loan left spare is the loan less the price less the cash', () => {
+    const bad: string[] = [];
+    for (const salary of [30000, 75000, 150000, 400000]) for (const otherEmi of [0, 12000]) for (const value of [1800000, 3400000, 6000000, 9500000, 20000000]) for (const share of [0, 0.05, 0.1, 0.25, 0.6, 1.2]) {
+      const x = { salary, foirPct: 55, otherEmi, ratePct: 8.75, years: 20, value, down: Math.round(value * share) }, a = loanInReach(x)!;
+      const say = (what: string) => bad.push(`${JSON.stringify(x)}: ${what}`);
+      /** Whether cash of `down` and the loan then in reach buy the home priced. */
+      const buys = (down: number) => { const r = loanInReach({ ...x, down })!; return r.loan + down >= value; };
+      // The least cash that buys it, by halving between none and the whole price (more cash never lowers the loan, tested above).
+      let lo = -1, hi = value; while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (buys(mid)) hi = mid; else lo = mid; }
+      if (a.cashNeeded !== hi) say(`needs ${a.cashNeeded}, by trial ${hi}`);
+      if (a.cashShort !== Math.max(0, hi - x.down)) say('the cash to find');
+      if ((a.cashShort > 0) !== (a.short > 0)) say('cash to find and a home out of reach do not go together');
+      const need = Math.max(0, value - x.down);
+      if ((a.spare !== undefined) !== (a.loan > need) || (a.spare && a.spare.needed !== need)) say('the loan left spare');
+      if (a.loan > 0 && (a.emi !== a.schedule!.first || a.interest !== a.schedule!.interest || !runClears(a.loan, a.emi, 8.75, 240))) say('the EMI is not the loan\'s');
+    }
+    expect(bad).toEqual([]);
+  });
   it('gives nothing for figures that are not a case', () => {
     expect(loanInReach({ salary: 100000, foirPct: 60, otherEmi: 0, ratePct: 8.45, years: 30, value: 0, down: 0 })).toBeUndefined();
   });

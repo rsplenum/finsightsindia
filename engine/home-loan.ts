@@ -3,7 +3,10 @@
  *   What the salary allows: the in-hand salary × FOIR, less the EMIs already paid, is the most the new EMI may be; the loan
  *     that EMI repays at the rate over the tenure (engine/loans.ts `loanFromEmi`), to the thousand below.
  *   What RBI lets a bank lend on the home's value: 90% while the loan is ₹30 lakh or less, 80% up to ₹75 lakh, 75% above.
- *   The home's value less the down payment in hand.
+ *   What the cash in hand can be the down payment for: RBI leaves a share of every price to the buyer (`cashCeiling`).
+ * `loanInReach` is that reading, and the eligibility page and the home page prototype both show it. `eligibility` is the
+ * older one, where the third amount is the value less the cash: what the home needs borrowed, not a limit on it. It still
+ * works the salary's and RBI's ceilings, and the least cash the home priced needs.
  * These are rules about a loan's size, not loan arithmetic: every EMI, schedule and loan-from-an-EMI here is engine/loans.ts.
  * The method and its worked figures are the owner's own home loan calculator's (arthaganit.com, engine/home-sliders.ts,
  * answer-sliders.ts and rbiCeiling of eligibility.ts); only what this page needs is brought over. Pure, no screen code.
@@ -128,24 +131,43 @@ export interface InReach {
    * top, that top when the loan is held at it, and the dearest home the cash and that loan buy. */
   byCash: number; cashPct: number; cashShare: number; cashTop?: number; cashHome: number;
   /** The home the loan and the cash buy together, never more than the home priced; what the home priced would need as a
-   * down payment at this loan; and how far the cash falls short of that. */
+   * down payment at this loan; and how far the home in reach falls short of the home priced. */
   home: number; downNeeded: number; short: number;
+  /** The home priced, were cash no limit: the least of the salary's and RBI's ceilings is the most it can be bought with,
+   * the price less that is the least cash it needs, and `cashShort` is how much of that is more than the cash typed. With
+   * that much more cash the cash ceiling reaches `byHome`, so the home priced is bought; with less it is not. */
+  byHome: number; cashNeeded: number; cashShort: number;
+  /** What the home priced needs borrowed (the price less the cash, never less than nil) where that is less than the loan. */
+  spare?: { needed: number };
+  /** What ₹1 a month of EMI repays; RBI's share of the value before its band's top, and that top when the loan is held at it. */
+  perRupee: number; rbiShare: number; rbiTop?: number;
+  /** With an age: the age at the last EMI, and whether that is past the usual retirement age. */
+  ageAtEnd?: number; pastRetire?: boolean;
+  /** The loan's schedule; none when there is no loan. */
+  schedule?: Schedule;
+  emi: number; months: number; interest: number;
 }
 
 /** The home loan in reach with the cash read as a ceiling of its own: the least of what the salary can carry, what RBI
  * lets a bank lend on the home priced, and what the cash can be the down payment for. All three are upper limits, and each
  * rises with what it is named for. `eligibility` above reads the cash the other way, as the price less the cash, which is
- * what the home needs borrowed and not a limit on it; the eligibility page still shows that reading. Where the loan and the
- * cash together fall short of the home priced, `home` is the home they do buy, and RBI's ceiling lends the loan on it. */
+ * what the home needs borrowed and not a limit on it. Where the loan and the cash together fall short of the home priced,
+ * `home` is the home they do buy, and RBI's ceiling lends the loan on it. The EMI and the schedule are this loan's. */
 export function loanInReach(x: EligibilityIn): InReach | undefined {
   const a = eligibility(x), c = a && cashCeiling(x.down);
   if (!a || !c) return undefined;
   const loan = Math.min(a.bySalary, a.byRbi, c.amount);
   const sets: Holds = loan <= 0 ? 'none' : loan === a.bySalary ? 'salary' : loan === a.byRbi ? 'rbi' : 'cash';
-  const downNeeded = x.value - loan;
+  const downNeeded = x.value - loan, byHome = Math.min(a.bySalary, a.byRbi), needed = Math.max(0, x.value - x.down);
+  const schedule = loan > 0 ? emiLoan({ amount: loan, ratePct: x.ratePct, months: a.months }) : undefined;
+  if (loan > 0 && !schedule) return undefined;
   return {
     loan, sets, share: a.share, room: a.room, bySalary: a.bySalary, byRbi: a.byRbi, rbiPct: a.rbiPct,
     byCash: c.amount, cashPct: c.pct, cashShare: c.share, ...(c.top !== undefined ? { cashTop: c.top } : {}), cashHome: c.home,
     home: Math.min(x.value, loan + x.down), downNeeded, short: Math.max(0, downNeeded - x.down),
+    byHome, cashNeeded: x.value - byHome, cashShort: Math.max(0, x.value - byHome - x.down), ...(needed < loan ? { spare: { needed } } : {}),
+    perRupee: a.perRupee, rbiShare: a.rbiShare, ...(a.rbiTop !== undefined ? { rbiTop: a.rbiTop } : {}),
+    ...(a.ageAtEnd !== undefined ? { ageAtEnd: a.ageAtEnd, pastRetire: a.pastRetire } : {}),
+    ...(schedule ? { schedule } : {}), emi: schedule?.first ?? 0, months: a.months, interest: schedule?.interest ?? 0,
   };
 }
