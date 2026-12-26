@@ -17,7 +17,7 @@ const spec: Spec = {
   rank: 7,
   name: 'Education loan EMI',
   h1: 'Education loan EMI calculator',
-  lede: 'The EMI after the course, with the interest that builds up while you study.',
+  lede: 'The EMI after the course, study interest added.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 50000, 200000000, 50000, [500000, 1000000, 1500000, 2500000, 4000000]),
     percent('rate', 'Interest rate a year', D.rate, 4, 20, 0.05, [8.5, 9.5, 10, 11.5]),
