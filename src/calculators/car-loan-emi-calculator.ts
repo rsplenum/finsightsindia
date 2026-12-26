@@ -96,7 +96,7 @@ const spec: Spec = {
       `A car loses value fastest when new, while an EMI loan is repaid slowly at first. A long tenure stretches that gap. On ${short(D.price - D.down)} at ${pct(D.rate)}, ${short(five.years[2]!.closing)} is still owed after three years of a 5-year loan, and ${short(seven.years[2]!.closing)} after three years of a 7-year loan. If the car is sold or written off in an accident then, the lender is paid first, and with the longer loan there may be little or nothing left over.`,
       `The longer loan also costs more: ${short(seven.interest)} of interest over seven years against ${short(five.interest)} over five, for an EMI lower by ${rs(five.first - seven.first)}. The table above has each tenure.`,
     ] },
-    { h: 'What the EMI does not include', body: [
+    { h: 'What does the EMI not include?', body: [
       'Fuel, service, insurance renewals from the second year and parking are costs of the car, not of the loan, and none is in the figures above. A processing fee, where the lender charges one, is extra too.',
       'A dealer or finance company may quote a flat rate, which sounds lower than a bank\'s rate and costs more. Turn it into the rate this page uses with the <a href="/flat-vs-reducing-rate-calculator/">flat rate calculator</a>. For a loan of any other kind, the <a href="/emi-calculator/">EMI calculator</a> does the plain sum.',
     ] },

@@ -64,7 +64,7 @@ const spec: Spec = {
       'The Government sets the NSC rate afresh every quarter, but a certificate already bought keeps its own rate to the end. A certificate bought in an earlier quarter may carry a different rate from the one in the box: type that rate to work an older certificate.',
       `Deposits start at ${rs(S.min)} and go up in steps of ${rs(S.multipleOf)}, with no upper limit and any number of certificates.`,
     ] },
-    { h: 'Taking the money out early', body: [
+    { h: 'Can the money be taken out early?', body: [
       'A certificate cannot be cashed before five years except when the holder dies, when a court orders it, or when it has been pledged and the pledge is called in. In those cases a closure in the first year returns the deposit alone, and one before three years pays only the lower rate of a post office savings account. A certificate can be pledged to a bank as security for a loan.',
       'For a deposit that pays its interest out every year, see the <a href="/post-office-fd-calculator/">post office FD calculator</a>. For one that doubles the money over a longer term, see the <a href="/kisan-vikas-patra-calculator/">Kisan Vikas Patra calculator</a>.',
     ] },

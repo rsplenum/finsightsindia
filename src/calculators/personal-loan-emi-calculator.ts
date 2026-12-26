@@ -97,7 +97,7 @@ const spec: Spec = {
       `Most lenders charge a processing fee as a share of the loan and deduct it up front. On ${short(D.amount)} with a ${pct(D.fee)} fee, ${rs(base.inHand)} is paid out, yet the EMI and the interest are worked on the full ${short(D.amount)}. Paying interest on money never received makes the loan dearer than its rate says: ${pct(base.truePct)} a year here against a stated ${pct(D.rate)}. The shorter the loan, the more the fee weighs, since it is spread over fewer months: the same loan over one year costs ${pct(oneYear.truePct)}.`,
       'RBI requires a bank to give every borrower a statement of the loan\'s key facts before signing, with this all-in yearly cost worked out and every charge listed; a charge not on it cannot be added later without the borrower\'s consent. The all-in cost is the annual percentage rate, or APR, and the statement is the Key Facts Statement.',
     ] },
-    { h: 'What the figures leave out', body: [
+    { h: 'What do the figures leave out?', body: [
       'A lender may add insurance, documentation or other charges, and tax on the fee. Each one lowers what reaches you or adds to what you pay; put the total into the fee box as a share of the loan to see the full cost. Charges for closing the loan early, where the loan has them, are not counted.',
       'A card balance carried from month to month is charged interest by the month, which over a year is often well above a personal loan\'s rate; the <a href="/credit-card-interest-calculator/">credit card interest calculator</a> works out what it costs. If a lender quotes a flat rate, the <a href="/flat-vs-reducing-rate-calculator/">flat rate calculator</a> turns it into the kind of rate used on this page.',
     ] },

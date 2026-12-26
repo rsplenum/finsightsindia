@@ -94,21 +94,21 @@ const spec: Spec = {
     { h: 'FY 2026-27, AY 2027-28 and tax year 2026-27 are one year', body: [
       `Income earned from 1 April 2026 to 31 March 2027 is the first to be taxed under the Income-tax Act, 2025. The new Act drops the old pair of names. What was called financial year 2026-27, with its return filed in assessment year 2027-28, is now one name: the tax year 2026-27. All three mean the same twelve months, and the rates on this page are the rates for them.`,
     ] },
-    { h: 'How the tax builds up, slab by slab', body: [
+    { h: 'How does the tax build up, slab by slab?', body: [
       `Tax is not one rate on the whole income. In the new regime the first ${short(DATA.new.slabs[1]![0]!)} is free, the next ${short(DATA.new.slabs[2]![0]! - DATA.new.slabs[1]![0]!)} is taxed at ${DATA.new.slabs[1]![1]}%, the next at ${DATA.new.slabs[2]![1]}%, and so on up to ${DATA.new.slabs.at(-1)![1]}% on the part above ${short(DATA.new.slabs.at(-1)![0]!)}. Only the part of the income that falls inside a slab pays that slab's rate.`,
       `A salary of ${short(EX.gross)} shows it. After the ${rs(EX.standard)} standard deduction, ${short(EX.taxable)} is taxed. The slabs add up to ${rs(EX.slabTax)}, and the ${DATA.cessPct}% cess takes it to ${rs(EX.tax)}. That is ${pct((EX.tax / EX.gross) * 100)} of the salary, although the last rupee earned was taxed at 15%. The rate on the last rupee is the marginal rate; the share of the whole income is the effective rate.`,
     ] },
-    { h: `Why ${short(NIL_NEW)} pays nothing and ${short(EDGE.gross)} pays ${rs(EDGE.tax)}`, body: [
+    { h: `Why does ${short(NIL_NEW)} pay nothing and ${short(EDGE.gross)} pay ${rs(EDGE.tax)}?`, body: [
       `In the new regime, when income after the standard deduction is ${short(DATA.new.rebate.incomeUpTo)} or less, the whole slab tax, up to ${rs(DATA.new.rebate.max)}, is cancelled. For a salaried person that means no tax up to ${short(NIL_NEW)} of salary.`,
       `One step above that line the full slab tax does not fall due at once. The tax is held to the income earned above ${short(DATA.new.rebate.incomeUpTo)}. A salary of ${short(EDGE.gross)} is ${rs(EDGE.taxable - DATA.new.rebate.incomeUpTo)} over, so the tax is ${rs(EDGE.taxable - DATA.new.rebate.incomeUpTo)} plus cess, ${rs(EDGE.tax)}, and not the ${rs(EDGE.slabTax * (1 + DATA.cessPct / 100))} the slabs alone would give. The cancelling is the rebate; the limit above it is marginal relief.`,
       `The old regime has a rebate too, but smaller and with no relief above it: up to ${rs(DATA.old.rebate.max)} when taxable income is within ${short(DATA.old.rebate.incomeUpTo)}. So a salary of ${short(NIL_OLD)} pays nothing in the old regime, and ${short(OLD_CLIFF.gross)} pays ${rs(OLD_CLIFF.tax)}.`,
     ] },
-    { h: 'When the old regime is lower', body: [
+    { h: 'When is the old regime lower?', body: [
       `The old regime has higher rates but lets a person take deductions off the income first. The new regime has lower rates and almost no deductions. So the old regime wins only when the deductions are large enough to outweigh its rates.`,
       `At ${short(1500000)} of salary that takes ${rs(BE15)} of deductions beyond the standard deduction. At ${short(2500000)} and above it takes ${rs(BE25)}. The common deductions are small beside those figures: ${short(G.sec80C)} for provident fund, life insurance, tuition fees and home-loan principal together (section 80C), ${rs(G.sec80CCD1B)} more for the National Pension System (80CCD(1B)), and ${rs(G.sec80DSelf)} for health insurance (80D; ${rs(G.sec80DSenior)} for a senior citizen). Exempt house rent allowance and home-loan interest are what usually carry a person past the line. These are the section numbers of the 1961 Act, by which the deductions are still best known.`,
       `The table above gives the break-even for each salary. For take-home pay after provident fund and tax, see the <a href="/salary-calculator/">in-hand salary calculator</a>.`,
     ] },
-    { h: 'What this page leaves out', body: [
+    { h: 'What does this page leave out?', body: [
       `Capital gains on shares, mutual funds and property are taxed at their own rates and are not in this sum. Nor are business income and losses brought forward. The page does not work out the exempt part of house rent allowance: add that part to the deductions box.`,
       `Above ${short(DATA.new.surcharge[0]![0]!)} of taxable income a surcharge is added to the tax: ${DATA.new.surcharge.map((s) => `${s[1]}%`).join(', then ')} as income passes ${DATA.new.surcharge.map((s) => short(s[0]!)).join(', ')}, and ${DATA.old.surcharge.at(-1)![1]}% above ${short(DATA.old.surcharge.at(-1)![0]!)} in the old regime only. At each of those lines the extra tax is held to the extra income. The working shows the surcharge and its relief when they apply.`,
     ] },
@@ -167,9 +167,9 @@ function caseSpec(salary: number): Spec {
       note: 'Salary income only, age below 60, with no deductions in the old regime: each salary\'s own worked page.',
     }),
     sections: [
-      { h: `${short(salary)} in the new regime`, body: [newWords] },
-      { h: `${short(salary)} in the old regime`, body: [oldWords + verdict] },
-      { h: `What the next ${short(100000)} of salary costs in tax`, body: [
+      { h: `What is the tax on ${short(salary)} in the new regime?`, body: [newWords] },
+      { h: `What is the tax on ${short(salary)} in the old regime?`, body: [oldWords + verdict] },
+      { h: `What does the next ${short(100000)} of salary cost in tax?`, body: [
         extra === 0 ? `A salary of ${short(salary + 100000)} still pays no income tax in the new regime.`
         : `A salary of ${short(salary + 100000)} pays ${rs(more.tax)} in the new regime: ${rs(extra)} more tax on ${rs(100000)} more salary, so ${rs(100000 - extra)} of the raise is kept.${t.tax === 0 ? ` The higher salary passes the ${short(L)} of taxable income under which no tax is due, so tax on the whole income falls due, not only on the raise.` : ''}`,
         'This page counts salary alone. For other income, a different age or your own deductions, change the figures above. The <a href="/income-tax-calculator/">income tax calculator</a> explains the slabs, the rebate and the relief; the <a href="/salary-calculator/">in-hand salary calculator</a> starts from the CTC.',

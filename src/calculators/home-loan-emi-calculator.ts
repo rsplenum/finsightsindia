@@ -102,11 +102,11 @@ const spec: Spec = {
     { h: 'A long tenure buys a low EMI with a lot of interest', body: [
       `A home costs several years of income, so the loan is spread over 15, 20 or 30 years to bring the monthly payment within a salary. The price of that spread is interest on money owed for a very long time. On ${short(D.amount)} at ${pct(D.rate)}, stretching the loan from 20 years to 30 lowers the EMI from ${rs(short20.first)} to ${rs(long30.first)}, and raises the total interest from ${short(short20.interest)} to ${short(long30.interest)}. The table above works each tenure for the loan in the boxes. The length of a loan is its tenure.`,
     ] },
-    { h: 'When the rate changes, the loan usually gets longer', body: [
+    { h: 'What happens to the loan when the rate changes?', body: [
       'Most home loans follow a benchmark rate, so the rate moves during the loan. After a rise the same EMI pays more interest and repays less of the loan each month, and the loan takes longer to finish. Lenders often leave the EMI alone and add months, which is why a borrower can find, years in, that the end date has moved out. Such a loan is called a floating-rate loan.',
       `RBI's rules for banks give the borrower the choice at each reset: a higher EMI, a longer loan, or some of both, and the right to prepay in part or in full. The longer loan has a floor. If the rate rises far enough, the old EMI no longer covers even one month's interest and the loan would grow instead of shrink; the rules do not allow that, so the EMI must go up. Open More options above to test a rise on your own loan.`,
     ] },
-    { h: 'What this page leaves to others', body: [
+    { h: 'What does this page leave to others?', body: [
       'This page works the cost of a home loan whose size you already know. How large a loan a salary and a property allow is the job of the <a href="/home-loan-eligibility-calculator/">home loan eligibility calculator</a>. What a lump sum paid into the loan saves is worked by the <a href="/loan-prepayment-calculator/">prepayment calculator</a>, and whether a move to a cheaper lender pays for its fees by the <a href="/loan-balance-transfer-calculator/">balance transfer calculator</a>.',
     ] },
   ],

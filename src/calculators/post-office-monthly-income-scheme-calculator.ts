@@ -71,10 +71,10 @@ const spec: Spec = {
     { h: 'A fixed sum every month for five years', body: [
       'The interest is paid at the end of each month counted from the day of the deposit, and the same amount arrives every month until the five years are over. It can be sent straight to a post office savings account or a bank account. Interest that is not collected earns nothing while it waits, so the scheme never pays more than the rate times the deposit in a year. The account cannot be kept going after five years; a new one has to be opened at the rate of that day.',
     ] },
-    { h: 'One person or a joint account', body: [
+    { h: 'How much can one person or a joint account hold?', body: [
       `There is one deposit per account, in steps of ${rs(S.multipleOf)}. A person alone can hold up to ${short(S.maxSingle)} across all single accounts, and a joint account of up to three adults can hold ${short(S.maxJoint)}. Choose the joint account under More options to work a deposit above ${short(S.maxSingle)}. A guardian can open an account for a child, and a child of ten or more can hold one.`,
     ] },
-    { h: 'Taking the deposit out early', body: [
+    { h: 'Can the deposit be taken out early?', body: [
       `Nothing can be withdrawn in the first year. After that the account can be closed, with ${pct(C.cutPctBeforeYears3)} of the deposit deducted before three years and ${pct(C.cutPctAfter)} after. The monthly interest already paid is kept.`,
       'A person of 60 or more can compare the <a href="/scss-calculator/">SCSS calculator</a>, which pays every quarter. For interest paid once a year over one to five years, see the <a href="/post-office-fd-calculator/">post office FD calculator</a>.',
     ] },

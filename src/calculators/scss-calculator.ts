@@ -69,10 +69,10 @@ const spec: Spec = {
       'The scheme sends the interest to the holder\'s savings account four times a year: on the first working day of April, July, October and January. The deposit itself never grows. Interest left unclaimed earns nothing, so the yearly income is the rate times the deposit and no more. Interest worked this way, on the first amount only, is called simple interest.',
       'The first payment is smaller than the rest unless the deposit is made on the first day of a quarter. It covers only the days from the deposit to the end of that quarter. This page shows full quarters.',
     ] },
-    { h: 'Who can open one, and how much', body: [
+    { h: 'Who can open an account, and with how much?', body: [
       `The account is for a person aged ${S.minAge} or more. Someone between 55 and 60 who has retired can open one with retirement money. A person can hold several accounts, alone or with a spouse, but all of them together cannot hold more than ${short(S.max)}, and a joint account counts wholly against the first holder. A couple who both qualify can each use the full limit in separate accounts. Deposits are in steps of ${rs(S.multipleOf)}.`,
     ] },
-    { h: 'After five years, or before', body: [
+    { h: 'What happens after five years, or before?', body: [
       `At the end of ${TERM} the deposit is paid back, or the account can be kept for a further ${yrs(S.extendBlockYears)} at a time. A kept account earns the rate in force on the day the first term ended, which may not be the rate it began with. The request has to be made within a year of that day.`,
       `The money can be taken out early at a cost. In the first year no interest is paid at all, and interest already received is taken back from the deposit. Between one and two years, ${pct(C.cutPctBeforeYears2)} of the deposit is deducted; after two years, ${pct(C.cutPctAfter)}.`,
       'For a monthly payment with no age condition, see the <a href="/post-office-monthly-income-scheme-calculator/">post office Monthly Income Scheme calculator</a>.',

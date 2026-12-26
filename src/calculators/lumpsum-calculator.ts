@@ -55,7 +55,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'One payment or many', body: [
+    { h: 'Is one payment better than many?', body: [
       'A lump sum has all its money working from the first day, so at the same steady return it ends higher than the same total spread over monthly instalments. The price is risk of timing: all of it is exposed to whatever the market does next. Monthly instalments buy at many prices instead of one.',
       'The <a href="/sip-calculator/">SIP calculator</a> works the monthly route. Many people with a large sum do both: part now, the rest in instalments over a year or two.',
     ] },

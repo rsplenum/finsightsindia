@@ -98,11 +98,11 @@ const spec: Spec = {
       `A ₹500 note will still say ₹500 in twenty years. What changes is what it pays for. If prices rise ${pct(P)} a year, what costs ${short(A)} today costs ${rs(YEAR1.needs)} a year from now, so ${short(A)} then buys only what ${rs(YEAR1.buys)} buys now. Each year takes a little more, and takes it from what the year before left.`,
       `After ${yrs(N)} at that pace prices stand ${times(IDLE.prices)} as high, and ${short(A)} left idle buys what ${rs(IDLE.buys)} buys today. Nothing was spent and the balance never fell, yet ${moved(IDLE.keptPct)} of what the money could do is gone. What money can buy is its purchasing power.`,
     ] },
-    { h: 'Why every other sum rests on this one', body: [
+    { h: 'Why does every other sum rest on this one?', body: [
       `A return, a pay rise, a pension and a savings goal are each a number of rupees, and a number of rupees says little until it is set against prices. A deposit paying ${pct(5)} after tax while prices rise ${pct(P)} turns ${short(A)} into ${short(SLOW.value)} in ${yrs(N)}. That larger sum buys what ${rs(SLOW.buys)} buys today, less than the money bought at the start.`,
       'So the first thing to ask of any figure that lies years away is what it will buy. The <a href="/real-return-calculator/">real return calculator</a> takes tax and rising prices out of a return. The <a href="/inflation-calculator/">inflation calculator</a> shows what a cost becomes. The <a href="/sip-goal-calculator/">SIP goal</a> and <a href="/retirement-calculator/">retirement</a> calculators plan for a sum in the prices of the year it will be spent.',
     ] },
-    { h: 'What keeps money whole', body: [
+    { h: 'What keeps money whole?', body: [
       `Money holds what it buys only when it earns, after tax, as fast as prices rise. With both at ${pct(P)}, ${short(A)} becomes ${short(LEVEL.value)} in ${yrs(N)} and buys just what ${short(A)} buys now. Earning ${pct(9)}, it becomes ${short(AHEAD.value)} and buys what ${short(AHEAD.buys)} buys now.`,
       'Set "What the money earns" to try each case. That rate is yours to choose, and so is the pace of prices: this page forecasts neither.',
     ] },

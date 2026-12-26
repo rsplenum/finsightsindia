@@ -1,24 +1,17 @@
 ---
 // The home page. It has its own stylesheet and script (src/home/) and its own parts;
-// the header, the footer, the colours and the search tags are every page's (src/components/, src/styles/frame.css, src/layouts/Base.astro).
+// the header, the footer, the colours and the search tags are every page's (src/components/, src/styles/frame.css, src/components/Head.astro).
 import '../home/home.css';
-import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../kit/theme';
+import { THEME_TOGGLE } from '../kit/theme';
 import { SITE } from '../kit/site';
 import { asked, count, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../home/data';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ads from '../ads.json';
+import Head from '../components/Head.astro';
+import { homePage } from '../kit/schema';
 
 const title = `${SITE.name}: money sums for India, answered first and worked in full`;
 const description = 'Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and nothing you type leaves your phone.';
-const canonical = SITE.url + '/';
-// The same rule as every page (src/layouts/Base.astro): only the build of main for the real domain may be indexed.
-const branch = process.env.WORKERS_CI_BRANCH;
-const live = import.meta.env.PUBLIC_LIVE === '1' && (!branch || branch === 'main');
-const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: canonical, inLanguage: 'en-IN' },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.name, url: canonical },
-];
 
 const first = hero[0]!, open = first.view;
 const homeOn = home.states[home.on]!, swpOn = swp.states[swp.on]!, taxOn = tax.states[tax.on]!, sipOn = sip.states[sip.on]!, hraOn = hra.states[hra.on]!;
@@ -30,29 +23,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
 <!doctype html>
 <html lang="en-IN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  {!live && <meta name="robots" content="noindex, nofollow" />}
-  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/touch-icon.png" />
-  <meta name="theme-color" content={THEME_COLOR.light} />
-  <script is:inline set:html={THEME_BOOT} />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content={SITE.name} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={`${SITE.url}/share.png`} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`${SITE.name}: the answer first, then the working`} />
-  <meta name="twitter:card" content="summary_large_image" />
-  {ads.publisher && <meta name="google-adsense-account" content={`ca-${ads.publisher}`} />}
-  {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  <Head title={title} description={description} jsonLd={homePage()} />
 </head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>

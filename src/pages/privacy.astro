@@ -1,28 +1,26 @@
 ---
 import Doc from '../layouts/Doc.astro';
 import { SITE, showDate } from '../kit/site';
-import ads from '../ads.json';
+import { ADS } from '../kit/build';
 ---
-<Doc title={`Privacy: ${SITE.name}`} description={`What ${SITE.name} does and does not collect. The calculators run in your browser and nothing you type is sent to us.`} h1="Privacy" lede={`In force from ${showDate(SITE.checked)}.`}>
+<Doc title={`Privacy: ${SITE.name}`} description={`What ${SITE.name} does and does not collect. The calculators run in your browser and nothing you type is sent to us.`} h1="Privacy" lede={`In force from ${showDate(SITE.policies)}.`}>
   <section><h2>What you type</h2><div class="prose">
     <p>Every calculation runs inside your own browser. The figures you enter are not sent to us, not stored by us and not shared with anyone. If you use "Copy link to these figures", the figures are placed in the link itself, so anyone you send the link to will see them.</p>
   </div></section>
   <section><h2>What your browser keeps</h2><div class="prose">
-    <p>If you switch between the light and dark look, your browser remembers that choice on your own device. We set no cookies of our own and there are no accounts.</p>
+    <p>If you switch between the light and dark look, your browser remembers that choice on your own device. We set no cookies of our own and there are no accounts. Cookies set by advertisers are described <a href="#advertisements">below</a>.</p>
   </div></section>
   <section><h2>What our host records</h2><div class="prose">
     <p>The site is served by Cloudflare. Like any web host, it handles the technical details of each request, such as the IP address and the browser type, to deliver pages and stop abuse. We see only totals, such as how many times a page was opened, never who opened it.</p>
   </div></section>
-  <section><h2>Advertisements</h2><div class="prose">
-    {ads.publisher ? (
-      <Fragment>
-        <p>This site shows advertisements from Google AdSense, placed after a page's answer and working. Third-party vendors, Google among them, use cookies to show ads based on your earlier visits to this site or to other sites. Google's advertising cookies let it and its partners show you ads based on your visits here and elsewhere on the internet. These cookies are theirs, not ours.</p>
-        <p>From the ads, Google tells us only totals, such as how many were seen, never who saw them.</p>
-        <p>You can turn off personalised advertising at <a href="https://adssettings.google.com/" rel="noopener">Google's Ads Settings</a>, and from many other ad companies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>; you will still see ads, but not ones based on your visits. You can read how Google uses information from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for their consent before any advertising cookie is set.</p>
-      </Fragment>
-    ) : (
-      <p>The site carries no advertisements today. We plan to show advertisements from Google AdSense; before the first one appears, this page will say what Google's cookies do and how to turn personalised advertising off.</p>
-    )}
+  <section><h2 id="advertisements">Advertisements and cookies</h2><div class="prose">
+    {ADS.enabled
+      ? <p>This site shows advertisements from Google AdSense, placed under the calculator.</p>
+      : <p>This site is meant to be paid for by advertisements from Google AdSense, placed under the calculator. None is shown today. When they are, this is what happens.</p>}
+    <p>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and other sites on the internet. These cookies are theirs, not ours.</p>
+    <p>You may opt out of personalised advertising at <a href="https://adssettings.google.com/" rel="noopener">Google's Ads Settings</a>, and out of some other vendors' use of cookies for it at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>. You will still see ads, but not ones based on your visits. Google explains <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how it uses information from sites that use its services</a>.</p>
+    <p>The calculators work the same with or without ads: the sums still run in your browser, and we pass none of your figures to an advertiser. A request for an ad does carry the address of the page it stands on. If you opened a link with figures in it, those figures are part of that address.</p>
+    <p>Google tells us only totals, such as how many ads were seen, never who saw them. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for their consent before any advertising cookie is set.</p>
   </div></section>
   <section><h2>Questions</h2><div class="prose"><p>Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p></div></section>
 </Doc>

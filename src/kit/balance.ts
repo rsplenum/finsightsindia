@@ -13,7 +13,8 @@ export interface Plan {
   /** "How this is worked": a block of its own across the page, beside the sums, or beside them with its sources across the page. */
   rules: 'under' | 'beside' | 'split';
 }
-export interface Blocks { answer: string; boxes: string[]; more: boolean; drawn: boolean; capsule: string; working: string; years: string; quick: string; sections: { h: string; body: string[] }[]; rules: string[]; sources: string[] }
+export interface Blocks { answer: string; boxes: string[]; more: boolean; drawn: boolean; capsule: string; working: string; years: string; quick: string; sections: { h: string; body: string[] }[]; rules: string[]; sources: string[];
+  /** Advertisements are on: one stands between the calculator and the working, and one under the sums. */ ads?: boolean }
 
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&[a-z]+;|&#\d+;/g, 'x');
 const lines = (s: string, perLine: number) => Math.max(1, Math.ceil(text(s).length / perLine));
@@ -77,7 +78,7 @@ export function plan(b: Blocks): Plan {
   const h = heights(b), n = b.sections.length;
   let best: Plan | undefined, least = Infinity;
   const shorts: Place[] = b.drawn ? ['under-left', 'top-left', 'top-right'] : ['top-right', 'under-left', 'top-left'];
-  const workings: Place[] = b.drawn ? ['under-right', 'under-left'] : ['under-right', 'top-right', 'under-left'];
+  const workings: Place[] = b.drawn || b.ads ? ['under-right', 'under-left'] : ['under-right', 'top-right', 'under-left'];
   for (const short of shorts) for (const working of workings) {
     const left = h.boxes + (short === 'top-left' ? 20 + h.shortNarrow : 0);
     const right = h.answer + (short === 'top-right' ? 20 + h.shortWide : 0) + (working === 'top-right' ? 20 + 98 + h.workWide : 0);
@@ -86,7 +87,7 @@ export function plan(b: Blocks): Plan {
     const top = left - right - chart;
     for (let beside = 0; beside <= n; beside++) for (const rules of beside < n ? ['under'] as const : b.sources.length ? ['under', 'beside', 'split'] as const : ['under', 'beside'] as const) {
       const l = stack([short === 'under-left' ? h.shortUnder : 0, working === 'under-left' ? HEAD + h.workNarrow : 0, ...h.sections.slice(0, beside), rules === 'beside' ? h.rules : rules === 'split' ? h.list : 0]);
-      const r = stack([working === 'under-right' ? HEAD + h.workWide : 0, h.years, h.quick]);
+      const r = stack([working === 'under-right' ? HEAD + h.workWide : 0, h.years, h.quick, b.ads ? 300 : 0]);
       const rest = h.sectionsWide.slice(beside);
       let split = 0, uneven = 0;
       if (rest.length) { uneven = Infinity; for (let s = 1; s <= rest.length; s++) { const d = Math.abs(stack(rest.slice(0, s)) - stack(rest.slice(s))); if (d < uneven) { uneven = d; split = s; } } }

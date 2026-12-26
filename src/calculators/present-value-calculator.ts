@@ -104,7 +104,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What bringing money back to today means', body: [
+    { h: 'What does bringing money back to today mean?', body: [
       `Someone who holds ${short(EG.today)} today and can earn 8% a year on it will have ${short(EG.due)} in 10 years. So to that person a promise of ${short(EG.due)} in 10 years and ${short(EG.today)} in hand are the same thing. The first table above shows the smaller sum growing back, year by year, into the larger one.`,
       'Working backwards from a future amount like this is called discounting, and the rate used is the discount rate. A longer wait or a higher rate both shrink what the future amount is worth today.',
     ] },
@@ -112,7 +112,7 @@ const spec: Spec = {
       `A pension, a rent, a payout from a policy or an instalment plan pays the same sum year after year. Each payment has its own wait, so each is brought back on its own and the results are added. The early payments keep most of their worth and the late ones little. ${short(100000)} a year for 15 years is ${short(STREAM.due)} in all, yet worth ${short(STREAM.today)} today at 8%.`,
       'This is the sum that lets one amount offered now be set against a run of payments offered later. Choose "Every year" above to work it.',
     ] },
-    { h: 'Which rate to use', body: [
+    { h: 'Which rate should you use?', body: [
       'The answer turns on the rate, and the rate is a judgement: what this money could earn elsewhere, at similar risk, over the same years. A deposit rate suits a payment that is certain; an uncertain one calls for more. The "if it could earn" figure shows how far two points move the answer.',
       'To see only what rising prices do to a future sum, enter the expected rise in prices as the rate, or use the <a href="/inflation-calculator/">inflation calculator</a>. The forward sum, what an amount grows to, is on the <a href="/compound-interest-calculator/">compound interest calculator</a>.',
     ] },

@@ -1,6 +1,6 @@
-# Arthametic: how to work in this repo
+# ArthaMetic: how to work in this repo
 
-A site of money calculators for India at arthametic.com. The name joins artha, money, and arithmetic. Rahul is the owner. The aim: the answer
+A site of money calculators for India at arthametic.com. The name joins artha, money, and arithmetic, and is written with both capitals so both are read. Rahul is the owner. The aim: the answer
 first, the working shown, every figure checked twice, and nothing that slows a phone. The why and the
 order of work are in `docs/rebuild/02-plan.md`; start there.
 
@@ -12,7 +12,7 @@ order of work are in `docs/rebuild/02-plan.md`; start there.
 4. A missing fact is never filled in silently. State the assumption on the page ("How this is worked").
 5. Nothing from Rahul's office or employer, and no mention of any employer on the site. No PAN, no GSTIN. Secrets only in environment settings.
 6. TypeScript only.
-7. No ad above the answer or inside the inputs. Ad boxes keep a fixed size.
+7. No ad above the answer or inside the inputs. Ad boxes keep a fixed size. Three places, no more (see "Advertisements").
 8. Nothing is indexed unless the build has `PUBLIC_LIVE=1` and is of `main`.
 
 Everything else here is a lesson, not a law. Set one aside when it blocks a better result, and say so in one line.
@@ -29,6 +29,11 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `src/styles/global.css` | The look of every page but the home page, on top of `frame.css` |
+| `src/components/Head.astro` | The head of every page, the home page's too: canonical, country tags, shared-link tags, data for search engines, theme |
+| `src/kit/schema.ts` | Everything a search engine reads as data (JSON-LD), made in one place. It says only what the page shows |
+| `src/kit/hreflang.ts` | Which page of one country answers for another. A `/us/` page is paired by one line in `US_PAIRS`; both sides then name each other |
+| `src/kit/sources.ts` | Every official document the calculators cite, for "How we check". A new source on a calculator needs its line here; the test says so |
+| `src/kit/build.ts`, `src/ads.json` | What the build is told: live or not, advertisements on or not, the ad units' numbers |
 | `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
 | `src/kit/balance.ts` | Where "In short", the working and the words stand on a desk, chosen when the page is built |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
@@ -67,6 +72,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 - `npm run dev`: the site at localhost:4321.
 - `npm test`: the maths.
+- `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run verify`: tests, build, then the page check. Run it before every push. GitHub runs the same three on every pull
   request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build and the page check in another.
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
@@ -104,11 +110,12 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   `src/kit/icons.ts`; `tests/icons.test.ts` fails without it. A worked page takes its calculator's.
 - **Digits.** Figures in boxes, answers and tables are of one width, so nothing shakes as an answer changes. Running words
   and headings are not: one-width digits widen the hyphen too, and "in-hand" reads "in - hand".
-- **The mark.** An A with no crossbar, standing on the two lines a set of accounts draws under a final total. In the header it is drawn in
-  the page's ink, with no tile and no colour of its own, so light and dark need no second drawing; `public/favicon.svg` is
-  the same mark on an ink tile, which turns light where the browser is set to dark, drawn again for a tab's 16 px with both
-  lines on whole pixels. `scripts/brand.mjs` draws the two pictures made from it: `public/share.png` (what a shared
-  link shows; it holds no figure, so it cannot go stale) and `public/touch-icon.png` (a phone's home screen). Run it when the mark, the name or the type changes.
+- **The logo.** An A crossed by an equals sign, the two lines a set of accounts draws under a final total, then "Artha" in bold ink
+  and "Metic" in regular teal (the owner's design, 26-12-2026). One drawing, `src/components/ArthaMeticLogo.astro`, in outlines, so it
+  waits for no font; its level edges stand on even whole numbers of a 16 by 16 sheet, so draw it at 16, 24 or 32 px. Its two
+  colours are `--logo-ink` and `--logo-teal` in `frame.css` and are used nowhere else. `node scripts/brand.mjs` makes the rest from it:
+  `public/favicon.svg` (the mark alone, which turns light where the browser is set to dark), `public/apple-touch-icon.png` and
+  `public/share.png` (it holds no figure, so it cannot go stale). Run it when the logo, the address or the type changes.
 - **Room to spare.** Words that must hold one line (a name over a figure, a line of a paper sum, the crumbs) need room
   over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
@@ -153,6 +160,21 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   before a touch, so the page stays inside the script budget. `scripts/check.mjs` holds each of these but the look.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
+
+## Advertisements
+
+Off until AdSense approves the site, and then a page holds no trace of them. `PUBLIC_ADSENSE_PUB_ID` alone writes `ads.txt` and the
+tag that proves the site is ours; `PUBLIC_ADSENSE_ENABLED=true` puts three boxes (`src/components/AdSlot.astro`) on calculator pages
+and nowhere else: `result-anchor` under the whole calculator and above the working (straight under the answer it would part a
+phone's reader from the first box), `mid-content` under the sums, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
+under the calculator runs in one column. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
+A live build with a number missing stops. `npm run check:ads` builds the site with the boxes (to `dist-ads/`) and checks every page.
+
+## Questions, and what search engines are told
+
+A part of a calculator's words whose heading ends in "?" is a question, and its words are the answer: `schema.ts` puts exactly those in
+the page's `FAQPage`. Every calculator has at least one. Write the heading as a question only where the first sentence or two answers it.
+Nothing is ever said to a search engine that the page does not show; `scripts/check.mjs` compares the two in a browser.
 
 ## One state, and sums that add up as printed
 

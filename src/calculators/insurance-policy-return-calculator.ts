@@ -110,7 +110,7 @@ const spec: Spec = {
       'A policy that pays money back does two things with each premium. A small part pays for life cover: the sum the family gets if the holder dies. The rest is saved by the insurer and handed back years later, as a lump sum, a yearly income or both. Because the two are sold as one, the return on the saved part is not printed anywhere on the policy.',
       'This page works it out. It finds the one yearly rate at which every premium, grown from the day it is paid, comes to exactly what the policy pays. That rate is the policy\'s internal rate of return, and it can be set beside a deposit or a fund like any other yearly return.',
     ] },
-    { h: 'Why the total looks better than the return', body: [
+    { h: 'Why does the total look better than the return?', body: [
       `A policy that takes ${short(EG.paid)} and pays ${short(EG.received)} has paid back ${times(EG.received / EG.paid)} the money, which sounds generous. But the first premium waited ${yrs(D.term)} for that payment and the last one ${yrs(D.term - D.payYears + 1)}. Spread over those years, ${times(EG.received / EG.paid)} the money is ${pct(EG.yieldPct!)} a year.`,
       'Long waits make large totals out of modest returns. The yearly rate is the figure that can be compared; the total is not.',
     ] },
@@ -118,7 +118,7 @@ const spec: Spec = {
       `The other way to do the policy's two jobs is to buy them apart: a term plan for the cover, which costs little because it pays only on death, and an investment for the saving. This page gives that route the same cover to the same last year, the same money out of the holder's pocket in the same years, and the same income drawn in the same years. Once the premiums stop, the term plan is paid from the investment. Only the sum at the end can then differ.`,
       `In the opening case ${rs(D.termPremium)} of each ${short(D.premium)} buys the term plan and ${rs(EG.other.investYearly)} is invested. At ${pct(D.elsewherePct)} after tax that ends at ${short(EG.other.ends)} against the policy's ${short(D.maturity)}. The two routes end level when the investment earns ${pct(EG.other.matchPct!)}: a little above the policy's own ${pct(EG.yieldPct!)}, because the policy also gave cover that the other route had to pay for.`,
     ] },
-    { h: 'What the page cannot see', body: [
+    { h: 'What can this page not see?', body: [
       'A guaranteed plan pays its stated sum whatever happens; an investment\'s return is an assumption, and yours to set. Where a policy\'s payment depends on bonuses or on a market, use the figure in its own benefit illustration and treat the answer as that illustration\'s return, not a promise.',
       'Tax is left out on both sides. What a policy pays may be free of tax or taxed, depending on when it was issued, how its premium stands against its cover and how large the yearly premium is. So the return to compare with is asked after tax. A policy already running is a different question: giving it up early has a cost of its own, which this page does not work out.',
     ] },

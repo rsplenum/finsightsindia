@@ -81,15 +81,15 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What the sum pays for', body: [
+    { h: 'What does gratuity pay for?', body: [
       `For every year worked, the employer owes ${DAYS} days of pay at the rate drawn in the last month. A monthly salary is turned into a daily rate by dividing it by ${MONTH}, not 30, which makes each day worth more. The pay used is basic pay and dearness allowance, not the whole salary. Because the last drawn pay is used for every year, a rise shortly before leaving lifts the amount for the whole service.`,
       `A part year is rounded, and the line falls at six months: ten years and seven months count as eleven years, ten years and six months count as ten. The whole amount cannot be more than ${short(CEILING)}, the ceiling the Government has notified.`,
     ] },
-    { h: 'Five years, one year, or none', body: [
+    { h: 'How many years of service does gratuity need?', body: [
       `Gratuity is due after ${yrs(G.minYears.value)} of unbroken service, on retirement or resignation. Two cases need less. A worker on a fixed-term contract qualifies after ${yrs(G.fixedTerm.minYears)}, and is paid in proportion to the time served. Where service ends by death or disablement, no minimum applies. These rules are in the Code on Social Security, 2020, which replaced the Payment of Gratuity Act, 1972 on 21 November 2025.`,
       'The law does not say how the proportion for a fixed-term contract is to be worked. This page counts each month as one twelfth of a year.',
     ] },
-    { h: 'When allowances are more than half of pay', body: [
+    { h: 'What if allowances are more than half of pay?', body: [
       'Since the new Code, basic pay and dearness allowance are treated as at least half of whole pay. Where house rent, conveyance, bonus and other allowances add up to more than half, the part above half is added back to wages. A salary built mostly of allowances therefore earns more gratuity than its basic pay alone suggests. Type the whole monthly pay under More options to apply this.',
       'An employer may pay more than the law requires; the sum here is the least that is due. For the provident fund that builds alongside it, see the <a href="/epf-calculator/">EPF calculator</a>.',
     ] },

@@ -1,6 +1,6 @@
 # The plan: arthametic.com
 
-(The site was planned as Project Finsight; it took the name Arthametic on 26-12-2026.)
+(The site was planned under a working name; it took the name ArthaMetic on 26-12-2026.)
 
 Written 22-12-2026. Read `01-fincalculator-teardown.md` first if you want the evidence; this file is what
 we do about it. What only Rahul can do is in `03-owner-steps.md`.
@@ -30,7 +30,7 @@ Three things are worth knowing before the rest, because each one changes a decis
 Not 100 times more pages. Fincalculator already has 709, most of them near copies. Better means a reader
 gets the right answer sooner and trusts it more. Five promises, each one measured against them:
 
-| Promise | Fincalculator today (measured 22-12-2026) | Project Finsight |
+| Promise | Fincalculator today (measured 22-12-2026) | ArthaMetic |
 |---|---|---|
 | The answer is on the first screen of a phone | An ad comes first; the result starts 963 px down a 640 px screen | Answer card first, inputs under it. Checked on every build |
 | The page is light | 340 to 451 KB of script, 57 to 76 requests on a phone | At most 29 KB of script before compression, about 6 requests |
@@ -210,12 +210,13 @@ around, and honest about who runs it. So:
 - A real domain that we own, live, with every page reachable from the menu.
 - Original pages with words on them, not only tools: each calculator carries its explanation and its
   method; the articles add reading.
-- About, Contact, Privacy and Terms pages (built). The privacy page already changes its wording by
-  itself on the day ads are switched on.
+- About, Contact, Privacy and Terms pages (built). The privacy page says what Google's
+  cookies do and how to turn personalised ads off, before the first ad as well as after.
 - No ad placed where a reader might tap it by mistake: nothing above the answer or inside the inputs.
 - Apply once the tax, salary and savings pages are live, not before. A thin first application can be
   refused and slows the next one.
-- When approved: put the publisher number in `src/ads.json`, add `ads.txt`, rebuild. Nothing else changes.
+- The switches are built (26-12-2026): `PUBLIC_ADSENSE_PUB_ID` writes `ads.txt` and the tag AdSense looks for;
+  `PUBLIC_ADSENSE_ENABLED` puts the three boxes on calculator pages. See step 7 of `03-owner-steps.md`.
 
 ## What could go wrong
 

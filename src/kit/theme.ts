@@ -1,6 +1,6 @@
 /** Light unless the reader chose dark on an earlier visit: a first visit is never dark. The boot line runs in <head> before
  * first paint; it also marks the page as having script (`js`), which the long tables use to open short. */
-const KEY = 'pf-theme';
+const KEY = 'am-theme';
 /** The browser's own bar takes the colour of the page's header in each theme. */
 export const THEME_COLOR = { light: '#f5f5f7', dark: '#08090b' };
 const paint = `var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'${THEME_COLOR.dark}':'${THEME_COLOR.light}'`;

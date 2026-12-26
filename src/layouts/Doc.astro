@@ -1,9 +1,11 @@
 ---
+// A page of words. Its data for search engines says what kind of page it is; `more` adds to that (About's Person).
 import Base from './Base.astro';
-interface Props { title: string; description: string; h1: string; lede?: string }
-const { title, description, h1, lede } = Astro.props;
+import { wordsPage } from '../kit/schema';
+interface Props { title: string; description: string; h1: string; lede?: string; kind?: Parameters<typeof wordsPage>[0]; more?: object[] }
+const { title, description, h1, lede, kind = 'WebPage', more = [] } = Astro.props;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} jsonLd={[...wordsPage(kind, Astro.url.pathname, h1, description), ...more]}>
   <header class="page-head" style="padding-top:2rem"><h1>{h1}</h1>{lede && <p>{lede}</p>}</header>
   <div class="below doc" style="margin-top:1rem"><slot /></div>
 </Base>

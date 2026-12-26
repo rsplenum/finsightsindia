@@ -68,7 +68,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'It works for you and against you', body: [
+    { h: 'Does compounding work for you or against you?', body: [
       'On savings, compounding is why money left alone grows faster the longer it stays. On debt it runs the other way: unpaid interest on a credit card or an overdue loan is added to what you owe, and the next month\'s interest is charged on the larger sum. The arithmetic is identical; only the side you are on changes.',
       'How often interest is added matters a little. The same 8% added every quarter ends slightly higher than 8% added once a year, because each quarter\'s interest starts earning sooner. Try the choices above.',
     ] },

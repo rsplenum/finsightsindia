@@ -87,7 +87,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'When to use it, and when not to', body: [
+    { h: 'When is CAGR the right measure?', body: [
       'Use CAGR to compare things that grew over different lengths of time: a share held for three years against a property held for twelve, or a fund\'s past record against a deposit rate. It puts them on the same yearly footing.',
       'It only looks at the first and last values. It says nothing about the path between them, so two investments with the same CAGR can have had very different falls along the way. It also does not fit money added or taken out in between; a SIP\'s return needs each instalment\'s own date, a method called XIRR.',
     ] },

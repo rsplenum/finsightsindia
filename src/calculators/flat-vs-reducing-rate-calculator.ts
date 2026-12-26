@@ -93,7 +93,7 @@ const spec: Spec = {
     { h: 'The gap changes with the tenure', body: [
       `The two scales do not differ by a fixed amount. A flat ${pct(D.flat)} is ${pct(trueAt(D.flat, 1))} on a reducing balance over one year, ${pct(trueAt(D.flat, 3))} over three, ${pct(trueAt(D.flat, 5))} over five and ${pct(trueAt(D.flat, 10))} over ten. Two flat quotes can only be set side by side if their tenures match; changed to reducing-balance rates, any two loans can.`,
     ] },
-    { h: 'Where flat rates turn up, and the figure to ask for', body: [
+    { h: 'Where do flat rates turn up, and what should you ask for?', body: [
       'Flat rates are often quoted by dealers and finance companies for vehicles and consumer goods, and for small loans repaid weekly or monthly. The number sounds low because it is on a different scale.',
       'RBI requires a bank to hand every borrower a statement of the loan\'s key facts before signing, with the yearly cost of the loan worked out on the reducing balance and all charges counted. That figure is the annual percentage rate, or APR. It is on the same scale as the headline above, and it also counts fees, which this page leaves out; the <a href="/personal-loan-emi-calculator/">personal loan EMI calculator</a> adds a fee to the sum.',
     ] },

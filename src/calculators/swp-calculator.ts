@@ -87,11 +87,11 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'The two rates that decide everything', body: [
+    { h: 'Which two rates decide everything?', body: [
       'Each year the money grows by its return and shrinks by what you take out. If the first year\'s withdrawals are a smaller share of the amount than the return, the balance rises at first. But if you raise the withdrawal every year to keep up with prices, it grows faster than the balance does, and at some point it overtakes. From there the balance falls faster each year.',
       'So the share you start with matters more than anything else. The table above shows how quickly the life of the money shortens as the first withdrawal rises.',
     ] },
-    { h: 'What a steady return hides', body: [
+    { h: 'What does a steady return hide?', body: [
       'This page uses one return for every year. Real markets do not: a bad run early, while you are withdrawing, does lasting damage, because units sold low are not there for the recovery. Two plans with the same average return can end decades apart. Treat the answer here as the calm-weather case and leave room below it.',
     ] },
   ],

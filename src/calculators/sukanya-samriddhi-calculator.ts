@@ -74,7 +74,7 @@ const spec: Spec = {
       `Money goes into the account for the first ${yrs(PAY)} only. The account then stays open for ${yrs(TERM - PAY)} more, earning interest on everything in it, and pays the whole balance ${yrs(TERM)} after the day it was opened. So an account opened at age ${1} stops taking deposits at ${1 + PAY} and pays out at ${1 + TERM}. The date depends on when the account was opened, not on her birthday. The end of the ${yrs(TERM)} is the maturity of the account.`,
       `A year's deposit can be as little as ${rs(S.minYear)} and at most ${rs(S.maxYear)}, in any number of parts. A year with less than ${rs(S.minYear)} puts the account in default; it can be set right later by paying the missed minimum and a small penalty for each such year.`,
     ] },
-    { h: 'Money for her education at 18', body: [
+    { h: 'Can money be taken out for her education?', body: [
       'Once she turns 18, or passes the tenth standard if that comes first, up to half of the balance at the end of the previous financial year can be taken out for her education. It can be taken at once or in yearly parts over at most five years, and only up to the fees shown by the school or college. The figure "Balance when she turns 18" above is the amount that half is measured on, give or take a year.',
       'The account can also be closed before the 21 years for her marriage, once she is 18. Money taken out early stops earning, so the amount paid at the end falls by more than what was taken.',
     ] },

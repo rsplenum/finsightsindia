@@ -2,49 +2,21 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE } from '../kit/site';
-import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../kit/theme';
+import Head from '../components/Head.astro';
+import { THEME_TOGGLE } from '../kit/theme';
 import { TOOLS } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { ORDER, inGroup } from '../kit/registry';
 import { IN_LOCALE } from '../kit/locale';
-import ads from '../ads.json';
 
 interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string }
 const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag } = Astro.props;
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
-// Only the build of main for the real domain may be indexed; every preview says noindex.
-// Cloudflare gives the dashboard's build variables to preview builds too, so the branch is checked as well.
-const branch = process.env.WORKERS_CI_BRANCH;
-const live = import.meta.env.PUBLIC_LIVE === '1' && (!branch || branch === 'main');
 const groups = ORDER.filter((g) => inGroup(g).length);
 ---
 <!doctype html>
 <html lang={lang}>
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  {(!live || !index) && <meta name="robots" content={live ? 'noindex' : 'noindex, nofollow'} />}
-  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/touch-icon.png" />
-  <meta name="theme-color" content={THEME_COLOR.light} />
-  <script is:inline set:html={THEME_BOOT} />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content={SITE.name} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={`${SITE.url}/share.png`} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`${SITE.name}: the answer first, then the working`} />
-  <meta name="twitter:card" content="summary_large_image" />
-  {ads.publisher && <meta name="google-adsense-account" content={`ca-${ads.publisher}`} />}
-  {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+  <Head title={title} description={description} jsonLd={jsonLd} index={index} />
 </head>
 <body data-group={group}>
   <a class="skip" href="#main">Skip to the answer</a>

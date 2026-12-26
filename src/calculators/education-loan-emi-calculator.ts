@@ -100,10 +100,10 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Interest starts when the fees are paid, not when you graduate', body: [
+    { h: 'When does interest on an education loan start?', body: [
       `The lender usually pays the college as each year's fees fall due, and charges interest on that money from that day. No EMI is asked for during the course and for some months after it, but the interest does not wait. By the time the first EMI falls, the debt is larger than the amount borrowed: ${short(simple.base)} on a ${short(D.amount)} loan in the case this page opens with. The EMI is worked on that larger figure. The time with no EMI is called the moratorium, or repayment holiday.`,
     ] },
-    { h: 'Three ways the study-years interest is handled', body: [
+    { h: 'What happens to the interest during the study years?', body: [
       `It can be paid each month as it falls; the loan then stays at what was borrowed, and the EMI on the opening case is ${rs(paid.emi)}. It can be charged as simple interest, on the money paid out and never on earlier interest, and added to the loan once when the EMIs start: the EMI is then ${rs(simple.emi)}. Or it can be added to the loan every month, so that interest is charged on interest: ${rs(compound.emi)}. Over the whole loan the three cost ${short(paid.interest)}, ${short(simple.interest)} and ${short(compound.interest)} in interest.`,
       'Lenders and schemes differ. The sanction letter says which way applies; it can be set under More options.',
     ] },

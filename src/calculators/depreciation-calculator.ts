@@ -86,7 +86,7 @@ const spec: Spec = {
       `A machine bought for ${short(1000000)} is paid for on the day it arrives, yet it earns for years. Charging the whole price against the first year's profit would make that year look far worse than it was and the later years better. So the books charge a part of the cost each year. No cash moves when that charge is made: the money left on the day of purchase.`,
       'That yearly charge is depreciation. What is left of the cost after it is the book value, also called the written-down value.',
     ] },
-    { h: 'Two ways to spread it', body: [
+    { h: 'What are the two ways to spread the cost?', body: [
       `The straight-line method charges the same amount every year: the cost less the scrap value, divided by the life. Here that is ${rs(EG.lineYearly)} a year. The written-down value method charges a fixed percent of whatever value is left, so the charge starts large and shrinks: at 40%, ${rs(EG.rows[0]!.wdvCharge)} in year 1, ${rs(EG.rows[1]!.wdvCharge)} in year 2 and ${rs(EG.rows[4]!.wdvCharge)} in year 5. The value never quite reaches nothing.`,
       'With a matching rate both methods write off the same cost over the life. They differ in when: written-down value shows lower profit in the early years and higher profit later.',
     ] },

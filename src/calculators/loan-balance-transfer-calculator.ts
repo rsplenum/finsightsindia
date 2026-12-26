@@ -106,7 +106,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What a move changes, and what it does not', body: [
+    { h: 'What does moving a loan change, and what does it not?', body: [
       'The new lender pays off what you owe the old one and you carry on repaying the new lender, at its rate. The amount owed is the same on the day of the move; only the interest charged on it from then on is lower. So the saving depends on three things: how much is still owed, how many months are left, and how far the rate falls. A move early in a long loan saves the most, because most of the interest is still to come. Lenders call this a balance transfer, or a takeover of the loan.',
     ] },
     { h: 'The costs come first, the saving month by month', body: [

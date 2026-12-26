@@ -89,7 +89,7 @@ const spec: Spec = {
       `An employer adds an amount to the pay, and the percent is that amount set against what was paid before. ${rs(EG.byMonth)} more on ${rs(50000)} is ${pct(EG.pct)}. The same ${rs(EG_BIG.byMonth)} on ${rs(100000)} is ${pct(EG_BIG.pct)}. That is why the same rupee raise looks smaller every year: the pay it is measured on has grown.`,
       'The two figures have to be of the same kind. If the old figure is the yearly package (CTC) spread over twelve months, the new one must be too; if it is the amount that reaches the bank, so must the new one be.',
     ] },
-    { h: 'What the hike is worth after prices', body: [
+    { h: 'What is the hike worth after prices?', body: [
       `Rent, food and fees rise through the year, so part of any hike only keeps pay level with them. A ${pct(EG.pct)} hike in a year when prices rose 5% leaves the pay able to buy ${pct(EG.realPct)} more, not ${pct(EG.pct - 5)} more: the two are divided, not subtracted. A hike smaller than the rise in prices is a cut in what the pay buys.`,
       'The rise in prices is your own figure, under More options. What rising prices do over many years is on the <a href="/inflation-calculator/">inflation calculator</a>.',
     ] },

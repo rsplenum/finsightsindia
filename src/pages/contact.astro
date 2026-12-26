@@ -2,10 +2,11 @@
 import Doc from '../layouts/Doc.astro';
 import { SITE } from '../kit/site';
 ---
-<Doc title={`Contact ${SITE.name}`} description={`Report a wrong figure, ask for a calculator, or write about anything else on ${SITE.name}.`} h1="Contact">
+<Doc title={`Contact ${SITE.name}`} description={`Report a wrong figure, ask for a calculator, or write about anything else on ${SITE.name}.`} h1="Contact" kind="ContactPage">
   <section><h2>Write to us</h2><div class="prose">
     <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
-    <p>If a figure looks wrong, send the page, the figures you entered and what you expected to see. A wrong number is fixed before anything else.</p>
+    <p>If a figure looks wrong, <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('A figure looks wrong')}`}>tell us</a>: send the page, the figures you entered and what you expected to see. A wrong number is fixed before anything else.</p>
     <p>If a calculator you need is missing, tell us the question you were trying to answer. That is more useful than the calculator's name.</p>
+    <p>We cannot advise on your own loan, tax or investment. For that, ask your lender, a chartered accountant or a registered adviser.</p>
   </div></section>
 </Doc>

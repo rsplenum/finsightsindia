@@ -83,7 +83,7 @@ const spec: Spec = {
       `The shortfall can be made good by paying more each month for the years that remain. After a wait of one year the SIP has to rise from ${rs(D.monthly)} to ${rs(ONE.catchUp)}; after five, to ${rs(FIVE.catchUp)}. The longer the wait, the fewer months are left to do the same work.`,
       'A SIP that rises a little every year is another way to close the gap: the <a href="/step-up-sip-calculator/">step-up SIP calculator</a> works that, and the <a href="/sip-goal-calculator/">SIP goal calculator</a> gives the SIP for any target.',
     ] },
-    { h: 'What a steady return hides', body: [
+    { h: 'What does a steady return hide?', body: [
       'The sum uses the same return every year, so the earlier start always wins. Real markets do not move like that. A year in which prices fell would have been a good year to have waited through, and nobody knows in advance which years those are.',
       'What the sum shows reliably is the size of the head start that time gives. It says nothing about money that will be needed soon, or about a debt that costs more than the SIP could earn. What a SIP grows to with no wait is on the <a href="/sip-calculator/">SIP calculator</a>.',
     ] },

@@ -74,11 +74,11 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the amount makes no difference', body: [
+    { h: 'Why does the amount make no difference?', body: [
       'Growth at a steady rate multiplies money by the same figure every year, whatever its size. ₹1 lakh and ₹1 crore double in the same number of years at the same rate; the starting amount on this page only fills the table.',
       `Each doubling also takes as long as the last. At 8% money doubles in about ${AT8[0]} years, is four times in about ${AT8[1]} and eight times in about ${AT8[2]}. Most of a long-held amount comes from the last doubling, which is why the final years matter so much.`,
     ] },
-    { h: 'How good the rule of 72 is', body: [
+    { h: 'How good is the rule of 72?', body: [
       `Dividing 72 by the rate is almost exact near 8% and close from about 5% to 12%. Outside that it drifts: at 2% it says ${y2(LOW.rule)} years against an exact ${y2(LOW.exact)}, and at 20% it says ${y2(HIGH.rule)} against ${y2(HIGH.exact)}. It reads too long at low rates and too short at high ones.`,
       `The matching shortcuts are 114 for tripling and 144 for four times: at 8%, ${y2(ruleYears(8, 3)!)} and ${y2(ruleYears(8, 4)!)} years against an exact ${y2(yearsToMultiply(8, 3))} and ${y2(yearsToMultiply(8, 4))}.`,
     ] },

@@ -93,7 +93,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: `Why ${pct(EG.addedPct - 10)} and 10% do not make ${pct(EG.addedPct)}`, body: [
+    { h: `Why do ${pct(EG.addedPct - 10)} and 10% not make ${pct(EG.addedPct)}?`, body: [
       `The first discount takes ${money(EG.first)} off a marked price of ${money(EG.marked)} and leaves ${money(EG.afterFirst)}. The second does not go back to the marked price: it takes 10% of what is left, which is ${money(EG.second)}, not ${money(percentOf(10, EG.marked))}. Together they take off ${money(EG.saved)}, or ${pct(EG.totalPct)} of the marked price.`,
       `The order makes no difference. Taking 10% first and 20% after ends at ${money(EG_SWAP.price)}, the same price. Discounts applied one after another like this are called successive discounts.`,
     ] },

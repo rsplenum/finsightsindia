@@ -19,6 +19,11 @@
 // beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; "More" is
 // offered only where it opens a line or more; a row of ready values fills its width; and a tap on each ready value in
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
+// It holds what a search engine reads to what the page shows: every page's data parses and is of the kind its page is; every
+// question in it stands on the page with its answer; the canonical, shared-link and country addresses are the page's own; the
+// site map lists every page meant for search and no other. Nothing moves as a page loads (layout shift is nought), in light and
+// in dark at each size. Advertisements, when a build has them, stand in their three places at their fixed heights, never over
+// the answer or among the boxes; when it has none, no page holds a trace of one. CHECK_DIST=dist-ads checks such a build.
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
@@ -30,7 +35,7 @@ import { serve } from './serve.mjs';
 const playwright = createRequire(import.meta.url)('playwright');
 const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process.env.CHECK_WORKERS) || 6, started = Date.now();
 
-const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
+const DIST = process.env.CHECK_DIST || 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
 // heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
 // travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, at 78 KB.
@@ -63,6 +68,58 @@ for (const path of pages) {
   if (canonical !== SITE_URL + path) broken.add(`${path} has the canonical address ${canonical}, not ${SITE_URL + path}`);
   if (!liveBuild && !/<meta name="robots" content="noindex/.test(html)) broken.add(`${path} can be indexed from a build that is not the live site`);
   for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) if (!built.has(m[1]) && !m[1].startsWith('/_astro/') && !m[1].startsWith('/fonts/')) broken.add(`${path} links to ${m[1]}, which is not built`);
+  readData(path, html);
+}
+
+// The site map lists every page meant for search, once, at its canonical address, and nothing else; robots.txt leads to it.
+const mapped = [...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+if (new Set(mapped).size !== mapped.length) broken.add('the site map lists a page twice');
+for (const path of everyPage) if (!mapped.includes(SITE_URL + path)) broken.add(`the site map leaves out ${path}`);
+for (const url of mapped) if (!everyPage.includes(url.slice(SITE_URL.length)) || !url.startsWith(SITE_URL + '/')) broken.add(`the site map lists ${url}, which is not a page of this build`);
+if (!readFileSync(join(DIST, 'robots.txt'), 'utf8').includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) broken.add('robots.txt does not lead to the site map');
+const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8');
+for (const m of llms.matchAll(/\]\((https?:[^)]+)\)/g)) if (!mapped.includes(m[1])) broken.add(`llms.txt links to ${m[1]}, which is not in the site map`);
+// Nothing built keeps the name the site was planned under.
+(function scan(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) scan(p); else if (/\.(html|js|css|svg|txt|xml|json)$|^_/.test(f) && /project[\s_.-]*finsight/i.test(readFileSync(p, 'utf8'))) broken.add(`${p} keeps the site's old name`); } })(DIST);
+// ads.txt either authorises nobody (a comment) or names Google and one publisher.
+const adsTxt = readFileSync(join(DIST, 'ads.txt'), 'utf8').trim().split('\n').filter((l) => !l.startsWith('#'));
+if (adsTxt.length > 1 || (adsTxt[0] && !/^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0$/.test(adsTxt[0]))) broken.add(`ads.txt reads "${adsTxt.join(' | ')}"`);
+for (const f of readdirSync(DIST).filter((f) => f === '404.html')) readData('/404/', readFileSync(join(DIST, f), 'utf8'), false);
+
+/** What a page says to a search engine and to a shared link, read from the file: held to the page's own address and kind. */
+function readData(path, html, listed = true) {
+  const say = (m) => broken.add(`${path} ${m}`), meta = (p) => new RegExp(`<meta property="${p}" content="([^"]*)"`).exec(html)?.[1];
+  const nodes = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { nodes.push(...[JSON.parse(m[1])].flat()); } catch (e) { say(`has data for search engines that does not parse: ${e.message}`); }
+  if (nodes.some((n) => n['@context'] !== 'https://schema.org' || !n['@type'])) say('has data without its context or its type');
+  if (meta('og:site_name') !== 'ArthaMetic' || meta('og:url') !== SITE_URL + path) say(`says it is "${meta('og:site_name')}" at ${meta('og:url')} to a shared link`);
+  if (!listed) return;
+  const one = (type) => { const got = nodes.filter((n) => n['@type'] === type); if (got.length !== 1) say(`has ${got.length} ${type} in its data, not one`); return got[0]; };
+  const own = (n, type) => { if (n && n.url !== SITE_URL + path) say(`its ${type} is at ${n.url}`); };
+  const calc = html.includes('data-calc='), hub = html.includes('class="family"');
+  if (path === '/') {
+    if (one('Organization')?.url !== SITE_URL) say('names the organisation at another address');
+    const action = one('WebSite')?.potentialAction;
+    if (action?.['@type'] !== 'SearchAction' || !everyPage.includes(new URL(action.target.urlTemplate).pathname)) say('offers a search that leads to no page');
+  } else if (calc) {
+    const app = one('WebApplication'); own(app, 'WebApplication');
+    if (app?.applicationCategory !== 'FinanceApplication' || app?.operatingSystem !== 'Any' || app?.isAccessibleForFree !== true || app?.offers?.price !== '0' || !app?.offers?.priceCurrency) say('is not described as a free finance application');
+    one('FAQPage'); one('BreadcrumbList');
+  } else if (hub) { own(one('CollectionPage'), 'CollectionPage'); one('ItemList'); one('BreadcrumbList'); }
+  else if (!nodes.length) say('has no data for search engines');
+  for (const n of nodes.filter((n) => n['@type'] === 'BreadcrumbList' || n['@type'] === 'ItemList')) for (const [i, s] of n.itemListElement.entries()) {
+    const to = s.item ?? s.url;
+    if (s.position !== i + 1 || !everyPage.includes(to.slice(SITE_URL.length))) say(`its ${n['@type']} leads to ${to} at place ${s.position}`);
+  }
+  // The country tags: the page names itself, each address is built, and a pair names each other alike from both sides.
+  const tags = (h) => [...h.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`), mine = tags(html);
+  const abroad = path.startsWith('/us/');
+  if (!mine.includes(`${abroad ? 'en-US' : 'en-IN'} ${SITE_URL}${path}`) || (!abroad && !mine.includes(`x-default ${SITE_URL}${path}`))) say(`does not name itself for its own country: ${mine.join(', ')}`);
+  for (const t of mine) {
+    const other = t.split(' ')[1].slice(SITE_URL.length);
+    if (!everyPage.includes(other)) say(`names ${other} for another country, which is not built`);
+    else if (tags(readFileSync(join(DIST, other, 'index.html'), 'utf8')).join() !== mine.join()) say(`and ${other} do not name each other alike`);
+  }
 }
 
 // A sandbox says noindex in its own tag in every build, the live one included, and is in no site map.
@@ -224,6 +281,11 @@ async function frame(ctx, name, viewport) {
   if (everything < 40) fault(`the list of all calculators has ${everything} entries`);
 
   // How we check: one calculator's rules open from a link to them, the families stay at the top, the box narrows the list.
+  // The address a search engine is given for the site's search opens that list already narrowed.
+  await go('/all-calculators/?q=sukanya');
+  const sent = await page.locator('[data-item]:not([hidden])').evaluateAll((els) => els.map((e) => e.dataset.slug));
+  if (sent.length !== 1 || sent[0] !== 'sukanya-samriddhi-calculator') fault(`/all-calculators/?q=sukanya opens on ${sent.join(', ') || 'nothing'}`);
+
   await go('/how-we-check/#ppf-calculator');
   if (!(await page.locator('#ppf-calculator').evaluate((d) => d.open))) fault('a link to one calculator\'s rules does not open them');
   if ((await page.locator('details.rule[open]').count()) !== 1) fault('"How we check" opens more than the rules asked for');
@@ -234,7 +296,7 @@ async function frame(ctx, name, viewport) {
   const rules = await page.locator('details.rule:not([hidden])').evaluateAll((els) => els.map((e) => e.id));
   if (!rules.includes('emi-calculator') || rules.includes('ppf-calculator') || rules.length > 8) fault(`"emi" narrows the rules to ${rules.join(', ') || 'nothing'}`);
   if (await page.locator('[data-family]:not([hidden])').evaluateAll((els) => els.some((s) => !s.querySelector('[data-item]:not([hidden])')))) fault('"How we check" shows a family with no calculator under it');
-  await page.evaluate(() => { try { localStorage.removeItem('pf-theme'); } catch { /* no storage */ } });
+  await page.evaluate(() => { try { localStorage.removeItem('am-theme'); } catch { /* no storage */ } });
   await page.close();
 }
 
@@ -339,7 +401,9 @@ async function visit(ctx, name, viewport, path) {
       // the same height at the left and at the right (src/kit/balance.ts). The chart keeps clear of the words under it.
       const box = (sel) => document.querySelector(sel)?.getBoundingClientRect(), foot = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom));
       const deskView = innerWidth >= 900 && !!document.querySelector('.calc');
-      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), foot('.calc > .top-left')) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .top-right'))), under: Math.round(Math.max(foot('.two > .lead-col > *'), foot('.two > .words-col > *')) - foot('.two > .sums-col > *')) } : null;
+      // With the advertisement rail at the right, what is under the calculator runs in one column: there are no two to compare.
+      const oneColumn = !!document.querySelector('.railed') && innerWidth >= 1200;
+      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), foot('.calc > .top-left')) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .top-right'))), under: Math.round(Math.max(foot('.two > .lead-col > *'), foot('.two > .words-col > *')) - foot('.two > .sums-col > *')) * (oneColumn ? 0 : 1) } : null;
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
       const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
       const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
@@ -350,6 +414,8 @@ async function visit(ctx, name, viewport, path) {
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
+    for (const m of await page.evaluate(asShown)) fault(m);
+    await still(page, fault);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
@@ -548,6 +614,66 @@ async function visit(ctx, name, viewport, path) {
   }
 }
 
+/** Run in the page. The questions given to search engines stand on the page, in sight, with their answers word for word;
+ * and any advertisement is where one may be, at the height kept for it. */
+const asShown = () => {
+  const out = [], flat = (s) => s.replace(/\s+/g, ' ').trim(), seen = (el) => !!el && el.getClientRects().length > 0;
+  const heads = [...document.querySelectorAll('main h2')].filter((h) => seen(h) && !h.closest('details'));
+  const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat());
+  const asked = nodes.filter((n) => n['@type'] === 'FAQPage').flatMap((n) => n.mainEntity);
+  for (const q of asked) {
+    const h = heads.find((h) => flat(h.textContent) === q.name);
+    if (!h) out.push(`tells search engines of a question it does not show: "${q.name}"`);
+    else if (flat([...h.parentElement.querySelectorAll('p')].filter(seen).map((p) => p.textContent).join(' ')) !== q.acceptedAnswer.text) out.push(`gives search engines an answer that is not the one it shows to "${q.name}"`);
+  }
+  const calc = document.querySelector('.calc'), ads = [...document.querySelectorAll('[data-ad]')], before = (a, b) => !!(a.compareDocumentPosition(b) & 4);
+  if (!ads.length && /adsbygoogle/.test(document.documentElement.outerHTML)) out.push('asks for advertisements with no box to put them in');
+  if (!calc && ads.length) out.push('has an advertisement though it is no calculator');
+  if (!calc || !ads.length) return out;
+  const names = ads.map((a) => a.dataset.ad).sort().join();
+  if (names !== 'desktop-rail,mid-content,result-anchor') out.push(`has these advertisement boxes: ${names}`);
+  const slot = (n) => document.querySelector(`[data-ad="${n}"]`), working = document.querySelector('[data-part="working"]'), foot = calc.getBoundingClientRect().bottom;
+  for (const a of ads) {
+    const box = a.querySelector('.ad-box').getBoundingClientRect(), n = a.dataset.ad;
+    if (a.closest('.calc, [data-boxes], .answer, header') || !before(document.querySelector('h1'), a)) out.push(`puts the ${n} advertisement in the calculator or over the heading`);
+    if (n === 'desktop-rail' ? seen(a) !== innerWidth >= 1200 : !seen(a)) out.push(`${seen(a) ? 'shows' : 'does not show'} the ${n} advertisement at ${innerWidth}px`);
+    if (!seen(a)) continue;
+    const want = n === 'desktop-rail' ? 600 : innerWidth >= 900 ? 280 : 250;
+    if (Math.round(box.height) !== want || (n === 'desktop-rail' && Math.round(box.width) !== 300)) out.push(`keeps ${Math.round(box.width)} by ${Math.round(box.height)} px for the ${n} advertisement`);
+    if (box.top < foot) out.push(`the ${n} advertisement starts above the foot of the calculator`);
+  }
+  if (!before(slot('result-anchor'), working)) out.push('puts the first advertisement after the working');
+  if (!before(working, slot('mid-content')) || !before(slot('mid-content'), document.querySelector('.worked'))) out.push('does not put the middle advertisement between the working and the rules');
+  return out;
+};
+
+/** Nothing on a page moves by itself once it is drawn: its layout shift, counted from the first paint, is nought. (Only
+ * Chromium counts it.) */
+const countShift = () => { if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift = (window.__shift ?? 0) + e.value; (window.__moved ??= []).push(...e.sources.map((s) => s.node?.className || s.node?.nodeName)); } }).observe({ type: 'layout-shift', buffered: true }); };
+async function still(page, fault) {
+  const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
+  if (got.shift > 0.0005) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
+}
+/** Every page again in the other theme (dark on the phones, light on the desk), read to its foot: the same width, the same
+ * stillness, the theme that was chosen. */
+async function look(ctx, name, viewport, path) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`), dark = name !== 'desktop, light';
+  page.on('pageerror', (e) => fault(`page error: ${String(e).slice(0, 160)}`));
+  await page.goto(ORIGIN + path, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && (document.documentElement.hasAttribute('data-shell') || location.pathname === '/'), null, { timeout: 15000 });
+  const got = await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await frame(); }
+    const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m[0] * .3 + m[1] * .59 + m[2] * .11; }, fill = (s) => getComputedStyle(document.querySelector(s)).fill;
+    return { over: document.documentElement.scrollWidth - innerWidth, dark: document.documentElement.classList.contains('dark'), ink: lum(fill('.brand .logo-ink')), page: lum(getComputedStyle(document.body).backgroundColor) };
+  });
+  if (got.over > 0) fault(`page is ${got.over}px wider than the screen`);
+  if (got.dark !== dark) fault(`is ${got.dark ? 'dark' : 'light'}, not the theme that was chosen`);
+  if (Math.abs(got.ink - got.page) < 150) fault('the mark does not stand out from the page');
+  await still(page, fault);
+  await page.close();
+}
+
 /** A sandbox page, opened and scrolled to its foot: no error, nothing from another host, nothing missing, nothing past
  * the screen's edge. Its look, its motion and the weight of its script are for the eye. */
 async function sandbox(ctx, name, viewport, path) {
@@ -611,19 +737,36 @@ async function tables(page, name, fault, when) {
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 // How far apart, in px, the two columns under a calculator may end on a desk before one of them reads as a hole. Most end within 150.
 const UNEVEN = 320;
-const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
+const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
   if (WIDER) await widen(ctx);
-  await frame(ctx, name, viewport);
-  if (name === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('pf-theme', 'dark'); } catch { /* no storage */ } });
+  return ctx;
+};
+// The shared parts are walked in a browser of their own (they change the theme as they go), beside the pages.
+const frames = VIEWS.map(async (view) => { const ctx = await context(view); await frame(ctx, ...view).catch((e) => faults.push(`[${view[0]}] the check of the shared parts itself failed: ${String(e).slice(0, 200)}`)); await ctx.close(); });
+const ctxs = await Promise.all(VIEWS.map(async (view) => {
+  const ctx = await context(view);
+  await ctx.addInitScript(countShift);
+  if (view[0] === 'desktop') await ctx.addInitScript(() => { try { localStorage.setItem('am-theme', 'dark'); } catch { /* no storage */ } });
+  return ctx;
+}));
+// The same three sizes in the other theme, for `look`.
+const OTHER = [['phone, dark', VIEWS[0][1], 'dark'], ['small phone, dark', VIEWS[1][1], 'dark'], ['desktop, light', VIEWS[2][1], 'light']];
+const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
+  const ctx = await browser.newContext({ viewport });
+  if (WIDER) await widen(ctx);
+  await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme);
+  await ctx.addInitScript(countShift);
   return ctx;
 }));
 // Every page at every size is one job; the workers take them in turn until none is left.
 const jobs = VIEWS.flatMap(([name, viewport], i) => [...pages.map((path) => [visit, ctxs[i], name, viewport, path]), ...sandboxes.map((path) => [sandbox, ctxs[i], name, viewport, path])]);
+jobs.push(...OTHER.flatMap(([name, viewport], i) => pages.map((path) => [look, others[i], name, viewport, path])));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
-await Promise.all(ctxs.map((ctx) => ctx.close()));
+await Promise.all(frames);
+await Promise.all([...ctxs, ...others].map((ctx) => ctx.close()));
 await browser.close(); server.close();
-console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
+console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

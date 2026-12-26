@@ -2,12 +2,12 @@
 import Doc from '../layouts/Doc.astro';
 import { SITE, showDate } from '../kit/site';
 ---
-<Doc title={`Terms of use: ${SITE.name}`} description={`The terms on which ${SITE.name}'s free calculators are offered.`} h1="Terms of use" lede={`In force from ${showDate(SITE.checked)}.`}>
+<Doc title={`Terms of use: ${SITE.name}`} description={`The terms on which ${SITE.name}'s free calculators are offered.`} h1="Terms of use" lede={`In force from ${showDate(SITE.policies)}.`}>
   <section><h2>What you get</h2><div class="prose">
     <p>{SITE.name} offers free calculators and explanations for general information. You may use them for yourself, your family, your clients or your students without asking.</p>
   </div></section>
   <section><h2>What the results are</h2><div class="prose">
-    <p>A result is arithmetic on the figures you entered, under the choices listed on that page. It is not financial, tax, investment or legal advice, and it is not an offer of a loan, a deposit or an investment from anyone. A lender's or a fund's own figures can differ, because each rounds and dates its sums in its own way and because real returns and rates change.</p>
+    <p>A result is reference arithmetic: a sum worked on the figures you entered, under the choices listed on that page. It is not financial, tax, investment or legal advice, and it is not an offer of a loan, a deposit or an investment from anyone. A lender's or a fund's own figures can differ, because each rounds and dates its sums in its own way and because real returns and rates change.</p>
     <p>We work hard to keep the calculators right and we fix mistakes quickly when told. Even so, the site is offered as it is, without a guarantee, and you should check an important figure with the bank, fund or professional concerned before acting on it.</p>
   </div></section>
   <section><h2>Not a government site</h2><div class="prose">

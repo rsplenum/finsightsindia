@@ -81,7 +81,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the total is lower than a bank FD at the same rate', body: [
+    { h: 'Why is the total lower than a bank FD at the same rate?', body: [
       'In a bank\'s cumulative fixed deposit the interest stays in the deposit and earns interest itself until the end. A post office time deposit works the interest every quarter in the same way, but only inside each year: at the year\'s end that year\'s interest is paid out and the next year starts again from the deposit alone. Interest that is paid out and left lying earns nothing more.',
       'So two deposits at the same rate end with different totals, and the gap widens with the term. The line under the answer shows it for the term chosen. The <a href="/fd-calculator/">FD calculator</a> works a deposit whose interest stays in. Interest that leaves the deposit each year makes this a payout deposit.',
     ] },
