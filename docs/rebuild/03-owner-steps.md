@@ -13,18 +13,20 @@ has to be forwarded.
 **1. Merge the change of name.** Until then the site still says Project Finsight.
 
 **2. Attach the address.** Cloudflare dashboard: Workers & Pages, `finsightsindia`, Settings, Domains & Routes, Add,
-Custom domain: `arthametic.com`. Then the same again for `www.arthametic.com`. Cloudflare makes the DNS records and the
-certificate itself; it takes a few minutes. The site then opens at arthametic.com, still hidden from Google.
+Custom Domain: `arthametic.com`, Add Custom Domain. Cloudflare makes the DNS record and the certificate itself. The site
+then opens at arthametic.com, still hidden from Google.
 
-**3. Lead www to the plain address.** Dashboard: the domain arthametic.com, Rules, Redirect Rules, the template "Redirect
-from WWW to root", Deploy.
+**3. Lead www to the plain address.** Two parts, both under the domain arthametic.com. DNS, Records, Add record: type `A`, name
+`www`, address `192.0.2.0` (a placeholder Cloudflare's guide gives; nothing is there), proxy on. Then Rules, Redirect Rules,
+a new rule: request URL `https://www.*`, target URL `https://${1}`, status 301, keep the query string.
 
-**4. Make the mailbox.** The site shows `hello@arthametic.com` on its Contact, About, Privacy and Terms pages. Dashboard: the domain,
-Email, Email Routing: forward that address to an inbox you read, and press the link in the mail Cloudflare sends you.
-Then write to it from another address, to see it arrive.
+**4. Make the mailbox.** The site shows `hello@arthametic.com` on its Contact, About, Privacy and Terms pages. Dashboard: Compute,
+Email Service, Email Routing, Onboard Domain, arthametic.com. Under Destination Addresses add an inbox you read and press the
+link in the mail Cloudflare sends. Under Routing Rules, Create routing rule: `hello`, Send to an email, that inbox. Then
+write to it from another address, to see it arrive.
 
 **5. Look at it, then let Google in.** When the site at arthametic.com looks right to you: Workers & Pages, `finsightsindia`,
-Settings, Build, Variables and secrets, add `PUBLIC_LIVE` with the value `1` (a build variable, not one of the Worker's own).
+Settings, Build, Build variables and secrets, add `PUBLIC_LIVE` with the value `1` (a build variable, not one of the Worker's own).
 Then run the latest build of `main` again. Until then every page tells search engines to stay away. Previews and the
 workers.dev address always will.
 
