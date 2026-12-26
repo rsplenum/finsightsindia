@@ -1,10 +1,12 @@
 ---
-// The home page. It has its own stylesheet and script (src/home/) and its own header and footer, drawn in its own look;
-// the search tags, the theme and the families are the same as every page's (src/layouts/Base.astro).
+// The home page. It has its own stylesheet and script (src/home/) and its own parts;
+// the header, the footer, the colours and the search tags are every page's (src/components/, src/styles/frame.css, src/layouts/Base.astro).
 import '../home/home.css';
 import { THEME_BOOT, THEME_COLOR, THEME_TOGGLE } from '../kit/theme';
 import { SITE } from '../kit/site';
-import { count, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../home/data';
+import { asked, count, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../home/data';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import ads from '../ads.json';
 
 const title = `${SITE.name}: money sums for India, answered first and worked in full`;
@@ -23,7 +25,6 @@ const homeOn = home.states[home.on]!, swpOn = swp.states[swp.on]!, taxOn = tax.s
 const gateOn = gates.states[gates.payOn * gates.cash.length + gates.cashOn]!;
 const ticks = (n: number) => [1, ...Array.from({ length: Math.floor(n / 5) }, (_, i) => (i + 1) * 5)];
 const json = JSON.stringify(forScript).replace(/</g, '\\u003c');
-const cats = [...families.map((f) => ({ href: f.hub, name: f.name })), { href: '/how-we-check/', name: 'How we check' }];
 const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 4.25';
 ---
 <!doctype html>
@@ -50,20 +51,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
 </head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>
-  <header class="bar top" data-bar>
-    <div class="wrap">
-      <a class="brand" href="/"><svg viewBox="0 0 16 24" width="14" height="21" aria-hidden="true"><path d="M1 1h14v4H5v3h8v4H5v6H1zM1 21h14v2H1z"/></svg>{SITE.name}</a>
-      <nav class="cats cats-desk" aria-label="Calculators by kind" data-cats>
-        <div class="cats-row">{cats.map((c) => <a href={c.href}>{c.name}</a>)}</div>
-      </nav>
-      <button class="find" type="button" data-seek-open data-search-open aria-label="Search calculators"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={lens}/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
-      <button class="theme" type="button" data-theme aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
-    </div>
-  </header>
-  <!-- On a phone the families are a row of their own under the bar, as on every other page: it scrolls sideways, and away with the page. -->
-  <nav class="cats cats-phone" aria-label="Calculators by kind" data-cats data-cats-phone>
-    <div class="cats-row">{cats.map((c) => <a href={c.href}>{c.name}</a>)}</div>
-  </nav>
+  <Header home />
 
   <main id="main">
     <!-- Act 1: the statement, the search, and one worked sum on the reader's own figure. -->
@@ -118,6 +106,12 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <a class="cta" data-s="cta" href={first.href}><span data-s="cta-text">{first.cta}</span><i aria-hidden="true">→</i></a>
         </div>
       </div>
+
+      <!-- Under the search on a desk, level with the foot of the worked sum; after it on a phone. -->
+      <nav class="asked" aria-labelledby="asked">
+        <h2 id="asked">Or start with a question</h2>
+        <ul>{asked.map((a) => <li><a href={a.href}><Fragment set:html={a.icon} /><b>{a.q}</b><span class="pv"><span class="eg">{a.eg}</span><strong>{a.answer}</strong></span></a></li>)}</ul>
+      </nav>
     </section>
 
     <!-- Act 2: six decisions, each with a switch to flip and, where there are years, a chart to drag across. -->
@@ -128,7 +122,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
       </header>
       <div class="bento">
 
-        <article class="card c-home" data-card data-home>
+        <article class="card c-home" data-tone="forest" data-card data-home>
           <header class="card-head"><h3>{home.name}</h3><p data-case>{homeOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="The interest rate" data-seg="home">
             <i class="seg-thumb" aria-hidden="true"></i>
@@ -148,7 +142,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><p data-foot>{homeOn.foot}</p><a class="go" data-go href={homeOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class={swpOn.lasts ? 'card c-swp lasts' : 'card c-swp'} data-card data-swp>
+        <article data-tone="ember" class={swpOn.lasts ? 'card c-swp lasts' : 'card c-swp'} data-card data-swp>
           <header class="card-head"><h3>{swp.name}: how long the money lasts</h3><p data-case>{swpOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Withdrawn every month" data-seg="swp">
             <i class="seg-thumb" aria-hidden="true"></i>
@@ -171,7 +165,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><a class="go" data-go href={swpOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-tax" data-card data-tax>
+        <article class="card c-tax" data-tone="violet" data-card data-tax>
           <header class="card-head"><h3>{tax.name}, {tax.year}</h3><p data-case>{taxOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Deductions claimed in the old regime" data-seg="tax">
             <i class="seg-thumb" aria-hidden="true"></i>
@@ -187,7 +181,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-sip" data-card data-sip>
+        <article class="card c-sip" data-tone="amber" data-card data-sip>
           <header class="card-head"><h3>{sip.name}: when growth passes what you put in</h3><p data-case>{sipOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Raise the SIP every year by" data-seg="sip">
             <i class="seg-thumb" aria-hidden="true"></i>
@@ -215,7 +209,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><a class="go" data-go href={sipOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-gate" data-card data-gates>
+        <article class="card c-gate" data-tone="navy" data-card data-gates>
           <header class="card-head"><h3>{gates.name}: which limit sets the loan</h3><p data-case>{gateOn.caseLine}</p></header>
           <div class="segs">
             <div class="seg-named"><span id="gate-pay">In hand a month</span>
@@ -243,7 +237,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><a class="go" data-go href={gateOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
-        <article class="card c-hra" data-card data-hra>
+        <article class="card c-hra" data-tone="clay" data-card data-hra>
           <header class="card-head"><h3>{hra.name}, {hra.year}</h3><p>{hra.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Where the job is" data-seg="hra">
             <i class="seg-thumb" aria-hidden="true"></i>
@@ -281,7 +275,8 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
         <div class="board" data-board={i}>
           <h3 class="board-name">{f.name}<small>{f.count}</small></h3>
           <ul>
-            {f.rows.map((r) => <li><a href={r.href}><b>{r.name}</b><span class="pv"><span class="eg">{r.eg}</span><span class="ans">{r.answer}</span></span><i aria-hidden="true">→</i></a></li>)}
+            {f.rows.map((r) => <li><a href={r.href}><Fragment set:html={r.icon} /><b>{r.name}</b><span class="pv"><span class="eg">{r.eg}</span><span class="ans">{r.answer}</span></span><i aria-hidden="true">→</i></a></li>)}
+            {f.over > 0 && <li class={`fill fill-${f.over}`}><a href={f.hub} data-tone={f.tone}><b>{f.title}</b>{f.over > 1 && <span>{f.blurb}</span>}<i aria-hidden="true">→</i></a></li>}
           </ul>
         </div>
       ))}
@@ -289,19 +284,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <div class="foot-cols">
-        <nav aria-labelledby="foot-calcs"><h2 id="foot-calcs">Calculators</h2>
-          <ul>{families.map((f) => <li><a href={f.hub}>{f.name}</a></li>)}<li><a href="/all-calculators/">All calculators</a></li></ul>
-        </nav>
-        <nav aria-labelledby="foot-about"><h2 id="foot-about">About</h2>
-          <ul><li><a href="/about/">Who makes this</a></li><li><a href="/how-we-check/">How we check the numbers</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul>
-        </nav>
-      </div>
-      <p>Reference arithmetic worked on the figures you enter. Not financial, tax or investment advice.</p>
-    </div>
-  </footer>
+  <Footer />
 
   <script type="application/json" id="home-data" set:html={json} />
   <script is:inline set:html={THEME_TOGGLE} />

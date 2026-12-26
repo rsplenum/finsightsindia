@@ -344,7 +344,7 @@ all('[data-cats]').forEach((nav) => {
   edges();
 });
 // On a phone the bar and the row under it read as one header; the bar draws its own lower edge only once the row has scrolled away.
-if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => one('[data-bar]').toggleAttribute('data-alone', !e!.isIntersecting), { rootMargin: '-52px 0px 0px 0px' }).observe(one('[data-cats-phone]'));
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => one('[data-top]').toggleAttribute('data-alone', !e!.isIntersecting), { rootMargin: '-52px 0px 0px 0px' }).observe(one('[data-cats-phone]'));
 
 // ── Act 2: a chart to drag across. `now` gives the case the card's switch is on. ──
 function scrub(card: HTMLElement, now: () => Scrub): { rest(): void } {

@@ -88,7 +88,7 @@ async function boot() {
     };
     put('answer', answerHtml(r));
     insight();
-    put('working', workingHtml(r));
+    put('working', workingHtml(r, L));
     put('chart', chartHtml(r, L));
     put('years', yearsHtml(r, L));
     if (allRows) rows();

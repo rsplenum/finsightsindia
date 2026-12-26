@@ -1,306 +1,317 @@
 /* Only Tailwind's reset is used. Its utility classes are left out on purpose: they would clash with the plain class names below (a table called "grid" once became a CSS grid). */
 @import "tailwindcss/preflight.css" layer(base);
+/* The colours, the type, the header, the footer, the dark surfaces and the calculators' pictures: shared with the home page. */
+@import "./frame.css";
 
-/* Inter, self-hosted (SIL Open Font Licence, public/fonts/OFL-Inter.txt): one variable file for every weight, Latin only,
-   and a 1 KB file for the rupee sign. Nothing is fetched from another host. */
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
-
-/* Colour. Three levels of surface: the canvas the page lies on, the paper of a card, and a wash for the quiet fills inside a
-   card (a table's heading, the + and − of a box). Ink is slate; one blue marks everything that can be pressed or is chosen.
-   Each family of tools keeps the colour of an Indian banknote (loans the ₹50 blue, investing the ₹200 orange, deposits the
-   ₹20 green, tax the ₹100 lavender, basics the ₹500 grey). A note colour is only ever a fill: text stays ink, so contrast
-   never depends on it. Light is the page a first visit gets; dark is the reader's own choice (src/kit/theme.ts). */
-:root {
-  --canvas: #f8fafc; --paper: #ffffff; --wash: #f1f5f9; --ink: #0f172a; --ink-2: #475569; --line: #e2e8f0; --edge: #7c8ba1;
-  --accent: #1e3fd0; --on-accent: #ffffff; --tint: #eef2ff; --good: #0b6b41; --bad: #b3261e; --focus: #1e3fd0;
-  --note: #8a8f9c; --note-2: #0f172a; --lift: 0 1px 2px rgb(15 23 42 / 0.05);
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --measure: 68ch;
-  /* The margin between the page and the screen's edge: a little less on the smallest phones, where every pixel of a
-     table's width counts. */
-  --gutter: 1rem;
-  color-scheme: light;
-}
+/* Every page but the home page. The look is the home page's: white sheets on a lit canvas for what the reader sets and
+   reads, one dark sheet in the family's own surface for the answer and its chart, ledger paper for the working. Text and
+   everything that can be pressed is ink; colour is kept for the picture, the answer and its chart. */
+:root { --paper: var(--card); --line: var(--edge); --head: #f3f3f5; --tint: #ececef; --hold: rgba(15, 23, 42, .16); --measure: 66ch; }
+html.dark { --head: #1c1d21; --tint: #26282d; --hold: rgba(255, 255, 255, .22); }
+/* The margin between the page and the screen's edge: a little less on the smallest phones, where every pixel of a
+   table's width counts. */
 @media (max-width: 23.49rem) { :root { --gutter: 0.75rem; } }
-/* Dark: each level a clear step lighter than the one under it, so a card, a box inside it and its border read as layers. */
-:root.dark {
-  --canvas: #070b14; --paper: #151e34; --wash: #202c4a; --ink: #e7ecf5; --ink-2: #a7b2c8; --line: #303d5e; --edge: #7787a6;
-  --accent: #9db0ff; --on-accent: #070b14; --tint: #1e2a52; --good: #6fd3a2; --bad: #ff9d94; --focus: #9db0ff;
-  --note-2: #e7ecf5; --lift: 0 1px 0 rgb(255 255 255 / 0.03) inset;
-  color-scheme: dark;
-}
-[data-group='loans'] { --note: #2aa7b8; }
-[data-group='invest'] { --note: #f0a03c; }
-[data-group='save'] { --note: #9cad3e; }
-[data-group='tax'] { --note: #8d7bc4; }
-[data-group='basics'] { --note: #8a8f9c; }
 
 /* Every figure on the site is set in digits of one width, so a column lines up and a changing answer does not shake. The
    width is asked for twice, by its own property and by the font's feature, because a browser that sees
    font-feature-settings has been known to drop the first. */
-html { font-family: var(--font); background: var(--canvas); color: var(--ink); -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-size: 1rem; line-height: 1.55; font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum', 'lnum', 'cv11'; }
+body { line-height: 1.55; font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum', 'lnum', 'cv11'; }
 input, button, table { font-variant-numeric: inherit; }
-a { color: var(--accent); text-underline-offset: 0.18em; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
-p { margin: 0; }
-.wrap { max-width: 72rem; margin-inline: auto; padding-inline: var(--gutter); }
-.skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--paper); padding: 0.5rem 0.75rem; z-index: 50; }
+/* Running words take the font's own digits: digits of one width widen the hyphen too, and "in-hand" would read "in - hand". */
+h1, h2, h3, summary, legend, label, .find-box input, .prose, .list, .capsule, .page-head p, .by, .fine, .hint, .case, .insight, .tool, .crumbs, .roll, .find-list, .tbl-note, .sum th { font-variant-numeric: lining-nums; font-feature-settings: 'lnum', 'cv11'; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.prose a, .list a, .by a, .fine a, .crumbs a, .cases a, .page-head p a { text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.prose a, .list a, .by a, .fine a, .cases a { color: var(--ink); font-weight: 550; }
+:is(.prose, .list, .by, .fine, .crumbs, .cases) a:hover { text-decoration-color: currentColor; }
 [hidden] { display: none !important; }
-
-/* Header. On a phone it is two rows: the name with the search and the light-or-dark switch, which never scroll away
-   sideways, and under them the families in one row that scrolls. From 60rem there is room for all of it on one row. */
-.top { background: var(--paper); border-bottom: 1px solid var(--line); }
-.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'brand acts' 'cats cats'; align-items: center; column-gap: 0.75rem; }
-.brand { grid-area: brand; justify-self: start; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 3.25rem; white-space: nowrap; }
-/* The mark: an F standing on a ledger rule, the line a paper sum draws above its total. It is drawn in the ink of the page,
-   with no tile and no colour of its own, so it is dark on light and light on dark by the same rule as the words beside it.
-   public/favicon.svg is its own drawing of the same mark, on a tile, for a browser's tab: see the note in AGENTS.md. */
-.brand svg { flex: none; fill: currentColor; }
-.acts { grid-area: acts; display: flex; align-items: center; gap: 0.25rem; margin-right: -0.5rem; }
-.find, .icon { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; text-decoration: none; cursor: pointer; }
-.find:hover, .icon:hover { background: var(--wash); }
-.find span, .find kbd { display: none; }
-.cats { grid-area: cats; position: relative; min-width: 0; margin-inline: calc(-1 * var(--gutter)); }
-.strip { display: flex; gap: 0.25rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-inline: calc(var(--gutter) - 0.6rem); } .strip::-webkit-scrollbar { display: none; }
-.strip a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.6rem; color: var(--ink-2); font-size: 0.9375rem; text-decoration: none; white-space: nowrap; }
-.strip a:hover { color: var(--ink); }
-/* The family of the page in view: ink, and a rule in the one blue along the header's lower edge. */
-.strip a[aria-current] { color: var(--ink); font-weight: 600; }
-.strip a[aria-current]::after { content: ''; position: absolute; inset: auto 0.6rem 0 0.6rem; height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
-/* Each end of the row fades only while there is more beyond it (src/kit/shell.ts), so a name half in view reads as "more this way". */
-.cats::before, .cats::after { content: ''; position: absolute; top: 0; bottom: 0; width: 2.75rem; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 1; }
-.cats::before, .cats::after { background: var(--paper); }
-.cats::before { left: 0; -webkit-mask-image: linear-gradient(to right, #000 15%, transparent); mask-image: linear-gradient(to right, #000 15%, transparent); }
-.cats::after { right: 0; -webkit-mask-image: linear-gradient(to left, #000 15%, transparent); mask-image: linear-gradient(to left, #000 15%, transparent); }
-.cats[data-left]::before, .cats[data-right]::after { opacity: 1; }
-/* Under 400 px the names sit a little closer, so the first one that does not fit starts before the fade and shows as its
-   first letters: at 360 px "Tax and salary" was wholly under the fade, with no sign that the row went on. */
-@media (max-width: 24.99rem) {
-  .strip { gap: 0.125rem; padding-inline: calc(var(--gutter) - 0.5rem); }
-  .strip a { padding-inline: 0.5rem; } .strip a[aria-current]::after { inset-inline: 0.5rem; }
-  .cats::before, .cats::after { width: 2.25rem; }
-}
-/* On the smallest phones they sit closer again (14 px between two names, from 18): at 360 px "Tax and salary" began only
-   33 px before the edge, and where a phone draws its letters 4% wider that was 18 px, all of it under the fade. */
-@media (max-width: 23.49rem) {
-  .strip { padding-inline: calc(var(--gutter) - 0.375rem); }
-  .strip a { padding-inline: 0.375rem; } .strip a[aria-current]::after { inset-inline: 0.375rem; }
-}
-@media (min-width: 72rem) {
-  .top .wrap { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'brand cats acts'; column-gap: 1.25rem; }
-  .cats { margin-inline: 0; } .strip { padding-inline: 0; } .strip a { min-height: 3.75rem; }
-  .acts { margin-right: 0; gap: 0.5rem; }
-  .find { justify-content: flex-start; min-width: 9.5rem; padding-inline: 0.75rem; border: 1px solid var(--line); background: var(--canvas); color: var(--ink-2); }
-  .find:hover { border-color: var(--edge); background: var(--canvas); }
-  .find span { display: inline; flex: 1; } .find kbd { display: inline; font: inherit; font-size: 0.75rem; padding: 0.1rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-}
-.foot { border-top: 1px solid var(--line); background: var(--paper); margin-top: 4rem; padding-block: 2rem; font-size: 0.9375rem; color: var(--ink-2); }
-.foot .cols { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
-.foot h2 { font-size: 0.9375rem; color: var(--ink); margin-bottom: 0.5rem; }
-.foot ul { list-style: none; margin: 0; padding: 0; } .foot li a { display: inline-block; padding-block: 0.45rem; }
-.foot .small { margin-top: 1.5rem; max-width: var(--measure); }
+.foot { margin-top: clamp(2rem, 5vw, 4rem); }
 
 /* Search: one box, the same wherever it stands (over a page, above a list). */
-.find-box { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding-inline: 0.85rem; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--paper); color: var(--ink-2); }
-.find-box:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+.find-box { display: flex; align-items: center; gap: 0.7rem; min-height: 3.25rem; padding-inline: 1.1rem; border-radius: 16px; background: var(--card); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.find-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink), var(--lift-1); }
 .find-box svg { flex: none; }
-.find-box input { flex: 1; min-width: 0; min-height: 2.75rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; outline: none; -webkit-appearance: none; appearance: none; }
-.find-box input::placeholder { color: var(--ink-2); opacity: 1; }
+.find-box input { flex: 1; min-width: 0; min-height: 2.75rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.0625rem; outline: none; -webkit-appearance: none; appearance: none; }
+.find-box input::placeholder { color: var(--ink-3); opacity: 1; }
 .find-box input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.find-box button { flex: none; font: inherit; font-size: 0.875rem; min-height: 2.75rem; padding-inline: 0.5rem; margin-right: -0.4rem; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: 8px; }
-.find-status { font-size: 0.875rem; color: var(--ink-2); margin-top: 0.5rem; } .find-status:empty { display: none; }
+.find-box button { flex: none; font: inherit; font-size: 0.875rem; font-weight: 550; min-height: 2.75rem; padding-inline: 0.5rem; margin-right: -0.4rem; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: 10px; }
+.find-status { font-size: 0.875rem; color: var(--ink-3); margin-top: 0.6rem; padding-inline: 0.25rem; } .find-status:empty { display: none; }
 .finder[data-none] .find-status { color: var(--ink); font-weight: 600; }
 .find-list, .find-hubs { list-style: none; margin: 0.5rem 0 0; padding: 0; }
-.find-list a, .find-hubs a { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.6rem 0.75rem; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.find-list a, .find-hubs a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.6rem 0.9rem; border-radius: 12px; color: var(--ink); text-decoration: none; }
 .find-list a:hover, .find-list a:focus-visible, .find-hubs a:hover { background: var(--wash); }
-.find-list b { font-weight: 600; } .find-list span { flex: none; font-size: 0.8125rem; color: var(--ink-2); }
-.find-list li:first-child a { background: var(--tint); }
-.find-hubs a { color: var(--accent); }
+.find-list b { font-weight: 600; } .find-list span { flex: none; font-size: 0.8125rem; color: var(--ink-3); }
+.find-list li:first-child a { background: var(--wash); }
 .find-list:not([hidden]) ~ .find-hubs { display: none; }
-dialog.search { width: min(36rem, calc(100vw - 1.5rem)); max-height: min(34rem, calc(100dvh - 1.5rem)); margin: 0.75rem auto auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgb(2 6 23 / 0.3); overflow-y: auto; }
-dialog.search::backdrop { background: rgb(2 6 23 / 0.5); }
-@media (min-width: 60rem) { dialog.search { margin-top: 5rem; } }
-/* On a page: under the heading, as wide as a line of reading. Its results are a card of their own. */
+dialog.search { width: min(36rem, calc(100vw - 1.5rem)); max-height: min(34rem, calc(100dvh - 1.5rem)); margin: 0.75rem auto auto; padding: 0.75rem; border: 0; border-radius: 24px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), 0 30px 80px rgba(0, 0, 0, .35); overflow-y: auto; }
+dialog.search .find-box { background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); } dialog.search .find-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
+dialog.search::backdrop { background: rgba(10, 11, 14, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 56.25rem) { dialog.search { margin-top: 5rem; } }
 main .finder { max-width: 34rem; }
-main .find-list { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.35rem; box-shadow: var(--lift); }
 
-/* The calculator page. Phone first: the answer comes first, the boxes right under it, and the first box is on the first
-   screen. From 60rem the boxes sit beside the answer. */
-.crumbs { font-size: 0.8125rem; color: var(--ink-2); padding-top: 0.6rem; } .crumbs a { color: inherit; }
-.page-head { padding-block: 0.3rem 0.6rem; }
-.page-head h1 { font-size: clamp(1.375rem, 1.1rem + 1.5vw, 2rem); }
-.page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.2rem; max-width: var(--measure); }
-.calc { display: grid; gap: 0.75rem; align-items: start; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; box-shadow: var(--lift); }
-/* On the smallest phones a card's sides draw in with the page's own margin, so what is inside has 8 px more. */
-@media (max-width: 23.49rem) { .card { padding-inline: 0.75rem; } }
-@media (min-width: 60rem) { .calc { grid-template-columns: minmax(19rem, 23rem) 1fr; gap: 1rem; } .calc .answer { order: 2; position: -webkit-sticky; position: sticky; top: 1rem; } .card { padding: 1.25rem; } }
-/* The answer card measures itself, so its headline can be as large as one line of the card allows. The small square of
-   the family's note colour before the case is the one that stands before a calculator's name on its family's page. */
-.answer { position: relative; container-type: inline-size; }
-.case { color: var(--ink-2); font-size: 0.875rem; line-height: 1.4; padding-right: 2.25rem; }
-.case::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--note); margin-right: 0.45rem; vertical-align: 0.05em; }
+/* ── The calculator page ──
+   Phone first: the answer comes first, the boxes right under it, and the first box is on the first screen. From 56.25rem
+   (900 px, where the home page's hero parts too) the boxes stand at the left and the answer at the right. */
+.crumbs { font-size: 0.8125rem; color: var(--ink-3); padding-top: 0.55rem; } .crumbs a { color: inherit; }
+.page-head { padding-block: 0.3rem 0.7rem; }
+.page-head h1 { font-size: clamp(1.4375rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 680; line-height: 1.08; letter-spacing: -0.035em; }
+.page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.3rem; max-width: var(--measure); text-wrap: pretty; }
+/* The calculator's picture stands beside its name. */
+.page-head.pic { --ico: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; padding-top: 0.5rem; }
+@media (max-width: 56.24rem) { .page-head.pic p { grid-column: 1 / -1; } }
+@media (min-width: 56.25rem) {
+  .crumbs { padding-top: 1.75rem; }
+  .page-head { padding-block: 0.5rem 1.75rem; } .page-head p { font-size: 1.0625rem; }
+  .page-head.pic { --ico: 72px; column-gap: 1.25rem; padding-top: 0.75rem; }
+  .page-head.pic .ico { grid-row: 1 / 3; } .page-head.pic h1 { align-self: end; } .page-head.pic p { align-self: start; }
+}
+
+.calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.sheet { background: var(--card); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+/* A dark sheet in the family's surface (src/styles/frame.css): the answer, and the chart that goes with it. */
+.dark { color: var(--c-ink); --good: #7fe9c3; --bad: #ffb3a4; --focus: #fff; }
+.answer { position: relative; container-type: inline-size; padding: 0.875rem 1.125rem 1rem; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
+.years-sheet { padding: 1.125rem; border-radius: 24px; background: linear-gradient(180deg, var(--s1), var(--s2)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); }
+.years-sheet h2 { font-size: 1rem; font-weight: 620; letter-spacing: -0.015em; }
+.years-sheet:has([data-out='chart']:empty) { display: none; }
+.short { padding: 1.125rem 1.25rem 1.25rem; }
+.short h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.015em; margin-bottom: 0.35rem; }
+@media (max-width: 23.49rem) { .answer, .years-sheet { padding-inline: 1rem; } }
+
+/* The working stands in the first view only on a desk; on a phone it is a part of the page like any other, with no sheet of its own. */
+@media (max-width: 56.24rem) { .calc > .work { margin-top: 1.75rem; background: none; box-shadow: none; } .calc > .work h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; } }
+@media (min-width: 56.25rem) {
+  /* The boxes at the left; the answer, with its chart under it as one sheet, at the right. Both columns end on one line:
+     the chart takes up what the boxes leave. A page with no chart has "In short" in the chart's place, and a page of one
+     or two boxes has it under the boxes, so neither column runs out before the other. */
+  .calc { grid-template-columns: var(--desk); grid-template-rows: auto auto 1fr; gap: 0 1.25rem; }
+  .calc > .boxes { grid-area: 1 / 1 / 5 / 2; }
+  .calc > .answer { grid-area: 1 / 2; padding: 1.75rem 2rem 1.75rem; border-radius: 30px; }
+  .calc > .years-sheet { grid-area: 2 / 2 / 5 / 3; padding: 1.5rem 2rem 1.75rem; border-radius: 30px; }
+  .calc:has(> .years-sheet:not([hidden]) .chart) > .answer { border-radius: 30px 30px 0 0; box-shadow: inset 0 0 0 1px var(--c-edge); }
+  .calc:has(> .years-sheet:not([hidden]) .chart) > .years-sheet { border-radius: 0 0 30px 30px; box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); margin-top: -1px; }
+  .calc > .sheet:not(.boxes) { padding: 1.75rem 2rem; border-radius: 30px; margin-top: 1.25rem; }
+  .calc > .short.top-right { grid-area: 2 / 2 / 5 / 3; } .calc > .work { grid-area: 3 / 2 / 5 / 3; }
+  .calc > .short.top-left { grid-area: 4 / 1; padding: 1.5rem 1.75rem; }
+  .calc:has(> .short.top-left) { grid-template-rows: auto auto 1fr auto; } .calc:has(> .short.top-left) > .boxes { grid-row: 1 / 4; }
+  .calc:has(> .work) > .short.top-right { grid-area: 2 / 2; } .calc:not(:has(> .short.top-right)) > .work { grid-row: 2 / 5; }
+  .calc.drawn:has(> .short.top-right) { grid-template-rows: auto 1fr auto; } .calc.drawn:has(> .short.top-right) > .boxes { grid-row: 1 / 4; }
+  .calc.drawn:has(> .short.top-right) > .years-sheet { grid-area: 2 / 2; } .calc.drawn > .short.top-right { grid-area: 3 / 2; }
+  /* The answer alone beside the boxes ends where they end; "In short" alone under it is the lead paragraph. */
+  .calc:not(:has(> .years-sheet, > .top-right)) > .answer { grid-row: 1 / 5; } .calc:not(:has(> .work)) > .short.top-right .capsule { font-size: 1.1875rem; line-height: 1.6; }
+  .calc > .work { display: flex; flex-direction: column; } .calc > .work > .sums { flex: 1; }
+  .short h2, .work h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; } .calc > .work h2 { margin-bottom: 0.75rem; }
+}
+
+/* The two columns of a desk, one pair of widths for the calculator and what is under it. On a narrower desk the boxes give
+   way first, so the sums keep two to a row. */
+:root { --desk: minmax(19rem, 37%) minmax(0, 1fr); --desk-gap: 2rem; }
+@media (min-width: 75rem) { :root { --desk: minmax(20rem, 25.5rem) minmax(0, 1fr); --desk-gap: clamp(2rem, 4vw, 3.5rem); } }
+@media (min-width: 56.25rem) and (max-width: 74.99rem) { .calc > .work.sheet:not(.boxes) { padding: 1.5rem 1.25rem; } }
+
+/* The answer. The card measures itself, so its headline can be as large as one line of the card allows. */
+.case { color: var(--c-ink-2); font-size: 0.875rem; line-height: 1.4; padding-right: 2.25rem; }
 .headline { margin-top: 0.4rem; }
-.headline-label { display: block; font-weight: 600; font-size: 0.9375rem; }
+.headline-label { display: block; font-weight: 500; font-size: 0.9375rem; }
 /* The figure and its unit are one piece on one line: the figure is set as large as the card allows once the unit's own
    width (--u letters) is taken off, so "8.5%" and "a year" never part. Only a figure too long for the card at its
    smallest size lets the unit drop. */
-.headline-fig { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4rem; max-width: 100%; --fit: calc((100cqi - var(--u, 0) * 0.5rem - 0.5rem) / (var(--n, 11) * 0.58)); }
-.headline-value { font-size: 2rem; font-size: clamp(1.625rem, var(--fit), 2.5rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 700; overflow-wrap: anywhere; }
-@media (min-width: 60rem) { .headline-value { font-size: clamp(2rem, var(--fit), 3.75rem); } }
-.headline-unit { color: var(--ink-2); font-size: 0.875rem; white-space: nowrap; }
+.headline-fig { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; max-width: 100%; --fit: calc((100cqi - var(--u, 0) * 0.5rem - 0.5rem) / (var(--n, 11) * 0.58)); }
+.headline-value { font-size: 2rem; font-size: clamp(1.625rem, var(--fit), 2.625rem); line-height: 1.12; letter-spacing: -0.045em; font-weight: 680; overflow-wrap: anywhere; }
+.headline-unit { color: var(--c-ink-2); font-size: 0.875rem; white-space: nowrap; }
+@media (min-width: 56.25rem) { .headline { margin-top: 0.9rem; } .headline-value { font-size: clamp(2rem, var(--fit), 3.5rem); } .headline-unit { font-size: 1rem; } }
 /* The figures beside the headline: two to a row on a phone, so four make a square and none takes a row to itself. A
    name and its figure share their rows with the pair beside them (subgrid), so the figures of a row stand on one line
-   even where one name runs to two. */
-/* Two columns on a phone, 8 px apart: a name over a figure must hold one line with room to spare, since no two devices
-   draw words to quite the same width. On a 360 px screen each name has 151 px and the longest takes 139. */
+   even where one name runs to two. The columns are 8 px apart on a phone: a name over a figure must hold one line with
+   room to spare, since no two devices draw words to quite the same width. */
 .figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0.7rem 0 0; }
-@media (min-width: 34rem) { .figures { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); column-gap: 1rem; } }
+@media (min-width: 34rem) { .figures { grid-template-columns: repeat(auto-fit, minmax(8.5rem, max-content)); column-gap: 2.25rem; margin-top: 1rem; } }
 .figures > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0.1rem; }
-.figures dt { color: var(--ink-2); font-size: 0.8125rem; line-height: 1.3; letter-spacing: -0.01em; } .figures dd { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.figures dt { color: var(--c-ink-2); font-size: 0.8125rem; line-height: 1.3; letter-spacing: -0.01em; } .figures dd { margin: 0; font-size: 1.0625rem; font-weight: 620; line-height: 1.3; letter-spacing: -0.012em; }
 .figures .good { color: var(--good); } .figures .bad { color: var(--bad); }
-.split { display: flex; height: 0.5rem; border-radius: 999px; overflow: hidden; margin-top: 0.75rem; gap: 2px; }
-.split-0, .bar-0 { background: var(--note-2); fill: var(--note-2); } .split-1, .bar-1 { background: var(--note); fill: var(--note); } .split-2, .bar-2 { background: var(--edge); fill: var(--edge); }
-.split-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.4rem 0 0; padding: 0; font-size: 0.8125rem; color: var(--ink-2); }
-.split-key i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.4rem; }
-.split-key b { color: var(--ink); font-weight: 600; }
-.insight { position: relative; margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.45; max-width: var(--measure); }
+
+/* The parts of a sum, in the answer's bar and in the chart alike: the first in the surface's second colour, the next lit,
+   a third pale. On a loan the part lit is the loan itself, and the interest is pale; where a page is about what is saved,
+   the saving is what is lit ([data-lit='second'], set in src/pages/[slug].astro). */
+.dark { --part-0: var(--hue-2); --part-1: var(--hue); --part-2: rgba(255, 255, 255, .42); }
+.dark[data-lit='first'] { --part-0: var(--hue); --part-1: rgba(255, 255, 255, .3); --part-2: rgba(255, 255, 255, .55); }
+.split { display: flex; height: 0.75rem; margin-top: 0.8rem; gap: 3px; }
+.split span { border-radius: 4px; min-width: 2px; } .split span:first-child { border-radius: 6px 4px 4px 6px; } .split span:last-child { border-radius: 4px 6px 6px 4px; }
+.split-0 { background: var(--part-0); } .split-1 { background: var(--part-1); } .split-2 { background: var(--part-2); }
+.split-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.45rem 0 0; padding: 0; font-size: 0.8125rem; color: var(--c-ink-2); }
+.split-key i { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: 0.05em; }
+.split-key b { color: var(--c-ink); font-weight: 620; }
+@media (min-width: 56.25rem) { .split { margin-top: 1.25rem; } .split-key { margin-top: 0.7rem; } }
+.insight { position: relative; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--c-edge); font-size: 0.9375rem; line-height: 1.45; }
+.insight p { max-width: var(--measure); text-wrap: pretty; }
+@media (min-width: 56.25rem) { .insight { margin-top: 1.1rem; padding-top: 1.1rem; } }
 /* On a phone, with script, a long sentence shows three lines and "More" opens the rest; the button sits over the end of
    the third line so nothing moves when it appears. A sentence of three lines or fewer, or one that would hide only a few
-   words, shows whole (.whole, set in src/kit/client.ts). Without script, and from 60rem, the whole sentence shows. */
-.insight button { position: absolute; right: 0; bottom: 0; min-height: 1.45em; padding: 0 0 0 1.75rem; border: 0; font: inherit; font-weight: 600; color: var(--accent); background: linear-gradient(to right, transparent, var(--paper) 1.4rem); cursor: pointer; }
+   words, shows whole (.whole, set in src/kit/client.ts). Without script, and from 56.25rem, the whole sentence shows. */
+.insight button { position: absolute; right: 0; bottom: 0; min-height: 1.45em; padding: 0; border: 0; font: inherit; font-weight: 620; color: var(--c-ink); background: none; cursor: pointer; }
+/* The third line gives way to "More" by fading, so no patch of colour is laid on the sheet. */
+.js .insight:not(.open):has(button:not([hidden])) p { --last: linear-gradient(to right, #000 calc(100% - 5.5rem), transparent calc(100% - 3rem)) bottom / 100% 1.45em no-repeat; -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 1.45em) no-repeat, var(--last); mask: linear-gradient(#000, #000) top / 100% calc(100% - 1.45em) no-repeat, var(--last); }
 .insight button::after { content: ''; position: absolute; inset: -0.75rem -0.5rem; }
-.insight.open button { position: static; padding: 0; background: none; }
-@media (max-width: 59.99rem) { .js .insight:not(.open):not(.whole) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } }
+.insight.open button { position: static; }
+@media (max-width: 56.24rem) { .js .insight:not(.open):not(.whole) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } }
 .problem { color: var(--bad); font-weight: 600; padding-right: 2.25rem; }
 /* Copy the link to these figures: one small button in the card's corner; what it did is said beside it for a moment. */
-.share { position: absolute; top: 0.2rem; right: 0.2rem; z-index: 1; display: flex; align-items: center; gap: 0.25rem; }
-.share button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 10px; background: none; color: var(--ink-2); cursor: pointer; }
-.share button:hover { background: var(--wash); color: var(--accent); }
-.share [data-copied] { font-size: 0.8125rem; font-weight: 600; color: var(--good); background: var(--paper); padding: 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; max-width: 16rem; } .share [data-copied]:empty { display: none; }
+.share { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; display: flex; align-items: center; gap: 0.25rem; }
+@media (min-width: 56.25rem) { .share { top: 1rem; right: 1.1rem; } }
+.share button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2); cursor: pointer; transition: background-color .2s, color .2s; }
+.share button:hover { background: var(--c-wash); color: var(--c-ink); }
+.share [data-copied] { font-size: 0.8125rem; font-weight: 620; color: var(--solid); background: var(--c-ink); padding: 0.3rem 0.75rem; border-radius: 999px; max-width: 16rem; } .share [data-copied]:empty { display: none; }
 
-/* The boxes. Each figure is one tight group: its name with the amount read back in words beside it, the box with − and +,
-   a slider under the box, and the ready values in one even row. Everything that takes a tap is 44 px tall. */
-.boxes { display: grid; gap: 1rem; }
-.boxes h2 { font-size: 1rem; margin-bottom: -0.3rem; }
-.field { border: 0; margin: 0; padding: 0; min-width: 0; }
-.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; margin-bottom: 0.3rem; }
-.field label:not(.chip), .field legend { font-weight: 600; font-size: 0.9375rem; display: block; padding: 0; } .field legend { margin-bottom: 0.3rem; }
+/* The chart: a scale at the left (nothing, half, the top), the bars, and under them one year's figures in words. The year
+   read out stands on a lit column; a tap, a pointer or the arrow keys move it. The bars take up whatever height is left. */
+.years-sheet, .years-sheet [data-out], .chart { display: flex; flex-direction: column; } .years-sheet [data-out], .chart { flex: 1; }
+.chart { margin: 0.9rem 0 0; border-radius: 10px; }
+.plot { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.6rem; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; margin-block: -0.4rem; text-align: right; font-size: 0.75rem; line-height: 0.8rem; color: var(--c-ink-2); white-space: nowrap; }
+.chart svg { width: 100%; height: 11rem; display: block; overflow: visible; }
+@media (min-width: 56.25rem) { .chart svg { height: 100%; min-height: 0; } .plot { contain: size; min-height: 12.75rem; grid-template-rows: minmax(0, 1fr) auto; } }
+.rules line { stroke: rgba(255, 255, 255, .14); stroke-width: 1; vector-effect: non-scaling-stroke; } .rules line:last-child { stroke: rgba(255, 255, 255, .34); }
+.stop-0 { stop-color: var(--part-0); } .stop-1 { stop-color: var(--part-1); } .stop-2 { stop-color: var(--part-2); }
+.bar-0 { fill: url(#lit-0); } .bar-1 { fill: url(#lit-1); } .bar-2 { fill: url(#lit-2); }
+.hit { fill: transparent; cursor: pointer; }
+.chart g[data-i]:hover .hit { fill: rgba(255, 255, 255, .07); } .chart g.on .hit { fill: rgba(255, 255, 255, .15); }
+.chart g[data-mark='peak'] .bar-0 { fill: #fff; }
+.chart g[data-mark='bad'] .hit { fill: rgba(255, 138, 115, .3); }
+.ends { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.8125rem; color: var(--c-ink-2); margin-top: 0.4rem; } .ends .split-key { margin: 0; justify-content: center; }
+.mark { margin-top: 0.7rem; font-size: 0.875rem; font-weight: 600; } .mark.bad { color: var(--bad); }
+.mark::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 3px; margin-right: 0.45rem; vertical-align: 0.05em; background: #fff; } .mark.bad::before { background: var(--bad); }
+.readout { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--c-edge); }
+.readout > b { display: block; font-size: 0.875rem; }
+.readout dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); gap: 0.4rem 1rem; margin: 0.3rem 0 0; }
+@media (min-width: 56.25rem) { .readout { display: flex; gap: 0.5rem 2.25rem; align-items: baseline; } .readout > b { white-space: nowrap; } .readout dl { flex: 1; display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; margin: 0; } }
+.readout dt { font-size: 0.75rem; line-height: 1.3; color: var(--c-ink-2); } .readout dd { margin: 0; font-size: 0.9375rem; font-weight: 620; }
+
+/* The boxes: a white sheet, and on it one tray for each figure, as in the home page's worked sum: its name with the amount
+   read back in words beside it, the box with − and +, a slider, and the ready values in even rows. Everything that takes a
+   tap is 44 px tall. */
+.boxes { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; } .boxes > .field { flex: 1 0 auto; }
+.boxes > h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.015em; padding: 0.35rem 0.75rem 0; }
+.field { border: 0; margin: 0; padding: 0.75rem; min-width: 0; border-radius: 17px; background: var(--wash); }
+.field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; margin-bottom: 0.4rem; }
+.field label:not(.chip), .field legend { font-weight: 620; font-size: 0.9375rem; letter-spacing: -0.01em; display: block; padding: 0; }
+.field legend { float: left; width: 100%; margin-bottom: 0.5rem; } .field legend + .chips { clear: both; }
 .said { font-size: 0.8125rem; color: var(--ink-2); margin-left: auto; text-align: right; } .said:empty { display: none; }
 .said.bad { color: var(--bad); font-weight: 600; flex-basis: 100%; text-align: left; }
-.box { display: flex; align-items: stretch; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--paper); overflow: hidden; }
-:root.dark .box, :root.dark .find-box { background: var(--canvas); }
-.box:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
-.box input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.125rem; font-weight: 600; padding: 0.4rem 0.5rem; outline: none; }
-.box .unit { display: grid; place-items: center; padding-inline: 0.75rem 0; color: var(--ink-2); font-weight: 600; } .box input + .unit { padding-inline: 0 0.75rem; }
-.box button { width: 2.75rem; min-height: 2.75rem; border: 0; border-left: 1px solid var(--line); background: var(--wash); color: var(--ink); font: inherit; font-size: 1.25rem; cursor: pointer; }
-.box button:hover { color: var(--accent); } .box button:active { background: var(--line); }
+.box { display: flex; align-items: stretch; border-radius: 13px; background: var(--card); overflow: hidden; box-shadow: inset 0 0 0 1px var(--hold), 0 1px 2px rgba(15, 23, 42, .05); transition: box-shadow .2s; }
+.box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.box:has([aria-invalid='true']) { box-shadow: inset 0 0 0 1.5px var(--bad); }
+.box input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.02em; padding: 0.4rem 0.5rem 0.4rem 0.9rem; outline: none; }
+.box .unit { display: grid; place-items: center; padding-inline: 0.9rem 0; color: var(--ink-3); font-weight: 500; } .box .unit + input { padding-left: 0.4rem; } .box input + .unit { padding-inline: 0 0.75rem; }
+.box button { position: relative; width: 2.75rem; min-height: 2.875rem; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 1.25rem; cursor: pointer; transition: color .2s, background-color .2s; }
+.box button::before { content: ''; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: var(--edge); }
+.box button:hover { color: var(--ink); background: var(--wash); } .box button:active { background: var(--tint); }
+.box button:focus-visible { outline-offset: -3px; border-radius: 13px; }
 /* The slider: a thin track filled up to the figure's place (--p), with a thumb large enough for a thumb. */
-.slide { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2rem; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; --track: color-mix(in srgb, var(--edge) 45%, var(--paper)); }
-.slide::-webkit-slider-runnable-track { -webkit-appearance: none; height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p, 50%), var(--track) var(--p, 50%)); }
+.slide { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2.25rem; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; --track: color-mix(in srgb, var(--ink) 18%, transparent); }
+.slide::-webkit-slider-runnable-track { -webkit-appearance: none; height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--p, 50%), var(--track) 0); }
 .slide::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
-.slide::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
-.slide::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -9px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgb(15 23 42 / 0.25); }
-.slide::-moz-range-thumb { box-sizing: border-box; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgb(15 23 42 / 0.25); }
+.slide::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1.375rem; height: 1.375rem; margin-top: -9px; border: 0; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), 0 2px 6px rgba(15, 23, 42, .25); transition: transform .2s var(--ease); }
+.slide::-moz-range-thumb { width: 1.375rem; height: 1.375rem; border: 0; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--ink), 0 2px 6px rgba(15, 23, 42, .25); }
+.slide:active::-webkit-slider-thumb { transform: scale(1.12); }
 .slide:focus-visible { outline: none; }
-.slide:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--focus); outline-offset: 2px; }
-.slide:focus-visible::-moz-range-thumb { outline: 3px solid var(--focus); outline-offset: 2px; }
+.slide:focus-visible::-webkit-slider-thumb { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px var(--focus); }
+.slide:focus-visible::-moz-range-thumb { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px var(--focus); }
 /* Ready values sit --cols to a row, equal in width (the number is set from how many there are and how long, so none is
    ever alone on a last row); a shorter last row shares the full width, three over two. */
 .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-.box + .chips, .field legend + .chips { margin-top: 0.4rem; }
-.chip { font: inherit; font-size: 0.875rem; line-height: 1.2; padding: 0.3rem 0.2rem; min-height: 2.75rem; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; min-width: 0; flex: 1 1 calc((100% - (var(--cols, 4) - 1) * 0.375rem) / var(--cols, 4)); }
-.chip:hover { border-color: var(--edge); }
-.chip[aria-pressed='true'], .chip:has(input:checked) { background: var(--tint); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.box + .chips { margin-top: 0.5rem; }
+.chip { font: inherit; font-size: 0.875rem; font-weight: 550; line-height: 1.2; padding: 0.3rem 0.2rem; min-height: 2.75rem; border-radius: 12px; border: 0; background: var(--card); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; min-width: 0; flex: 1 1 calc((100% - (var(--cols, 4) - 1) * 0.375rem) / var(--cols, 4)); transition: background-color .25s var(--ease), color .25s, box-shadow .25s; }
+.chip:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.chip[aria-pressed='true'], .chip:has(input:checked) { background: var(--ink); color: var(--card); box-shadow: none; }
+html.dark :is(.chip[aria-pressed='true'], .chip:has(input:checked)) { background: rgba(255, 255, 255, .15); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .42); }
 .chip input { position: absolute; opacity: 0; width: 0; }
-.chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.hint { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); margin-top: 0.35rem; }
-details.more > summary { cursor: pointer; font-weight: 600; font-size: 0.9375rem; color: var(--accent); padding-block: 0.6rem; min-height: 44px; }
-details.more[open] > summary { margin-bottom: 0.5rem; } details.more > div { display: grid; gap: 1rem; }
+.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hint { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); margin-top: 0.5rem; }
+details.more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 14px; font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; } details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: ''; width: 0.5rem; height: 0.5rem; margin-right: 0.35rem; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s var(--ease); } details.more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+details.more > summary:hover { background: var(--wash); }
+details.more > div { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
 
-/* The bar that keeps the answer in sight on a phone while the boxes are in use. */
-/* It is one line at any width: the label gives way first (it shortens with an ellipsis), the figure never breaks. A tap on it goes back up to the answer. */
-.bar { position: fixed; inset: 0 0 auto 0; z-index: 20; display: none; align-items: baseline; gap: 0.75rem; width: 100%; min-height: 2.75rem; margin: 0; padding: 0.55rem var(--gutter); border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; background: var(--ink); color: var(--paper); white-space: nowrap; }
+/* The answer in one line, while the answer itself is off the screen and the boxes are in use. On a phone it lies over the
+   header; on a desk it is a tablet under it. The label gives way first (it shortens with an ellipsis), the figure never
+   breaks. A tap on it goes back up to the answer. */
+.bar { position: fixed; inset: 0 0 auto 0; z-index: 25; display: none; align-items: center; gap: 0.75rem; width: 100%; height: var(--bar-h); margin: 0; padding: 0 var(--gutter); border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; background: linear-gradient(100deg, var(--s0), var(--s1)); color: var(--c-ink); white-space: nowrap; box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .5); }
 .bar[data-on]:not([data-empty]) { display: flex; }
-.bar span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; }
-.bar b { flex: none; margin-left: auto; font-size: 1.125rem; } .bar b small { font-size: 0.8125rem; font-weight: 400; }
+.bar span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; color: var(--c-ink-2); }
+.bar b { flex: none; margin-left: auto; font-size: 1.125rem; letter-spacing: -0.02em; } .bar b small { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
 .bar i { flex: none; font-style: normal; font-size: 0.9375rem; opacity: 0.8; }
-.bar:focus-visible { outline-offset: -3px; outline-color: var(--paper); }
-@media (min-width: 60rem) { .bar { display: none !important; } }
+.bar:focus-visible { outline-offset: -3px; outline-color: #fff; }
+@media (min-width: 56.25rem) { .bar { inset: calc(var(--bar-h) + 10px) auto auto 50%; width: auto; padding-inline: 1.25rem; border-radius: 999px; transform: translateX(-50%); box-shadow: inset 0 0 0 1px var(--c-edge), 0 14px 34px -12px rgba(0, 0, 0, .55); } }
 
-/* Below the calculator: the working, the years, the words. One reading column. */
-.below { display: grid; gap: 2.5rem; margin-top: 2.5rem; }
-.below > section > h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
-.prose { max-width: var(--measure); display: grid; gap: 0.85rem; }
-.capsule { font-size: 1.0625rem; max-width: var(--measure); }
-.sums { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); max-width: 52rem; }
-.sum { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; box-shadow: var(--lift); }
-.sum h3 { font-size: 1rem; margin-bottom: 0.5rem; }
-.sum table { width: 100%; border-collapse: collapse; }
+/* "How this is worked": the rules, then the sources, then who reviewed them. */
+.worked .sources { margin-top: 0.75rem; } .worked .by { margin-top: 0.9rem; }
+
+/* ── Below the calculator ── On a phone one column. On a desk two, on the edges the calculator above keeps to: the words
+   at the left in a line's reading width, the sums and tables at the right on their sheets. */
+.below { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
+.below h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+.sums-col, .words-col, .lead-col, .words-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-content: start; }
+.below .short { padding: 0; } .below .short h2 { font-size: 1.375rem; letter-spacing: -0.03em; margin-bottom: 0.6rem; }
+@media (min-width: 56.25rem) {
+  .below { margin-top: 3.5rem; } .below h2, .below .short h2 { font-size: 1.5rem; }
+  .below.two { grid-template-columns: var(--desk); grid-template-rows: auto 1fr; column-gap: var(--desk-gap); }
+  .two > * { grid-column: 1; } .two > .sums-col { grid-area: 1 / 2 / 3 / 3; } .two:not(:has(> .lead-col)) > .words-col { grid-row: 1 / 3; }
+  .words-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--desk-gap); align-items: start; }
+  .words-row.one .words-col { grid-column: 1 / -1; } .words-row.one .prose { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .words-row.one .prose p + p { margin-top: 0.85rem; }
+  .below > .worked .list { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .below > .worked li { break-inside: avoid; padding-bottom: 0.5rem; }
+}
+.prose { max-width: var(--measure); display: grid; gap: 0.85rem; color: var(--ink-2); } .prose b, .prose strong { color: var(--ink); }
+.capsule { font-size: 1.0625rem; line-height: 1.55; max-width: var(--measure); text-wrap: pretty; }
+/* The working, on ledger paper: each sum a sheet of its own, a faint rule under every line, a strong one over a total. */
+.sums { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.5rem, 40%)), 1fr)); container-type: inline-size; }
+/* Four of very unequal length are read down, two and two, so a short one leaves no blank sheet beside a long one. */
+@media (min-width: 56.25rem) { .sums.down { display: block; columns: 2; column-gap: 1rem; } .sums.down .sum { break-inside: avoid; } .sums.down .sum:nth-child(odd) { margin-bottom: 1rem; } .sums.down .sum:nth-child(3) { break-before: column; } }
+@container (min-width: 32rem) { .sum:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.sum { padding: 1rem 1.125rem 0.6rem; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.sum h3 { font-size: 0.9375rem; font-weight: 650; margin-bottom: 0.35rem; }
+.sum table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.sum tr > * { border-bottom: 1px solid var(--wash); } .sum tr:last-child > *, .sum tr:has(+ .total) > * { border-bottom: 0; }
 /* A name or a note too long for its line is parted evenly, so a last word or a lone "12%" never stands on a line of its own. */
-.sum th { text-align: left; font-weight: 400; padding: 0.3rem 0.5rem 0.3rem 0; text-wrap: balance; } .sum th small { display: block; color: var(--ink-2); font-size: 0.8125rem; }
-.sum .op { width: 1.25rem; color: var(--ink-2); font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
+.sum th { text-align: left; font-weight: 400; color: var(--ink-2); line-height: 1.35; padding: 0.45rem 0.5rem 0.45rem 0; text-wrap: balance; } .sum th small { display: block; color: var(--ink-3); font-size: 0.8125rem; }
+.sum .op { width: 1.25rem; color: var(--ink-3); font-weight: 500; vertical-align: top; padding-top: 0.45rem; line-height: 1.35; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
-.sum .num { font-weight: 600; vertical-align: top; padding-top: 0.3rem; }
-.sum tr.total > * { border-top: 1.5px solid var(--ink); font-weight: 700; } .sum tr.total + tr > * { padding-top: 0.9rem; }
-
-/* The chart: a scale at the left (nothing, half, the top), the bars, and under them one year's figures in words. The year
-   read out stands on a tinted column; a tap, a pointer or the arrow keys move it. */
-.chart { margin: 0 0 1rem; max-width: 52rem; padding: 1rem 1rem 0.85rem; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift); }
-.plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.5rem; }
-.axis { display: flex; flex-direction: column; justify-content: space-between; margin-block: -0.4rem; text-align: right; font-size: 0.75rem; line-height: 0.8rem; color: var(--ink-2); white-space: nowrap; }
-.chart svg { width: 100%; height: 11rem; display: block; overflow: visible; }
-.rules line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; } .rules line:last-child { stroke: var(--edge); }
-.hit { fill: transparent; cursor: pointer; }
-.chart g[data-i]:hover .hit { fill: var(--wash); } .chart g.on .hit { fill: var(--tint); }
-.chart g[data-mark='peak'] .bar-0 { fill: var(--accent); }
-.chart g[data-mark='bad'] .hit { fill: color-mix(in srgb, var(--bad) 14%, transparent); }
-.ends { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.8125rem; color: var(--ink-2); margin-top: 0.35rem; } .ends .split-key { margin: 0; }
-.mark { margin-top: 0.6rem; font-size: 0.875rem; font-weight: 600; } .mark.bad { color: var(--bad); }
-.mark::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.45rem; background: var(--accent); } .mark.bad::before { background: var(--bad); }
-.readout { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
-.readout > b { display: block; font-size: 0.875rem; }
-.readout dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); gap: 0.4rem 1rem; margin: 0.3rem 0 0; }
-.readout dt { font-size: 0.75rem; line-height: 1.3; color: var(--ink-2); } .readout dd { margin: 0; font-size: 0.9375rem; font-weight: 600; }
+.sum .num { vertical-align: top; padding-top: 0.45rem; line-height: 1.35; font-weight: 500; }
+.sum tr.total > * { border-top: 1.5px solid var(--ink); font-weight: 670; color: var(--ink); } .sum tr.total + tr > * { padding-top: 0.9rem; }
 
 /* A table in its frame. Over it, one quiet line: the unit its amounts are in, and, only while the table is wider than
    its frame, that it goes on sideways. A wide table scrolls inside the frame: its first column stays put, with a shadow
    at its edge once the table has moved under it, and the frame's right edge fades while more lies beyond it, never wider
    than what is still out of sight (src/kit/shell.ts sets data-wide, data-left, data-right and --more, as it does for the
    header's row of families). */
-.tbl { max-width: 52rem; }
-.tbl-note { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-2); }
-.tbl-note > span { padding-bottom: 0.4rem; }
+.tbl-note { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-3); }
+.tbl-note > span { padding: 0 0.25rem 0.45rem; }
 .swipe { display: none; margin-left: auto; white-space: nowrap; } .tbl[data-wide] .swipe { display: inline; }
 .swipe .mouse { display: none; }
 @media (hover: hover) and (pointer: fine) { .swipe .touch { display: none; } .swipe .mouse { display: inline; } }
 .tbl-box { position: relative; }
-.tbl-box::after { content: ''; position: absolute; top: 1px; bottom: 1px; right: 1px; width: var(--more, 2.25rem); border-radius: 0 13px 13px 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 2;
-  background: var(--paper); -webkit-mask-image: linear-gradient(to left, #000 10%, transparent); mask-image: linear-gradient(to left, #000 10%, transparent); }
+.tbl-box::after { content: ''; position: absolute; top: 1px; bottom: 1px; right: 1px; width: var(--more, 2.25rem); border-radius: 0 21px 21px 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 2;
+  background: var(--card); -webkit-mask-image: linear-gradient(to left, #000 10%, transparent); mask-image: linear-gradient(to left, #000 10%, transparent); }
 .tbl[data-right] .tbl-box::after { opacity: 1; }
-.scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--lift); }
+.scroller { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--edge); border-radius: 22px; background: var(--card); box-shadow: var(--lift-1); }
 /* Each cell keeps its own rule (border-collapse: separate), so the rule under a cell that stays put stays with it. */
 .grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.9375rem; }
-.grid th, .grid td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); }
-.grid thead th { text-align: left; font-weight: 600; background: var(--wash); vertical-align: bottom; } .grid thead th.num { text-align: right; white-space: normal; min-width: 6.5rem; }
-.grid tbody th, .grid tfoot th { text-align: left; font-weight: 600; position: -webkit-sticky; position: sticky; left: 0; z-index: 1; background: var(--paper); }
+.grid th, .grid td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--edge); }
+.grid tr > :first-child { padding-left: 1.1rem; } .grid tr > :last-child { padding-right: 1.1rem; }
+.grid thead th { text-align: left; font-weight: 600; font-size: 0.875rem; color: var(--ink-2); background: var(--head); vertical-align: bottom; } .grid thead th.num { text-align: right; white-space: normal; min-width: 6rem; }
+.grid tbody th, .grid tfoot th { text-align: left; font-weight: 620; position: -webkit-sticky; position: sticky; left: 0; z-index: 1; background: var(--card); }
 .grid thead th:first-child { position: -webkit-sticky; position: sticky; left: 0; z-index: 1; }
-.tbl[data-left] .grid tr > th:first-child { box-shadow: 1px 0 0 var(--line), 8px 0 8px -6px rgb(15 23 42 / 0.28); }
+.tbl[data-left] .grid tr > th:first-child { box-shadow: 1px 0 0 var(--edge), 8px 0 8px -6px rgba(15, 23, 42, .28); }
 /* On a phone the cells draw in: 13 px figures and 7 px at each side, and a heading may run to two or three lines, so a
    year and three columns of amounts fit a 360 px screen with nothing cut. */
 @media (max-width: 39.99rem) {
   .grid { font-size: 0.8125rem; }
   .grid th, .grid td { padding: 0.5rem 0.4375rem; }
-  .grid tr > :first-child { padding-left: 0.625rem; } .grid tr > :last-child { padding-right: 0.625rem; }
+  .grid tr > :first-child { padding-left: 0.75rem; } .grid tr > :last-child { padding-right: 0.75rem; }
   .grid thead th { font-size: 0.78125rem; line-height: 1.25; } .grid thead th.num { min-width: 0; }
   .grid td.num { white-space: normal; }
   /* Five columns or more, and any table on the smallest phones, draw in once more: 12.5 px figures, 6 px at each side. */
   .grid.many { font-size: 0.78125rem; } .grid.many th, .grid.many td { padding-inline: 0.375rem; }
-  .grid.many tr > :first-child { padding-left: 0.5rem; } .grid.many tr > :last-child { padding-right: 0.5rem; }
+  .grid.many tr > :first-child { padding-left: 0.625rem; } .grid.many tr > :last-child { padding-right: 0.625rem; }
 }
 @media (max-width: 23.49rem) {
   .grid { font-size: 0.78125rem; } .grid th, .grid td { padding-inline: 0.375rem; }
@@ -316,58 +327,68 @@ details.more[open] > summary { margin-bottom: 0.5rem; } details.more > div { dis
   .tbl[data-tight] .grid:not(.many) tr > :first-child { padding-left: 0.5rem; } .tbl[data-tight] .grid:not(.many) tr > :last-child { padding-right: 0.5rem; }
   .tbl[data-tight] .grid:not(.many) thead th:first-child { width: 1px; }
 }
-.grid tfoot > tr > * { border-top: 1.5px solid var(--ink); border-bottom: 0; font-weight: 700; } .grid tbody tr:last-child > * { border-bottom: 0; }
+.grid tfoot > tr > * { border-top: 1.5px solid var(--ink); border-bottom: 0; font-weight: 670; } .grid tbody tr:last-child > * { border-bottom: 0; }
 /* A long table opens at its milestones; a double rule stands where years are left out. Without script every year shows. */
 .js .grid.long:not(.all) tr.rest { display: none; }
-.js .grid.long:not(.all) tr.gap > * { border-top: 3px double var(--edge); }
-.rows { margin-top: 0.6rem; }
-.rows button { font: inherit; font-size: 0.9375rem; font-weight: 600; min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--accent); cursor: pointer; }
-.rows button:hover { border-color: var(--accent); }
+.js .grid.long:not(.all) tr.gap > * { border-top: 3px double var(--hold); }
+.rows { margin-top: 0.75rem; }
+.rows button { font: inherit; font-size: 0.9375rem; font-weight: 600; min-height: 2.75rem; padding-inline: 1.25rem; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), 0 1px 2px rgba(15, 23, 42, .05); cursor: pointer; }
+.rows button:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
 html:not(.js) .rows { display: none; }
-.grid.quick button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 0.35rem 0; text-decoration: underline; cursor: pointer; min-height: 2.75rem; text-align: left; }
+/* A ready case's name is a button. It keeps a 44 px row, and says it can be pressed by the line under it. */
+.grid.quick button, .quick th a { font: inherit; font-weight: 620; color: var(--ink); background: none; border: 0; padding: 0.35rem 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.grid.quick button { min-height: 2.5rem; } .grid.quick :is(th, td) { padding-block: 0.125rem; } .grid.quick thead th { padding-block: 0.6rem; }
+.grid.quick button:hover, .quick th a:hover { text-decoration-color: currentColor; }
+.grid.quick tbody tr:not([aria-current]):hover > * { background: var(--head); }
 /* The ready case that is the case in the boxes. */
-.grid.quick tr[aria-current] > * { background: var(--tint); } .grid.quick tr[aria-current] > th { box-shadow: inset 3px 0 0 var(--accent); }
-.tbl[data-left] .grid.quick tr[aria-current] > th { box-shadow: inset 3px 0 0 var(--accent), 1px 0 0 var(--line), 8px 0 8px -6px rgb(15 23 42 / 0.28); }
-.fine { font-size: 0.875rem; color: var(--ink-2); margin-top: 0.5rem; }
-.list { margin: 0; padding-left: 1.2rem; max-width: var(--measure); display: grid; gap: 0.4rem; list-style: disc; } ol.list { list-style: decimal; } .list ::marker { color: var(--ink-2); }
-.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
-/* A calculator's card: plain paper and a hairline. A small square in its family's note colour stands before its name. */
-.tool { display: block; height: 100%; box-sizing: border-box; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.85rem 1rem; color: var(--ink); text-decoration: none; box-shadow: var(--lift); }
-.tool:hover { border-color: var(--edge); } .tool b { display: block; font-size: 1rem; } .tool span { color: var(--ink-2); font-size: 0.9375rem; }
-.tool b::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--note); margin-right: 0.5rem; vertical-align: 0.1em; }
+.grid.quick tr[aria-current] > * { background: var(--tint); font-weight: 620; } .grid.quick tr[aria-current] > th { box-shadow: inset 3px 0 0 var(--ink); }
+.tbl[data-left] .grid.quick tr[aria-current] > th { box-shadow: inset 3px 0 0 var(--ink), 1px 0 0 var(--edge), 8px 0 8px -6px rgba(15, 23, 42, .28); }
+.fine { font-size: 0.875rem; color: var(--ink-3); margin-top: 0.6rem; padding-inline: 0.25rem; }
+.list { margin: 0; padding-left: 1.2rem; max-width: var(--measure); display: grid; gap: 0.5rem; list-style: disc; color: var(--ink-2); } ol.list { list-style: decimal; } .list b { color: var(--ink); } .list ::marker { color: var(--ink-3); }
 .by { font-size: 0.9375rem; color: var(--ink-2); }
 
-/* Advertisement: a fixed-height box, so the page never jumps when an advert loads. Never above the answer or the boxes. */
-.ad { max-width: 52rem; } .ad > span { display: block; font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.25rem; } .ad ins { display: block; min-height: 280px; }
+/* A calculator's tile, wherever one stands (related, a family's page, a page not found): its picture, its name, what it
+   answers and, on a family's page, one worked answer. */
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.tool { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0.15rem 0.875rem; height: 100%; padding: 1.125rem; border-radius: 22px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.tools:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); } /* four stand two by two, none alone */
+.tool .ico { grid-row: 1 / 4; }
+@media (hover: hover) { .tool:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-2); } html.dark .tool:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), var(--lift-2); } }
+.tool b { font-size: 1rem; font-weight: 640; line-height: 1.3; letter-spacing: -0.012em; } .tool > span:not(.ico) { color: var(--ink-3); font-size: 0.9375rem; line-height: 1.45; }
+.tool > .eg:not(.ico) { margin-top: 0.4rem; color: var(--ink); font-size: 0.875rem; font-weight: 600; }
 
-.family { margin-top: 2.25rem; } .family h2 { font-size: 1.375rem; }
+/* Advertisement: a fixed-height box, so the page never jumps when an advert loads. Never above the answer or the boxes. */
+.ad > span { display: block; font-size: 0.75rem; color: var(--ink-3); margin-bottom: 0.25rem; } .ad ins { display: block; min-height: 280px; }
+
+.family { margin-top: 3rem; } .family h2 { font-size: 1.5rem; font-weight: 670; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Grid children may shrink below their content, so a wide table scrolls inside its own box and never widens the page. */
-.below > *, .calc > *, .below > section > *, .sums > * { min-width: 0; }
+.below > *, .calc > *, .below > section > *, .sums-col > *, .words-col > *, .lead-col > *, .sums > * { min-width: 0; }
 
-/* Hubs */
-.tool .eg { display: block; margin-top: 0.35rem; color: var(--ink); font-size: 0.875rem; font-weight: 600; }
-.steps { list-style: none; counter-reset: step; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); max-width: 62rem; }
-.steps li { counter-increment: step; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
-.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 0.875rem; }
+.steps { list-style: none; counter-reset: step; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.steps li { counter-increment: step; background: var(--card); border-radius: 20px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); padding: 1rem 1.125rem; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ink); color: var(--card); font-weight: 600; font-size: 0.875rem; }
 .steps b { display: block; margin-top: 0.5rem; } .steps span { color: var(--ink-2); font-size: 0.9375rem; }
 .cases { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin-top: 0.35rem; font-size: 0.9375rem; }
-.quick th a { font-weight: 600; }
 
-/* "How we check": the families and a box to find one calculator stay at the top of the screen while the rules scroll
-   under them; each calculator's rules open from its name. */
-.rules { max-width: 52rem; }
-.jump { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; display: grid; gap: 0.5rem; margin-inline: calc(-1 * var(--gutter)); padding: 0.6rem var(--gutter); background: var(--canvas); border-bottom: 1px solid var(--line); }
+/* Every calculator in one list: a picture, a name, a line. */
+.roll { list-style: none; margin: 0; padding: 0.375rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0 0.75rem; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.roll li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.875rem; align-items: start; padding: 0.75rem; --ico: 40px; }
+.roll li > div { color: var(--ink-3); font-size: 0.9375rem; line-height: 1.45; } .roll li > div > a { display: block; color: var(--ink); font-size: 1rem; font-weight: 620; } .roll li > div > a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* "How we check": the families and a box to find one calculator stay under the header while the rules scroll beneath them;
+   each calculator's rules open from its name. */
+.rules, .doc > section { max-width: 56rem; } .doc > [data-family] { max-width: none; }
+.jump { position: -webkit-sticky; position: sticky; top: var(--bar-h); z-index: 5; display: grid; gap: 0.6rem; margin-inline: calc(-1 * var(--gutter)); padding: 0.7rem var(--gutter); background: var(--canvas); box-shadow: 0 1px 0 var(--edge); }
 .jump nav { display: flex; gap: 0.375rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); } .jump nav::-webkit-scrollbar { display: none; }
-.jump nav a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
-.jump nav a:hover { border-color: var(--edge); }
-.jump .finder { max-width: none; } .jump .find-box { min-height: 2.75rem; } .jump .find-status { margin-top: 0.35rem; }
-.rule-family { margin-top: 1.5rem; scroll-margin-top: 9.5rem; }
-.rule-family h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.0625rem; margin-bottom: 0.6rem; }
-.rule-family h3::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 2px; background: var(--note); }
-.rule { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 0.5rem; scroll-margin-top: 9.5rem; }
-.rule > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.6rem 1rem; font-weight: 600; cursor: pointer; list-style: none; border-radius: 12px; } .rule > summary::-webkit-details-marker { display: none; }
-.rule > summary::after { content: '+'; flex: none; font-size: 1.25rem; font-weight: 400; line-height: 1; color: var(--ink-2); } .rule[open] > summary::after { content: '−'; }
+.jump nav a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: 0.875rem; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.jump nav a:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.jump .finder { max-width: none; } .jump .find-box { min-height: 2.75rem; box-shadow: inset 0 0 0 1px var(--edge); } .jump .find-box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); } .jump .find-status { margin-top: 0.35rem; }
+.rule-family { margin-top: 1.75rem; scroll-margin-top: 13rem; }
+.rule-family h3 { font-size: 1.0625rem; margin-bottom: 0.6rem; }
+.rule { --ico: 32px; background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--edge); margin-bottom: 0.5rem; scroll-margin-top: 13rem; }
+.rule > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.6rem 1rem 0.6rem 0.75rem; font-weight: 600; cursor: pointer; list-style: none; border-radius: 18px; } .rule > summary::-webkit-details-marker { display: none; }
+.rule > summary::after { content: '+'; flex: none; margin-left: auto; font-size: 1.25rem; font-weight: 400; line-height: 1; color: var(--ink-3); } .rule[open] > summary::after { content: '−'; }
 .rule > .list { padding: 0.25rem 1rem 0 2.1rem; max-width: none; } .rule > .fine { padding: 0 1rem 0.9rem; margin-top: 0.75rem; }

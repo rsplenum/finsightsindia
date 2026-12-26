@@ -80,17 +80,17 @@ if (dialog && opener && typeof dialog.showModal === 'function') {
   dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as HTMLElement).closest('[data-search-close]')) dialog.close(); });
 }
 
-// The header's row of families scrolls sideways on a phone. Each end fades only while more lies beyond it, so a name is
+// The families stand in the bar on a desk and in a row of their own under it on a phone, where the row scrolls sideways. Each end fades only while more lies beyond it, so a name is
 // never cut off without a sign that the row goes on; the family of the page in view is brought into sight.
-const cats = document.querySelector<HTMLElement>('[data-strip]'), strip = cats?.querySelector<HTMLElement>('.strip');
-if (cats && strip) {
+document.querySelectorAll<HTMLElement>('[data-cats]').forEach((cats) => {
+  const strip = cats.querySelector<HTMLElement>('.cats-row')!;
   const ends = () => {
     cats.toggleAttribute('data-left', strip.scrollLeft > 4);
     cats.toggleAttribute('data-right', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4);
   };
   const here = strip.querySelector<HTMLElement>('[aria-current]');
   const place = () => {
-    if (!here) return;
+    if (!here || !strip.clientWidth) return;
     strip.scrollLeft = here.offsetLeft - (strip.clientWidth - here.offsetWidth) / 2;
     // Centred, the row can end exactly between two names, with nothing under the fade to say it goes on. It then moves
     // on a little, so the next name shows its first letters.
@@ -107,7 +107,10 @@ if (cats && strip) {
   strip.addEventListener('scroll', ends, { passive: true });
   addEventListener('resize', ends);
   ends();
-}
+});
+// On a phone the bar and the row under it read as one header; the bar draws its lower edge only once the row has scrolled away.
+const topBar = document.querySelector('[data-top]'), under = document.querySelector('[data-cats-phone]');
+if (topBar && under && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => topBar.toggleAttribute('data-alone', !e!.isIntersecting), { rootMargin: '-52px 0px 0px 0px' }).observe(under);
 
 // A table wider than its frame scrolls sideways inside it. The frame is told three things, by the same test as the row of
 // families above: that the table is wide (the line over it then says to swipe across), that it has moved (its first column,

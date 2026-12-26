@@ -11,7 +11,7 @@ const spec: Spec = {
   rank: 3,
   name: 'Compound interest',
   h1: 'Compound interest calculator',
-  lede: 'Interest that is added to the amount and then earns interest itself.',
+  lede: 'Interest that then earns interest itself.',
   fields: [
     rupees('amount', 'Amount', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
     percent('rate', 'Interest rate a year', 8, 0.1, 50, 0.25, [6, 8, 10, 12]),

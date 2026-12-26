@@ -27,12 +27,15 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
-| `src/styles/global.css` | All colours, type and layout. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
+| `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
+| `src/styles/global.css` | The look of every page but the home page, on top of `frame.css` |
+| `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
+| `src/kit/balance.ts` | Where "In short", the working and the words stand on a desk, chosen when the page is built |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
-| `src/home/` | The home page's own stylesheet, script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
+| `src/home/` | The home page's own stylesheet (on top of `frame.css`), script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
 | `/_preview/` | An address kept for prototypes: `scripts/check.mjs` holds a page there only to opening clean, never being indexed and staying inside the screen, and lets no live page link to one. None is there now; the old home page prototype's address leads to `/` (`public/_redirects`) |
 
 ## One engine module for each kind of sum
@@ -77,16 +80,30 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 ## The page, in order
 
-Answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
+On a phone, and in the HTML: the answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
 words, the working as a paper sum, the year-by-year chart and table, the table of common cases, the
 explanation, how it is worked and who reviewed it, related tools. On a phone the answer and the first box
 are on the first screen; the check enforces it.
 
+On a desk the boxes stand at the left and the answer at the right, with the chart under it as one dark sheet. The rest is
+placed by `plan` in `src/kit/balance.ts`: it reckons each block's height from what is in it, tries every arrangement and
+keeps the one whose columns end nearest to level. A page's words may be any length; nothing is placed by hand. The check
+fails where the first view's two columns end more than 2 px apart, or the two under it more than 320.
+
 ## The shared frame
 
-Fix these in the shared part, never on one page; every calculator takes them from `src/kit/render.ts` and
-`src/styles/global.css`.
+Fix these in the shared part, never on one page; every page takes them from `src/styles/frame.css`, and every calculator
+from `src/kit/render.ts` and `src/styles/global.css`.
 
+- **The surfaces.** The answer and its chart stand on a dark sheet in the family's own surface (`data-tone`): forest for
+  loans, amber for investing, navy for deposits, violet for tax, ember for money basics, clay for HRA. Everything else is ink on white
+  or grey. Colour is for the answer, its chart and the picture, never for a button. A calculator that has a card on the home
+  page takes that card's surface (`toneOf`).
+- **The pictures.** Each calculator has one, on a 40 by 40 sheet: it stands on the ledger rule, as the F of the mark does, and is
+  drawn in three inks (lit, pale, cut away), the lit part being what the page answers. A new calculator needs its own in
+  `src/kit/icons.ts`; `tests/icons.test.ts` fails without it. A worked page takes its calculator's.
+- **Digits.** Figures in boxes, answers and tables are of one width, so nothing shakes as an answer changes. Running words
+  and headings are not: one-width digits widen the hyphen too, and "in-hand" reads "in - hand".
 - **The mark.** An F standing on a ledger rule, the line a paper sum draws above its total. In the header it is drawn in
   the page's ink, with no tile and no colour of its own, so light and dark need no second drawing; `public/favicon.svg` is
   the same mark on an ink tile, which turns light where the browser is set to dark, drawn again for a tab's 16 px: every
@@ -96,8 +113,9 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
   word 4% wider; run it when words, type or spacing change.
-- **Header.** The name, the search and the light-or-dark switch are one row that never scrolls. The families
-  are a second row that scrolls on a phone, with an end that fades only while more lies beyond it; the next name shows its first letters under the fade (the names sit closer under 400 px and closer again under 376 px, and a centred row moves on a little).
+- **Header.** On a desk one bar that stays: the name, the families, the search and the light-or-dark switch. On a phone the
+  families are a row of their own under it, which scrolls sideways, fades at an end only while more lies beyond it, and goes
+  away with the page. The home page has the same header (`src/components/Header.astro`).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
@@ -126,8 +144,9 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
-- **The home page.** It has its own look (`src/home/`), header and footer; the other pages keep the shared frame until they
-  are brought to it. The hero shows one block of a calculator's working under its case, on a figure the reader can type, drag
+- **The home page.** Its own parts are in `src/home/`; its type, colours, header and footer are the shared ones. Under the hero's
+  search stand six questions, each with its case and answer worked at build time (`asked`), so the left column ends on the
+  line the card ends on. The hero shows one block of a calculator's working under its case, on a figure the reader can type, drag
   or tap; that block starts at the case's first figure (the salary one at the CTC), so every rupee is in it, and the button
   opens that calculator on the same figure. Six cards test one decision each, among cases worked at build time. A board row
   is a calculator's `card`, which reads "case: answer" and is parted at the colon. Only the calculator on show is fetched
@@ -176,7 +195,7 @@ names live only in sample figures.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
-- The heaviest page loads 76 KB of script before compression (the in-hand salary pages; 26 KB gzipped, measured 23-12-2026). The check's budget is 78 KB.
+- The heaviest page loads 78 KB of script before compression (home loan eligibility, measured 26-12-2026). The check's budget is 80 KB.
   The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `hra.words.json`, `capital-gains.words.json`),
   which only the tests read, so no page sends them to its reader. A new data file does the same.
 - The Cost Inflation Index (`engine/data/cost-inflation-index.json`, 384 for 2026-27) is the owner's table: on 23-12-2026 neither the

@@ -1,0 +1,19 @@
+---
+// The footer of every page.
+import { ORDER, inGroup } from '../kit/registry';
+import { GROUPS } from '../kit/types';
+const groups = ORDER.filter((g) => inGroup(g).length);
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <nav aria-labelledby="foot-calcs"><h2 id="foot-calcs">Calculators</h2>
+        <ul>{groups.map((g) => <li><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].name}</a></li>)}<li><a href="/all-calculators/">All calculators</a></li></ul>
+      </nav>
+      <nav aria-labelledby="foot-about"><h2 id="foot-about">About</h2>
+        <ul><li><a href="/about/">Who makes this</a></li><li><a href="/how-we-check/">How we check the numbers</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul>
+      </nav>
+    </div>
+    <p>Reference arithmetic worked on the figures you enter. Not financial, tax or investment advice.</p>
+  </div>
+</footer>

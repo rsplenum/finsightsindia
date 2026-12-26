@@ -2,11 +2,12 @@
  * is the engine's own, read from a calculator's `Result` or from the engine module that page uses; this file only lays them
  * out to scale (a bar's width, a point on a curve). A card's switch chooses among cases worked here. The hero and the search
  * go further: they run the calculators themselves in the browser, on the figure typed (src/home/home.ts). */
+import { familyTone, iconHtml } from '../kit/icons';
 import { ORDER, SPECS, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry';
 import { GROUPS, type Spec, type Values } from '../kit/types';
 import { inWords, pct, rs, short, span, yrs } from '../kit/format';
 import { IN_LOCALE } from '../kit/locale';
-import { SLIDE, toPos } from '../kit/render';
+import { SLIDE, held, toPos } from '../kit/render';
 import { showDate } from '../kit/site';
 import { loanInReach, type Holds } from '../../engine/home-loan';
 import { hraExemption, type HraLimit } from '../../engine/hra';
@@ -248,12 +249,27 @@ export const hra = (() => {
 const card = (s: Spec) => {
   const p = parted(s.card(worked(s)));
   if (!p.eg) throw new Error(`preview: ${s.slug}'s card must read "case: answer"`);
+  p.eg = held(p.eg); p.answer = held(p.answer);
   return p;
 };
 export const families = ORDER.filter((g) => inGroup(g).length).map((g) => ({
   id: g, name: GROUPS[g].name, hub: `/${GROUPS[g].hub}/`, count: inGroup(g).length,
-  rows: inGroup(g).map((s) => ({ href: `/${s.slug}/`, name: s.h1.replace(/:? calculator(?=$|,)/, ''), ...card(s) })),
+  title: GROUPS[g].h1, blurb: GROUPS[g].blurb, tone: familyTone(g),
+  // On a desk a family is three to a row. Where its last row would end short, a closing tile takes the places left over.
+  over: (3 - (inGroup(g).length % 3)) % 3,
+  rows: inGroup(g).map((s) => ({ href: `/${s.slug}/`, name: s.h1.replace(/:? calculator(?=$|,)/, ''), icon: iconHtml(s), ...card(s) })),
 }));
+
+/** Six questions people come with, under the search: each opens the calculator that answers it, with that page's own opening
+ * case and answer beside it. None is among the hero's four sums or the six cards further down. */
+export const asked = ([
+  ['prepay-or-invest-calculator', 'Prepay the loan, or invest?'],
+  ['rent-vs-buy-calculator', 'Rent a home, or buy one?'],
+  ['epf-calculator', 'What will a PF come to?'],
+  ['capital-gains-tax-calculator', 'Tax on shares you sold?'],
+  ['retirement-calculator', 'What will retirement take?'],
+  ['purchasing-power-calculator', 'What will cash buy later?'],
+] as const).map(([slug, q]) => { const s = spec(slug); return { href: `/${slug}/`, q, icon: iconHtml(s), ...card(s) }; });
 
 export const count = TOOLS.length;
 /** The tax year the tax pages work, for the hero's sentence. */

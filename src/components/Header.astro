@@ -1,0 +1,31 @@
+---
+// The header of every page: the name, the families, the search and the light-or-dark switch in one bar that stays. On a phone
+// the families are a row of their own under the bar, which scrolls sideways, and away with the page. On the home page the
+// search button leads to the box in the hero; on every other page it opens the search over the page (src/kit/shell.ts).
+import { SITE } from '../kit/site';
+import { ORDER, inGroup } from '../kit/registry';
+import { GROUPS } from '../kit/types';
+interface Props { home?: boolean; group?: string }
+const { home = false, group } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const cats = [
+  ...ORDER.filter((g) => inGroup(g).length).map((g) => ({ href: `/${GROUPS[g].hub}/`, name: GROUPS[g].name, on: g === group ? 'true' as const : undefined })),
+  { href: '/how-we-check/', name: 'How we check', on: here === '/how-we-check/' ? 'page' as const : undefined },
+];
+const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 4.25';
+---
+<header class="top" data-top>
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 16 24" width="14" height="21" aria-hidden="true"><path d="M1 1h14v4H5v3h8v4H5v6H1zM1 21h14v2H1z"/></svg>{SITE.name}</a>
+    <nav class="cats cats-desk" aria-label="Calculators by kind" data-cats>
+      <div class="cats-row">{cats.map((c) => <a href={c.href} aria-current={c.on}>{c.name}</a>)}</div>
+    </nav>
+    {home
+      ? <button class="find" type="button" data-seek-open data-search-open aria-label="Search calculators"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={lens}/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      : <a class="find" href="/all-calculators/" data-search-open aria-label="Search calculators"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={lens}/></svg><span>Search</span><kbd>Ctrl K</kbd></a>}
+    <button class="theme" type="button" data-theme aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<nav class="cats cats-phone" aria-label="Calculators by kind" data-cats data-cats-phone>
+  <div class="cats-row">{cats.map((c) => <a href={c.href} aria-current={c.on}>{c.name}</a>)}</div>
+</nav>

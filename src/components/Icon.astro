@@ -1,0 +1,7 @@
+---
+// A calculator's picture (src/kit/icons.ts). Its size is the --ico of the part it stands in.
+import { iconHtml } from '../kit/icons';
+import type { Spec } from '../kit/types';
+interface Props { of: Pick<Spec, 'slug' | 'group' | 'under'> }
+---
+<Fragment set:html={iconHtml(Astro.props.of)} />

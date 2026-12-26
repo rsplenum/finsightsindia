@@ -1,5 +1,6 @@
 ---
 import Doc from '../layouts/Doc.astro';
+import Icon from '../components/Icon.astro';
 import Finder from '../components/Finder.astro';
 import { SITE, showDate } from '../kit/site';
 import { ORDER, TOOLS, bySlug, defaults, inGroup } from '../kit/registry';
@@ -32,11 +33,11 @@ const gap = pi && b >= 100000 && a < 9999500 && onPaper !== short(a - b);
       <Finder mode="filter" label={`Find a calculator's rules among ${TOOLS.length}`} placeholder="Find a calculator: EMI, PPF, salary" />
     </div>
     {groups.map((g) => (
-      <section class="rule-family" id={g} data-family data-group={g}>
+      <section class="rule-family" id={g} data-family>
         <h3>{GROUPS[g].name}</h3>
         {inGroup(g).map((s) => (
           <details class="rule" id={s.slug} data-item data-slug={s.slug}>
-            <summary>{s.h1}</summary>
+            <summary><Icon of={s} />{s.h1}</summary>
             <ul class="list">{s.conventions.map((c) => <li>{c}</li>)}</ul>
             <p class="fine"><a href={`/${s.slug}/`}>Open the {s.name} calculator</a></p>
           </details>

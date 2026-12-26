@@ -5,5 +5,5 @@ const { title, description, h1, lede } = Astro.props;
 ---
 <Base title={title} description={description}>
   <header class="page-head" style="padding-top:2rem"><h1>{h1}</h1>{lede && <p>{lede}</p>}</header>
-  <div class="below" style="margin-top:1rem"><slot /></div>
+  <div class="below doc" style="margin-top:1rem"><slot /></div>
 </Base>

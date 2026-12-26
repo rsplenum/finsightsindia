@@ -1,6 +1,7 @@
 ---
 // Every page on the site, by family: the map a reader or a search engine can walk in one screen.
 import Doc from '../layouts/Doc.astro';
+import Icon from '../components/Icon.astro';
 import Finder from '../components/Finder.astro';
 import { GROUPS } from '../kit/types';
 import { ORDER, TOOLS, inGroup, under } from '../kit/registry';
@@ -10,9 +11,9 @@ const groups = ORDER.filter((g) => inGroup(g).length);
 <Doc title={`All ${TOOLS.length} calculators on ${SITE.name}`} description={`Every calculator on ${SITE.name}, by family: loans, investing, deposits and savings schemes, tax and salary, and money basics.`} h1="All calculators" lede={`${TOOLS.length} calculators, each with its answer first and its working shown.`}>
   <Finder mode="filter" label={`Search ${TOOLS.length} calculators`} />
   {groups.map((g) => (
-    <section data-family data-group={g}><h2><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].h1}</a></h2>
-      <ul class="list">{inGroup(g).map((s) => <li data-item data-slug={s.slug}><a href={`/${s.slug}/`}>{s.h1}</a>: {s.lede}
-        {under(s.slug).length > 0 && <span class="cases">{under(s.slug).map((u) => <a href={`/${u.slug}/`} data-slug={u.slug}>{u.name}</a>)}</span>}</li>)}</ul>
+    <section data-family><h2><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].h1}</a></h2>
+      <ul class="roll">{inGroup(g).map((s) => <li data-item data-slug={s.slug}><Icon of={s} /><div><a href={`/${s.slug}/`}>{s.h1}</a>{s.lede}
+        {under(s.slug).length > 0 && <span class="cases">{under(s.slug).map((u) => <a href={`/${u.slug}/`} data-slug={u.slug}>{u.name}</a>)}</span>}</div></li>)}</ul>
     </section>
   ))}
 </Doc>

@@ -31,11 +31,11 @@ export function answerHtml(r: Result): string {
   );
 }
 
-export function workingHtml(r: Result): string {
+export function workingHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   if (r.problem) return '';
   return r.working.map((b) =>
     `<div class="sum"><h3>${esc(b.title)}</h3><table>` +
-    b.lines.map((l) => `<tr${l.op === '=' ? ' class="total"' : ''}><td class="op">${l.op ?? ''}</td><th scope="row">${esc(l.label)}${l.note ? `<small>${esc(l.note)}</small>` : ''}</th><td class="num">${esc(l.value)}</td></tr>`).join('') +
+    b.lines.map((l) => `<tr${l.op === '=' ? ' class="total"' : ''}><td class="op">${l.op ?? ''}</td><th scope="row">${esc(held(l.label, L))}${l.note ? `<small>${esc(held(l.note, L))}</small>` : ''}</th><td class="num">${esc(l.value)}</td></tr>`).join('') +
     `</table></div>`).join('');
 }
 
@@ -95,7 +95,7 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   const key = y.partLabels.map((l, k) => `<li><i class="split-${k}"></i>${esc(l)}</li>`).join('');
   return `<figure class="chart" tabindex="0" role="group" aria-label="${esc(y.partLabels.join(' and '))}, year by year. The left and right arrow keys read each year; the table below has every year.">` +
     `<div class="plot"><div class="axis" aria-hidden="true"><span>${esc(L.compact(top))}</span><span>${esc(L.compact(top / 2))}</span><span>${esc(L.money(0))}</span></div>` +
-    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g class="rules">${lines}</g>${bars}</svg>` +
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${y.partLabels.map((_, k) => `<linearGradient id="lit-${k}" x1="0" y1="0" x2="0" y2="1"><stop class="stop-${k}" offset="0"/><stop class="stop-${k}" offset="1" stop-opacity=".72"/></linearGradient>`).join('')}</defs><g class="rules">${lines}</g>${bars}</svg>` +
     `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${esc(y.rows[n - 1]!.label)}</span></div></div>` +
     (mark ? `<p class="mark${mark.tone ? ' ' + mark.tone : ''}">${esc(mark.note)}</p>` : '') +
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
@@ -156,7 +156,6 @@ export function barHtml(r: Result): string {
  * "₹10 lakh", "8%", "10 years"; never a bare figure under a heading that holds the unit. */
 export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
-  // A figure never parts from its unit at the end of a line: "28 years" and "8 months", not "28 years 8" and "months".
   const cell = (c: string) => esc(c).replace(joined(L), '$1&nbsp;');
   const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${cell(row.cells[0]!)}</a>` : row.set ? `<button type="button">${cell(row.cells[0]!)}</button>` : cell(row.cells[0]!);
   return `<h2>${esc(q.caption)}</h2>` + tableHtml(L, q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
@@ -170,6 +169,8 @@ const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 
 const chipLabel = (f: Field, v: number, L: LocaleConfig) => (f.read ? f.read(v) : f.kind !== 'rupees' ? `${v}${f.kind === 'percent' ? '%' : ''}` : L.chip(v));
 /** A figure and the word after it that must share a line: "28 years", "8 months", and the locale's "12 lakh". */
 const joins = new WeakMap<LocaleConfig, RegExp>();
+/** A figure never parts from its unit at the end of a line: "₹40 lakh" and "8 months", not "₹40" and "lakh". */
+export const held = (text: string, L: LocaleConfig = IN_LOCALE) => text.replace(joined(L), '$1\u00a0');
 function joined(L: LocaleConfig): RegExp {
   let re = joins.get(L);
   if (!re) joins.set(L, (re = new RegExp(`(\\d) (?=(?:${['years?', 'months?', 'days?', 'times', ...L.magnitudes].join('|')})(?![a-z]))`, 'g')));

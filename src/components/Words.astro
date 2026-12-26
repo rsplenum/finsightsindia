@@ -1,0 +1,9 @@
+---
+// One part of a calculator's words: its question and the answer.
+interface Props { of: { h: string; body: string[] } }
+const { of } = Astro.props;
+---
+<section>
+  <h2>{of.h}</h2>
+  <div class="prose">{of.body.map((p) => <p set:html={p} />)}</div>
+</section>

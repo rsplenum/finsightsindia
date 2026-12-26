@@ -33,8 +33,8 @@ const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process
 const DIST = 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
 // heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
-// travelled in one file; split by scheme they load about 50 KB. The heaviest pages are now the in-hand salary ones, at 76 KB.
-const SCRIPT_BUDGET_KB = 78;
+// travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, at 78 KB.
+const SCRIPT_BUDGET_KB = 80;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -104,11 +104,12 @@ async function frame(ctx, name, viewport) {
   // Light on a first visit, whatever the device prefers; dark once chosen, and still dark on the next page.
   await go('/');
   if (await isDark()) fault('a first visit is dark');
+  const lightBar = await page.locator('meta[name="theme-color"]').getAttribute('content');
   await page.locator('[data-theme]').click();
   if (!(await isDark())) fault('the light-or-dark switch does not turn the page dark');
   await go('/emi-calculator/');
   if (!(await isDark())) fault('the choice of dark is not kept on the next page');
-  if ((await page.locator('meta[name="theme-color"]').getAttribute('content')) === '#ffffff') fault("the browser's bar stays white on a dark page");
+  if ((await page.locator('meta[name="theme-color"]').getAttribute('content')) === lightBar) fault("the browser's bar stays white on a dark page");
   await page.locator('[data-theme]').click();
   if (await isDark()) fault('the light-or-dark switch does not turn the page light again');
 
@@ -135,7 +136,7 @@ async function frame(ctx, name, viewport) {
   // The row of families: on a phone it scrolls, and each end fades only while more lies beyond it.
   await go('/income-tax-calculator/');
   const strip = await page.evaluate(async () => {
-    const nav = document.querySelector('[data-strip]'), s = nav.querySelector('.strip'), at = () => [nav.hasAttribute('data-left'), nav.hasAttribute('data-right')];
+    const nav = [...document.querySelectorAll('[data-cats]')].find((n) => n.getClientRects().length), s = nav.querySelector('.cats-row'), at = () => [nav.hasAttribute('data-left'), nav.hasAttribute('data-right')];
     // How much of the first name that runs past the right edge lies before it: under about 20 px the fade hides it whole.
     const peek = () => { const a = [...s.querySelectorAll('a')].find((a) => a.getBoundingClientRect().right - parseFloat(getComputedStyle(a).paddingRight) > innerWidth - 12); return a ? Math.round(innerWidth - a.getBoundingClientRect().left - parseFloat(getComputedStyle(a).paddingLeft)) : null; };
     const scrolls = s.scrollWidth > s.clientWidth + 4, here = at(), peeks = [peek()];
@@ -195,7 +196,13 @@ async function frame(ctx, name, viewport) {
     for (const m of await b.evaluate((el) => { const c = el.closest('.card'), r = c.getBoundingClientRect(); return [...c.querySelectorAll('.big strong, .card-head, .stats, .card-foot .go')].filter((x) => { const q = x.getBoundingClientRect(); return q.width && (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).map((x) => `on the card "${c.querySelector('h3').textContent}" at "${el.textContent}", "${x.textContent.trim().slice(0, 40)}" runs past the edge`); })) fault(m);
   }
   // Every calculator is on a board with its case and its answer, whichever family is chosen.
-  for (const m of await page.evaluate(() => [...document.querySelectorAll('.board a')].filter((a) => !a.querySelector('.eg').textContent.trim() || !a.querySelector('.ans').textContent.trim()).map((a) => `on its board, "${a.querySelector('b').textContent}" has an empty case or answer`))) fault(m);
+  // On a desk the left of the hero is full: the questions under the search end on the line the card ends on.
+  if (name === 'desktop') {
+    const gap = await page.evaluate(() => { const at = (s) => document.querySelector(s).getBoundingClientRect(); return { foot: Math.round(at('.asked').bottom - at('.spec-card').bottom), above: Math.round(at('.asked').top - at('.pitch').bottom) }; });
+    if (Math.abs(gap.foot) > 8) fault(`the left of the hero ends ${gap.foot}px from the foot of its card`);
+    if (gap.above > 64) fault(`the hero leaves ${gap.above}px empty under the search`);
+  }
+  for (const m of await page.evaluate(() => [...document.querySelectorAll('.board li:not(.fill) a')].filter((a) => !a.querySelector('svg') || !a.querySelector('.eg').textContent.trim() || !a.querySelector('.ans').textContent.trim()).map((a) => `on its board, "${a.querySelector('b').textContent}" has no picture, case or answer`))) fault(m);
   for (const b of await page.locator('[data-seg="fam"] button').all()) {
     if (!(await b.isVisible())) continue;
     await b.click(); await page.waitForTimeout(80);
@@ -220,8 +227,8 @@ async function frame(ctx, name, viewport) {
   await go('/how-we-check/#ppf-calculator');
   if (!(await page.locator('#ppf-calculator').evaluate((d) => d.open))) fault('a link to one calculator\'s rules does not open them');
   if ((await page.locator('details.rule[open]').count()) !== 1) fault('"How we check" opens more than the rules asked for');
-  const stuck = await page.evaluate(() => { const j = document.querySelector('.jump').getBoundingClientRect(), d = document.getElementById('ppf-calculator').querySelector('summary').getBoundingClientRect(); return { top: Math.round(j.top), under: d.top < j.bottom - 1 }; });
-  if (stuck.top !== 0) fault('the families on "How we check" do not stay at the top of the screen');
+  const stuck = await page.evaluate(() => { const j = document.querySelector('.jump').getBoundingClientRect(), d = document.getElementById('ppf-calculator').querySelector('summary').getBoundingClientRect(); return { top: Math.round(j.top - document.querySelector('[data-top]').getBoundingClientRect().bottom), under: d.top < j.bottom - 1 }; });
+  if (Math.abs(stuck.top) > 1) fault('the families on "How we check" do not stay under the header');
   if (stuck.under) fault('the rules a link opens are hidden under the bar of families');
   await page.locator('.jump [data-find]').fill('emi'); await page.waitForTimeout(300);
   const rules = await page.locator('details.rule:not([hidden])').evaluateAll((els) => els.map((e) => e.id));
@@ -295,8 +302,8 @@ async function visit(ctx, name, viewport, path) {
       const head = document.querySelector('[data-out="answer"] .headline-value');
       // The header: the search and the light-or-dark switch are whole on the screen, on the brand's row, outside any row that scrolls.
       const brand = document.querySelector('.top .brand').getBoundingClientRect();
-      const acts = [...document.querySelectorAll('.top [data-search-open], .top [data-theme]')].filter((el) => { const r = el.getBoundingClientRect(); return r.width < 43 || r.height < 43 || r.left < 0 || r.right > innerWidth || r.top > brand.bottom || el.closest('.strip'); }).length;
-      const current = document.querySelector('.strip [aria-current]')?.getBoundingClientRect();
+      const acts = [...document.querySelectorAll('.top [data-search-open], .top [data-theme]')].filter((el) => { const r = el.getBoundingClientRect(); return r.width < 43 || r.height < 43 || r.left < 0 || r.right > innerWidth || r.top > brand.bottom || el.closest('.cats-row'); }).length;
+      const current = [...document.querySelectorAll('.cats-row [aria-current]')].find((a) => a.getClientRects().length)?.getBoundingClientRect();
       // Ready values: none alone on a last row, none with its label cut.
       const chips = [...document.querySelectorAll('.chips')].filter((box) => box.getClientRects().length).map((box) => {
         const all = [...box.children], tops = all.map((c) => Math.round(c.getBoundingClientRect().top)), rows = [...new Set(tops)];
@@ -328,15 +335,27 @@ async function visit(ctx, name, viewport, path) {
         say.classList.toggle('whole', whole);
         insight = { offered, shown, count, tail: Math.round(tail * 100) };
       }
+      // The calculator on a desk: both columns of the first view end on one line, and what is under it runs out at about
+      // the same height at the left and at the right (src/kit/balance.ts). The chart keeps clear of the words under it.
+      const box = (sel) => document.querySelector(sel)?.getBoundingClientRect(), foot = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom));
+      const deskView = innerWidth >= 900 && !!document.querySelector('.calc');
+      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), foot('.calc > .top-left')) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .top-right'))), under: Math.round(Math.max(foot('.two > .lead-col > *'), foot('.two > .words-col > *')) - foot('.two > .sums-col > *')) } : null;
+      const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
+      const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
+      const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
       // The crumbs a reader sees and the list a search engine reads name each step alike and lead to the same page.
       const steps = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
       const crumbs = [...document.querySelectorAll('nav.crumbs a')].filter((a, i) => a.textContent !== steps[i]?.name || a.pathname !== new URL(steps[i].item).pathname).map((a) => a.textContent);
-      return { crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      return { ends, chartOver, plain, crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
+    if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
+    if (seen.plain) fault(`${seen.plain} calculator(s) stand without their picture`);
+    if (seen.ends && Math.abs(seen.ends.first) > 2) fault(`the two columns of the first view end ${seen.ends.first}px apart`);
+    if (seen.ends && Math.abs(seen.ends.under) > UNEVEN) fault(`the words and the sums under the calculator end ${seen.ends.under}px apart, more than ${UNEVEN}`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
@@ -588,6 +607,8 @@ async function tables(page, name, fault, when) {
 }
 
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
+// How far apart, in px, the two columns under a calculator may end on a desk before one of them reads as a hole. Most end within 150.
+const UNEVEN = 320;
 const ctxs = await Promise.all(VIEWS.map(async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
   if (WIDER) await widen(ctx);
