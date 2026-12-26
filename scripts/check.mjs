@@ -594,7 +594,7 @@ async function tables(page, name, fault, when) {
   await move(true);
   await page.waitForTimeout(180); // the fade leaves over 150 ms
   let moved = await page.evaluate(tablesSeen);
-  for (let tries = 0; tries < 5 && moved.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); moved = await page.evaluate(tablesSeen); }
+  for (let tries = 0; tries < 5 && moved.some((t) => t.wide && (t.right || t.fade > 0)); tries++) { await page.waitForTimeout(120); moved = await page.evaluate(tablesSeen); }
   moved = moved.filter((t) => t.wide);
   await move(false);
   for (const t of moved) {
