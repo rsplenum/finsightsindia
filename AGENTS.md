@@ -208,7 +208,7 @@ names live only in sample figures.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
 - The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
-  Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about 75 seconds).
+  Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about four minutes on four cores, as it reads every page in both themes).
   It runs Chromium with font hinting off (`--font-render-hinting=none`), as a phone draws: with the hinting of GitHub's
   Linux runner, words came out wider and three layouts that fit a phone with 1 to 2.5 px to spare wrapped there (the first
   CI run, 23-12-2026). `CHECK_HINTING=full` brings that drawing back and `CHECK_WIDER=4` draws every word 4% wider.
@@ -217,6 +217,11 @@ names live only in sample figures.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
+- Inter arrives after the first paint on a slow first visit, and a few pages then move a line (up to 0.07 of layout shift, measured
+  26-12-2026 with the font held back; Google calls under 0.1 good). The check holds that move to 0.1 and every other one to nothing.
+  `font-display: optional` would end it, at the price of a first visit in Arial's letters.
+- A slow machine draws a page before it has read all of it, and the two sides of a calculator, which end on one line, then moved when the
+  chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
 - The heaviest page loads 78 KB of script before compression (home loan eligibility, measured 26-12-2026). The check's budget is 80 KB.
   The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `hra.words.json`, `capital-gains.words.json`),
   which only the tests read, so no page sends them to its reader. A new data file does the same.

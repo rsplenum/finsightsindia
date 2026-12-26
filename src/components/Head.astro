@@ -6,8 +6,12 @@ import { THEME_BOOT, THEME_COLOR } from '../kit/theme';
 import { ADS, LIVE } from '../kit/build';
 import { alternates } from '../kit/hreflang';
 import { written } from '../kit/schema';
-interface Props { title: string; description: string; jsonLd?: object[]; /** False on a page that is not for search (the page-not-found page). */ index?: boolean }
-const { title, description, jsonLd = [], index = true } = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object[]; /** False on a page that is not for search (the page-not-found page). */ index?: boolean;
+  /** The id of the part whose start the first paint waits for: the one just after the calculator. The two sides of a calculator end on one
+   * line, so a slow machine that drew half of it would move every box when the rest came. A browser that does not know the tag passes
+   * it by. (Naming the calculator itself does not do: Chrome lets go when it meets the part, not when it has read it.) */
+  waitFor?: string }
+const { title, description, jsonLd = [], index = true, waitFor } = Astro.props;
 const path = Astro.url.pathname, canonical = SITE.url + path;
 // A prototype under /_preview/ is kept out of search on the live site too.
 const sandbox = path.startsWith('/_preview/'), found = index && !sandbox;
@@ -20,6 +24,7 @@ const sandbox = path.startsWith('/_preview/'), found = index && !sandbox;
   {found && alternates(path).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
   {(!LIVE || !found) && <meta name="robots" content={LIVE && !sandbox ? 'noindex' : 'noindex, nofollow'} />}
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  {waitFor && <link rel="expect" href={`#${waitFor}`} blocking="render" />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <meta name="theme-color" content={THEME_COLOR.light} />

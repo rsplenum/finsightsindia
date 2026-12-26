@@ -196,9 +196,11 @@ async function frame(ctx, name, viewport) {
     const nav = [...document.querySelectorAll('[data-cats]')].find((n) => n.getClientRects().length), s = nav.querySelector('.cats-row'), at = () => [nav.hasAttribute('data-left'), nav.hasAttribute('data-right')];
     // How much of the first name that runs past the right edge lies before it: under about 20 px the fade hides it whole.
     const peek = () => { const a = [...s.querySelectorAll('a')].find((a) => a.getBoundingClientRect().right - parseFloat(getComputedStyle(a).paddingRight) > innerWidth - 12); return a ? Math.round(innerWidth - a.getBoundingClientRect().left - parseFloat(getComputedStyle(a).paddingLeft)) : null; };
+    // The ends are set by the page a frame after it moves, later on a busy machine: wait for the state, not for a time.
+    const to = async (l, r) => { for (let n = 0; n < 100 && (at()[0] !== l || at()[1] !== r); n++) await new Promise((k) => setTimeout(k, 20)); return at(); };
     const scrolls = s.scrollWidth > s.clientWidth + 4, here = at(), peeks = [peek()];
-    s.scrollLeft = 0; await new Promise((r) => setTimeout(r, 80)); const start = at(); peeks.push(peek());
-    s.scrollLeft = s.scrollWidth; await new Promise((r) => setTimeout(r, 80)); const end = at();
+    s.scrollLeft = 0; const start = await to(false, true); peeks.push(peek());
+    s.scrollLeft = s.scrollWidth; const end = await to(true, false);
     return { scrolls, here, start, end, peeks, lines: Math.round(s.getBoundingClientRect().height) };
   });
   if (strip.lines > 64) fault('the row of families wraps onto a second line');
@@ -352,6 +354,9 @@ async function visit(ctx, name, viewport, path) {
     // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
     await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
     await open();
+    await still(page, fault);
+    // Where the lettering came late the sentence under the answer keeps its first cut; what follows reads it as cut in the site's own.
+    await page.evaluate(() => new Promise((done) => { dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
     const loaded = script; // the script of one visit; a later reload in this check is not counted twice
     const seen = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter((el) => {
@@ -415,7 +420,6 @@ async function visit(ctx, name, viewport, path) {
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     for (const m of await page.evaluate(asShown)) fault(m);
-    await still(page, fault);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
@@ -649,10 +653,23 @@ const asShown = () => {
 
 /** Nothing on a page moves by itself once it is drawn: its layout shift, counted from the first paint, is nought. (Only
  * Chromium counts it.) */
-const countShift = () => { if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift = (window.__shift ?? 0) + e.value; (window.__moved ??= []).push(...e.sources.map((s) => s.node?.className || s.node?.nodeName)); } }).observe({ type: 'layout-shift', buffered: true }); };
+const countShift = () => {
+  if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
+  window.__shifts = [];
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shifts.push({ at: e.startTime, by: e.value, what: e.sources.map((s) => s.node?.className || s.node?.nodeName) }); }).observe({ type: 'layout-shift', buffered: true });
+  document.fonts.addEventListener('loadingdone', () => { window.__lettered ??= performance.now(); });
+};
 async function still(page, fault) {
-  const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
-  if (got.shift > 0.0005) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
+  const got = await page.evaluate(() => {
+    const first = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0, font = window.__lettered ?? 0, all = window.__shifts ?? [];
+    // (The browser tells of the lettering some 45 ms after it has drawn with it.) On a slow line it arrives after the first paint, and a sentence near the edge of a line then takes one line
+    // more or less. That move alone is held to what Google calls good (0.1); every other one to nothing.
+    const swap = (s) => font > first && s.at >= font - 100 && s.at <= font + 100;
+    const sum = (list) => ({ by: list.reduce((n, s) => n + s.by, 0), what: [...new Set(list.flatMap((s) => s.what))].slice(0, 4).join(', ') });
+    return { own: sum(all.filter((s) => !swap(s))), late: sum(all.filter(swap)) };
+  });
+  if (got.own.by > 0.0005) fault(`moves as it loads: a layout shift of ${got.own.by.toFixed(4)} (${got.own.what})`);
+  if (got.late.by > 0.1) fault(`moves as its lettering arrives: a layout shift of ${got.late.by.toFixed(4)} (${got.late.what})`);
 }
 /** Every page again in the other theme (dark on the phones, light on the desk), read to its foot: the same width, the same
  * stillness, the theme that was chosen. */

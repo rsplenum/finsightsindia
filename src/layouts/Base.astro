@@ -9,14 +9,14 @@ import { GROUPS } from '../kit/types';
 import { ORDER, inGroup } from '../kit/registry';
 import { IN_LOCALE } from '../kit/locale';
 
-interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string }
-const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag } = Astro.props;
+interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string; /** The id of the part the first paint waits for (Head.astro). */ waitFor?: string }
+const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag, waitFor } = Astro.props;
 const groups = ORDER.filter((g) => inGroup(g).length);
 ---
 <!doctype html>
 <html lang={lang}>
 <head>
-  <Head title={title} description={description} jsonLd={jsonLd} index={index} />
+  <Head title={title} description={description} jsonLd={jsonLd} index={index} waitFor={waitFor} />
 </head>
 <body data-group={group}>
   <a class="skip" href="#main">Skip to the answer</a>

@@ -53,7 +53,7 @@ async function boot() {
   const drawn = () => document.dispatchEvent(new Event('pf:drawn'));
 
   /** The sentence under the answer, whole or cut (src/kit/insight.ts). An opened one stays open as the figures change. */
-  const insight = () => cutSentence(card.querySelector<HTMLElement>('.insight'), allInsight);
+  const insight = (held = false) => cutSentence(card.querySelector<HTMLElement>('.insight'), allInsight, held);
 
   function show() {
     const r = (now = spec.compute(values));
@@ -231,11 +231,12 @@ async function boot() {
     pick(to);
   });
 
-  insight();
-  addEventListener('resize', insight);
-  // The sentence is measured again once the site's own lettering is in: on a slow line the first measure was of other letters.
-  document.fonts?.ready.then(insight);
-  document.fonts?.addEventListener?.('loadingdone', insight);
+  // The sentence was cut before the first paint, and stays as it was cut when the site's own lettering comes in: only its button is
+  // set again. It is measured afresh when the figures change or the screen does.
+  insight(true);
+  addEventListener('resize', () => insight());
+  document.fonts?.ready.then(() => insight(true));
+  document.fonts?.addEventListener?.('loadingdone', () => insight(true));
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 

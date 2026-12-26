@@ -36,7 +36,7 @@ const parent = spec.under ? bySlug(spec.under) : undefined;
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
 ---
-<Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, parent)} lang={L.tag}>
+<Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, parent)} lang={L.tag} waitFor="after">
   <nav class="crumbs" aria-label="You are here">{above.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head pic">
     <Icon of={spec} />
@@ -72,7 +72,7 @@ const above = stepsTo(spec, parent), description = spec.description(r);
   </div>
 
   <!-- Everything under the calculator. With advertisements on, a wide desk gives it a rail at the right (src/components/AdSlot.astro). -->
-  <div class:list={['under', { railed: ADS.enabled }]}>
+  <div id="after" class:list={['under', { railed: ADS.enabled }]}>
   <div class="under-main">
   <AdSlot slot="result-anchor" />
   <div class="below two">
