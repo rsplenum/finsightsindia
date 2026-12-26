@@ -52,7 +52,7 @@ if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fi
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
-const SITE_URL = 'https://projectfinsight.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick'];
+const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
 if (!/https:\/\/:\w+\.:\w+\.workers\.dev\/\*\n\s+X-Robots-Tag: noindex, nofollow/.test(headers)) broken.add('_headers does not keep workers.dev addresses out of search');
 const liveBuild = process.env.PUBLIC_LIVE === '1' && (!process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main');
