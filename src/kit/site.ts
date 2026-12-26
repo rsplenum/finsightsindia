@@ -9,7 +9,7 @@ export const SITE = {
   /** The maker's other site. */
   sister: { name: 'Arthaganit', url: 'https://arthaganit.com/', what: 'tools that prepare the documents a lender asks for before a loan' },
   /** A mailbox on the site's own domain. It must exist before launch (docs/rebuild/03-owner-steps.md). */
-  email: 'hello@arthametic.com',
+  email: 'support@arthametic.com',
   /** The day the pages' figures and words were last checked as a whole; each page may carry its own later date. */
   checked: '2026-12-22',
 };
