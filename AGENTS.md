@@ -218,8 +218,9 @@ names live only in sample figures.
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
 - Inter arrives after the first paint on a slow first visit, and a few pages then move a line (up to 0.07 of layout shift, measured
-  26-12-2026 with the font held back; Google calls under 0.1 good). The check holds that move to 0.1 and every other one to nothing.
-  `font-display: optional` would end it, at the price of a first visit in Arial's letters.
+  26-12-2026 with the font held back; Google calls under 0.1 good). The check holds a page to 0.1 with its lettering as it is, and to nothing where lettering cannot come late.
+  The stand-in letters (`Inter near` in `frame.css`) are what keep it small. `font-display: optional` without them would end it, at the
+  price of a first visit in the device's own letters.
 - A slow machine draws a page before it has read all of it, and the two sides of a calculator, which end on one line, then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
 - The heaviest page loads 78 KB of script before compression (home loan eligibility, measured 26-12-2026). The check's budget is 80 KB.

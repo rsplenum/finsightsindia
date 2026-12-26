@@ -142,10 +142,12 @@ const server = await serve(DIST, PORT);
 // type or spacing. Both at once is the hardest case.
 const HINTING = process.env.CHECK_HINTING || 'none', WIDER = Number(process.env.CHECK_WIDER) || 0;
 const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=' + HINTING] } : {});
-const widen = (ctx) => ctx.route('**/*', async (route) => {
+/** The pages as built, but for what the font's rule says: letters drawn wider, or (`held`) lettering that is taken at the first paint or
+ * not at all, so that nothing it does can move a page later. (The stand-in goes too: with "optional" Chrome draws in it and then drops it.) */
+const lettered = (ctx, held = false) => ctx.route('**/*', async (route) => {
   if (route.request().resourceType() !== 'document') return route.continue();
   const res = await route.fetch(), html = await res.text();
-  await route.fulfill({ response: res, body: html.replaceAll('font-display:swap;', `font-display:swap;size-adjust:${100 + WIDER}%;`) });
+  await route.fulfill({ response: res, body: (held ? html.replace(/@font-face\s*\{\s*font-family:\s*['"]?Inter near[^}]*\}/, '') : html).replaceAll('font-display:swap;', `font-display:${held ? 'optional' : 'swap'};${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
 });
 const faults = [];
 
@@ -354,7 +356,7 @@ async function visit(ctx, name, viewport, path) {
     // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
     await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
     await open();
-    await still(page, fault);
+    await still(page, fault, 0.1);
     // Where the lettering came late the sentence under the answer keeps its first cut; what follows reads it as cut in the site's own.
     await page.evaluate(() => new Promise((done) => { dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
     const loaded = script; // the script of one visit; a later reload in this check is not counted twice
@@ -651,25 +653,14 @@ const asShown = () => {
   return out;
 };
 
-/** Nothing on a page moves by itself once it is drawn: its layout shift, counted from the first paint, is nought. (Only
- * Chromium counts it.) */
-const countShift = () => {
-  if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
-  window.__shifts = [];
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shifts.push({ at: e.startTime, by: e.value, what: e.sources.map((s) => s.node?.className || s.node?.nodeName) }); }).observe({ type: 'layout-shift', buffered: true });
-  document.fonts.addEventListener('loadingdone', () => { window.__lettered ??= performance.now(); });
-};
-async function still(page, fault) {
-  const got = await page.evaluate(() => {
-    const first = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0, font = window.__lettered ?? 0, all = window.__shifts ?? [];
-    // (The browser tells of the lettering some 45 ms after it has drawn with it.) On a slow line it arrives after the first paint, and a sentence near the edge of a line then takes one line
-    // more or less. That move alone is held to what Google calls good (0.1); every other one to nothing.
-    const swap = (s) => font > first && s.at >= font - 100 && s.at <= font + 100;
-    const sum = (list) => ({ by: list.reduce((n, s) => n + s.by, 0), what: [...new Set(list.flatMap((s) => s.what))].slice(0, 4).join(', ') });
-    return { own: sum(all.filter((s) => !swap(s))), late: sum(all.filter(swap)) };
-  });
-  if (got.own.by > 0.0005) fault(`moves as it loads: a layout shift of ${got.own.by.toFixed(4)} (${got.own.what})`);
-  if (got.late.by > 0.1) fault(`moves as its lettering arrives: a layout shift of ${got.late.by.toFixed(4)} (${got.late.what})`);
+/** Nothing on a page moves by itself once it is drawn (only Chromium counts it). On a slow first visit the site's lettering comes after
+ * the first paint, and a sentence near the edge of a line then takes one line more or less; no clock tells that move from the page's
+ * own. So the first pass, with the lettering as it is, holds all moves together to what Google calls good, and the second
+ * (`look`), where lettering cannot come late, holds them to nothing. */
+const countShift = () => { if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift = (window.__shift ?? 0) + e.value; (window.__moved ??= []).push(...e.sources.map((s) => s.node?.className || s.node?.nodeName)); } }).observe({ type: 'layout-shift', buffered: true }); };
+async function still(page, fault, most) {
+  const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
+  if (got.shift > most) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
 }
 /** Every page again in the other theme (dark on the phones, light on the desk), read to its foot: the same width, the same
  * stillness, the theme that was chosen. */
@@ -687,7 +678,7 @@ async function look(ctx, name, viewport, path) {
   if (got.over > 0) fault(`page is ${got.over}px wider than the screen`);
   if (got.dark !== dark) fault(`is ${got.dark ? 'dark' : 'light'}, not the theme that was chosen`);
   if (Math.abs(got.ink - got.page) < 150) fault('the mark does not stand out from the page');
-  await still(page, fault);
+  await still(page, fault, 0.0005);
   await page.close();
 }
 
@@ -756,7 +747,7 @@ const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 
 const UNEVEN = 320;
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
-  if (WIDER) await widen(ctx);
+  if (WIDER) await lettered(ctx);
   return ctx;
 };
 // The shared parts are walked in a browser of their own (they change the theme as they go), beside the pages.
@@ -771,7 +762,7 @@ const ctxs = await Promise.all(VIEWS.map(async (view) => {
 const OTHER = [['phone, dark', VIEWS[0][1], 'dark'], ['small phone, dark', VIEWS[1][1], 'dark'], ['desktop, light', VIEWS[2][1], 'light']];
 const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
   const ctx = await browser.newContext({ viewport });
-  if (WIDER) await widen(ctx);
+  await lettered(ctx, true);
   await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme);
   await ctx.addInitScript(countShift);
   return ctx;
