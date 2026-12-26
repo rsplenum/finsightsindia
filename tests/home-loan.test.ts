@@ -190,7 +190,7 @@ describe('the cash as a ceiling', () => {
     }
     expect(bad).toEqual([]);
   });
-  it('the home page prototype\'s six cases: an ₹80 lakh home, three salaries, two amounts of cash', () => {
+  it('the home page\'s six cases: an ₹80 lakh home, three salaries, two amounts of cash', () => {
     // By hand. Salary: 60% of ₹50,000 is ₹30,000 a month, which carries ₹39,19,000 at 8.45% over 30 years (the owner's worked
     // figure, above); twice and three times the EMI are checked by running the loan month by month. RBI: 80% of ₹80 lakh is
     // ₹64 lakh (75% would be ₹60 lakh; 90% is for loans up to ₹30 lakh). Cash: ₹48 lakh and ₹75 lakh, as worked above.

@@ -1,7 +1,6 @@
 ---
-// A search box on a page. `results` lists the calculators that fit under the box, in place of the page's own list
-// (`data-browse`); `filter` hides what does not fit in a list the page already shows. It appears only once script runs.
-interface Props { mode: 'page' | 'filter'; label: string; idle?: string; placeholder?: string }
+// A search box on a page that hides what does not fit in the list the page already shows. It appears only once script runs.
+interface Props { mode: 'filter'; label: string; idle?: string; placeholder?: string }
 const { mode, label, idle = '', placeholder = 'EMI, SIP, PPF, in-hand salary' } = Astro.props;
 ---
 <div class="finder" data-finder={mode} hidden>
@@ -10,5 +9,4 @@ const { mode, label, idle = '', placeholder = 'EMI, SIP, PPF, in-hand salary' } 
     <input type="search" data-find aria-label={label} placeholder={placeholder} autocomplete="off" autocapitalize="off" spellcheck="false" />
   </div>
   <p class="find-status" data-find-status role="status">{idle}</p>
-  {mode === 'page' && <ul class="find-list" data-find-list hidden></ul>}
 </div>

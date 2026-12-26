@@ -1,5 +1,5 @@
-/* The home page prototype at /_preview/alive/: its own stylesheet, shared with no live page. Light is what a first visit
-   gets; dark is the reader's choice (the same switch and the same saved choice as the live site, src/kit/theme.ts).
+/* The home page's own stylesheet; the other pages take theirs from src/styles/global.css. Light is what a first visit
+   gets; dark is the reader's choice (the same switch and the same saved choice as every page, src/kit/theme.ts).
    Motion: one easing for everything that settles, a second with a little overshoot for what lifts under a pointer.
    Nothing a reader is meant to read starts out of sight and waits for an animation to show it. Every transition and
    animation stands down for a reader who has asked for less motion. */
@@ -62,7 +62,7 @@ strong, b { font-weight: 650; }
 .bar .wrap { height: 100%; display: flex; align-items: center; gap: 10px; }
 .brand { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
 .brand svg { fill: currentColor; }
-/* The families. From 900 px they are in the bar. On a phone they are a row of their own under it, as on the live site:
+/* The families. From 900 px they are in the bar. On a phone they are a row of their own under it, as on every other page:
    the row scrolls sideways and its end fades only while more lies beyond it, and it scrolls away with the page while the
    bar stays. The two read as one header: the bar draws its lower edge only once the row has gone. */
 .cats-desk { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
@@ -94,7 +94,7 @@ strong, b { font-weight: 650; }
   .cats-desk .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
 }
 @media (min-width: 1240px) {
-  .find { min-width: 8.75rem; height: 38px; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .find { min-width: 8.75rem; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
   .find:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
   .find span { display: inline; flex: 1; text-align: left; }
   .find kbd { display: inline; padding: 1px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-3); font: inherit; font-size: .6875rem; }
@@ -457,8 +457,10 @@ html:not(.js) .fams { display: none; }
 .all-more { margin-top: 14px; padding-inline: 14px; }
 
 .foot { padding-block: 40px 56px; color: var(--ink-3); font-size: .875rem; }
-.foot p { padding-top: 24px; border-top: 1px solid var(--edge); }
-.foot .foot-proto { padding-top: 6px; border-top: 0; font-size: .8125rem; }
+.foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-block: 32px 28px; border-top: 1px solid var(--edge); }
+.foot h2 { margin: 0 0 4px; color: var(--ink); font-size: .875rem; font-weight: 650; }
+.foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); } .foot li a:hover { color: var(--ink); text-decoration: underline; }
+.foot p { padding-top: 20px; border-top: 1px solid var(--edge); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }

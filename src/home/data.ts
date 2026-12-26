@@ -1,8 +1,7 @@
-/** Everything the home page prototype at /_preview/alive/ shows when it opens, worked when the site is built. Each figure
+/** Everything the home page shows when it opens, worked when the site is built. Each figure
  * is the engine's own, read from a calculator's `Result` or from the engine module that page uses; this file only lays them
  * out to scale (a bar's width, a point on a curve). A card's switch chooses among cases worked here. The hero and the search
- * go further: they run the calculators themselves in the browser, on the figure typed (src/preview/alive.ts).
- * The prototype is a sandbox: no production page imports this file. */
+ * go further: they run the calculators themselves in the browser, on the figure typed (src/home/home.ts). */
 import { ORDER, SPECS, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry';
 import { GROUPS, type Spec, type Values } from '../kit/types';
 import { inWords, pct, rs, short, span, yrs } from '../kit/format';
@@ -260,8 +259,7 @@ export const count = TOOLS.length;
 /** The tax year the tax pages work, for the hero's sentence. */
 export const year = `FY ${TAX.taxYear}`;
 
-/** Words the prototype's search also knows a page by, beyond the site's own list (src/kit/search-words.ts), so the live
- * search is left as it is. Only what the page truly answers: these are the pages whose own boxes ask for an 80C figure. */
+/** Words this page's search also knows a page by, beyond the site's own list (src/kit/search-words.ts). Only what the page truly answers: these are the pages whose own boxes ask for an 80C figure. */
 const ALSO: Record<string, string> = {
   'income-tax-calculator': '80c|80d|section 80c|deductions|old regime deductions',
   'salary-calculator': '80c',

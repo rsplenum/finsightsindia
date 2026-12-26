@@ -32,7 +32,8 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
-| `src/preview/`, `src/pages/[preview]/` | A sandbox: prototypes served under `/_preview/` (the home page prototype is `/_preview/alive/`), each with its own stylesheet and script. Never indexed, in no menu, site map or search, and no live page links to one or imports from it. A prototype that runs the calculators imports its script with `?alive`, which gives it copies of its own of every file it draws on (`sandboxCopies` in `astro.config.mjs`), so a change to a prototype leaves every live page's files as they were, byte for byte. `scripts/check.mjs` holds a sandbox page only to opening clean, asking no other host and staying inside the screen; its look and its script's weight are for Rahul's eye |
+| `src/home/` | The home page's own stylesheet, script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
+| `/_preview/` | An address kept for prototypes: `scripts/check.mjs` holds a page there only to opening clean, never being indexed and staying inside the screen, and lets no live page link to one. None is there now; the old home page prototype's address leads to `/` (`public/_redirects`) |
 
 ## One engine module for each kind of sum
 
@@ -125,12 +126,12 @@ Fix these in the shared part, never on one page; every calculator takes them fro
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
-- **The home page.** The hero shows one block of a calculator's working, alone, under its case: that block starts at the
-  case's first figure (the salary one at the CTC), so every rupee is in it. A board row is a calculator's `card`, which reads
-  "case: answer" and is parted at the colon; the board is laid out by its own width (three lines on a phone, three columns
-  from 46rem). The column of names is a preference: at the board's full width a name, a case and an answer each keep one
-  line, and the names' column gives its unused room to a long case before anything wraps. So fit the layout to the words,
-  not a name to the column. The way on is one button with all its words inside. `scripts/check.mjs` holds each of these.
+- **The home page.** It has its own look (`src/home/`), header and footer; the other pages keep the shared frame until they
+  are brought to it. The hero shows one block of a calculator's working under its case, on a figure the reader can type, drag
+  or tap; that block starts at the case's first figure (the salary one at the CTC), so every rupee is in it, and the button
+  opens that calculator on the same figure. Six cards test one decision each, among cases worked at build time. A board row
+  is a calculator's `card`, which reads "case: answer" and is parted at the colon. Only the calculator on show is fetched
+  before a touch, so the page stays inside the script budget. `scripts/check.mjs` holds each of these but the look.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
 
@@ -165,8 +166,6 @@ names live only in sample figures.
 - `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
-- A "full page" screenshot at 1440 px paints the header's search on the home page, which no real window shows (the capture
-  resizes the page under the observer that hides it). For a review picture of the whole page, open a window as tall as the page.
 - The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
   Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about 75 seconds).
   It runs Chromium with font hinting off (`--font-render-hinting=none`), as a phone draws: with the hinting of GitHub's

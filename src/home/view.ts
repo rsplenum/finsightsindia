@@ -1,4 +1,4 @@
-/** How the home page prototype reads a calculator's own `Result`: the hero's worked sum, the address that carries a case
+/** How the home page reads a calculator's own `Result`: the hero's worked sum, the address that carries a case
  * to its calculator, and a card line parted into its case and its answer. The build and the browser both run this file, so
  * the page as built and the page after a figure is typed are drawn from the same code. It works no sum of its own. */
 import type { Line, Result, Spec, Values } from '../kit/types';
