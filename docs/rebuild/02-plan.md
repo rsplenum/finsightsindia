@@ -1,4 +1,6 @@
-# The plan: projectfinsight.com
+# The plan: arthametic.com
+
+(The site was planned as Project Finsight; it took the name Arthametic on 26-12-2026.)
 
 Written 22-12-2026. Read `01-fincalculator-teardown.md` first if you want the evidence; this file is what
 we do about it. What only Rahul can do is in `03-owner-steps.md`.

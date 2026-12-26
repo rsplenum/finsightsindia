@@ -1,6 +1,6 @@
-# Project Finsight: how to work in this repo
+# Arthametic: how to work in this repo
 
-A site of money calculators for India at projectfinsight.com. Rahul is the owner. The aim: the answer
+A site of money calculators for India at arthametic.com. The name joins artha, money, and arithmetic. Rahul is the owner. The aim: the answer
 first, the working shown, every figure checked twice, and nothing that slows a phone. The why and the
 order of work are in `docs/rebuild/02-plan.md`; start there.
 
@@ -99,16 +99,16 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   loans, amber for investing, navy for deposits, violet for tax, ember for money basics, clay for HRA. Everything else is ink on white
   or grey. Colour is for the answer, its chart and the picture, never for a button. A calculator that has a card on the home
   page takes that card's surface (`toneOf`).
-- **The pictures.** Each calculator has one, on a 40 by 40 sheet: it stands on the ledger rule, as the F of the mark does, and is
+- **The pictures.** Each calculator has one, on a 40 by 40 sheet: it stands on the ledger rule, as the A of the mark does, and is
   drawn in three inks (lit, pale, cut away), the lit part being what the page answers. A new calculator needs its own in
   `src/kit/icons.ts`; `tests/icons.test.ts` fails without it. A worked page takes its calculator's.
 - **Digits.** Figures in boxes, answers and tables are of one width, so nothing shakes as an answer changes. Running words
   and headings are not: one-width digits widen the hyphen too, and "in-hand" reads "in - hand".
-- **The mark.** An F standing on a ledger rule, the line a paper sum draws above its total. In the header it is drawn in
+- **The mark.** An A with no crossbar, standing on the two lines a set of accounts draws under a final total. In the header it is drawn in
   the page's ink, with no tile and no colour of its own, so light and dark need no second drawing; `public/favicon.svg` is
-  the same mark on an ink tile, which turns light where the browser is set to dark, drawn again for a tab's 16 px: every
-  edge on a whole pixel, two clear pixels between the F and the rule, and the rule one pixel at 60%, so the eye reads F
-  first and never an E. `docs/rebuild/shots/favicon/sheet.mjs` draws it as a tab does, at 16, 32 and 64 px.
+  the same mark on an ink tile, which turns light where the browser is set to dark, drawn again for a tab's 16 px with both
+  lines on whole pixels. `scripts/brand.mjs` draws the two pictures made from it: `public/share.png` (what a shared
+  link shows; it holds no figure, so it cannot go stale) and `public/touch-icon.png` (a phone's home screen). Run it when the mark, the name or the type changes.
 - **Room to spare.** Words that must hold one line (a name over a figure, a line of a paper sum, the crumbs) need room
   over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
