@@ -1,4 +1,4 @@
-/** The script every page loads: the search across all calculators, the header's row of families, the edges of a table
+/** The script every page but the home page loads (that one has its own, src/home/home.ts): the search across all calculators, the header's row of families, the edges of a table
  * wider than its frame, and the list on "How we check". It holds no figures; a calculator's own script is `client.ts`. The search list is fetched from this site the
  * first time a reader reaches for the search, so a page that is only read pays nothing for it. */
 import { find, type Entry } from './search';
@@ -37,8 +37,6 @@ function finder(root: HTMLElement) {
       out.innerHTML = hits.slice(0, most).map((e) => `<li><a href="/${esc(e.s)}/"><b>${esc(e.t)}</b><span>${esc(e.g)}</span></a></li>`).join('');
       out.hidden = !hits.length;
       status.textContent = none || (typed ? count(hits.length) + (hits.length > most ? `, the first ${most} shown` : '') : idle);
-      // On a page that lists calculators already, the results stand in for the list while something is typed.
-      if (root.dataset.finder === 'page') document.querySelectorAll<HTMLElement>('[data-browse]').forEach((el) => { el.hidden = !!typed; });
     }
     root.toggleAttribute('data-none', !!none);
   }
@@ -155,11 +153,6 @@ function openRules() {
 }
 addEventListener('hashchange', openRules);
 openRules();
-
-// A page that opens with a search of its own (the home page) says while that search is in view: on a desktop the header's
-// search then steps back (src/styles/global.css), so the first screen does not offer the same box twice.
-const own = document.querySelector<HTMLElement>('.hero [data-finder]');
-if (own && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => document.documentElement.toggleAttribute('data-search-here', !!e?.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(own);
 
 // Every part above now answers: the page check waits for this before it reads the page.
 document.documentElement.setAttribute('data-shell', '');

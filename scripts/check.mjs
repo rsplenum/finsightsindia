@@ -104,17 +104,6 @@ async function frame(ctx, name, viewport) {
   // Light on a first visit, whatever the device prefers; dark once chosen, and still dark on the next page.
   await go('/');
   if (await isDark()) fault('a first visit is dark');
-  // The home page opens with a search of its own. On a desktop the header's search steps back while that one is in view
-  // and returns once it has scrolled away; on a phone, where the header's is only an icon, it stays.
-  const pill = async () => { await page.waitForTimeout(300); return page.evaluate(() => getComputedStyle(document.querySelector('.top [data-search-open]')).visibility === 'visible'); };
-  await page.waitForFunction(() => document.documentElement.hasAttribute('data-shell'));
-  if (name !== 'desktop') { if (!(await pill())) fault('the search in the header is hidden on the home page'); }
-  else {
-    if (await pill()) fault("the home page shows the header's search beside its own");
-    await page.evaluate(() => scrollTo({ top: 900, behavior: 'instant' }));
-    if (!(await pill())) fault("the header's search does not return once the home page's own has scrolled away");
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  }
   await page.locator('[data-theme]').click();
   if (!(await isDark())) fault('the light-or-dark switch does not turn the page dark');
   await go('/emi-calculator/');
@@ -160,49 +149,63 @@ async function frame(ctx, name, viewport) {
   if (viewport.width < 500 && !strip.scrolls) fault('the row of families is expected to scroll on a phone');
   if (strip.scrolls && strip.peeks.some((p) => p !== null && p < 20)) fault(`the row of families goes on to the right with no name showing under the fade (as opened and at its start, px of the next name in view: ${strip.peeks})`);
 
-  // The home page's own search stands in for its lists while something is typed.
+  // The home page's own search: a name finds its calculator, a figure with a name opens that calculator on the figure, and
+  // the header's button and Ctrl K both lead to it.
   await go('/');
-  const home = page.locator('main [data-finder] [data-find]');
-  await home.fill('sukanya'); await page.waitForTimeout(300);
-  if ((await page.locator('main [data-find-list] a').first().getAttribute('href').catch(() => null)) !== '/sukanya-samriddhi-calculator/') fault('the home page search does not find Sukanya Samriddhi');
-  if (await page.locator('[data-browse]:not([hidden])').count()) fault('the home page still lists every family under its search results');
-  await home.fill(''); await page.waitForTimeout(150);
-  if (await page.locator('[data-browse][hidden]').count()) fault('the home page does not bring its lists back when the search is cleared');
+  const seek = page.locator('[data-seek-input]'), found = page.locator('[data-seek-list] a').first();
+  for (const [typed, href] of [['sukanya', '/sukanya-samriddhi-calculator/'], ['60 lakh emi', '/emi-calculator/?amount=6000000']]) {
+    await seek.fill(typed);
+    await page.waitForFunction((to) => document.querySelector('[data-seek-list] a')?.getAttribute('href') === to, href, { timeout: 4000 }).catch(async () => fault(`the home page search for "${typed}" gives ${await found.getAttribute('href', { timeout: 500 }).catch(() => null)} first, not ${href}`));
+  }
+  await seek.fill('crypto'); await page.waitForTimeout(200);
+  if (!/No calculator for/.test(await page.locator('[data-seek-none]').innerText())) fault('a home page search with no result does not say so');
+  await seek.fill('');
+  for (const [way, act] of [["the header's button", () => page.locator('[data-seek-open]').click()], ['Ctrl K', () => page.keyboard.press('Control+k')]]) {
+    await seek.evaluate((el) => el.blur()); await act();
+    if (!(await seek.evaluate((el) => el === document.activeElement))) fault(`on the home page ${way} does not lead to the search`);
+  }
 
-  // The home page's worked sums and its boards. In every sum of the hero, at every ready case, each line's name stands on
-  // one line beside its amount, a ready value is never cut in two, and the way on is one button with every word inside it.
-  // On a board every row has a case and an answer, each on one line, and a name that wraps keeps its tax year whole. On a
-  // 1440 by 900 screen the whole hero, with the link to how the numbers are checked, is on the first screen.
+  // The home page's worked sum, at every tab and every ready figure: the answer changes, each line's name stands on one line
+  // beside its amount, no ready value is cut, the way on is whole inside the card, and the calculator it opens gives the same answer.
+  await go('/');
   const homeFaults = () => page.evaluate(() => {
     const rows = (node) => { const r = document.createRange(); r.selectNodeContents(node); return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size; };
-    const shown = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length), out = [];
-    const sheet = shown('.sheet')[0], edge = sheet.getBoundingClientRect(), what = sheet.querySelector('.shown:not([hidden]) .case').textContent;
-    for (const th of shown('.sheet-sum th')) if (rows(th.firstChild) > 1) out.push(`in the hero's sum for ${what}, "${th.firstChild.textContent}" runs to ${rows(th.firstChild)} lines`);
-    for (const chip of shown('.sheet .chip')) if (rows(chip) > 1) out.push(`in the hero, the ready value "${chip.textContent}" is cut in two`);
-    for (const p of shown('.sheet-go')) { const go = p.querySelector('.go'), b = go.getBoundingClientRect();
-      if (p.textContent.trim() !== go.textContent.trim()) out.push('words of the hero\'s way on stand outside its button');
-      if (b.left < edge.left || b.right > edge.right + 0.5 || rows(go) > 2) out.push(`the hero's button for ${what} does not fit its sheet in two lines`); }
+    const out = [], card = document.querySelector('.spec-card'), edge = card.getBoundingClientRect(), what = card.querySelector('[data-s="case"]').textContent;
+    for (const th of card.querySelectorAll('.ledger th')) if (rows(th.firstChild) > 1) out.push(`in the hero's sum for ${what}, "${th.firstChild.textContent}" runs to ${rows(th.firstChild)} lines`);
+    for (const chip of card.querySelectorAll('.chip')) if (rows(chip) > 1 || chip.scrollWidth > chip.clientWidth + 1) out.push(`in the hero, the ready value "${chip.textContent}" is cut`);
+    const cta = card.querySelector('.cta'), b = cta.getBoundingClientRect();
+    if (b.left < edge.left || b.right > edge.right + 0.5 || rows(cta.querySelector('span')) > 2) out.push(`the hero's button for ${what} does not fit its card in two lines`);
     return out;
   });
-  await go('/');
-  for (const tab of await page.locator('.tabs label').all()) {
-    await tab.click();
-    for (const chip of await page.locator('.sheet:not([hidden]) .chip').all()) { await chip.click(); for (const m of await homeFaults()) fault(m); }
-  }
-  for (const m of await page.evaluate((desktop) => {
-    const rows = (node) => { const r = document.createRange(); r.selectNodeContents(node); return new Set([...r.getClientRects()].filter((b) => b.width > 0).map((b) => Math.round(b.top))).size; };
-    const out = [];
-    for (const a of document.querySelectorAll('.board a')) {
-      const name = a.querySelector('b').textContent, eg = a.querySelector('.eg'), ans = a.querySelector('.ans');
-      if (!eg.textContent.trim() || !ans.textContent.trim()) out.push(`on its board, "${name}" has an empty ${eg.textContent.trim() ? 'answer' : 'case'}`);
-      for (const el of [eg, ans, ...a.querySelectorAll('.whole'), ...(desktop ? [a.querySelector('b')] : [])]) if (el.textContent.trim() && rows(el) > 1) out.push(`on its board, "${el.textContent}" of "${name}" runs to ${rows(el)} lines`);
-      if (getComputedStyle(a.querySelector('i')).display === 'none') out.push(`on its board, "${name}" has no arrow to say it is a link`);
-      // At the board's full width a row's parts hold one line each and do not give way, so a row with too many words would run past its edge and be cut.
-      if (a.scrollWidth > a.clientWidth + 1) out.push(`on its board, the row of "${name}" is ${a.scrollWidth - a.clientWidth}px wider than the board: its words are cut at the edge`);
+  const ends = [], tabs = await page.locator('[data-seg="tab"] button').all();
+  for (const tab of tabs) {
+    await tab.click(); await page.waitForTimeout(250);
+    const answers = new Set(), chips = await page.locator('[data-chips] .chip').all();
+    for (const chip of chips) {
+      await chip.click(); await page.waitForTimeout(250);
+      answers.add(await page.locator('[data-s="value"]').innerText());
+      for (const m of await homeFaults()) fault(m);
     }
-    if (desktop) for (const sel of ['.facts-more a', '.sheet:not([hidden])']) { const b = document.querySelector(sel).getBoundingClientRect(); if (b.bottom > innerHeight) out.push(`the home page's hero runs past the first screen: ${sel} ends at ${Math.round(b.bottom)} px of ${innerHeight}`); }
-    return out;
-  }, name === 'desktop')) fault(m);
+    if (answers.size !== chips.length) fault(`the hero's "${await tab.innerText()}" gives ${answers.size} answers to ${chips.length} ready figures`);
+    ends.push([await page.locator('[data-s="cta"]').getAttribute('href'), await page.locator('[data-s="value"]').innerText()]);
+  }
+  // The six cards: every switch, with nothing past a card's edge at any choice.
+  for (const b of await page.locator('.bento [data-seg] button').all()) {
+    await b.click(); await page.waitForTimeout(60);
+    for (const m of await b.evaluate((el) => { const c = el.closest('.card'), r = c.getBoundingClientRect(); return [...c.querySelectorAll('.big strong, .card-head, .stats, .card-foot .go')].filter((x) => { const q = x.getBoundingClientRect(); return q.width && (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).map((x) => `on the card "${c.querySelector('h3').textContent}" at "${el.textContent}", "${x.textContent.trim().slice(0, 40)}" runs past the edge`); })) fault(m);
+  }
+  // Every calculator is on a board with its case and its answer, whichever family is chosen.
+  for (const m of await page.evaluate(() => [...document.querySelectorAll('.board a')].filter((a) => !a.querySelector('.eg').textContent.trim() || !a.querySelector('.ans').textContent.trim()).map((a) => `on its board, "${a.querySelector('b').textContent}" has an empty case or answer`))) fault(m);
+  for (const b of await page.locator('[data-seg="fam"] button').all()) {
+    if (!(await b.isVisible())) continue;
+    await b.click(); await page.waitForTimeout(80);
+    for (const m of await page.evaluate(() => [...document.querySelectorAll('.board a')].filter((a) => a.getClientRects().length && a.scrollWidth > a.clientWidth + 1).map((a) => `on its board, "${a.querySelector('b').textContent}" is wider than its row`))) fault(m);
+  }
+  for (const [href, value] of ends) {
+    await go(href);
+    const there = await page.locator('[data-out="answer"] .headline-value').innerText();
+    if (there !== value) fault(`the home page says ${value} but ${href} opens on ${there}`);
+  }
 
   // All calculators: one list, no second "About" block, and a box that narrows it.
   await go('/all-calculators/');
@@ -283,7 +286,8 @@ async function visit(ctx, name, viewport, path) {
     const loaded = script; // the script of one visit; a later reload in this check is not counted twice
     const seen = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter((el) => {
-        if (el.closest('.scroller, nav')) return false;
+        // The sheet drawn under the home page's card is only an ornament, trimmed by the page's edge.
+        if (el.closest('.scroller, nav, .spec-under')) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.right > innerWidth + 1;
       }).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}.${el.className}`);

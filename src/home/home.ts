@@ -1,11 +1,9 @@
-/** The script of the home page prototype at /_preview/alive/.
+/** The home page's script.
  *
  * The hero and the search run the calculators themselves: a figure typed, dragged or searched for is worked by that
  * calculator's own `compute`, the code its page runs, loaded when it is first wanted. The six cards work no sum: each
- * switch chooses among cases worked when the site was built (src/preview/data.ts), and moves the picture to it.
- *
- * Every import here is a copy of the prototype's own (astro.config.mjs, "?alive"), so no live page's script shares a file
- * with this one. */
+ * switch chooses among cases worked when the site was built (src/home/data.ts), and moves the picture to it.
+ */
 import type { Field, Spec, Values } from '../kit/types';
 import { find, type Entry } from '../kit/search';
 import { inWords, short } from '../kit/format';
@@ -29,7 +27,7 @@ interface Data {
   also: Record<string, string>;
 }
 
-const D: Data = JSON.parse(document.getElementById('alive-data')!.textContent!);
+const D: Data = JSON.parse(document.getElementById('home-data')!.textContent!);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const one = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const all = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -210,9 +208,11 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
     amounts[tab] = fromPos(f, Number(slide.value) / SLIDE);
     answer(false, 'slide', false);
   });
-  // The four calculators are fetched once the page is at rest, so the first figure typed is answered at once.
+  // The calculator on show is fetched once the page is at rest, so the first figure typed is answered at once; the other
+  // three when the reader first comes to the card, so a visit that only reads never pays for them.
   const warm = () => H.forEach((h) => calculator(h.slug));
-  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 1200);
+  const first = () => { calculator(H[0]!.slug); };
+  if ('requestIdleCallback' in window) requestIdleCallback(first, { timeout: 2500 }); else setTimeout(first, 1200);
   root.addEventListener('pointerenter', warm, { once: true });
   root.addEventListener('focusin', warm, { once: true });
 })();
@@ -540,3 +540,6 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
   desk.addEventListener('change', fitScreen);
   fitScreen();
 })();
+
+// Every part above now answers: the page check waits for this before it reads the page.
+document.documentElement.setAttribute('data-shell', '');
