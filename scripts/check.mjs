@@ -571,8 +571,10 @@ async function sandbox(ctx, name, viewport, path) {
 async function tables(page, name, fault, when) {
   const phone = name !== 'desktop';
   let seen = await page.evaluate(tablesSeen);
-  // A fade on its way in or out (150 ms) is given time to arrive.
-  for (let tries = 0; tries < 5 && seen.some((t) => t.fade > 0 && t.fade < 1); tries++) { await page.waitForTimeout(120); seen = await page.evaluate(tablesSeen); }
+  // A fade on its way in or out (150 ms) is given time to arrive. Read in its first frame it is still exactly 0 or 1, so it is
+  // held against what the table says of itself; one that never arrives is a fault below.
+  const settling = (t) => t.fade !== (t.right ? 1 : 0);
+  for (let tries = 0; tries < 5 && seen.some(settling); tries++) { await page.waitForTimeout(120); seen = await page.evaluate(tablesSeen); }
   for (const t of seen) {
     const said = `the ${t.name} (${t.cols} columns) ${when}`;
     if (t.line && t.signed) fault(`${said} says its rupees over the table and again in ${t.signed} heading(s)`);
@@ -594,7 +596,7 @@ async function tables(page, name, fault, when) {
   await move(true);
   await page.waitForTimeout(180); // the fade leaves over 150 ms
   let moved = await page.evaluate(tablesSeen);
-  for (let tries = 0; tries < 5 && moved.some((t) => t.wide && (t.right || t.fade > 0)); tries++) { await page.waitForTimeout(120); moved = await page.evaluate(tablesSeen); }
+  for (let tries = 0; tries < 5 && moved.some((t) => t.wide && (t.right || settling(t))); tries++) { await page.waitForTimeout(120); moved = await page.evaluate(tablesSeen); }
   moved = moved.filter((t) => t.wide);
   await move(false);
   for (const t of moved) {
