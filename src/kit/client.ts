@@ -88,7 +88,7 @@ async function boot() {
     };
     put('answer', answerHtml(r));
     insight();
-    put('working', workingHtml(r));
+    put('working', workingHtml(r, L));
     put('chart', chartHtml(r, L));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
@@ -252,6 +252,9 @@ async function boot() {
 
   insight();
   addEventListener('resize', insight);
+  // The sentence is measured again once the site's own lettering is in: on a slow line the first measure was of other letters.
+  document.fonts?.ready.then(insight);
+  document.fonts?.addEventListener?.('loadingdone', insight);
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 

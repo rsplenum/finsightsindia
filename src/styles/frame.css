@@ -1,0 +1,141 @@
+/* The frame every page shares, the home page's (src/home/home.css) and the rest (src/styles/global.css) alike: the
+   colours, the type, the light on the canvas, the header with its families, the footer, the six dark surfaces and the
+   calculators' pictures. A change here reaches every page, so the two can never part again. */
+
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
+
+:root {
+  --canvas: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #4a4a4f; --ink-3: #6e6e73;
+  --edge: rgba(15, 23, 42, .08); --wash: rgba(15, 23, 42, .05); --ok: #0b8a62; --bad: #b42318; --focus: #0a66d8;
+  --lift-1: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px -12px rgba(15, 23, 42, .14);
+  --lift-2: 0 2px 4px rgba(15, 23, 42, .05), 0 30px 60px -24px rgba(15, 23, 42, .28);
+  --ease: cubic-bezier(.22, 1, .36, 1); --pop: cubic-bezier(.34, 1.5, .64, 1);
+  --bar-h: 52px; --gutter: clamp(16px, 4vw, 40px);
+  color-scheme: light;
+}
+html.dark {
+  --canvas: #08090b; --card: #141518; --ink: #f5f5f7; --ink-2: #c4c4ca; --ink-3: #9a9aa2;
+  --edge: rgba(255, 255, 255, .12); --wash: rgba(255, 255, 255, .07); --ok: #46d6a0; --bad: #ffa193; --focus: #7ab4ff;
+  --lift-1: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px -14px rgba(0, 0, 0, .8);
+  --lift-2: 0 2px 4px rgba(0, 0, 0, .5), 0 34px 70px -26px rgba(0, 0, 0, .9);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); }
+body {
+  margin: 0; color: var(--ink); font: 400 1rem/1.5 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  /* Two faint lights on the canvas, so the page is lit from somewhere and not a flat sheet. */
+  background:
+    radial-gradient(64rem 34rem at 88% -6rem, rgba(16, 185, 129, .09), transparent 62%),
+    radial-gradient(52rem 30rem at -8% 4rem, rgba(79, 70, 229, .06), transparent 60%),
+    var(--canvas);
+  background-repeat: no-repeat;
+  overflow-x: hidden;
+}
+main { overflow-x: clip; }
+html.dark body { background:
+    radial-gradient(64rem 34rem at 88% -6rem, rgba(16, 185, 129, .12), transparent 62%),
+    radial-gradient(52rem 30rem at -8% 4rem, rgba(99, 102, 241, .10), transparent 60%),
+    var(--canvas); background-repeat: no-repeat; }
+h1, h2, h3, p, ul, dl, dd, table { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+strong, b { font-weight: 650; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 30; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--canvas); }
+.skip:focus { top: 8px; }
+.go { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; font-size: .9375rem; white-space: nowrap; }
+.go i, .cta i, .prov a i, .board a > i { font-style: normal; transition: transform .35s var(--ease); }
+.go:hover i, .cta:hover i, .prov a:hover i { transform: translateX(4px); }
+
+/* ── The bar over the page: the name, the families, the search and the light-or-dark switch ── */
+.top { position: sticky; top: 0; z-index: 20; height: var(--bar-h); background: var(--canvas); background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 var(--edge); }
+.top .wrap { height: 100%; display: flex; align-items: center; gap: 10px; }
+.brand { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
+.brand svg { fill: currentColor; }
+/* The families. From 900 px they are in the bar. On a phone they are a row of their own under it, as on every other page:
+   the row scrolls sideways and its end fades only while more lies beyond it, and it scrolls away with the page while the
+   bar stays. The two read as one header: the bar draws its lower edge only once the row has gone. */
+.cats-desk { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+.cats-phone { --pad: .6rem; background: color-mix(in srgb, var(--canvas) 72%, transparent); box-shadow: 0 1px 0 var(--edge); }
+.cats-phone .cats-row { gap: .25rem; padding-inline: calc(var(--gutter) - var(--pad)); }
+.cats-phone .cats-row a { padding: 0 var(--pad); border-radius: 0; font-size: .9375rem; font-weight: 400; }
+/* Under 400 px the names sit a little closer, and closer again under 376 px, so the first name that does not fit starts
+   before the fade and shows its first letters (the live header's own steps). */
+@media (max-width: 24.99rem) { .cats-phone { --pad: .5rem; } .cats-phone .cats-row { gap: .125rem; } }
+@media (max-width: 23.49rem) { .cats-phone { --pad: .375rem; } }
+@media (max-width: 899.98px) { .top:not([data-alone]) { box-shadow: none; } }
+.cats-row { display: flex; gap: 2px; position: relative; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cats-row::-webkit-scrollbar { display: none; }
+.cats-row a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 10px; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .2s, background-color .2s; }
+.cats-row a:hover { color: var(--ink); background: var(--wash); }
+/* The family of the page in view: on a desk a quiet tablet behind its name, on a phone a rule under it. */
+.cats-row a[aria-current] { color: var(--ink); }
+.cats-desk .cats-row a[aria-current] { background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); }
+.cats-phone .cats-row a[aria-current] { font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.cats[data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.cats[data-left] .cats-row { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
+.cats[data-left][data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+.find { flex: none; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font-size: .875rem; cursor: pointer; transition: color .2s, box-shadow .2s; }
+.find:hover { color: var(--ink); }
+.find svg, .seek-box svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+.find span, .find kbd { display: none; }
+.theme { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; transition: color .2s, transform .5s var(--ease); }
+.theme:hover { color: var(--ink); transform: rotate(180deg); }
+@media (min-width: 900px) { .cats-desk { display: block; } .cats-phone { display: none; } .find { margin-left: 0; } }
+/* From 900 px to 1240 px the six names draw in a little, so all of them are in sight with nothing to scroll. */
+@media (min-width: 900px) and (max-width: 1239.98px) {
+  .top .wrap { gap: 4px; } .cats-desk { margin-left: 4px; } .cats-desk .cats-row { gap: 0; }
+  .cats-desk .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
+}
+@media (min-width: 1240px) {
+  .find { min-width: 8.75rem; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
+  .find:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .find span { display: inline; flex: 1; text-align: left; }
+  .find kbd { display: inline; padding: 1px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-3); font: inherit; font-size: .6875rem; }
+}
+
+.foot { padding-block: 40px 56px; color: var(--ink-3); font-size: .875rem; }
+.foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-block: 32px 28px; border-top: 1px solid var(--edge); }
+.foot h2 { margin: 0 0 4px; color: var(--ink); font-size: .875rem; font-weight: 650; }
+.foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); } .foot li a:hover { color: var(--ink); text-decoration: underline; }
+.foot p { padding-top: 20px; border-top: 1px solid var(--edge); }
+
+/* ── Six dark surfaces, in light and in dark alike: a base in three depths (--s0 to --s2), the light on it (--glow), the
+   lit colour (--hue), a second colour beside it (--hue-2) and what is cut into the lit colour (--solid). The home page's
+   six cards, a calculator's answer and chart, and each calculator's picture are all drawn on these (src/kit/icons.ts says
+   which calculator takes which). ── */
+[data-tone] { --c-ink: #f6f7f9; --c-ink-2: rgba(246, 247, 249, .74); --c-edge: rgba(255, 255, 255, .12); --c-wash: rgba(255, 255, 255, .09); }
+[data-tone='forest'] { --hue: #7fe9c3; --hue-2: #3f8f78; --solid: #0c1d1a; --s0: #143930; --s1: #0d221e; --s2: #0a1715;
+  --glow: radial-gradient(70% 62% at 88% 0%, rgba(52, 211, 153, .26), transparent 70%), radial-gradient(60% 50% at 0% 100%, rgba(45, 212, 191, .10), transparent 70%); }
+[data-tone='ember'] { --hue: #ff8a73; --hue-2: #a3a3ad; --solid: #131315; --s0: #1b1b1f; --s1: #161619; --s2: #121214;
+  --glow: radial-gradient(85% 70% at 100% 100%, rgba(255, 106, 84, .30), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
+[data-tone='violet'] { --hue: #b7a8ff; --hue-2: #7461c4; --solid: #150f2e; --s0: #2d2068; --s1: #1a1340; --s2: #100b29;
+  --glow: radial-gradient(75% 60% at 100% 0%, rgba(139, 92, 246, .34), transparent 68%), radial-gradient(60% 50% at 0% 100%, rgba(192, 132, 252, .14), transparent 70%); }
+[data-tone='amber'] { --hue: #f8cf68; --hue-2: #c98f55; --solid: #1a120a; --s0: #33230f; --s1: #1c130a; --s2: #130d07;
+  --glow: radial-gradient(70% 60% at 12% 0%, rgba(245, 190, 80, .28), transparent 70%), radial-gradient(60% 50% at 100% 100%, rgba(201, 143, 85, .16), transparent 70%); }
+[data-tone='navy'] { --hue: #a9c7ff; --hue-2: #5a7cc9; --solid: #0a1130; --s0: #142257; --s1: #0b1335; --s2: #070c24;
+  --glow: radial-gradient(80% 60% at 50% 0%, rgba(96, 140, 255, .30), transparent 70%); }
+[data-tone='clay'] { --hue: #f29a6c; --hue-2: #a96a50; --solid: #1f120d; --s0: #47211a; --s1: #27130f; --s2: #190c09;
+  --glow: radial-gradient(70% 60% at 0% 0%, rgba(226, 110, 70, .34), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgba(226, 160, 110, .12), transparent 70%); }
+
+/* A calculator's picture (src/kit/icons.ts): a small sheet of its surface, with a drawing that stands on a ledger rule, as
+   the F of the mark does. Three inks: lit (a, l), pale (b, m) and cut away (k, n). */
+.ico { flex: none; display: grid; place-items: center; width: var(--ico, 44px); height: var(--ico, 44px); border-radius: calc(var(--ico, 44px) * .28); background: var(--glow), linear-gradient(162deg, var(--s0), var(--s1) 60%, var(--s2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 5px 12px -7px var(--s0); }
+.ico svg { display: block; width: 100%; height: 100%; }
+.ico .a { fill: var(--hue); } .ico .b { fill: rgba(255, 255, 255, .34); } .ico .k { fill: var(--solid); }
+.ico .l, .ico .m, .ico .n { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ico .l { stroke: var(--hue); } .ico .m { stroke: rgba(255, 255, 255, .5); } .ico .n { stroke: var(--solid); }
+.ico .r { fill: none; stroke: rgba(255, 255, 255, .62); stroke-width: 1.6; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .pin-end i::after { display: none; }
+}

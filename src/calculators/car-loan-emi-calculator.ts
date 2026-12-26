@@ -14,7 +14,7 @@ const spec: Spec = {
   rank: 5,
   name: 'Car loan EMI',
   h1: 'Car loan EMI calculator',
-  lede: 'The EMI on a car, from its on-road price and your down payment, and what the car costs in all.',
+  lede: 'The EMI on a car from its on-road price, and what the car costs in all.',
   fields: [
     rupees('price', 'On-road price of the car', D.price, 50000, 100000000, 50000, [700000, 1000000, 1200000, 1500000, 2000000], { hint: 'With registration, road tax and insurance, as on the dealer\'s quote.' }),
     rupees('down', 'Down payment', D.down, 0, 100000000, 25000, [100000, 200000, 300000, 500000]),

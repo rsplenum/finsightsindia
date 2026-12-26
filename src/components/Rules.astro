@@ -1,0 +1,16 @@
+---
+// "How this is worked": what the sum takes as given, the sources read, who reviewed it. On a desk the sources may stand apart,
+// across the page (src/kit/balance.ts).
+import type { Spec } from '../kit/types';
+import { SITE, showDate } from '../kit/site';
+interface Props { of: Spec; part?: 'all' | 'rules' | 'sources' }
+const { of, part = 'all' } = Astro.props;
+---
+<section class="worked">
+  <h2>{part === 'sources' ? 'Sources' : 'How this is worked'}</h2>
+  {part !== 'sources' && <ul class="list">{of.conventions.map((c) => <li>{c}</li>)}</ul>}
+  {part !== 'rules' && of.sources && of.sources.length > 0 && (
+    <ul class:list={['list', { sources: part === 'all' }]}>{of.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a>, read {showDate(s.date)}</li>)}</ul>
+  )}
+  {part !== 'rules' && <p class="by">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href={`/how-we-check/#${of.under ?? of.slug}`}>How we check the numbers</a>.</p>}
+</section>

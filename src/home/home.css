@@ -1,109 +1,15 @@
-/* The home page's own stylesheet; the other pages take theirs from src/styles/global.css. Light is what a first visit
+/* The home page's own parts; what it shares with every page is in src/styles/frame.css. Light is what a first visit
    gets; dark is the reader's choice (the same switch and the same saved choice as every page, src/kit/theme.ts).
    Motion: one easing for everything that settles, a second with a little overshoot for what lifts under a pointer.
    Nothing a reader is meant to read starts out of sight and waits for an animation to show it. Every transition and
    animation stands down for a reader who has asked for less motion. */
 
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
-
-:root {
-  --canvas: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #4a4a4f; --ink-3: #6e6e73;
-  --edge: rgba(15, 23, 42, .08); --wash: rgba(15, 23, 42, .05); --ok: #0b8a62; --bad: #b42318; --focus: #0a66d8;
-  --lift-1: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px -12px rgba(15, 23, 42, .14);
-  --lift-2: 0 2px 4px rgba(15, 23, 42, .05), 0 30px 60px -24px rgba(15, 23, 42, .28);
-  --ease: cubic-bezier(.22, 1, .36, 1); --pop: cubic-bezier(.34, 1.5, .64, 1);
-  --bar-h: 52px;
-  color-scheme: light;
-}
-html.dark {
-  --canvas: #08090b; --card: #141518; --ink: #f5f5f7; --ink-2: #c4c4ca; --ink-3: #9a9aa2;
-  --edge: rgba(255, 255, 255, .12); --wash: rgba(255, 255, 255, .07); --ok: #46d6a0; --bad: #ffa193; --focus: #7ab4ff;
-  --lift-1: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px -14px rgba(0, 0, 0, .8);
-  --lift-2: 0 2px 4px rgba(0, 0, 0, .5), 0 34px 70px -26px rgba(0, 0, 0, .9);
-  color-scheme: dark;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); }
-body {
-  margin: 0; color: var(--ink); font: 400 1rem/1.5 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-  /* Two faint lights on the canvas, so the page is lit from somewhere and not a flat sheet. */
-  background:
-    radial-gradient(64rem 34rem at 88% -6rem, rgba(16, 185, 129, .09), transparent 62%),
-    radial-gradient(52rem 30rem at -8% 4rem, rgba(79, 70, 229, .06), transparent 60%),
-    var(--canvas);
-  background-repeat: no-repeat;
-  overflow-x: hidden;
-}
-main { overflow-x: clip; }
-html.dark body { background:
-    radial-gradient(64rem 34rem at 88% -6rem, rgba(16, 185, 129, .12), transparent 62%),
-    radial-gradient(52rem 30rem at -8% 4rem, rgba(99, 102, 241, .10), transparent 60%),
-    var(--canvas); background-repeat: no-repeat; }
-h1, h2, h3, p, ul, dl, dd, table { margin: 0; padding: 0; }
-ul { list-style: none; }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
-strong, b { font-weight: 650; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
-.skip { position: absolute; left: 12px; top: -60px; z-index: 30; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--canvas); }
-.skip:focus { top: 8px; }
-.go { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; font-size: .9375rem; white-space: nowrap; }
-.go i, .cta i, .prov a i, .board a > i { font-style: normal; transition: transform .35s var(--ease); }
-.go:hover i, .cta:hover i, .prov a:hover i { transform: translateX(4px); }
-
-/* ── The bar over the page: the name, the families, the search and the light-or-dark switch ── */
-.bar { position: sticky; top: 0; z-index: 20; height: var(--bar-h); background: var(--canvas); background: color-mix(in srgb, var(--canvas) 72%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 var(--edge); }
-.bar .wrap { height: 100%; display: flex; align-items: center; gap: 10px; }
-.brand { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
-.brand svg { fill: currentColor; }
-/* The families. From 900 px they are in the bar. On a phone they are a row of their own under it, as on every other page:
-   the row scrolls sideways and its end fades only while more lies beyond it, and it scrolls away with the page while the
-   bar stays. The two read as one header: the bar draws its lower edge only once the row has gone. */
-.cats-desk { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
-.cats-phone { --pad: .6rem; background: color-mix(in srgb, var(--canvas) 72%, transparent); box-shadow: 0 1px 0 var(--edge); }
-.cats-phone .cats-row { gap: .25rem; padding-inline: calc(clamp(16px, 4vw, 40px) - var(--pad)); }
-.cats-phone .cats-row a { padding: 0 var(--pad); border-radius: 0; font-size: .9375rem; font-weight: 400; }
-/* Under 400 px the names sit a little closer, and closer again under 376 px, so the first name that does not fit starts
-   before the fade and shows its first letters (the live header's own steps). */
-@media (max-width: 24.99rem) { .cats-phone { --pad: .5rem; } .cats-phone .cats-row { gap: .125rem; } }
-@media (max-width: 23.49rem) { .cats-phone { --pad: .375rem; } }
-@media (max-width: 899.98px) { .bar:not([data-alone]) { box-shadow: none; } }
-.cats-row { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.cats-row::-webkit-scrollbar { display: none; }
-.cats-row a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 10px; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .2s, background-color .2s; }
-.cats-row a:hover { color: var(--ink); background: var(--wash); }
-.cats[data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
-.cats[data-left] .cats-row { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
-.cats[data-left][data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
-.find { flex: none; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font-size: .875rem; cursor: pointer; transition: color .2s, box-shadow .2s; }
-.find:hover { color: var(--ink); }
-.find svg, .seek-box svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
-.find span, .find kbd { display: none; }
-.theme { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; transition: color .2s, transform .5s var(--ease); }
-.theme:hover { color: var(--ink); transform: rotate(180deg); }
-@media (min-width: 900px) { .cats-desk { display: block; } .cats-phone { display: none; } .find { margin-left: 0; } }
-/* From 900 px to 1240 px the six names draw in a little, so all of them are in sight with nothing to scroll. */
-@media (min-width: 900px) and (max-width: 1239.98px) {
-  .bar .wrap { gap: 4px; } .cats-desk { margin-left: 4px; } .cats-desk .cats-row { gap: 0; }
-  .cats-desk .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
-}
-@media (min-width: 1240px) {
-  .find { min-width: 8.75rem; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
-  .find:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
-  .find span { display: inline; flex: 1; text-align: left; }
-  .find kbd { display: inline; padding: 1px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-3); font: inherit; font-size: .6875rem; }
-}
+@import "../styles/frame.css";
 
 /* ── Act 1: the statement and one worked sum. Side by side from 900 px, each column to the edge the cards below keep.
    Nothing here starts out of sight: the first paint is the whole sentence. ── */
-.hero { display: grid; gap: 40px; padding-block: clamp(32px, 6vw, 80px) clamp(44px, 7vw, 92px); align-items: start; }
-@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: clamp(32px, 4.4vw, 72px); } .pitch { padding-top: 14px; } }
+.hero { display: grid; gap: 28px; padding-block: clamp(32px, 6vw, 80px) clamp(44px, 7vw, 92px); align-items: start; }
+@media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); grid-template-rows: auto 1fr; gap: clamp(28px, 2.8vw, 40px) clamp(32px, 4.4vw, 72px); } .pitch { padding-top: 14px; } .spec { grid-area: 1 / 2 / 3 / 3; } .asked { grid-area: 2 / 1; } }
 h1 { font-size: clamp(2.5rem, 4.9vw, 4.4rem); font-weight: 680; line-height: .98; letter-spacing: -.048em; text-wrap: balance; }
 h1 span { display: block; white-space: nowrap; }
 .h1-b { color: var(--ink-3); }
@@ -134,6 +40,30 @@ h1 span { display: block; white-space: nowrap; }
 .prov span::before { content: ''; flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); }
 .keep { white-space: nowrap; }
 .prov a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+/* Six questions, each with its calculator's picture and that page's own answer. They stand on one ruled sheet, as the
+   calculators do further down, and take up what the worked sum leaves beside it, so the two columns end on one line. */
+.asked { align-self: stretch; display: flex; flex-direction: column; container-type: inline-size; min-width: 0; }
+.asked h2 { margin: 0 4px 10px; color: var(--ink-2); font-size: .9375rem; font-weight: 620; letter-spacing: -.01em; }
+.asked ul { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; overflow: hidden; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+/* Beside a card on a narrow desk there is room for four, not six. */
+@media (min-width: 900px) and (max-width: 1099.9px) { .asked li:nth-child(n + 5) { display: none; } .asked a { padding-block: 6px; } }
+.asked li { min-width: 0; box-shadow: 0 1px 0 var(--edge); }
+.asked a { --ico: 40px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 1px 12px; height: 100%; padding: 12px 14px; transition: background-color .25s; }
+.asked a:hover { background: var(--wash); }
+.asked .ico { grid-row: 1 / 3; align-self: center; }
+.asked b { font-size: .9375rem; font-weight: 620; line-height: 1.3; letter-spacing: -.012em; }
+.asked .pv { display: grid; gap: 1px; text-wrap: balance; color: var(--ink-3); font-size: .8125rem; line-height: 1.35; }
+.asked strong { color: var(--ink); font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; text-wrap: balance; }
+/* Wide enough, the answer stands at the right of its question; wider still, the questions go two to a row. */
+@container (min-width: 390px) and (max-width: 479.98px) {
+  .asked a { grid-template-columns: auto minmax(0, 1fr) minmax(0, 8.5rem); } .asked .pv { display: contents; }
+  .asked .eg { grid-column: 2; font-size: .8125rem; line-height: 1.35; } .asked strong { grid-area: 1 / 3 / 3 / 4; align-self: center; text-align: right; }
+}
+@container (min-width: 480px) {
+  .asked ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .asked li { box-shadow: 1px 0 0 var(--edge), 0 1px 0 var(--edge); }
+  .asked a { padding-block: 7px; }
+}
 
 /* A segmented switch with a thumb that slides to the choice: the tabs of the worked sum, the switch in each card, the
    families of the catalogue. */
@@ -242,7 +172,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
   .bento { gap: 20px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .c-home, .c-sip { grid-column: span 7; } .c-swp, .c-tax { grid-column: span 5; } .c-gate, .c-hra { grid-column: span 6; }
 }
-.card { --c-ink: #f6f7f9; --c-ink-2: rgba(246, 247, 249, .72); --c-edge: rgba(255, 255, 255, .12); --c-wash: rgba(255, 255, 255, .09); --c-solid: #101214;
+.card { --c-ink: #f6f7f9; --c-ink-2: rgba(246, 247, 249, .72); --c-edge: rgba(255, 255, 255, .12); --c-wash: rgba(255, 255, 255, .09); --c-solid: var(--solid); --c-bg: linear-gradient(164deg, var(--s0) 0%, var(--s1) 50%, var(--s2) 100%); --c-glow: var(--glow);
   --seg-bg: rgba(255, 255, 255, .08); --seg-edge: rgba(255, 255, 255, .12); --seg-thumb: rgba(255, 255, 255, .16); --seg-ink: #fff; --seg-ink-2: rgba(255, 255, 255, .72);
   position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: clamp(20px, 2.6vw, 30px); border-radius: clamp(22px, 2.6vw, 30px);
   color: var(--c-ink); background: var(--c-bg); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
@@ -290,7 +220,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 
 /* 1. Home loan: each year's EMIs, parted into loan repaid and interest. When the rate rises and the EMI is kept, the
    years at the higher rate turn warm, their interest grows, and more years join the row. */
-.c-home { --hue: #7fe9c3; --warm: #ff9d85; --c-solid: #0c1d1a; --c-bg: linear-gradient(162deg, #143930 0%, #0d221e 48%, #0a1715 100%); --c-glow: radial-gradient(70% 62% at 88% 0%, rgba(52, 211, 153, .26), transparent 70%), radial-gradient(60% 50% at 0% 100%, rgba(45, 212, 191, .10), transparent 70%); }
+.c-home { --warm: #ff9d85; }
 .c-home .sw-1 { background: rgba(255, 255, 255, .3); } .c-home .sw-2 { display: none; }
 .lead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
 .shock { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }
@@ -326,7 +256,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .scrubbing .dot { opacity: 1; }
 
 /* The SWP card is warm while the money runs out, and turns green for a draw the money outlasts. */
-.c-swp { --hue: #ff8a73; --end: #ffd9d1; --c-solid: #131315; --c-bg: linear-gradient(180deg, #1b1b1f 0%, #121214 100%); --c-glow: radial-gradient(85% 70% at 100% 100%, rgba(255, 106, 84, .30), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
+.c-swp { --end: #ffd9d1; }
 .c-swp.lasts { --hue: #6fe3b9; --end: #c9f7e5; --c-glow: radial-gradient(85% 70% at 100% 100%, rgba(52, 211, 153, .26), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
 .pin-peak i { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--c-ink); box-shadow: none; }
 .pin-peak em { left: 0; bottom: 10px; transform: translateX(-28%); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; color: var(--c-ink-2); }
@@ -337,7 +267,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .pin-end i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--hue); animation: ring 2.6s var(--ease) infinite; }
 @keyframes ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
 
-.c-sip { --hue: #f8cf68; --hue-2: #c98f55; --c-solid: #1a120a; --c-bg: linear-gradient(158deg, #33230f 0%, #1c130a 52%, #130d07 100%); --c-glow: radial-gradient(70% 60% at 12% 0%, rgba(245, 190, 80, .28), transparent 70%), radial-gradient(60% 50% at 100% 100%, rgba(201, 143, 85, .16), transparent 70%); }
+
 .c-sip .sw-0 { background: var(--hue-2); }
 .pin-cross i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2), 0 0 18px 2px var(--hue); }
 /* The note stands over the point the two lines cross at, joined to it by a hairline. */
@@ -347,15 +277,14 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 
 /* 3. Old regime or new: the two taxes side by side, and one line that says where the old one wins. The card is a dark
    surface in light and in dark, as the other five are. */
-.c-tax { --hue: #b7a8ff; --c-solid: #150f2e; --c-spec: rgba(190, 175, 255, .8);
-  --c-bg: linear-gradient(164deg, #2d2068 0%, #1a1340 50%, #100b29 100%); --c-glow: radial-gradient(75% 60% at 100% 0%, rgba(139, 92, 246, .34), transparent 68%), radial-gradient(60% 50% at 0% 100%, rgba(192, 132, 252, .14), transparent 70%); }
+.c-tax { --c-spec: rgba(190, 175, 255, .8); }
 .c-tax .limb-bar { height: 22px; border-radius: 11px; }
 .c-tax .card-foot .even { flex-basis: 100%; color: var(--c-ink); font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 
 /* 5. Home loan eligibility: three bars on one scale, each as tall as the loan its limit allows, and a dashed line at the
    lowest, which is the loan. What stands above the line is out of reach, and is drawn hollow. A salary and an amount of
    cash choose the case; the line moves to whichever bar then sets the loan. */
-.c-gate { --hue: #a9c7ff; --c-solid: #0a1130; --c-bg: linear-gradient(172deg, #142257 0%, #0b1335 52%, #070c24 100%); --c-glow: radial-gradient(80% 60% at 50% 0%, rgba(96, 140, 255, .30), transparent 70%); }
+
 .segs { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .seg-named { display: grid; gap: 5px; justify-items: start; min-width: 0; }
 .seg-named > span { color: var(--c-ink-2); font-size: .75rem; }
@@ -387,8 +316,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 
 /* 6. HRA: three limits side by side, and a switch between a named city and anywhere else. A dark surface in light and
    in dark, as the other five are. */
-.c-hra { --hue: #f29a6c; --c-solid: #1f120d; --c-spec: rgba(242, 154, 108, .8);
-  --c-bg: linear-gradient(166deg, #47211a 0%, #27130f 50%, #190c09 100%); --c-glow: radial-gradient(70% 60% at 0% 0%, rgba(226, 110, 70, .34), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgba(226, 160, 110, .12), transparent 70%); }
+.c-hra { --c-spec: rgba(242, 154, 108, .8); }
 .c-hra .seg button { flex-direction: column; gap: 0; min-height: 48px; padding: 3px 18px; line-height: 1.2; }
 .limbs { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: 16px; }
 .limb-name em { white-space: nowrap; }
@@ -411,7 +339,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 /* ── Act 3: every calculator. On a desk (900 px and wider) all of them are in sight at once, family by family, three to
    a row, with the families as a filter; on a phone one family's list shows at a time. No row waits to be seen: a
    family chosen is drawn whole, at once. ── */
-.fams { position: sticky; top: var(--bar-h); z-index: 10; margin-inline: calc(clamp(16px, 4vw, 40px) * -1); padding: 10px clamp(16px, 4vw, 40px); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+.fams { position: sticky; top: var(--bar-h); z-index: 10; margin-inline: calc(var(--gutter) * -1); padding: 10px var(--gutter); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   background: var(--canvas); background: color-mix(in srgb, var(--canvas) 78%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 .fams::-webkit-scrollbar { display: none; }
 .seg-fams { max-width: none; }
@@ -421,12 +349,13 @@ html:not(.js) .fams { display: none; }
 .board-name { display: flex; align-items: baseline; gap: 8px; margin: 22px 6px 10px; font-size: 1.0625rem; font-weight: 650; letter-spacing: -.015em; }
 .board-name small { color: var(--ink-3); font-size: .8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .board ul { padding: 6px; border-radius: clamp(20px, 2.4vw, 28px); background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
-.board a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 14px 14px; border-radius: 16px; transition: background-color .25s; }
+.board a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline; padding: 14px 14px; border-radius: 16px; transition: background-color .25s; }
 .board a > b { font-weight: 620; letter-spacing: -.012em; }
-.board .pv { grid-column: 1; display: grid; gap: 2px; }
+.board .ico { grid-row: 1 / 3; align-self: center; }
+.board .pv { grid-column: 2; display: grid; gap: 2px; }
 .board .eg { color: var(--ink-3); font-size: .875rem; }
 .board .ans { font-weight: 620; font-variant-numeric: tabular-nums; }
-.board a > i { grid-column: 2; grid-row: 1; color: var(--ink-3); }
+.board a > i { grid-column: 3; grid-row: 1; color: var(--ink-3); }
 .board a:hover { background: var(--wash); } .board a:hover > i { transform: translateX(4px); color: var(--ink); }
 @media (max-width: 899.98px) {
   /* A phone has no "All": before the script has run, and after, the first family is the one open. */
@@ -436,33 +365,34 @@ html:not(.js) .fams { display: none; }
   .board li + li { box-shadow: inset 0 1px 0 var(--edge); }
 }
 @media (min-width: 640px) and (max-width: 899.98px) {
-  .board a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 20px; gap: 16px; padding: 16px 20px; }
+  .board a { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr) 20px; gap: 16px; align-items: center; padding: 12px 20px; } .board .ico { grid-row: auto; }
   .board .pv { grid-column: auto; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; } .board .ans { text-align: right; }
-  .board a > i { grid-column: auto; text-align: right; }
+  .board a > i { grid-column: auto; grid-row: auto; text-align: right; }
 }
-/* On a desk each calculator is a tile in a ruled grid, three to a row: its name, its case, and its answer set to the
-   right as a sum's total is. A tile under the pointer lifts off the sheet. */
+/* On a desk each calculator is a tile in a ruled grid, three to a row: its picture, and beside it its name, its case and
+   its answer. A tile under the pointer lifts off the sheet. */
 @media (min-width: 900px) {
   .board ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; overflow: hidden; }
   .board li { position: relative; box-shadow: 1px 0 0 var(--edge), 0 1px 0 var(--edge); }
-  .board a { height: 100%; grid-template-rows: auto 1fr; align-content: start; gap: 6px 12px; padding: 18px 20px 16px; border-radius: 0; transition: background-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease), border-radius .35s var(--ease); }
+  .board a { --ico: 52px; height: 100%; grid-template-rows: auto 1fr; align-content: start; gap: 3px 16px; padding: 20px 20px 18px; border-radius: 0; transition: background-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease), border-radius .35s var(--ease); }
   .board a > b { font-size: 1rem; }
-  .board .pv { grid-column: 1 / -1; grid-template-rows: auto 1fr; gap: 10px; font-size: .875rem; }
-  .board .ans { align-self: end; justify-self: end; text-align: right; color: var(--ink); font-size: 1rem; font-weight: 650; letter-spacing: -.012em; }
+  .board .ico { align-self: start; }
+  .board .pv { grid-column: 2 / -1; grid-template-rows: auto 1fr; gap: 8px; font-size: .875rem; }
+  .board .ans { align-self: end; color: var(--ink); font-size: 1rem; font-weight: 650; letter-spacing: -.012em; }
   .board a > i { color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
   .board li:hover, .board li:focus-within { z-index: 1; }
   .board a:hover { background: var(--card); border-radius: 16px; transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-2); }
   html.dark .board a:hover { background: #1c1e23; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), var(--lift-2); }
 }
+/* The closing tile: where a family's last row would end short, the way to that family's own page takes the places left,
+   on the family's dark surface. Below 900 px a row is one calculator and nothing is left over. */
+.board .fill { display: none; }
+@media (min-width: 900px) {
+  .board .fill { display: block; } .board .fill-2 { grid-column: span 2; }
+  .board .fill a { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; align-content: center; gap: 6px 16px; padding: 20px 24px; background: var(--glow), linear-gradient(164deg, var(--s0), var(--s1) 55%, var(--s2)); color: var(--c-ink); box-shadow: none; }
+  .board .fill a:hover, html.dark .board .fill a:hover { background: var(--glow), linear-gradient(164deg, var(--s0), var(--s1) 55%, var(--s2)); box-shadow: var(--lift-2); }
+  .board .fill span { grid-column: 1; max-width: 34em; color: var(--c-ink-2); font-size: .875rem; text-wrap: pretty; } .board .fill a > i, .board .fill a:hover > i { grid-column: 2; color: var(--hue); }
+}
 .all-more { margin-top: 14px; padding-inline: 14px; }
 
-.foot { padding-block: 40px 56px; color: var(--ink-3); font-size: .875rem; }
-.foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-block: 32px 28px; border-top: 1px solid var(--edge); }
-.foot h2 { margin: 0 0 4px; color: var(--ink); font-size: .875rem; font-weight: 650; }
-.foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); } .foot li a:hover { color: var(--ink); text-decoration: underline; }
-.foot p { padding-top: 20px; border-top: 1px solid var(--edge); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-  .pin-end i::after { display: none; }
-}
