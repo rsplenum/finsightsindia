@@ -16,7 +16,7 @@ const previewHeaders = {
 // Static pages only: every page is plain HTML built ahead of time, and each calculator runs in the reader's browser.
 export default defineConfig({
   integrations: [previewHeaders],
-  site: 'https://projectfinsight.com',
+  site: 'https://arthametic.com',
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },

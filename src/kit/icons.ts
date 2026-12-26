@@ -1,4 +1,4 @@
-/** A picture for each calculator, drawn to one rule: it stands on a ledger rule, as the F of the mark does, on the dark
+/** A picture for each calculator, drawn to one rule: it stands on a ledger rule, as the A of the mark does, on the dark
  * surface of its family. The home page's six cards, made small.
  *
  * The sheet is 40 by 40. The rule lies at y 32 and everything stands at y 30. Three inks and no other: lit (`a` filled,

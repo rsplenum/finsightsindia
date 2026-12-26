@@ -127,7 +127,7 @@ strong, b { font-weight: 650; }
   --glow: radial-gradient(70% 60% at 0% 0%, rgba(226, 110, 70, .34), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgba(226, 160, 110, .12), transparent 70%); }
 
 /* A calculator's picture (src/kit/icons.ts): a small sheet of its surface, with a drawing that stands on a ledger rule, as
-   the F of the mark does. Three inks: lit (a, l), pale (b, m) and cut away (k, n). */
+   the A of the mark does. Three inks: lit (a, l), pale (b, m) and cut away (k, n). */
 .ico { flex: none; display: grid; place-items: center; width: var(--ico, 44px); height: var(--ico, 44px); border-radius: calc(var(--ico, 44px) * .28); background: var(--glow), linear-gradient(162deg, var(--s0), var(--s1) 60%, var(--s2)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 5px 12px -7px var(--s0); }
 .ico svg { display: block; width: 100%; height: 100%; }
 .ico .a { fill: var(--hue); } .ico .b { fill: rgba(255, 255, 255, .34); } .ico .k { fill: var(--solid); }

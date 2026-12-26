@@ -1,7 +1,7 @@
-# Project Finsight
+# Arthametic
 
 Money calculators for India: the answer first, then the working. Built to be served as plain files from
-Cloudflare.
+Cloudflare, at arthametic.com. The name joins artha, money, and arithmetic.
 
 - The plan and the reasons: [`docs/rebuild/02-plan.md`](docs/rebuild/02-plan.md)
 - The study of fincalculator.in: [`docs/rebuild/01-fincalculator-teardown.md`](docs/rebuild/01-fincalculator-teardown.md)

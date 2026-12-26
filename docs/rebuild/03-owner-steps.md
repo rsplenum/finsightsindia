@@ -1,64 +1,56 @@
 # What only Rahul can do
 
-Written 22-12-2026. Seven steps, in order. The first three put the site live; they take about 20 minutes
-together. Screen names in Cloudflare change now and then, so a label may differ slightly from what is
-written here.
+Written 22-12-2026, brought up to date 26-12-2026 for the name Arthametic. Screen names in Cloudflare change now
+and then, so a label may differ slightly from what is written here.
 
-## To go live
+Done: arthametic.com is bought, at Cloudflare (26-12-2026, to 26-12-2027; keep auto-renew on), and this repo is connected
+to the Cloudflare project `finsightsindia`, so every merge to `main` publishes by itself. The project keeps its old
+name: no reader sees it, and changing it would break the connection. projectfinsight.com was never bought, so nothing
+has to be forwarded.
 
-**1. Buy projectfinsight.com.** On 22-12-2026 the name had no DNS record, which normally means nobody
-owns it. Confirm on the registrar's search and buy it. Cloudflare sells domains at its own cost with no
-markup (dashboard: Domain Registration, Register Domains); buying it there also puts it in the right
-account with nothing more to set up.
+## To go live, in this order
 
-**2. Connect this repo to Cloudflare.** A session cannot do this: its token can read the account but
-may not create a site in it. In the dashboard it takes five minutes and no token:
+**1. Merge the change of name.** Until then the site still says Project Finsight.
 
-- Cloudflare dashboard: Workers & Pages, Create (or Create application), Import a repository, GitHub.
-  When GitHub asks, choose "Only select repositories" and tick `rsplenum/finsightsindia`.
-- Project name: `finsightsindia` (it must match `name` in `wrangler.jsonc`). Production branch: `main`.
-- Build command: `npm run build`. Deploy command: `npx wrangler deploy` (the default; leave it).
-- Leave builds for other branches on, with their command as it is (`npx wrangler preview`), so each
-  branch gets its own preview address.
+**2. Attach the address.** Cloudflare dashboard: Workers & Pages, `finsightsindia`, Settings, Domains & Routes, Add,
+Custom Domain: `arthametic.com`, Add Custom Domain. Cloudflare makes the DNS record and the certificate itself. The site
+then opens at arthametic.com, still hidden from Google.
 
-From then on every merge to `main` publishes by itself. The site is on Workers, not Pages (see
-`02-plan.md`). What Cloudflare needs to know is in `wrangler.jsonc`, so the form above is all there is to
-fill.
+**3. Lead www to the plain address.** Two parts, both under the domain arthametic.com. DNS, Records, Add record: type `A`, name
+`www`, address `192.0.2.0` (a placeholder Cloudflare's guide gives; nothing is there), proxy on. Then Rules, Redirect Rules,
+a new rule: request URL `https://www.*`, target URL `https://${1}`, status 301, keep the query string.
 
-**3. Attach the domain and switch indexing on.** In the project: Settings, Domains & Routes, Add, Custom
-domain; add `projectfinsight.com` and then `www.projectfinsight.com`. The domain must use Cloudflare's
-nameservers, which it does if it was bought there in step 1. Then, only when you want Google to see the
-site: Settings, Build, Variables and secrets, add `PUBLIC_LIVE` with the value `1`, and deploy again.
-Until that variable is set every page tells search engines to stay away. Preview addresses always will,
-even after it is set: the build also checks that it is building `main`. Set it on launch day, not before.
+**4. Make the mailbox.** The site shows `hello@arthametic.com` on its Contact, About, Privacy and Terms pages. Dashboard: Compute,
+Email Service, Email Routing, Onboard Domain, arthametic.com. Under Destination Addresses add an inbox you read and press the
+link in the mail Cloudflare sends. Under Routing Rules, Create routing rule: `hello`, Send to an email, that inbox. Then
+write to it from another address, to see it arrive.
 
-## To be trusted and paid
+**5. Look at it, then let Google in.** When the site at arthametic.com looks right to you: Workers & Pages, `finsightsindia`,
+Settings, Build, Build variables and secrets, add `PUBLIC_LIVE` with the value `1` (a build variable, not one of the Worker's own).
+Then run the latest build of `main` again. Until then every page tells search engines to stay away. Previews and the
+workers.dev address always will.
 
-**4. Make the mailbox.** The site shows `hello@projectfinsight.com` on its Contact, About and Privacy
-pages. In Cloudflare: Email, Email Routing, forward that address to an inbox you read. AdSense reviewers
-and readers both use it.
+**6. Search Console.** Add `arthametic.com` as a domain property at search.google.com/search-console (it asks for one DNS
+record, which goes in Cloudflare's DNS page), then submit `https://arthametic.com/sitemap.xml`.
 
-**5. Search Console.** Add `projectfinsight.com` as a domain property at search.google.com/search-console
-(it asks for one DNS record, which goes in Cloudflare's DNS page), then submit
-`https://projectfinsight.com/sitemap.xml`.
+## To be paid
 
-**6. AdSense.** Apply at adsense.google.com once the tax, salary and savings pages are live (planned for
+**7. AdSense.** Apply at adsense.google.com once the tax, salary and savings pages are live (planned for
 26 or 27 December), not before: a thin first application can be refused. When Google gives you a
 publisher number (it starts `pub-`), send it to a session. It is public, not a secret; it goes in
 `src/ads.json` and the ads and the privacy wording switch on together.
 
 ## Three decisions that are yours
 
-**7a. How you are named.** About now carries what arthaganit.com's About carries: your name, the NIBM
+**8a. How you are named.** About now carries what arthaganit.com's About carries: your name, the NIBM
 credit-management credential and 6+ years of experience, with no employer named, and each calculator's
 "Reviewed by" line links to it. A tax reader may look for a tax qualification, which this is not; the
 pages lean on their sources and their two workings instead. Say if you want the wording changed.
 
-**7b. The old articles.** 58 tax articles (about 115,000 words) sit in `legacy/`. They give the site
+**8b. The old articles.** 58 tax articles (about 115,000 words) sit in `legacy/`. They give the site
 something to read, which helps the AdSense review. They were made by the old article pipeline, so my
 recommendation is to bring over the best 10 to 15 after a read for accuracy, not all 58 at once. Say if
 you would rather have all or none.
 
-**7c. The name.** The site is built as "Project Finsight" at projectfinsight.com, as you asked. The old
-site was FinSights India. If you want the old name's history kept, the old domain can forward to the new
-one; say so and it goes on the list.
+**8c. The name.** Settled on 26-12-2026: Arthametic, at arthametic.com. Still open: a search of India's trademark register in
+classes 36 (finance) and 42 (software), with "Arthmetic" and other near spellings in it.

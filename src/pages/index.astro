@@ -38,6 +38,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
   {!live && <meta name="robots" content="noindex, nofollow" />}
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/touch-icon.png" />
   <meta name="theme-color" content={THEME_COLOR.light} />
   <script is:inline set:html={THEME_BOOT} />
   <meta property="og:type" content="website" />
@@ -45,7 +46,11 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content={`${SITE.url}/share.png`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${SITE.name}: the answer first, then the working`} />
+  <meta name="twitter:card" content="summary_large_image" />
   {ads.publisher && <meta name="google-adsense-account" content={`ca-${ads.publisher}`} />}
   {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 </head>
