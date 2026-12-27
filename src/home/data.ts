@@ -64,7 +64,7 @@ export const hero = SHOWN.map(({ slug, tab, field, ask, picks, pick }) => {
   const name = /^[A-Z]+$/.test(s.name) ? s.name : s.name.toLowerCase();
   return {
     slug, tab, field, ask, value: f.value, min: f.min, max: f.max,
-    cta: `Open the ${name} calculator with these figures`,
+    cta: `Open full calculator`,
     picks: picks.map((p) => ({ v: p, label: (pick ?? IN_LOCALE.chip)(p) })),
     // What the page shows before any script has run: the calculator's own opening case.
     view: view(s.compute(v)), href: link(s, v), said: inWords(f.value), typed: IN_LOCALE.group(f.value), at: Math.round(toPos(f, f.value) * SLIDE),
@@ -100,7 +100,7 @@ export const home = (() => {
     must(years.reduce((a, y) => a + y.repaid, 0) === v.amount, 'the years do not repay the loan');
     const turn = years.findIndex((y) => y.repaid > y.interest) + 1;
     return {
-      label: rise ? `+${pct(rise)} hike` : pct(v.rate!), caseLine, head, shock, turn,
+      label: rise ? `+${pct(rise)} hike` : pct(v.rate!), caseLine: held(caseLine), head, shock, turn,
       foot: foot || (turn ? `From year ${turn}, more of a year's EMIs repays the loan than pays interest.` : ''),
       rest: [short(v.amount!), short(interest), short(v.amount! + interest)],
       href: link(s, { ...v, rise }),
@@ -130,7 +130,7 @@ export const swp = (() => {
       : [at(0, v.corpus!), ...rows.slice(0, -1).map((x) => at(x.year, x.left)), at(r.split![0]!.value / 12, 0)];
     const line = curve(pts), end = pts.at(-1)!, peak = rows.reduce((a, b) => (b.left > a.left ? b : a));
     return {
-      label: rs(vv.monthly!), lasts, caseLine: `${short(v.corpus!)}, ${rs(vv.monthly!)} a month rising ${pct(v.rise!)} a year, at ${pct(v.rate!)}`,
+      label: rs(vv.monthly!), lasts, caseLine: held(`${short(v.corpus!)}, ${rs(vv.monthly!)} a month rising ${pct(v.rise!)} a year, at ${pct(v.rate!)}`),
       head: r.headline.label, value: r.headline.value, note: mark ? mark.note : `Lasts all ${yrs(years)}`,
       rest: [rs(vv.monthly!), r.figures[0]!.value], href: link(s, vv),
       line, area: `${line}L${end[0]} 100L0 100Z`, ys: sampled(pts), end,
@@ -149,7 +149,7 @@ export const tax = (() => {
   if (even === undefined) throw new Error('preview: the tax card needs a salary on which deductions can make the old regime lower');
   const most = Math.max(...runs.flatMap((x) => [x.c.new.tax, x.c.old.tax]));
   const states = runs.map(({ deductions, c }) => ({
-    label: IN_LOCALE.chip(deductions), caseLine: `${short(v.salary!)} salary, ${short(deductions)} old regime deductions`,
+    label: IN_LOCALE.chip(deductions), caseLine: held(`${short(v.salary!)} salary, ${short(deductions)} old regime deductions`),
     head: c.lower === 'same' ? 'Same tax in both regimes' : `You save in the ${c.lower} regime`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
     rows: [{ shown: rs(c.new.tax), width: round2((c.new.tax / most) * 100), low: c.lower === 'new' }, { shown: rs(c.old.tax), width: round2((c.old.tax / most) * 100), low: c.lower === 'old' }],
     href: link(s, { ...v, deductions }),
@@ -173,7 +173,7 @@ export const sip = (() => {
     // Where the two lines cross, between the last year growth was behind and the first it is ahead: only to place the badge.
     const cross = i > 0 ? (() => { const a = rows[i - 1]!, b = rows[i]!, f = (a.put - a.grew) / (a.put - a.grew + (b.grew - b.put)); return { year: b.year, at: at(a.year + f, a.put + (b.put - a.put) * f) }; })() : undefined;
     return {
-      label: pct(vv.step!), caseLine: r.caseLine, head: r.headline.label, value: r.headline.value, href: link(s, vv),
+      label: pct(vv.step!), caseLine: held(r.caseLine), head: r.headline.label, value: r.headline.value, href: link(s, vv),
       rest: [r.figures[0]!.value, r.figures[1]!.value, r.figures[2]!.value],
       put: curve(put), grew: curve(grew), putYs: sampled(put), grewYs: sampled(grew), cross,
       steps: rows.map((x) => ({ x: at(x.year, 0)[0], ys: [at(x.year, x.put)[1], at(x.year, x.grew)[1]], tag: `Year ${x.year}`, cells: [short(x.put), short(x.grew), short(x.put + x.grew)] })),
@@ -213,7 +213,7 @@ export const gates = (() => {
       ? (a.sets === 'cash' && a.cashTop === undefined ? ` This home needs ${short(a.short)} more.` : ` With ${cash}, your budget is ${short(a.home)}, which is ${short(a.short)} short of this home.`)
       : ` You need a down payment of ${short(a.downNeeded)}.`;
     return {
-      caseLine, head: 'Eligible loan', value: short(a.loan), href: link(s, vv),
+      caseLine: held(caseLine), head: 'Eligible loan', value: short(a.loan), href: link(s, vv),
       on, cap: round2((a.loan / top) * 100), capText: `Limited by ${SETS[a.sets]}`,
       all: amounts.map((x, i) => ({ shown: short(x), height: round2((x / top) * 100), why: why[i]! + (i === on ? then : '') })),
     };
@@ -240,7 +240,7 @@ export const hra = (() => {
   }));
   return {
     name: 'HRA exemption', year: `FY ${HRA.taxYear}`, on: 0, states,
-    caseLine: `${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent a month, old regime`,
+    caseLine: held(`${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent a month, old regime`),
     moved: `${list(HRA.citiesAdded)} moved to ${HRA.namedCitiesPct}% on ${showDate(HRA.addedOn)}. On this salary and rent, the exemption is ${rs(out[1]!.exempt - out[0]!.exempt)} higher.`,
   };
 })();

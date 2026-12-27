@@ -488,7 +488,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
   const read = (g: number) => { gates.forEach((el, i) => el.setAttribute('aria-pressed', String(i === g))); write(why, state().all[g]!.why); };
   const show = () => {
     const s = state();
-    plot.style.setProperty('--cap', String(s.cap));
+    plot.style.setProperty('--cap', String(s.cap)); plot.style.setProperty('--most', String(Math.max(...s.all.map((g) => g.height))));
     gates.forEach((el, i) => { const g = s.all[i]!; el.style.setProperty('--h', String(g.height)); el.classList.toggle('binds', i === s.on); write(one('[data-v]', el), g.shown); });
     write(one('[data-cap-text]', card), s.capText);
     write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);

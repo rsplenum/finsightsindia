@@ -100,13 +100,16 @@ options"), the chart; then the strip "On this page", with the answer at its righ
 questions (`#faq`), with "Continue with these figures" after the comparison, and the year-by-year schedule and "Key assumptions"
 before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer and the first box are on the first screen; the check enforces it.
 
-On a desk the whole calculator is on one screen (the owner, 27-12-2026): the boxes at the left, the answer at the right with its chart
-under it as one dark sheet, both ending on one line, by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800. The header is 52 px and the title with its
+On a desk the whole calculator is on one screen (the owner, 27-12-2026), and in proportion: the page's width is used for what was once stacked, never
+the height pressed flat. From 1160 px the boxes stand at the left of a golden section and the dark sheet at its right is two equal upright halves, the
+answer and its chart, each closed by a short ledger; the button that copies the link is in the sheet's top right corner. From 900 to 1159 px the chart
+stands under the answer. The parts end on one line, by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800. The header is 52 px and the title with its
 line 72. "More options" opens shut on every page. Short boxes stand two in a row (`Field.half`), a box has one row of ready values, four
 at most, 28 px tall on a desk and 44 on a phone, and a hint shows only where there are two rows of boxes or fewer; elsewhere it is behind the "i". A page
 with no yearly chart draws its own bars there (`Result.bars`: the three HRA limits, tax by regime), and one with two short boxes says the
 scheme's rules under them (`Result.facts`: NSC, KVP). `laptop` in `scripts/check.mjs` holds all of it on every calculator, and that
-nothing which stays on the screen lies over the strip.
+nothing which stays on the screen lies over the strip. On a short laptop (up to 700 px of page: a 1366 by 768 screen leaves about 625) the same
+calculator ends by 620 px, the title's line standing beside it; `laptop` holds that size too (27-12-2026).
 
 Where a case falls short, `Spec.gap` prints a block straight under the calculator, empty when there is no gap: home loan eligibility says the loan required, the
 shortfall and four ways to bridge it.
@@ -166,7 +169,9 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
-- **The home page.** Its own parts are in `src/home/`; its type, colours, header and footer are the shared ones. Under the hero's
+- **The home page.** On a desk the hero, with its worked sum and the six questions, ends on the first screen at every tab, even at 1366 by 625, and the sum
+  keeps one height as the tabs change; the six cards are upright, all of one size, three to a row, and each stands whole between the header and the foot of that screen, its way on an arrow in its corner
+  (`homeLaptop` in `scripts/check.mjs`; the owner, 27-12-2026). Its own parts are in `src/home/`; its type, colours, header and footer are the shared ones. Under the hero's
   search stand six questions, each with its case and answer worked at build time (`asked`), so the left column ends on the
   line the card ends on. The hero shows one block of a calculator's working under its case, on a figure the reader can type, drag
   or tap; that block starts at the case's first figure (the salary one at the CTC), so every rupee is in it, and the button

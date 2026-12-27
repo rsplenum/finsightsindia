@@ -758,6 +758,28 @@ async function still(page, fault, most) {
   const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
   if (got.shift > most) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
 }
+/** The home page on a real laptop: the worked sum and the questions beside it end on the first screen at every tab, with nothing under them
+ * moving as the tabs change, and each of the six cards stands whole between the header and the foot of the screen at every switch. */
+async function homeLaptop(ctx, name, viewport) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`/ [${name}] ${m}`);
+  await page.goto(ORIGIN + '/', { waitUntil: 'load' }); await page.waitForTimeout(600);
+  const feet = new Set();
+  for (const tab of await page.locator('[data-seg="tab"] button').all()) {
+    await tab.click(); await page.waitForTimeout(900);
+    const got = await page.evaluate(() => { const f = (s) => Math.ceil(document.querySelector(s).getBoundingClientRect().bottom + scrollY); return { 'worked sum': f('.spec-card'), 'way on': f('.spec-card .cta'), 'list of questions': f('.asked') }; });
+    for (const [part, foot] of Object.entries(got)) if (foot > viewport.height) fault(`with "${await tab.innerText()}" open the ${part} ends at ${foot}px, off a screen of ${viewport.height}px`);
+    feet.add(got['worked sum']);
+  }
+  if (feet.size > 1) fault(`the worked sum changes height with its tabs (${[...feet].join(', ')}px)`);
+  const room = viewport.height - 52 - 16, seen = new Set();
+  const tall = async () => { for (const m of await page.evaluate((most) => [...document.querySelectorAll('.bento .card')].map((c) => [c.querySelector('h3').textContent, Math.ceil(c.offsetHeight)]).filter(([, h]) => h > most).map(([n, h]) => `the card "${n}" is ${h}px tall, over the ${most}px a screen has for it`), room)) if (!seen.has(m)) { seen.add(m); fault(m); } };
+  await tall();
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('.bento .card')].map((c) => [c.offsetWidth, c.offsetHeight]));
+  if (sizes.some(([w, h]) => Math.abs(w - sizes[0][0]) > 1 || Math.abs(h - sizes[0][1]) > 1 || h < w * 1.2)) fault(`the six cards are not upright and of one size: ${sizes.map((x) => x.join(' by ')).join(', ')}`);
+  for (const b of await page.locator('.bento [data-seg] button').all()) { await b.click(); await page.waitForTimeout(60); await tall(); }
+  await page.close();
+}
+
 /** One calculator on a real laptop: opened with nothing in its address, the whole of it (every main box, the answer, the chart) ends above
  * the foot of the screen with "More options" shut, both columns end on one line, and nothing that stays on the screen while a reader
  * scrolls lies over the strip "On this page". */
@@ -769,7 +791,9 @@ async function laptop(ctx, name, viewport, path) {
     const at = (el) => el.getBoundingClientRect(), foot = (els) => Math.ceil(Math.max(0, ...[...els].filter((e) => e.getClientRects().length).map((e) => at(e).bottom)));
     const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top');
     return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), sheets: sheets.length, open: !!calc.querySelector('details[open]'),
-      bar: Math.round(at(top).height), band: Math.round(at(document.querySelector('.title')).height), ends: Math.round(at(calc.querySelector('.boxes')).bottom - foot([calc.querySelector('.answer'), ...sheets])), copy: at(calc.querySelector('[data-copy]')).bottom <= at(calc.querySelector('.headline-value')).bottom };
+      bar: Math.round(at(top).height), band: Math.round(at(document.querySelector('.title')).height), ends: Math.round(at(calc.querySelector('.boxes')).bottom - foot([calc.querySelector('.answer'), ...sheets])), copy: at(calc.querySelector('[data-copy]')).bottom <= at(calc.querySelector('.headline-value')).bottom,
+      over: sheets.some((e) => { const h = e.querySelector('h2'), g = document.createRange(), b = at(calc.querySelector('[data-copy]')); if (!h) return false; g.selectNodeContents(h); return [...g.getClientRects()].some((r) => r.right > b.left - 4 && r.bottom > b.top && r.top < b.bottom) || at(h).height > 42; }),
+      halves: [calc.querySelector('.answer'), ...sheets].filter((e) => e.getClientRects().length).map((e) => [Math.round(at(e).width), Math.round(at(e).height)]), svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1 };
   });
   const most = LAPTOP_FOOT[viewport.height];
   if (got.open) fault('opens with "More options" open');
@@ -778,6 +802,11 @@ async function laptop(ctx, name, viewport, path) {
   if (got.bar > 52) fault(`the header is ${got.bar}px tall, over 52`);
   if (got.band > 72) fault(`the title and its line take ${got.band}px, over 72`);
   if (Math.abs(got.ends) > 2) fault(`the two columns end ${got.ends}px apart`);
+  // Proportion, not only height: the answer and its chart are two equal upright halves, and no chart is a flat strip.
+  const [one, two] = got.halves;
+  if (two && (Math.abs(one[0] - two[0]) > 1 || Math.abs(one[1] - two[1]) > 1 || one[1] < one[0])) fault(`the answer (${one.join(' by ')}px) and its chart (${two.join(' by ')}px) are not two equal upright halves`);
+  if (got.svg > 2) fault(`the chart is ${got.svg.toFixed(1)} times as wide as it is tall, over 2`);
+  if (got.over) fault('the chart\'s title runs under the button that copies the link, or past two lines');
   if (!got.copy) fault('the button that copies the link is not in the head of the answer card');
   tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
   for (const m of await strip(page)) fault(m);
@@ -801,6 +830,8 @@ const strip = (page) => page.evaluate(async () => {
     for (const el of stays) {
       const r = el.getBoundingClientRect();
       if (!el.getClientRects().length || el.closest('.scroller, dialog') || r.bottom <= s.top + 0.5 || r.top >= s.bottom - 0.5 || r.right <= s.left || r.left >= s.right) continue;
+      // At the foot of its part the strip leaves with the page, up under the header: that is no collision.
+      if (el.matches('.top') && s.top < parseFloat(getComputedStyle(here).top) - 1.5) continue;
       if (getComputedStyle(el).position === 'fixed' || el.matches('.top, .bar')) out.add(`${el.className || el.tagName} lies over the strip "On this page"`);
     }
   }
@@ -903,7 +934,7 @@ async function tables(page, name, fault, when) {
 }
 
 // The lowest a calculator may end, in px, on a laptop whose browser leaves it a screen of this height.
-const LAPTOP_FOOT = { 720: 740, 800: 780 }, tallest = {};
+const LAPTOP_FOOT = { 625: 620, 720: 740, 800: 780 }, tallest = {};
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
@@ -928,18 +959,20 @@ const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
 // Every page at every size is one job; the workers take them in turn until none is left.
 const jobs = VIEWS.flatMap(([name, viewport], i) => [...pages.map((path) => [visit, ctxs[i], name, viewport, path]), ...sandboxes.map((path) => [sandbox, ctxs[i], name, viewport, path])]);
 jobs.push(...OTHER.flatMap(([name, viewport], i) => pages.map((path) => [look, others[i], name, viewport, path])));
-// Every calculator on the two laptops, on the screen a browser leaves of them.
-const LAPTOPS = [['laptop 1280', { width: 1280, height: 720 }], ['laptop 1440', { width: 1440, height: 800 }]];
+// Every calculator, and the home page, on three laptops, on the screen a browser leaves of them.
+// 625 px is what a 1366 by 768 laptop leaves a page under its browser's bars.
+const LAPTOPS = [['laptop 1366', { width: 1366, height: 625 }], ['laptop 1280', { width: 1280, height: 720 }], ['laptop 1440', { width: 1440, height: 800 }]];
 const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext({ viewport })));
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
+if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(frames);
 await Promise.all([...ctxs, ...others, ...desks].map((ctx) => ctx.close()));
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
-if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800.`);
+if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

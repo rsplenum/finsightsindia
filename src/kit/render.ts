@@ -20,7 +20,7 @@ export function answerHtml(r: Result): string {
   // The headline is told its own length and its unit's, so the page can set the figure as large as one line of a phone
   // allows with the unit still beside it: the two are one piece and never part.
   return (
-    `<p class="case">${esc(r.caseLine)}</p><div class="ans-row">` +
+    `<p class="case">${esc(held(r.caseLine))}</p><div class="ans-row">` +
     `<p class="headline"><span class="headline-label">${esc(r.headline.label)}</span>` +
     `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
     `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl></div>` +

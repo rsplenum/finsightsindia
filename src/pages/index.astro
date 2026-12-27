@@ -34,7 +34,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     <section class="hero wrap">
       <div class="pitch">
         <h1><span class="h1-a">The answer first.</span> <span class="h1-b">Then the working.</span></h1>
-        <p class="say">Loan, tax, salary and investment calculators for India, updated for {year}, with a step-by-step calculation for every answer.</p>
+        <p class="say">Loan, tax, salary and investment calculators for India, updated for {year.replace(' ', '\u00a0')}, with a step-by-step calculation for every answer.</p>
         <div class="seek" data-seek>
           <label class="seek-box">
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={lens}/></svg>
@@ -158,7 +158,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
         </article>
 
         <article class="card c-sip" data-tone="amber" data-card data-sip>
-          <header class="card-head"><h3>{sip.name}: when returns exceed investment</h3><p data-case>{sipOn.caseLine}</p></header>
+          <header class="card-head"><h3>{sip.name}: growth vs investment</h3><p data-case>{sipOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Raise the SIP every year by" data-seg="sip">
             <i class="seg-thumb" aria-hidden="true"></i>
             {sip.states.map((s, i) => <button type="button" aria-pressed={i === sip.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
@@ -202,7 +202,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             </div>
           </div>
           <p class="big" aria-live="polite"><span class="big-name" data-head>{gateOn.head}</span><strong data-value>{gateOn.value}</strong></p>
-          <div class="gates" data-gate-plot style={`--cap:${gateOn.cap}`}>
+          <div class="gates" data-gate-plot style={`--cap:${gateOn.cap};--most:${Math.max(...gateOn.all.map((g) => g.height))}`}>
             <div class="cap" aria-hidden="true"><span data-cap-text>{gateOn.capText}</span></div>
             {gateOn.all.map((g, i) => <button type="button" class={i === gateOn.on ? 'gate binds' : 'gate'} data-k={i} aria-pressed={i === gateOn.on ? 'true' : 'false'} style={`--h:${g.height};--i:${i}`}>
               <span class="pier" aria-hidden="true"></span>

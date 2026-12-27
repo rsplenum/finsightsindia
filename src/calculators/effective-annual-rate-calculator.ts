@@ -46,7 +46,7 @@ const spec: Spec = {
           { op: '=', label: 'Effective annual rate', value: pct(t.effectivePct) },
         ] },
       ],
-      bars: { title: `Effective rate of ${pct(v.rate!)} by compounding frequency`, rows: [[1, 'Yearly'], [2, 'Half-yearly'], [4, 'Quarterly'], [12, 'Monthly'], [365, 'Daily']].map(([m, name]) => { const e = effectiveRate(v.rate!, m as number); return { name: name as string, value: e, shown: pct(e), lit: m === v.per }; }) },
+      bars: { title: 'Rate by frequency', rows: [[1, 'Yearly'], [2, 'Half-yearly'], [4, 'Quarterly'], [12, 'Monthly'], [365, 'Daily']].map(([m, name]) => { const e = effectiveRate(v.rate!, m as number); return { name: name as string, value: e, shown: pct(e), lit: m === v.per }; }) },
     };
   },
   title: (r) => `Effective Annual Rate Calculator: ${r.caseLine.split(' ')[0]} is ${r.headline.value}`,
