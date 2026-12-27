@@ -238,10 +238,9 @@ names live only in sample figures.
 - Two browsers do not agree on the last place of a power (`Math.pow`). A figure standing on the edge between two rupees
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
-- Inter arrives after the first paint on a slow first visit, and a few pages then move a line (up to 0.07 of layout shift, measured
-  26-12-2026 with the font held back; Google calls under 0.1 good). The check holds a page to 0.1 with its lettering as it is, and to nothing where lettering cannot come late.
-  The stand-in letters (`Inter near` in `frame.css`) are what keep it small. `font-display: optional` without them would end it, at the
-  price of a first visit in the device's own letters.
+- Nothing moves as a page loads: a layout shift of 0 on every calculator at four sizes, with the font held back (27-12-2026). Inter is taken at the first
+  paint or not at all for that visit (`font-display: optional`, both files preloaded), so a slow first visit reads in the device's own letters. There is
+  no stand-in face: with one, Chrome draws in it and then drops it, and the page moves. The check holds every page to nothing.
 - A slow machine draws a page before it has read all of it, and the two sides of a calculator, which end on one line, then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
 - The heaviest page loads 79 KB of script before compression (measured 27-12-2026). The check's budget is 80 KB.

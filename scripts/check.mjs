@@ -146,12 +146,12 @@ const server = await serve(DIST, PORT);
 // type or spacing. Both at once is the hardest case.
 const HINTING = process.env.CHECK_HINTING || 'none', WIDER = Number(process.env.CHECK_WIDER) || 0;
 const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: ['--font-render-hinting=' + HINTING] } : {});
-/** The pages as built, but for what the font's rule says: letters drawn wider, or (`held`) lettering that is taken at the first paint or
- * not at all, so that nothing it does can move a page later. (The stand-in goes too: with "optional" Chrome draws in it and then drops it.) */
-const lettered = (ctx, held = false) => ctx.route('**/*', async (route) => {
+/** The pages as built, but that lettering which comes late is waited for: a reader keeps the letters of the first paint (`font-display:
+ * optional`), and on a busy machine a page would then be measured in the machine's own. With CHECK_WIDER the letters are drawn wider too. */
+const lettered = (on) => on.route('**/*', async (route) => {
   if (route.request().resourceType() !== 'document') return route.continue();
   const res = await route.fetch(), html = await res.text();
-  await route.fulfill({ response: res, body: (held ? html.replace(/@font-face\s*\{\s*font-family:\s*['"]?Inter near[^}]*\}/, '') : html).replaceAll('font-display:swap;', `font-display:${held ? 'optional' : 'swap'};${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
+  await route.fulfill({ response: res, body: html.replaceAll('font-display:optional;', `font-display:swap;${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
 });
 const faults = [];
 
@@ -360,10 +360,13 @@ async function visit(ctx, name, viewport, path) {
     // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
     await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
     await open();
-    await still(page, fault, 0.1);
+    await still(page, fault, 0.0005);
+    const loaded = script; // the script of one visit; a later load in this check is not counted twice
+    // The first visit was the page as built, held to no movement at all. From here on its layout is read, with the site's lettering in.
+    await lettered(page);
+    await open();
     // Where the lettering came late the sentence under the answer keeps its first cut; what follows reads it as cut in the site's own.
     await page.evaluate(() => new Promise((done) => { dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
-    const loaded = script; // the script of one visit; a later reload in this check is not counted twice
     const seen = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter((el) => {
         // The sheet drawn under the home page's card is only an ornament, trimmed by the page's edge.
@@ -748,10 +751,8 @@ const asShown = () => {
   return out;
 };
 
-/** Nothing on a page moves by itself once it is drawn (only Chromium counts it). On a slow first visit the site's lettering comes after
- * the first paint, and a sentence near the edge of a line then takes one line more or less; no clock tells that move from the page's
- * own. So the first pass, with the lettering as it is, holds all moves together to what Google calls good, and the second
- * (`look`), where lettering cannot come late, holds them to nothing. */
+/** Nothing on a page moves by itself once it is drawn (only Chromium counts it), whether the site's lettering is there at the first paint
+ * or comes late: the letters of the first paint are kept for that visit (`font-display: optional` in src/styles/frame.css). */
 const countShift = () => { if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift = (window.__shift ?? 0) + e.value; (window.__moved ??= []).push(...e.sources.map((s) => s.node?.className || s.node?.nodeName)); } }).observe({ type: 'layout-shift', buffered: true }); };
 async function still(page, fault, most) {
   const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
@@ -906,11 +907,10 @@ const LAPTOP_FOOT = { 720: 740, 800: 780 }, tallest = {};
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
-  if (WIDER) await lettered(ctx);
   return ctx;
 };
 // The shared parts are walked in a browser of their own (they change the theme as they go), beside the pages.
-const frames = VIEWS.map(async (view) => { const ctx = await context(view); await frame(ctx, ...view).catch((e) => faults.push(`[${view[0]}] the check of the shared parts itself failed: ${String(e).slice(0, 200)}`)); await ctx.close(); });
+const frames = VIEWS.map(async (view) => { const ctx = await context(view); await lettered(ctx); await frame(ctx, ...view).catch((e) => faults.push(`[${view[0]}] the check of the shared parts itself failed: ${String(e).slice(0, 200)}`)); await ctx.close(); });
 const ctxs = await Promise.all(VIEWS.map(async (view) => {
   const ctx = await context(view);
   await ctx.addInitScript(countShift);
@@ -921,7 +921,6 @@ const ctxs = await Promise.all(VIEWS.map(async (view) => {
 const OTHER = [['phone, dark', VIEWS[0][1], 'dark'], ['small phone, dark', VIEWS[1][1], 'dark'], ['desktop, light', VIEWS[2][1], 'light']];
 const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
   const ctx = await browser.newContext({ viewport });
-  await lettered(ctx, true);
   await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme);
   await ctx.addInitScript(countShift);
   return ctx;
@@ -932,7 +931,7 @@ jobs.push(...OTHER.flatMap(([name, viewport], i) => pages.map((path) => [look, o
 // Every calculator on the two laptops, on the screen a browser leaves of them.
 const LAPTOPS = [['laptop 1280', { width: 1280, height: 720 }], ['laptop 1440', { width: 1440, height: 800 }]];
 const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext({ viewport })));
-if (WIDER) await Promise.all(desks.map((ctx) => lettered(ctx)));
+await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
