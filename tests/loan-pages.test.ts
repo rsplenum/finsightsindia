@@ -12,6 +12,8 @@ import car from '../src/calculators/car-loan-emi-calculator';
 import personal from '../src/calculators/personal-loan-emi-calculator';
 import education from '../src/calculators/education-loan-emi-calculator';
 import flat from '../src/calculators/flat-vs-reducing-rate-calculator';
+import { short } from '../src/kit/format';
+import { bySlug, defaults } from '../src/kit/registry';
 import amount from '../src/calculators/loan-amount-calculator';
 import transfer from '../src/calculators/loan-balance-transfer-calculator';
 import prepay from '../src/calculators/prepay-or-invest-calculator';
@@ -96,4 +98,20 @@ describe('every loan page opens on a whole answer', () => {
       for (const slug of s.related) expect(known, `${s.slug} links to ${slug}`).toContain(slug);
     });
   }
+});
+
+describe('the home loan page says one thing when a rate hike is tested', () => {
+  const s = bySlug('home-loan-emi-calculator')!, num = (x: string) => Number(x.replace(/[₹,]/g, ''));
+  const said = (r: ReturnType<typeof s.compute>, name: string) => r.figures.find((f) => f.label === name)?.value;
+  it('the chart and its table are the loan on the card: its length, its interest, and the whole loan repaid', () => {
+    for (const rise of [0, 0.25, 0.5, 1, 2, 3]) for (const after of [1, 2, 5, 10]) for (const years of [15, 20, 30]) {
+      const v = { ...defaults(s), rise, after, years }, r = s.compute(v), rows = r.years!.rows, at = `+${rise}% after ${after} of ${years}`;
+      const interest = rows.reduce((a, y) => a + y.parts[1]!, 0), length = said(r, 'Tenure with the hike'), hiked = rise > 0 && after < years;
+      expect(rows.reduce((a, y) => a + y.parts[0]!, 0), at).toBe(defaults(s).amount);
+      expect(short(interest), at).toBe(said(r, hiked ? 'Interest with the hike' : 'Total interest'));
+      if (length) { const [, y, m] = /^(\d+) years?(?: (\d+) months?)?$/.exec(length)!; expect(rows.length, at).toBe(Math.ceil(+y! + +(m ?? 0) / 12)); }
+      else expect(rows.length, at).toBe(years);
+      expect(num(rows.at(-1)!.cells.at(-1)!), at).toBe(0);
+    }
+  });
 });

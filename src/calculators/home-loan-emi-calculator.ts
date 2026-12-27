@@ -1,6 +1,7 @@
 import type { Result, Spec } from '../kit/types';
 import { OPENING_RATE } from '../../engine/home-loan';
-import { emiLoan, rateChange } from '../../engine/loans';
+import { emiLoan } from '../../engine/loans';
+import { afterChange, rateChange } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
@@ -32,25 +33,27 @@ const spec: Spec = {
     if (!s) return none(caseLine, 'These figures do not make a loan. Check the amount and the tenure.');
     const first = s.rows[0]!, newPct = +(v.rate! + v.rise!).toFixed(2);
     const c = v.after! < v.years! && v.rise! > 0 ? rateChange({ amount: v.amount!, ratePct: v.rate!, months, after: v.after! * 12, newPct }) : undefined;
-    const riseFigure = !c
-      ? { label: 'Number of EMIs', value: String(s.count) }
-      : c.keepEmi
-        ? { label: `Tenure at ${pct(newPct)}`, value: `+${span(Math.max(0, c.monthsMore!))}`, tone: 'bad' as const }
-        : { label: `At ${pct(newPct)}, EMI rises to`, value: rs(c.emiAfter), tone: 'bad' as const };
+    // Once a hike is being tested, the chart, the table and the bar are all the loan with the hike in it, and the card says that loan's
+    // interest and its length beside the plain loan's.
+    const run = c ? afterChange(c, v.after! * 12) : { years: s.years, months: s.count, interest: s.interest, paid: s.paid };
+    const hiked: Result['figures'] = !c
+      ? [{ label: 'Number of EMIs', value: String(s.count) }]
+      : [{ label: 'Interest with the hike', value: short(run.interest), tone: 'bad' },
+         c.keepEmi ? { label: 'Tenure with the hike', value: span(run.months), tone: 'bad' } : { label: 'EMI after the hike', value: rs(c.emiAfter), tone: 'bad' }];
     const insight = !c
       ? `Over ${yrs(v.years!)} the interest comes to ${short(s.interest)} on a loan of ${short(v.amount!)}.`
       : c.keepEmi
-        ? `If the rate rises to ${pct(newPct)} after ${yrs(v.after!)}, the same EMI runs ${span(Math.max(0, c.monthsMore!))} longer and costs ${short(Math.max(0, c.moreIfEmiKept!))} more interest. To keep the tenure, the EMI rises to ${rs(c.emiAfter)}.`
-        : `If the rate rises to ${pct(newPct)} after ${yrs(v.after!)}, one month of interest (${rs(c.monthInterest!)}) is more than the EMI of ${rs(s.first)}. The EMI has to rise to ${rs(c.emiAfter)} to finish on time.`;
+        ? `At ${pct(newPct)} from year ${v.after! + 1}, the same EMI adds ${span(Math.max(0, c.monthsMore!))} and ${short(Math.max(0, c.moreIfEmiKept!))} interest.`
+        : `At ${pct(newPct)} from year ${v.after! + 1}, the old EMI would not cover the interest. It must rise to ${rs(c.emiAfter)}.`;
     return {
       caseLine,
       headline: { label: 'Monthly EMI', value: rs(s.first) },
       figures: [
         { label: 'Total interest', value: short(s.interest) },
         { label: 'Total repayment', value: short(s.paid) },
-        riseFigure,
+        ...hiked,
       ],
-      split: [{ label: 'Loan', value: v.amount!, shown: short(v.amount!) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
+      split: [{ label: 'Loan', value: v.amount!, shown: short(v.amount!) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }, ...(c ? [{ label: 'Added by the hike', value: run.interest - s.interest, shown: short(run.interest - s.interest) }] : [])],
       insight,
       working: [
         { title: 'EMI split in month 1', lines: [
@@ -76,11 +79,12 @@ const spec: Spec = {
         ] }] : []),
       ],
       years: {
+        ...(c ? { title: 'Year by year, with the hike', mark: { row: v.after!, note: `${pct(newPct)} from year ${v.after! + 1}; the loan ends in year ${run.years.length}` } } : {}),
         head: ['Year', 'Principal repaid (₹)', 'Interest paid (₹)', 'Outstanding (₹)'],
         partLabels: ['Principal repaid', 'Interest paid'],
         ledger: { balance: 2, minus: [0], open: rs(v.amount!).slice(1) },
-        rows: s.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
-        foot: ['All years', rs(v.amount!).slice(1), rs(s.interest).slice(1), '0'],
+        rows: run.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.principal).slice(1), rs(y.interest).slice(1), rs(y.closing).slice(1)], parts: [y.principal, y.interest] })),
+        foot: ['All years', rs(v.amount!).slice(1), rs(run.interest).slice(1), '0'],
       },
     };
   },

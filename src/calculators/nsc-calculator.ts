@@ -30,7 +30,7 @@ const spec: Spec = {
       ],
       facts: { title: 'NSC at a glance', rows: [['Lock-in', TERM], ['Minimum', `${rs(S.min)}, no upper limit`], ['Interest', 'Compounded yearly, paid at maturity'], ['Tax', 'Interest taxed at your slab rate']] },
       split: [{ label: 'Investment', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
-      insight: `Interest compounds annually and is paid at maturity. It rises from ${rs(first.growth)} in year 1 to ${rs(last.growth)} in year ${last.year}.`,
+      insight: `Interest, paid at maturity, grows from ${short(first.growth)} in year 1 to ${short(last.growth)} in year ${last.year}.`,
       working: [
         { title: 'Interest compounded yearly', lines: [
           { label: 'Investment', value: rs(p.deposited) },

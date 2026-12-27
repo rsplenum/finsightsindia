@@ -8,13 +8,16 @@ import type { Result, Spec, Values } from '../kit/types';
 import { shortfall } from '../../engine/everyday';
 import { rs, short } from '../kit/format';
 
+/** A card's figure: its name, the amount and its unit, and, where one figure is half the answer, a line under it. */
+export interface Shown { label: string; value: string; unit?: string; note?: string }
+
 export interface Step {
   to: string;
   /** What this step answers, with the reader's figure in it. */
   ask: string;
   set: Record<string, number | undefined>;
   /** The figure the card shows where it is not the page's headline. */
-  show?: (r: Result, v: Values) => { label: string; value: string; unit?: string };
+  show?: (r: Result, v: Values) => Shown;
 }
 /** A route's three pages never change with the figures, only their questions and boxes: a card on the page is tied to its page's file. */
 type Route = (v: Values, r: Result) => Step[];
@@ -50,7 +53,15 @@ const extras = (loan: number) => asPersonal(up(loan / 10, 10000), `Top up ${shor
 const homeEmi = (amount: number, rate: number, years: number, ask = `EMI on a ${short(amount)} home loan`): Step => ({ to: 'home-loan-emi-calculator', ask, set: { amount, rate: Math.min(20, Math.max(5, rate)), years: Math.min(30, years) } });
 
 const DRAW = 0.06; // the share of a corpus drawn in the first year: the SWP page's own opening case
-const income = (corpus: number, ask = `Monthly income from ${short(corpus)} via SWP`): Step => { const c = Math.max(100000, corpus); return { to: 'swp-calculator', ask, set: { corpus: c, monthly: Math.max(500, Math.round((c * DRAW) / 12 / 100) * 100) } }; };
+/** The card asks what a corpus pays each month, so it leads with that. How long the money lasts is the same for any corpus drawn at one share of
+ * itself, and alone it would look as if the card did not follow the boxes: it is said under the income. */
+const income = (corpus: number, ask = `Monthly income from ${short(corpus)} via SWP`): Step => {
+  const c = Math.max(100000, corpus);
+  return { to: 'swp-calculator', ask, set: { corpus: c, monthly: Math.max(500, Math.round((c * DRAW) / 12 / 100) * 100) }, show: (r, v) => {
+    const lasts = /^(\d+) years?(?: (\d+) months?)?$/.exec(r.headline.value), time = r.headline.label === 'Corpus lasts' && lasts ? `${lasts[1]} yrs${lasts[2] ? ` ${lasts[2]} mos` : ''}` : `all ${v.years} yrs`;
+    return { label: 'Monthly SWP income', value: short(v.monthly!), unit: '/month', note: `Lasts ${time}${v.rise ? ` (rising ${v.rise}%/yr)` : ''}` };
+  } };
+};
 const enough = (corpus: number, years: number, rate?: number): Step => ({
   to: 'retirement-calculator', ask: `Is ${short(corpus)} enough to retire in ${years} year${years === 1 ? '' : 's'}?`,
   set: { yearsTo: Math.min(45, Math.max(1, years)), ...(rate === undefined ? {} : { before: Math.min(20, rate) }) },
@@ -149,7 +160,7 @@ export function valuesFor(spec: Pick<Spec, 'fields'>, set: Step['set']): Values 
 }
 export const hrefOf = (s: Step) => { const q = new URLSearchParams(Object.entries(s.set).flatMap(([k, x]) => (x !== undefined && Number.isFinite(x) ? [[k, String(+x.toFixed(2))]] : []))).toString(); return `/${s.to}/${q ? `?${q}` : ''}`; };
 /** The card's figure and its case: the other page's own answer. Undefined where these figures make none there. */
-export function answerOf(s: Step, spec: Pick<Spec, 'fields' | 'compute'>): { label: string; value: string; unit?: string; of: string } | undefined {
+export function answerOf(s: Step, spec: Pick<Spec, 'fields' | 'compute'>): (Shown & { of: string }) | undefined {
   const v = valuesFor(spec, s.set), r = spec.compute(v);
   if (r.problem) return undefined;
   return { ...(s.show?.(r, v) ?? { label: r.headline.label, value: r.headline.value, unit: r.headline.unit }), of: r.caseLine };

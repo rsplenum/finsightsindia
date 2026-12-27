@@ -28,8 +28,8 @@ const spec: Spec = {
   lede: 'IRR of an endowment, money-back or income plan vs a term plan plus investment.',
   fields: [
     rupees('premium', 'Yearly premium', D.premium, 1000, 100000000, 5000, [50000, 100000, 200000]),
-    years('payYears', 'Premium payment years', D.payYears, 1, 40, [5, 10, 12, 20], { half: true }),
-    years('term', 'Policy term', D.term, 1, 60, [15, 20, 25, 30], { half: true }),
+    years('payYears', 'Premium payment years', D.payYears, 1, 40, [5, 10, 12], { half: true }),
+    years('term', 'Policy term', D.term, 1, 60, [15, 20, 25], { half: true }),
     rupees('maturity', 'Maturity amount', D.maturity, 0, 10000000000, 50000, [2000000, 2400000, 3000000]),
     percent('elsewhere', 'Alternative return, post-tax', D.elsewherePct, 0, 30, 0.5, [6, 7, 8, 10]),
     rupees('termPremium', 'Term plan premium a year', D.termPremium, 0, 10000000, 500, undefined,
@@ -69,13 +69,14 @@ const spec: Spec = {
         { label: ahead ? 'Investment ahead by' : 'Policy ahead by', value: short(Math.abs(o.ahead)), tone: ahead ? 'good' : undefined },
       ],
       split: r.gain > 0 ? [{ label: 'Premiums paid', value: r.paid, shown: short(r.paid) }, { label: 'Gain', value: r.gain, shown: short(r.gain) }] : undefined,
-      insight: o.shortIn !== undefined ? `At ${pct(x.elsewherePct)}, the investment cannot pay the same income as the policy and runs out in year ${o.shortIn}.${match ? ` It needs ${match} a year after tax to match.` : ''}`
-        : ahead ? `A term plan with the balance invested at ${pct(x.elsewherePct)} after tax gives ${short(o.ahead)} more than the policy.${match ? ` The two are equal at ${match} a year.` : ''}`
-        : `The policy gives ${short(-o.ahead)} more than a term plan with the balance invested at ${pct(x.elsewherePct)} after tax.${match ? ` The investment needs ${match} a year to match it.` : ''}`,
+      insight: o.shortIn !== undefined ? `At ${pct(x.elsewherePct)}, the investment runs out in year ${o.shortIn} and cannot match the policy's income.`
+        : ahead ? `A term plan with the rest invested at ${pct(x.elsewherePct)} gives ${short(o.ahead)} more than the policy.`
+        : `The policy gives ${short(-o.ahead)} more than a term plan with the rest invested at ${pct(x.elsewherePct)}.`,
       working: [
         { title: 'Policy cash flows', lines: pays },
         // At a return in the thousands of percent the grown sums run past what a paper sum can hold; the proof is left out there.
         ...(r.grown.premiums < 1e13 ? [{ title: 'Check of the return (IRR)', lines: proof.lines }] : []),
+        ...(match ? [{ title: 'Break-even return', lines: [{ label: 'Return at which the two are equal', note: 'a year on the investment, after tax', value: match }] }] : []),
         { title: 'Term plan plus investment', lines: paperSum().start('Policy premium a year', x.premium).less('Term plan premium a year', x.termPremium)
           .total(`Invested each year, for ${yrs(x.payYears)}`, x.term > x.payYears ? 'later term premiums are paid from the investment' : undefined).lines },
         { title: 'Comparison at maturity', lines: ends },

@@ -82,7 +82,7 @@ export const INVEST: Record<string, Words> = {
     ],
   },
   'swp-calculator': {
-    formula: ['Closing balance = (Opening balance − Withdrawal) × (1 + i)'], where: [['withdrawal', 'made on the first day of the month; increases once a year'], ['i', 'yearly return ÷ 12']],
+    formula: ['Closing balance = (Opening balance − Withdrawal) × (1 + i)'], where: [['opening balance', 'the corpus at the start of the month'], ['withdrawal', 'made on the first day of the month; increases once a year'], ['i', 'yearly return ÷ 12']],
     proof: (c) => `Month 1: (${rs(c.v.corpus!)} − ${rs(c.v.monthly!)}) × ${(1 + c.v.rate! / 1200).toFixed(6)} = ${rs((c.v.corpus! - c.v.monthly!) * (1 + c.v.rate! / 1200))}`,
     rule: (c) => bars('How long the corpus lasts by withdrawal rate', [4, 5, 6, 8].map((d) => { const m = Math.round((c.v.corpus! * d) / 1200), last = withdraw(c.v.corpus!, m, c.v.rate!, 50, c.v.rise!).lastsMonths; return { name: `${d}% (${rs(m)} a month)`, value: (last ?? 600) / 12, shown: last ? span(last) : 'Over 50 years', lit: m === c.v.monthly }; }), `${short(c.v.corpus!)} at ${pct(c.v.rate!)}, with withdrawals rising ${pct(c.v.rise!)} a year.`),
     faqs: (c) => [
@@ -105,7 +105,7 @@ export const INVEST: Record<string, Words> = {
     ],
   },
   'rent-vs-buy-calculator': {
-    formula: ['Buyer\'s net worth = Home value − Loan outstanding + Invested savings', 'Renter\'s net worth = Invested down payment + Invested savings'], where: [['savings', 'the monthly difference between rent and ownership cost, invested by whoever pays less']],
+    formula: ['Buyer\'s net worth = Home value − Loan outstanding + Invested savings', 'Renter\'s net worth = Invested down payment + Invested savings'], where: [['Home value', 'price of the home at the end of the stay'], ['Loan outstanding', 'balance of the home loan on that day'], ['savings', 'the monthly difference between rent and ownership cost, invested by whoever pays less']],
     proof: (c) => `${c.fig('Renter')} − ${c.fig('Buyer')} = ${c.main}, after ${yrs(c.v.stay!)}`,
     rule: (c) => bars('Net worth by years of stay', [5, 10, 20].flatMap((y) => { const x = c.at({ stay: y }); const n = (s: string) => parseFloat(s.replace(/[₹,]/g, '')) * (/crore/.test(s) ? 100 : 1); const b = x.fig('Buyer'), r = x.fig('Renter'); return [{ name: `Buyer, ${yrs(y)}`, value: n(b), shown: b, lit: true }, { name: `Renter, ${yrs(y)}`, value: n(r), shown: r }]; }), `A ${short(c.v.price!)} home against ${rs(c.v.rent!)} a month, home prices rising ${pct(c.v.growth!)} and investments earning ${pct(c.v.invest!)} a year.`),
     faqs: (c) => [

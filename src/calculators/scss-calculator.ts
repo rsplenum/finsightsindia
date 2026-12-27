@@ -33,7 +33,8 @@ const spec: Spec = {
       ],
       facts: { title: 'SCSS at a glance', rows: [['Eligible age', `${S.minAge} and above`], ['Maximum deposit', short(S.max)], ['Tenure', `${TERM}, extendable by ${S.extendBlockYears} years`], ['Tax', 'Interest taxed at your slab rate']] },
       years: payoutYears(p.years),
-      insight: `Early closure costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears2))} (${pct(C.cutPctBeforeYears2)}) between years 1 and 2, and ${rs(closureCut(v.amount!, C.cutPctAfter))} (${pct(C.cutPctAfter)}) after that.`,
+      split: [{ label: 'Principal returned', value: p.maturity, shown: short(p.maturity) }, { label: `Interest over ${TERM}`, value: p.paidOut, shown: short(p.paidOut) }],
+      insight: `Closing early costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears2))} in year 2 and ${rs(closureCut(v.amount!, C.cutPctAfter))} after that.`,
       working: [
         { title: 'Quarterly interest', lines: [
           { label: 'Deposit', value: rs(v.amount!) },

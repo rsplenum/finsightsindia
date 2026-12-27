@@ -1,5 +1,5 @@
 import type { Spec, Values } from '../kit/types';
-import { prepayEffect } from '../../engine/loans';
+import { prepayEffect } from '../../engine/loan-cases';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { months, percent, rupees, years } from '../kit/parts';
 
@@ -21,10 +21,10 @@ const spec: Spec = {
   lede: 'Interest and tenure saved by prepaying.',
   fields: [
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
-    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
-    years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30], { half: true }),
+    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5], { half: true }),
+    years('years', 'Loan tenure', 20, 1, 30, [15, 20, 30], { half: true }),
     rupees('lump', 'Prepayment amount', 500000, 1000, 500000000, 50000, [100000, 500000, 1000000]),
-    months('at', 'Paid along with EMI no.', 24, 1, 359, [12, 24, 60, 120], { half: true, hint: 'EMI 24 is the last EMI of year 2.' }),
+    months('at', 'Paid along with EMI no.', 24, 1, 359, [12, 24, 60], { half: true, hint: 'EMI 24 is the last EMI of year 2.' }),
     { id: 'then', label: 'After the prepayment', kind: 'choice', value: 1, min: 0, max: 1, step: 1, half: true,
       options: [{ value: 1, label: 'Shorter tenure' }, { value: 0, label: 'Lower EMI' }] },
   ],
@@ -47,8 +47,8 @@ const spec: Spec = {
         : [{ label: 'EMI falls to', value: rs(e.emiAfter), tone: 'good' }, { label: 'EMI was', value: rs(e.emiBefore) }, { label: 'Saved per ₹1 prepaid', value: `₹${per}` }],
       split: [{ label: 'Interest payable', value: e.withIt.interest, shown: short(e.withIt.interest) }, { label: 'Interest saved', value: e.interestSaved, shown: short(e.interestSaved) }],
       insight: sooner
-        ? `Keeping the same EMI saves ${short(e.interestSaved)}. Reducing the EMI instead saves only ${short(other.interestSaved)}, as the loan runs its full tenure.`
-        : `A lower EMI saves ${short(e.interestSaved)}. If you keep the EMI at ${rs(e.emiBefore)} instead, you save ${short(other.interestSaved)} and close the loan ${by(other.monthsSaved)} earlier.`,
+        ? `Keeping the EMI saves the most. A lower EMI instead would save only ${short(other.interestSaved)}.`
+        : `Keeping the EMI would save ${short(other.interestSaved)} and end the loan ${by(other.monthsSaved)} sooner.`,
       working: [
         { title: `Prepayment with EMI ${v.at}`, lines: [
           { label: `Outstanding after EMI ${v.at}`, value: rs(owed) },

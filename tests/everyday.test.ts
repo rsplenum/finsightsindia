@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { cagr, compoundInterest, fixedDeposit, goalSip, grow, inflation, purchasingPower, recurringDeposit, simpleInterest, sipFactor, shortfall, withdraw } from '../engine/everyday';
-import { emiLoan, prepayEffect } from '../engine/loans';
+import { emiLoan } from '../engine/loans';
+import { prepayEffect } from '../engine/loan-cases';
 import { emi } from '../engine/util';
 
 describe('SIP', () => {

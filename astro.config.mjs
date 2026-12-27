@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Only the build of main for the real domain may be indexed (src/layouts/Base.astro holds the same rule for the page's own
 // tag). Every other build, whatever address it is served from, also says so in a header on every file, so a preview is
@@ -44,12 +44,41 @@ const wordsStayHome = {
   },
 };
 
+
+// A calculator's page names its own files in its head, so the browser asks for all of them at once. The script that fetches a calculator
+// therefore carries no list of what each of them needs: with one, every page sent the names of every other calculator's parts too.
+/** @type {Map<string, string[]>} each calculator's file, and the files it imports */
+const filesOf = new Map();
+/** @type {import('vite').Plugin} */
+const noteFiles = {
+  name: 'note-files', apply: 'build', configEnvironment: (env) => (env === 'client' ? { build: { modulePreload: false } } : undefined),
+  generateBundle(_, bundle) {
+    if (this.environment.name !== 'client') return;
+    for (const chunk of Object.values(bundle)) {
+      const name = chunk.type === 'chunk' && /\/src\/calculators\/([a-z0-9-]+)\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1];
+      if (!name) continue;
+      const all = new Set([chunk.fileName]);
+      for (const f of all) { const c = bundle[f]; if (c?.type === 'chunk') c.imports.forEach((i) => all.add(i)); }
+      filesOf.set(name, [...all]);
+    }
+  },
+};
+const nameFiles = {
+  name: 'name-files',
+  hooks: { 'astro:build:done': ({ dir, pages }) => {
+    for (const { pathname } of pages) {
+      const at = new URL(`${pathname}index.html`, dir), html = existsSync(at) ? readFileSync(at, 'utf8') : '', files = filesOf.get(/ data-calc="([a-z0-9-]+)"/.exec(html)?.[1] ?? '');
+      if (files) writeFileSync(at, html.replace('</head>', () => `${files.map((f) => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
+    }
+  } },
+};
+
 // Static pages only: every page is plain HTML built ahead of time, and each calculator runs in the reader's browser.
 export default defineConfig({
-  integrations: [previewHeaders, adsTxt],
+  integrations: [previewHeaders, adsTxt, nameFiles],
   site: 'https://arthametic.com',
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
-  vite: { plugins: [tailwindcss(), wordsStayHome] },
+  vite: { plugins: [tailwindcss(), wordsStayHome, noteFiles] },
 });

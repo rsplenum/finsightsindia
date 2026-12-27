@@ -34,8 +34,8 @@ const spec: Spec = {
       facts: { title: 'KVP at a glance', rows: [['Doubles in', span(months)], ['Minimum', `${rs(S.min)}, no upper limit`], ['Early closure', 'After 2 years 6 months'], ['Tax', 'Interest taxed at your slab rate']] },
       split: [{ label: 'Investment', value: k.deposited, shown: short(k.deposited) }, { label: 'Interest', value: k.interest, shown: short(k.interest) }],
       insight: own
-        ? `At ${pct(v.rate!)} the doubling period is calculated from the rate. The period notified by the Government can differ by a month.`
-        : `Your doubling period of ${span(months)} is fixed at purchase. Later rate changes apply only to new certificates.`,
+        ? `At ${pct(v.rate!)} the period is worked out from the rate. The notified one can differ by a month.`
+        : 'The doubling period is fixed at purchase. Rate changes apply only to new certificates.',
       working: [
         { title: 'Doubling period', lines: [
           { label: 'Growth of ₹1 in one year', note: `${pct(v.rate!)}, compounded yearly`, value: (1 + v.rate! / 100).toFixed(3) },

@@ -16,8 +16,8 @@ const spec: Spec = {
   lede: 'Retirement corpus and the SIP to build it.',
   fields: [
     rupees('spend', 'Monthly expenses today', D.spend!, 5000, 10000000, 5000, [30000, 50000, 75000, 100000]),
-    years('yearsTo', 'Years to retirement', D.yearsTo!, 1, 45, [15, 20, 25, 30], { half: true }),
-    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [15, 20, 25, 30], { half: true }),
+    years('yearsTo', 'Years to retirement', D.yearsTo!, 1, 45, [20, 25, 30], { half: true }),
+    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [20, 25, 30], { half: true }),
     percent('inflation', 'Inflation a year', D.inflation!, 0, 15, 0.5, undefined, { more: true }),
     percent('before', 'Return before retirement', D.before!, 0, 20, 0.5, undefined, { more: true }),
     percent('after', 'Return after retirement', D.after!, 0, 15, 0.5, undefined, { more: true, hint: 'Usually lower, as retirees keep more money in debt and deposits.' }),
@@ -37,9 +37,9 @@ const spec: Spec = {
       ],
       split: r.reached > r.invested ? [{ label: 'Total invested', value: r.invested, shown: short(r.invested) }, { label: 'Growth before retirement', value: r.reached - r.invested, shown: short(r.reached - r.invested) }] : undefined,
       insight: r.alreadyThere
-        ? `Your existing savings grow to ${short(r.fromSaved)} by retirement, enough for the ${short(r.corpus)} needed. No SIP is needed.`
+        ? `No SIP needed: your savings grow to ${short(r.fromSaved)}; you need ${short(r.corpus)}.`
         : lower
-          ? `If the corpus earns ${pct(v.after! - 1)} instead of ${pct(v.after!)} after retirement, you need ${short(lower.corpus)} and a SIP of ${rs(lower.monthly)}.`
+          ? `If the corpus earns ${pct(v.after! - 1)}, not ${pct(v.after!)}, after retirement, the SIP needed is ${rs(lower.monthly)}.`
           : `With no return after retirement, the corpus must equal all future expenses: ${short(r.corpus)}.`,
       working: [
         { title: 'Expenses at retirement', lines: [

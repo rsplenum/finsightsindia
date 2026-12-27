@@ -1,12 +1,12 @@
 /** The browser side of "Continue with these figures", fetched when a reader first touches a box, never with the page. The links and
  * their words follow every figure at once. Each card's answer is worked by that calculator's own sum, whose file comes in behind;
  * until it has, the card shows no figure rather than an old one. */
-import { answerOf, hrefOf, stepsFor } from '../data/next-steps';
+import { answerOf, hrefOf, stepsFor, type Shown } from '../data/next-steps';
 import { held } from './render';
 import type { Result, Spec, Values } from './types';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-export const figureHtml = (a: { label: string; value: string; unit?: string }) => `<small>${esc(a.label)}</small><b>${esc(held(a.value))}</b>${a.unit ? ` <i>${esc(a.unit)}</i>` : ''}`;
+export const figureHtml = (a: Shown) => `<small>${esc(a.label)}</small><b>${esc(held(a.value))}</b>${a.unit ? `${a.unit[0] === '/' ? '' : ' '}<i>${esc(a.unit)}</i>` : ''}${a.note ? `<em>${esc(held(a.note))}</em>` : ''}`;
 
 type Load = (file: string) => Promise<Spec | undefined>;
 const known = new Map<string, Spec>();

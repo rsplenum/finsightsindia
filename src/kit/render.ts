@@ -25,9 +25,8 @@ export function answerHtml(r: Result): string {
     `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
     `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl></div>` +
     split +
-    // On a phone a long sentence shows its first three lines, so the first box stays on the first screen; "More" opens the
-    // rest. A sentence that would hide only a few words is shown whole (src/kit/client.ts).
-    (r.insight ? `<div class="insight"><p>${esc(r.insight)}</p><button type="button" data-insight aria-expanded="false" hidden>More</button></div>` : '')
+    // One sentence of 98 characters at most (tests/copy.test.ts), so it is whole on two lines of a phone and is never cut.
+    (r.insight ? `<div class="insight"><p>${esc(held(r.insight))}</p></div>` : '')
   );
 }
 
@@ -75,28 +74,29 @@ export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): s
  * under the chart carries every year as text. */
 export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   const y = r.years;
-  if (r.problem || !y || y.rows.length < 2) return '';
+  if (r.problem || !y || !y.rows.length) return '';
   const W = 640, H = 220, n = y.rows.length, pad = n > 40 ? 2 : 4;
   const top = roundUp(Math.max(...y.rows.map(tall), 1));
-  const bw = (W - pad * (n - 1)) / n;
+  // A few years would make a slab of each bar, so a bar is never wider than an eighth of the chart: it stands in the middle of its year.
+  const slot = (W + pad) / n, bw = Math.min(slot - pad, W / 8);
   const mark = marked(y, L), at = mark?.row ?? n - 1;
   const bars = y.rows.map((row, i) => {
     let up = H;
-    const x = i * (bw + pad);
+    const x = i * slot + (slot - pad - bw) / 2;
     const stack = row.parts.map((p, k) => {
       const h = (Math.max(0, p) / top) * H; up -= h;
       return h > 0 ? `<rect class="bar-${k}" x="${x.toFixed(1)}" y="${up.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"/>` : '';
     }).join('');
     // The whole column takes the tap, so a short bar is as easy to pick as a tall one.
     return `<g data-i="${i}"${i === at ? ' class="on"' : ''}${mark && i === mark.row ? ` data-mark="${mark.tone ?? 'peak'}"` : ''}>` +
-      `<rect class="hit" x="${Math.max(0, x - pad / 2).toFixed(1)}" y="0" width="${(bw + pad).toFixed(1)}" height="${H}"/>${stack}</g>`;
+      `<rect class="hit" x="${Math.max(0, i * slot - pad / 2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}"/>${stack}</g>`;
   }).join('');
   const lines = [0, H / 2, H].map((v) => `<line x1="0" x2="${W}" y1="${v}" y2="${v}"/>`).join('');
   const key = y.partLabels.map((l, k) => `<li><i class="split-${k}"></i>${esc(l)}</li>`).join('');
   return `<figure class="chart" tabindex="0" role="group" aria-label="${esc(y.partLabels.join(' and '))}, year by year. The left and right arrow keys read each year; the table below has every year.">` +
     `<div class="plot"><div class="axis" aria-hidden="true"><span>${esc(L.compact(top))}</span><span>${esc(L.compact(top / 2))}</span><span>${esc(L.money(0))}</span></div>` +
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${y.partLabels.map((_, k) => `<linearGradient id="lit-${k}" x1="0" y1="0" x2="0" y2="1"><stop class="stop-${k}" offset="0"/><stop class="stop-${k}" offset="1" stop-opacity=".72"/></linearGradient>`).join('')}</defs><g class="rules">${lines}</g>${bars}</svg>` +
-    `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${esc(y.rows[n - 1]!.label)}</span></div></div>` +
+    `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${n > 1 ? esc(y.rows[n - 1]!.label) : ''}</span></div></div>` +
     (mark ? `<p class="mark${mark.tone ? ' ' + mark.tone : ''}">${esc(mark.note)}</p>` : '') +
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
@@ -105,15 +105,18 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
  * figure on the way to the one that would change the answer, and a short ledger. */
 export function barsHtml(r: Result): string {
   if (r.problem || !r.bars) return '';
-  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? Math.max(s.at.value, s.to.value, 1) : 1;
+  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? Math.max(s.at.value, s.to.value ?? 0, 1) : 1;
   const place = (x: number) => ((x / end) * 100).toFixed(1);
   const pair = (x: { name: string; shown: string; total?: boolean }) => `<div${x.total ? ' class="total"' : ''}><dt>${esc(held(x.name))}</dt><dd>${esc(x.shown)}</dd></div>`;
   return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>' +
-    (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${place(s.at.value)}%"></i><b style="left:${place(s.to.value)}%"></b></p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
+    (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${s.to.value === undefined ? 0 : place(s.at.value)}%"></i>${s.to.value === undefined ? '' : `<b style="left:${place(s.to.value)}%"></b>`}</p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
     (l ? `<div class="scale"><h3>${esc(l.title)}</h3><dl class="slip">${l.rows.map(pair).join('')}</dl></div>` : '');
 }
+/** What the boxes under "More options" stand at, for a page whose main boxes leave room to say it: nothing the sum takes is out of sight. */
+export const assumed = (fields: Field[], v: Values, L: LocaleConfig = IN_LOCALE): NonNullable<Result['facts']> => ({ title: 'Assumed, change under More options',
+  rows: fields.filter((f) => f.more && (!f.when || f.when(v))).slice(0, 4).map((f) => [f.label, f.options?.find((o) => o.value === v[f.id])?.label ?? sayValue(f, v[f.id]!, L)]) });
 /** The short facts under the boxes. */
-export const factsHtml = (r: Result) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');
+export const factsHtml = (r: Pick<Result, 'facts' | 'problem'>) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');
 
 /** Where a table says its rupees. A column of figures is in rupees when its heading ends "(₹)" or each of its figures
  * carries the sign itself; the first column is the row's name and says its own unit ("₹30,000", "8%", "10 years").

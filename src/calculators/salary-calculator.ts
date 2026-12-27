@@ -71,7 +71,7 @@ function compute(v: Values): Result {
       { label: 'Taxes', value: taxes, shown: short(taxes) },
     ],
     insight: t.rebateRelief > 0
-      ? `Taxable income is just above the ${short(TAX[x.regime].rebate.incomeUpTo)} rebate limit, so a small raise adds more tax than take-home pay.`
+      ? `Just past the ${short(TAX[x.regime].rebate.incomeUpTo)} rebate limit, a small raise adds more tax than take-home pay.`
       : `You take home ${pct((kept / x.ctc) * 100, 1)} of your CTC. Another ${pct((saved / x.ctc) * 100, 1)} goes to PF${s.gratuity > 0 ? ' and gratuity' : ''}.`,
     bars: { title: 'Where your CTC goes', rows: [{ name: 'In-hand salary', value: kept, shown: short(kept), lit: true }, ...(s.employeePf + s.employerPf > 0 ? [{ name: 'PF, both shares', value: s.employeePf + s.employerPf, shown: short(s.employeePf + s.employerPf) }] : []), ...(s.gratuity > 0 ? [{ name: 'Gratuity', value: s.gratuity, shown: rs(s.gratuity) }] : []), { name: 'Income tax', value: t.tax, shown: rs(t.tax) }, ...(s.profTax > 0 ? [{ name: 'Professional tax', value: s.profTax, shown: rs(s.profTax) }] : [])],
       ledger: { title: 'Share of your CTC', rows: [['In hand', kept], [s.gratuity > 0 ? 'PF and gratuity' : 'PF', saved], ['Taxes', taxes]].map(([name, x]) => ({ name: name as string, shown: pct(((x as number) / v.ctc!) * 100, 1) })) } },

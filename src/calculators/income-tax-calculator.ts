@@ -23,10 +23,20 @@ function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
   ];
 }
 
-/** The sum of the tax said short, for the room under the two bars: what each slab adds, then the rebate or cess, down to the tax. */
+/** The sum of the tax said short, for the room under the two bars. It is the same five lines at every income, so nothing on the page moves as
+ * the salary does: the highest slab reached, all the slabs under it, the rebate or the surcharge, the cess, and the tax. Every slab has a line
+ * of its own in the step-by-step calculation. The law's rounding to ₹10 is in the cess line, so the five add up as printed. */
 function slip(t: RegimeTax): NonNullable<NonNullable<Result['bars']>['ledger']> {
-  const lines = taxLines(t).filter((l) => l.label !== 'Tax as per slabs' && !l.label.startsWith('Nil on') && l.label !== 'No taxable income');
-  return { title: t.regime === 'new' ? 'New regime tax by slab' : 'Old regime tax by slab', rows: lines.map((l) => ({ name: l.label, shown: `${l.op === '−' ? '−' : ''}${l.value}`, total: l.op === '=' })) };
+  const taxed = t.slabs.filter((s) => s.amount > 0 && s.ratePct > 0), top = taxed.at(-1), under = taxed.at(-2);
+  const highest = Math.round(top?.tax ?? 0), lower = Math.round(taxed.reduce((a, s) => a + s.tax, 0)) - highest;
+  const change = Math.round(t.surcharge - t.surchargeRelief - t.rebate - t.rebateRelief), cess = t.tax - lower - highest - change;
+  return { title: t.regime === 'new' ? 'New regime tax by slab' : 'Old regime tax by slab', rows: [
+    { name: under ? `Slabs up to ${under.ratePct}%` : 'Lower slabs', shown: rs(lower) },
+    { name: top ? `Highest slab, ${top.ratePct}%` : 'Highest slab', shown: rs(highest) },
+    { name: t.rebate > 0 ? 'Rebate' : t.rebateRelief > 0 ? 'Marginal relief' : t.surcharge > 0 ? `Surcharge${t.surchargeRelief > 0 ? ', after relief' : ''}` : 'Rebate or surcharge', shown: rs(change) },
+    { name: `Cess at ${DATA.cessPct}%, rounded`, shown: rs(cess) },
+    { name: 'Income tax', shown: rs(t.tax), total: true },
+  ] };
 }
 
 const plain = (salary: number, deductions = 0): TaxIn => ({ salary, other: 0, age: 0, deductions });
@@ -54,9 +64,9 @@ const spec: Spec = {
     const gross = low.gross;
     const insight =
       c.new.tax === 0 && c.old.tax === 0 ? 'No income tax is payable in either regime.'
-      : c.new.tax === 0 ? `No tax in the new regime, because taxable income is within ${short(DATA.new.rebate.incomeUpTo)} and the rebate covers the full tax.`
-      : c.lower === 'old' ? `The old regime saves ${rs(c.saving)}. It stays cheaper as long as your deductions are at least ${rs(c.breakEven ?? 0)}.`
-      : c.breakEven !== undefined ? `The old regime becomes cheaper only if your deductions reach ${rs(c.breakEven)}. You have entered ${rs(x.deductions)}.`
+      : c.new.tax === 0 ? `No tax in the new regime: the rebate covers taxable income up to ${short(DATA.new.rebate.incomeUpTo)}.`
+      : c.lower === 'old' ? `The old regime saves ${rs(c.saving)} and stays cheaper from ${short(c.breakEven ?? 0)} of deductions.`
+      : c.breakEven !== undefined ? `The old regime is cheaper only if deductions reach ${rs(c.breakEven)}. You entered ${rs(x.deductions)}.`
       : 'Tax is the same in both regimes.';
     return {
       caseLine,
@@ -69,7 +79,8 @@ const spec: Spec = {
       ],
       split: gross > 0 ? [{ label: 'Income after tax', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
       bars: { title: 'Tax by regime', rows: [{ name: 'New regime', value: c.new.tax, shown: rs(c.new.tax), lit: c.lower !== 'old' }, { name: 'Old regime', value: c.old.tax, shown: rs(c.old.tax), lit: c.lower !== 'new' }],
-        ...(c.breakEven ? { scale: { title: 'When the old regime becomes cheaper', at: { name: 'Deductions entered', value: x.deductions, shown: rs(x.deductions) }, to: { name: 'Deductions needed', value: c.breakEven, shown: rs(c.breakEven) } } } : {}),
+        // Where the new regime charges nothing no deduction can beat it: the scale stays, and says so.
+        scale: { title: 'When the old regime becomes cheaper', at: { name: 'Deductions entered', value: x.deductions, shown: rs(x.deductions) }, to: { name: 'Deductions needed', value: c.breakEven, shown: c.breakEven === undefined ? 'Never cheaper' : rs(c.breakEven) } },
         ledger: slip(low) },
       insight,
       working: [...blocks(c.new, x), ...blocks(c.old, x)],

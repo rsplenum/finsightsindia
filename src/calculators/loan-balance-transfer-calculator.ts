@@ -1,5 +1,6 @@
 import type { Result, Spec, Values } from '../kit/types';
-import { balanceTransfer, emiLoan } from '../../engine/loans';
+import { emiLoan } from '../../engine/loans';
+import { balanceTransfer } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { pct, rs, short, span } from '../kit/format';
 import { months, percent, rupees } from '../kit/parts';
@@ -21,8 +22,8 @@ const spec: Spec = {
   fields: [
     rupees('owed', 'Outstanding loan', D.owed, 50000, 500000000, 100000, [2000000, 4000000, 5000000, 7500000]),
     months('left', 'Remaining tenure', D.left, 6, 360, [60, 120, 180, 240]),
-    percent('old', 'Current rate', D.old, 1, 36, 0.05, [8.75, 9.25, 9.5, 10], { half: true }),
-    percent('next', 'New rate offered', D.next, 1, 36, 0.05, [8, 8.25, 8.5, 8.75], { half: true }),
+    percent('old', 'Current rate', D.old, 1, 36, 0.05, [8.75, 9.25, 9.5], { half: true }),
+    percent('next', 'New rate offered', D.next, 1, 36, 0.05, [8, 8.25, 8.5], { half: true }),
     rupees('fees', 'Total transfer costs', D.fees, 0, 5000000, 1000, [0, 10000, 25000, 50000], { more: true, hint: 'Processing fee, legal and valuation charges, stamp duty, and any foreclosure charge.' }),
   ],
   compute(v) {
@@ -30,10 +31,9 @@ const spec: Spec = {
     if (v.next! >= v.old!) return none(caseLine, `The new rate (${pct(v.next!)}) is not lower than your current rate (${pct(v.old!)}), so a transfer saves nothing.`);
     const t = balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: v.next!, fees: v.fees! });
     if (!t) return none(caseLine, 'These figures do not make a loan. Check the outstanding loan and the remaining tenure.');
-    const quarter = +(v.old! - 0.25).toFixed(2) >= 1 ? balanceTransfer({ owed: v.owed!, months: v.left!, oldPct: v.old!, newPct: +(v.old! - 0.25).toFixed(2), fees: 0 }) : undefined;
     const gains = t.net >= 0;
     const back = v.fees! <= 0 ? 'With no transfer costs, you save from the first month.' : t.paysBackIn
-      ? `You recover the costs in month ${t.paysBackIn}. If you close or move the loan before then, the transfer loses money.`
+      ? `You recover the costs in month ${t.paysBackIn}. Close the loan before then and you lose money.`
       : `The lower EMI never recovers the ${rs(v.fees!)} of costs over the ${span(v.left!)} left.`;
     return {
       caseLine,
@@ -48,7 +48,7 @@ const spec: Spec = {
         { label: 'Transfer costs', value: v.fees!, shown: short(v.fees!) },
         { label: 'Net savings', value: t.net, shown: short(t.net) },
       ] : undefined,
-      insight: back + (quarter ? ` Every 0.25% off the rate saves about ${short(quarter.saved)} of interest on this loan.` : ''),
+      insight: back,
       working: [
         { title: 'With the current lender', lines: [
           { label: 'Outstanding loan', value: rs(v.owed!) },

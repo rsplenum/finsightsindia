@@ -41,6 +41,7 @@ const spec: Spec = {
         { label: 'Simple average a year', value: signed(average, 1) },
         { label: 'Growth multiple', value: times(v.to! / v.from!) },
       ],
+      split: v.to! > v.from! ? [{ label: 'Initial value', value: v.from!, shown: short(v.from!) }, { label: 'Growth', value: v.to! - v.from!, shown: short(v.to! - v.from!) }] : undefined,
       insight: v.to === v.from ? 'The two values are the same, so the CAGR is 0%.'
         : slight(v) ? SLIGHT
         : v.years === 1 ? 'Over one year, CAGR is the same as the total return.'

@@ -18,15 +18,22 @@ describe('under the bars', () => {
       expect(amount(total[0]!.shown), at).toBe(Math.min(...r.bars!.rows.map((x) => amount(x.shown))));
     }
   });
+  it('the tax page keeps its parts at every income: two bars, the scale and five lines, so nothing under the reader moves', () => {
+    const s = bySlug('income-tax-calculator')!;
+    for (const salary of [0, 400000, 1000000, 1275000, 1290000, 1500000, 3000000, 5100000, 20000000, 60000000]) for (const deductions of [0, 150000, 800000]) {
+      const { bars, figures } = s.compute({ ...defaults(s), salary, deductions });
+      expect([bars!.rows.length, bars!.scale!.to.shown.length > 0, bars!.ledger!.rows.length, figures.length], `${salary} with ${deductions}`).toEqual([2, true, 5, 4]);
+    }
+  });
   it('the scale of the tax page turns the answer where it says it does', () => {
-    const s = bySlug('income-tax-calculator')!, v = defaults(s), need = s.compute(v).bars!.scale!.to.value;
+    const s = bySlug('income-tax-calculator')!, v = defaults(s), need = s.compute(v).bars!.scale!.to.value!;
     const taxes = (deductions: number) => s.compute({ ...v, deductions }).bars!.rows.map((x) => x.value) as [number, number];
     const [lowNew, lowOld] = taxes(need), [justNew, justOld] = taxes(need - 100);
     expect(lowOld).toBeLessThan(lowNew);
     expect(justOld).toBeGreaterThanOrEqual(justNew);
   });
   it('the rent an HRA page asks for gives the whole of the exemption, and a little less does not', () => {
-    const s = bySlug('hra-calculator')!, v = defaults(s), need = s.compute(v).bars!.scale!.to.value, exempt = (rent: number) => amount(s.compute({ ...v, rent }).headline.value);
+    const s = bySlug('hra-calculator')!, v = defaults(s), need = s.compute(v).bars!.scale!.to.value!, exempt = (rent: number) => amount(s.compute({ ...v, rent }).headline.value);
     expect(exempt(need)).toBe(exempt(need * 3));
     expect(exempt(need - 1000)).toBeLessThan(exempt(need));
   });

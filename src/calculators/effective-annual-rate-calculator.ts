@@ -29,7 +29,7 @@ const spec: Spec = {
         { label: 'Interest in one year', value: rs(t.interest) },
         { label: 'At the quoted rate', value: rs(t.plainInterest) },
       ],
-      insight: `A rate of ${pct(quotedFor(t.effectivePct, other))} compounded ${HOW[other]} gives the same effective rate. Compare offers on this figure, not the quoted rate.`,
+      insight: `Compare offers on this figure: ${pct(quotedFor(t.effectivePct, other))} compounded ${HOW[other]} works out the same.`,
       working: [
         { title: 'Rate per period', lines: [
           { label: 'Quoted rate a year', value: pct(v.rate!) },

@@ -41,11 +41,11 @@ const spec: Spec = {
         { label: 'Total received', value: rs(all) },
       ],
       facts: { title: 'Post office FD at a glance', rows: [['Minimum', `${rs(S.min)}, no upper limit`], ['Early closure', 'After 6 months, at a lower rate'], ['Section 80C', 'Only the 5-year deposit, old regime'], ['Tax', 'Interest taxed at your slab rate']] },
-      years: v.years! > 1 ? payoutYears(p.years) : undefined,
+      years: payoutYears(p.years),
       split: [{ label: 'Deposit', value: p.maturity, shown: short(p.maturity) }, { label: 'Interest', value: p.paidOut, shown: short(p.paidOut) }],
       insight: v.years! > 1
-        ? `Interest is paid out every year, so it does not compound across years. A cumulative FD at the same rate would grow to ${rs(rolled.maturity)}.`
-        : `Interest compounds quarterly within the year, so ${pct(rate)} pays ${rs(p.eachPayout)} instead of ${rs(simpleInterest(v.amount!, rate, 1).interest)}.`,
+        ? `Paid yearly, interest does not compound. A cumulative FD would grow to ${short(rolled.maturity)}.`
+        : `Interest compounds quarterly, so ${pct(rate)} pays ${rs(p.eachPayout)} instead of ${rs(simpleInterest(v.amount!, rate, 1).interest)}.`,
       working: [
         { title: 'Yearly interest', lines: [
           { label: 'Deposit', value: rs(v.amount!) },

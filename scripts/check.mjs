@@ -16,8 +16,8 @@
 // A table says its rupees once: in a line over it when every column of figures is in rupees, in the headings of its rupee
 // columns when a rate, a time or a count stands beside them; and a ready case is named whole in its first column, the
 // figure with its unit ("₹30,000", "8%", "10 years"), at every size. The headline's unit stays
-// beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; "More" is
-// offered only where it opens a line or more; a row of ready values fills its width; and a tap on each ready value in
+// beside its figure; the figures under it stand on one line across a row, their names on one line at 390 px; the
+// sentence under them is whole on two lines of it; a row of ready values fills its width; and a tap on each ready value in
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
 // It holds what a search engine reads to what the page shows: every page's data parses and is of the kind its page is; every
 // question in it stands on the page with its answer; the canonical, shared-link and country addresses are the page's own; the
@@ -42,8 +42,9 @@ const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process
 const DIST = process.env.CHECK_DIST || 'dist', PORT = Number(process.env.CHECK_PORT) || 4388, ORIGIN = `http://localhost:${PORT}`;
 // Before compression, per page. It stood at 60 while this check read a page's script before all of it had arrived (the
 // heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
-// travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, at 78 KB.
-const SCRIPT_BUDGET_KB = 80;
+// travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, then at 78 KB.
+// On 27-12-2026 the list of every calculator's parts left the script all pages share, and the loan sums a page does not ask for left its own: 68 KB.
+const SCRIPT_BUDGET_KB = 70;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -400,17 +401,9 @@ async function visit(ctx, name, viewport, path) {
       const parted = !!(head && unit && unit.getBoundingClientRect().top >= head.getBoundingClientRect().bottom - 2), figOver = fig ? Math.round(fig.getBoundingClientRect().right - fig.parentElement.getBoundingClientRect().right) : 0;
       const names = [...document.querySelectorAll('[data-out="answer"] .figures dt')], twoLine = names.filter((d) => lines(d) > 1).map((d) => d.textContent);
       const uneven = [...document.querySelectorAll('[data-out="answer"] .figures dd')].filter((d, i, all) => all.some((o) => Math.abs(o.getBoundingClientRect().top - d.getBoundingClientRect().top) > 1 && Math.abs(o.getBoundingClientRect().top - d.getBoundingClientRect().top) < 14)).length;
-      // "More" under the answer: offered only where the sentence, laid out whole, runs to a fifth line or far along a fourth.
-      const say = document.querySelector('[data-out="answer"] .insight'), more = say?.querySelector('[data-insight]');
-      let insight = null;
-      if (say && more) {
-        const p = say.querySelector('p'), offered = !more.hidden, whole = say.classList.contains('whole'), line = parseFloat(getComputedStyle(p).lineHeight), shown = Math.round(p.getBoundingClientRect().height / line);
-        say.classList.add('whole');
-        const count = Math.round(p.getBoundingClientRect().height / line), r = document.createRange(); r.selectNodeContents(p);
-        const rects = [...r.getClientRects()], last = rects.at(-1), tail = rects.filter((x) => Math.abs(x.top - last.top) < line / 2).reduce((w, x) => w + x.width, 0) / p.clientWidth;
-        say.classList.toggle('whole', whole);
-        insight = { offered, shown, count, tail: Math.round(tail * 100) };
-      }
+      // The sentence under the answer is short enough to be read whole: it is never cut, and nothing offers the rest of it.
+      const say = document.querySelector('[data-out="answer"] .insight p');
+      const insight = say ? { lines: lines(say), cut: say.scrollHeight - say.clientHeight > 1 || say.scrollWidth - say.clientWidth > 1 || /…|\.\.\.|\bMore$/.test(say.parentElement.textContent.trim()), more: !!document.querySelector('.answer [data-insight], .answer .insight button') } : null;
       const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
       // The chart keeps clear of the words under it.
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
@@ -433,12 +426,8 @@ async function visit(ctx, name, viewport, path) {
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
     if (name !== 'desktop' && seen.twoLine.length) fault(`a name over a figure of the answer runs to two lines at ${viewport.width} px: ${seen.twoLine.join('; ')}`);
     if (seen.uneven) fault('the figures of the answer card do not stand on one line across a row');
-    if (seen.insight && name !== 'desktop') {
-      const { offered, shown, count, tail } = seen.insight, should = count > 4 || (count === 4 && tail >= 50);
-      if (offered !== should) fault(`"More" is ${offered ? 'offered' : 'not offered'} for a sentence of ${count} lines whose last is ${tail}% of a line`);
-      if (offered && shown !== 3) fault(`the sentence under the answer shows ${shown} lines with "More", not 3`);
-      if (!offered && shown !== count) fault(`the sentence under the answer shows ${shown} of its ${count} lines and offers no "More"`);
-    }
+    if (seen.insight?.cut || seen.insight?.more) fault('the sentence under the answer is cut, or a button offers the rest of it');
+    if (seen.insight && name === 'phone' && seen.insight.lines > 2) fault(`the sentence under the answer takes ${seen.insight.lines} lines of a 390 px phone, not 2`);
     if (seen.wide.length) fault(`runs past the screen edge: ${seen.wide.join(', ')}`);
     if (seen.tables) fault(seen.tables + ' table(s) whose headings do not line up with their columns');
     if (seen.h1 !== 1) fault(`has ${seen.h1} main headings`);
@@ -448,7 +437,7 @@ async function visit(ctx, name, viewport, path) {
     for (const c of seen.chips) fault(c);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
     if (seen.calc) for (const m of await page.evaluate(quality)) fault(m);
-    if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
+    if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); for (const m of await oneFigure(page)) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
@@ -853,7 +842,7 @@ const quality = () => {
 
 /** One calculator on a real laptop: opened with nothing in its address, the whole of it (every main box, the answer, the chart) ends above
  * the foot of the screen with "More options" shut, and nothing that stays on the screen while a reader scrolls lies over the strip "On this
- * page". The output panel is as tall as what it holds, whatever the boxes beside it do, and stays in view as they are worked. */
+ * page". The output panel is as tall as what it holds, whatever the boxes beside it do, and the answer stays in view as "More options" is worked. */
 async function laptop(ctx, name, viewport, path) {
   const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
   await page.goto(ORIGIN + path, { waitUntil: 'load' });
@@ -889,19 +878,124 @@ async function laptop(ctx, name, viewport, path) {
     await page.locator('.calc details.more > summary').click();
     const after = await tall();
     if (Math.abs(after - before) > 20) fault(`opening "More options" makes the output panel ${Math.round(after - before)}px taller`);
+    // With "More options" open and its last box brought to the foot of the screen, the answer is still on the screen: on its card, whole and clear of the
+    // header, or in the line of the section's name, saying what the card says.
     const stay = await page.evaluate(async () => {
-      const out = document.querySelector('.calc .out'), boxes = document.querySelector('.calc .boxes'), want = parseFloat(getComputedStyle(out).top), over = boxes.getBoundingClientRect().height - out.getBoundingClientRect().height;
-      if (over < 24) return null;
-      scrollTo({ top: out.getBoundingClientRect().top + scrollY - want + Math.min(over - 4, 200), behavior: 'instant' });
+      const more = document.querySelector('.calc details.more'), head = document.querySelector('.calc .headline-value'), out = document.querySelector('.calc .out'), bar = document.querySelector('.top').getBoundingClientRect().height;
+      const y = Math.max(0, more.getBoundingClientRect().bottom + scrollY - innerHeight + 8);
+      scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const top = out.getBoundingClientRect().top; scrollTo({ top: 0, behavior: 'instant' });
-      return { top, want };
+      const live = more.querySelector('[data-live]'), l = live.getBoundingClientRect(), plain = (e) => e.textContent.replace(/\s+/g, ' ').trim();
+      const got = { top: Math.round(head.getBoundingClientRect().top), live: live.getClientRects().length > 0 && l.top >= bar && l.bottom <= innerHeight && plain(live).includes(plain(head).split(' ')[0]), bar, under: Math.round(out.getBoundingClientRect().bottom - more.getBoundingClientRect().top) }; scrollTo({ top: 0, behavior: 'instant' });
+      return got;
     });
-    if (stay && Math.abs(stay.top - stay.want) > 1.5) fault(`the output panel does not stay in view while "More options" is worked: it stands at ${Math.round(stay.top)}px, not ${stay.want}px`);
+    if (stay.top < stay.bar && !stay.live) fault(`the answer is out of sight (${stay.top}px, under a header of ${stay.bar}px) when the last of "More options" is worked`);
+    if (stay.under > 0) fault(`the output panel hangs ${stay.under}px over "More options"`);
     await page.locator('.calc details.more > summary').click();
   }
   tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
   for (const m of await strip(page)) fault(m);
+  await page.close();
+}
+/** The stability gate. A calculator keeps its height: the output panel moves 32 px at most as the salary goes from ₹10 lakh to ₹2 crore, never past 520 px, never
+ * down to the strip under it; a page opened from a link with figures in it stands as it was first painted; and the height of the window (a browser's
+ * bars coming and going) changes nothing. The last is what made the page "enlarge" after it had loaded, until 27-12-2026. */
+const STEADY = 32, OUT_TALLEST = 520;
+async function steady(ctx, name, viewport, path) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
+  const ready = () => page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
+  const now = () => page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), out = at('.calc .out');
+    return { out: Math.round(out.height), boxes: Math.round(at('.calc .boxes').height), foot: Math.round(out.bottom - at('[data-here]').top), wide: Math.round(at('.calc .headline-value').right - at('.calc .answer').right), shown: [...document.querySelectorAll('.calc .scale')].filter((e) => e.getClientRects().length).length };
+  });
+  await page.goto(ORIGIN + path, { waitUntil: 'load' }); await ready();
+  const first = await now();
+  if (first.out > OUT_TALLEST) fault(`the output panel is ${first.out}px tall, over ${OUT_TALLEST}`);
+  const gap = Math.abs(first.boxes - first.out);
+  if (gap > LEVEL) fault(`the boxes are ${first.boxes}px tall and the output ${first.out}px, ${gap} apart, over ${LEVEL}`);
+  apart = Math.max(apart, gap);
+  // The window's own height.
+  for (const height of [viewport.height - 40, viewport.height + 60]) {
+    await page.setViewportSize({ ...viewport, height });
+    const got = await now();
+    if (got.out !== first.out || got.boxes !== first.boxes) fault(`a window ${height}px tall changes the calculator from ${first.boxes} and ${first.out}px to ${got.boxes} and ${got.out}px`);
+  }
+  await page.setViewportSize(viewport);
+  if (path === '/income-tax-calculator/') {
+    const seen = [];
+    for (const salary of [1000000, 1500000, 3000000, 20000000]) {
+      const box = page.locator('[data-field="salary"] .box input'); await box.fill(String(salary)); await box.blur();
+      const got = await now(); seen.push(got);
+      if (got.foot > 0) fault(`at a salary of ${salary} the output panel runs ${got.foot}px over the strip "On this page"`);
+      if (got.out > OUT_TALLEST) fault(`at a salary of ${salary} the output panel is ${got.out}px tall, over ${OUT_TALLEST}`);
+      if (got.wide > -16) fault(`at a salary of ${salary} the headline ends ${-got.wide}px from the edge of its half, under 16`);
+      if (got.shown !== 2) fault(`at a salary of ${salary} the scale or the slabs are not there`);
+    }
+    const swing = Math.max(...seen.map((x) => x.out)) - Math.min(...seen.map((x) => x.out));
+    if (swing > STEADY) fault(`the output panel moves ${swing}px between a salary of ₹10 lakh and ₹2 crore, over ${STEADY}`);
+  }
+  const linked = { '/income-tax-calculator/': '?salary=20000000', '/home-loan-emi-calculator/': '?rise=1&after=5', '/retirement-calculator/': '?saved=1000000', '/swp-calculator/': '?corpus=20000000&monthly=200000' }[path];
+  if (linked) {
+    await page.addInitScript(() => {
+      window.heights = [];
+      const see = () => { const c = document.querySelector('.calc'); if (c && document.querySelector('[data-here]')) heights.push(Math.round(c.getBoundingClientRect().height)); if (!document.querySelector('[data-calc][data-ready]')) requestAnimationFrame(see); else requestAnimationFrame(() => heights.push(Math.round(c.getBoundingClientRect().height))); };
+      requestAnimationFrame(see);
+    });
+    await page.goto(ORIGIN + path + linked, { waitUntil: 'load' }); await ready();
+    await page.waitForTimeout(100);
+    const h = await page.evaluate(() => heights);
+    if (!h.length || Math.max(...h) - Math.min(...h) > STEADY) fault(`opened from a link the calculator goes from ${Math.min(...h)} to ${Math.max(...h)}px after it is first painted`);
+  }
+  await page.close();
+}
+/** The two columns of the calculator end within 90 px of each other as the page opens. */
+const LEVEL = 90;
+let apart = 0;
+/** One live figure on a phone. Read from head to foot, the screen never holds the answer twice in things that stay as the page scrolls, and once the answer
+ * card has gone up off it the bar is there and says what the card says. */
+async function oneFigure(page) {
+  return page.evaluate(async () => {
+    const plain = (e) => e.textContent.replace(/\s+/g, ''), out = new Set(), says = plain(document.querySelector('.answer .headline-fig, .answer .headline-value')), seen = (e) => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
+    for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += Math.round(innerHeight * .6)) {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 60));
+      const live = [...document.querySelectorAll('[data-bar], [data-now]')].filter(seen), card = document.querySelector('.answer').getBoundingClientRect();
+      if (live.length > 1) out.add(`${live.length} badges say the answer at once`);
+      if (card.bottom < 0 && live.length !== 1) out.add('nothing says the answer once its card is off the screen');
+      if (card.bottom > 60 && card.top > -card.height && live.length && card.top >= 0) out.add('the bar says the answer over the card that says it');
+      if (live[0] && !plain(live[0].querySelector('b')).startsWith(says)) out.add(`the bar says "${live[0].querySelector('b').textContent}" and the card "${says}"`);
+    }
+    scrollTo({ top: 0, behavior: 'instant' });
+    return [...out];
+  });
+}
+/** The home page on a laptop stands still as the window's height changes: its hero and its cards keep their size. */
+async function homeSteady(ctx, name, viewport) {
+  const page = await ctx.newPage();
+  await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+  const now = () => page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return ['.hero', '.bento', '.bento > .card'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)).join(', '); });
+  const first = await now();
+  for (const height of [viewport.height - 60, viewport.height + 60]) { await page.setViewportSize({ ...viewport, height }); const got = await now(); if (got !== first) faults.push(`/ [${name}] a window ${height}px tall changes the hero and the cards from ${first} to ${got}px`); }
+  await page.close();
+}
+/** The home page's cards of a curve on a phone: each line is drawn from its first year to its last, with nothing cut off it, from the moment it is seen. */
+async function curves(ctx, name) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`/ [${name}] ${m}`);
+  await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+  const n = await page.locator('.curve').count();
+  if (!n) fault('the home page has no card with a curve');
+  for (let i = 0; i < n; i++) {
+    await page.locator('.curve').nth(i).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const got = await page.locator('.curve').nth(i).evaluate((e) => {
+      const svg = e.querySelector('svg'), line = svg.querySelector('.line'), s = getComputedStyle(svg), a = line.getBoundingClientRect(), b = svg.getBoundingClientRect();
+      const end = Math.max(...[...e.querySelectorAll('.pin')].map((p) => p.getBoundingClientRect().left));
+      return { clip: s.clipPath, off: getComputedStyle(line).strokeDashoffset, share: a.width / b.width, ends: Math.abs(a.right - end) < 4, seen: +getComputedStyle(e.querySelector('.pin') ?? e).opacity, name: e.closest('.card').querySelector('h2, h3')?.textContent.trim() };
+    });
+    if (got.clip !== 'none' || got.off !== '0px') fault(`the curve of "${got.name}" is uncovered bit by bit (${got.clip}, ${got.off}): a phone that stops part way leaves it cut`);
+    // It reaches the last year, or the marked year the money ends in.
+    if (got.share < 0.98 && !got.ends) fault(`the curve of "${got.name}" stops at ${Math.round(got.share * 100)}% of its years, at no marked year`);
+  }
   await page.close();
 }
 /** Scrolled from its head to its foot by half a screen at a time: whatever is fixed or stays in place lies clear of the strip, but the strip's own parts. */
@@ -915,8 +1009,12 @@ const strip = (page) => page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const s = here.getBoundingClientRect();
     if (s.bottom < 0 || s.top > innerHeight) continue;
-    const now = here.querySelector('[data-now]').getBoundingClientRect(), names = here.querySelector('div').getBoundingClientRect();
-    if (now.top < s.top - 0.5 || now.bottom > s.bottom + 0.5 || now.left < names.right - 0.5 || now.right > innerWidth) out.add('the answer in the strip lies over its links or out of the strip');
+    // Below 1024 px the bar at the head of the screen is the one place the answer follows the reader; the strip shows its own from there up.
+    const pill = here.querySelector('[data-now]'), shown = pill.getClientRects().length > 0;
+    if (shown !== innerWidth >= 1024) out.add(shown ? 'the strip shows the answer again on a phone, under the bar that already says it' : 'the strip does not show the answer on a desk');
+    if (!shown) { held ||= Math.abs(s.top - parseFloat(getComputedStyle(here).top)) < 1.5; }
+    const now = shown ? pill.getBoundingClientRect() : s, names = here.querySelector('div').getBoundingClientRect();
+    if (now.top < s.top - 0.5 || now.bottom > s.bottom + 0.5 || (shown && now.left < names.right - 0.5) || now.right > innerWidth) out.add('the answer in the strip lies over its links or out of the strip');
     const stuck = Math.abs(s.top - parseFloat(getComputedStyle(here).top)) < 1.5;
     held ||= stuck;
     for (const el of stays) {
@@ -934,12 +1032,16 @@ const strip = (page) => page.evaluate(async () => {
  * the strip opens at its start with "Calculator" whole, and the page ends where its foot does, on one colour. */
 async function phone(page, fault) {
   const got = await page.evaluate(() => {
-    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.answer'), over = Math.max(...[...document.querySelectorAll('[data-out="answer"] *')].map((e) => e.getBoundingClientRect().bottom));
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.answer');
+    // Its distance from the nearest words, whichever side of it they are on.
+    const words = [...document.querySelectorAll('[data-out="answer"] *')].filter((e) => !e.children.length && e.textContent.trim()).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
+    const near = Math.min(...words.map((w) => Math.max(w.left - copy.right, copy.left - w.right, w.top - copy.bottom, copy.top - w.bottom)));
     const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
-    return { clear: Math.round(copy.top - over), edge: Math.round(card.bottom - copy.bottom), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
+    return { clear: Math.round(near), tall: Math.round(card.height), edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
       moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
   });
   if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);
+  if (got.tall > 352) fault(`the answer card is ${got.tall}px tall on a phone, over 352`);
   if (got.moved !== 0 || got.left < 8) fault(`the strip opens ${got.moved}px along with "Calculator" at ${got.left}px`);
   if (got.under > 1) fault(`${got.under}px of empty page lie under the footer`);
   if (!/, 0\)$/.test(got.wash)) fault(`the footer has a ground of its own (${got.wash}), which parts it from the page`);
@@ -1058,13 +1160,15 @@ const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
+jobs.push(...LAPTOPS.slice(1).flatMap(([name, viewport], i) => sums.map((path) => [steady, desks[i + 1], name, viewport, path])));
+if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(frames);
 await Promise.all([...ctxs, ...others, ...desks].map((ctx) => ctx.close()));
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
-if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800.`);
+if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

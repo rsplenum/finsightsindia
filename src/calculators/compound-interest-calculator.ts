@@ -14,7 +14,7 @@ const spec: Spec = {
   lede: 'Maturity value with interest earned on interest.',
   fields: [
     rupees('amount', 'Principal', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 8, 0.1, 50, 0.25, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Interest rate a year', 8, 0.1, 50, 0.25, [6, 8, 10], { half: true }),
     years('years', 'Tenure', 10, 1, 50, [5, 10, 20], { half: true }),
     { id: 'per', label: 'Compounding frequency', kind: 'choice', value: 1, min: 1, max: 12, step: 1,
       options: [{ value: 1, label: 'Yearly' }, { value: 2, label: 'Half-yearly' }, { value: 4, label: 'Quarterly' }, { value: 12, label: 'Monthly' }] },
@@ -35,7 +35,7 @@ const spec: Spec = {
         { label: 'Compounding adds', value: rs(c.extra), tone: 'good' },
       ],
       split: [{ label: 'Principal', value: c.principal, shown: short(c.principal) }, { label: 'Simple interest', value: c.simple, shown: short(c.simple) }, { label: 'Interest on interest', value: c.extra, shown: short(c.extra) }],
-      insight: `Compounding adds ${rs(c.extra)} over simple interest. The longer the tenure, the bigger the difference.`,
+      insight: `Compounding adds ${rs(c.extra)} over simple interest, and the gap widens with time.`,
       working: [
         { title: 'Maturity value', lines: [
           { label: 'Principal', value: rs(v.amount!) },

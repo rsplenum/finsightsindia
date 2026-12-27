@@ -2,6 +2,7 @@
 // others, each opens on the reader's own figures, and the answer on a card is the answer the page it opens gives.
 import { describe, expect, it } from 'vitest';
 import { answerOf, hrefOf, stepsFor, valuesFor, ROUTES } from '../src/data/next-steps';
+import { short } from '../src/kit/format';
 import { readParams, writeParams } from '../src/kit/params';
 import { TOOLS, SPECS, bySlug, defaults } from '../src/kit/registry';
 import type { Field, Spec, Values } from '../src/kit/types';
@@ -42,6 +43,18 @@ describe('"Continue with these figures"', () => {
     }
     expect(out.slice(0, 8)).toEqual([]);
   }, 30_000); // three pages' sums for every one of some 3,000 cases
+  it('a card that opens the SWP page leads with the monthly income, which grows with the corpus, and says how long it lasts under it', () => {
+    const s = bySlug('step-up-sip-calculator')!, swp = bySlug('swp-calculator')!, seen: string[] = [];
+    for (const monthly of [5000, 10000, 25000, 100000]) {
+      const v = { ...defaults(s), monthly }, step = stepsFor(s.slug, v, s.compute(v)).find((x) => x.to === 'swp-calculator')!, a = answerOf(step, swp)!, there = valuesFor(swp, step.set);
+      // The second working: 6% of the corpus in a year, over twelve months, to the ₹100.
+      expect(there.monthly).toBe(Math.round((there.corpus! * 0.06) / 12 / 100) * 100);
+      expect([a.label, a.value, a.unit]).toEqual(['Monthly SWP income', short(there.monthly!), '/month']);
+      expect(a.note).toBe(`Lasts ${swp.compute(there).headline.value.replace(' years', ' yrs').replace(/ months?/, ' mos')} (rising 6%/yr)`);
+      seen.push(a.value);
+    }
+    expect(new Set(seen).size, seen.join()).toBe(seen.length);
+  });
   it('names the gap a withdrawal plan leaves, and what fills it, and says neither where the money lasts', () => {
     const s = bySlug('swp-calculator')!, v = defaults(s), asks = (x: Values) => stepsFor(s.slug, x, s.compute(x)).map((q) => q.ask);
     expect(asks(v)).toEqual(['Bridge the 3 yr 8 mo shortfall with a SIP', 'Build a larger retirement corpus', 'Purchasing power of ₹50,000 in 25 years']);

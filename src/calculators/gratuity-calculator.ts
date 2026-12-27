@@ -18,7 +18,7 @@ const spec: Spec = {
   lede: 'Gratuity payable for your service and last drawn salary.',
   fields: [
     rupees('wage', 'Last drawn basic + DA (monthly)', 50000, 1000, 100000000, 1000, [25000, 50000, 75000, 100000]),
-    years('years', 'Completed years', 10, 0, 50, [5, 10, 15, 20], { half: true }),
+    years('years', 'Completed years', 10, 0, 50, [5, 10, 20], { half: true }),
     months('months', 'Additional months', 0, 0, 11, [0, 6, 7], { half: true }),
     choice('fixed', 'Employment type', 0, [{ value: 0, label: 'Regular' }, { value: 1, label: 'Fixed-term' }], { more: true }),
     rupees('total', 'Total monthly pay', 0, 0, 200000000, 1000, undefined, { more: true,
@@ -33,15 +33,16 @@ const spec: Spec = {
       : `Gratuity needs at least ${yrs(g.needYears)} of continuous service. Your entry is ${served}. A fixed-term contract needs 1 year; select it under More options. No minimum applies on death or disablement.`);
     const m = v.months!, fixed = v.fixed === 1;
     const insight = g.capped
-      ? `The formula gives ${short(g.worked)}, but the statutory maximum is ${short(CEILING)}. An employer may choose to pay more.`
+      ? `The formula gives ${short(g.worked)}; the statutory maximum is ${short(CEILING)}. Some pay more.`
       : fixed ? `For a fixed-term contract, each month of service adds ${rs(Math.round(g.oneYear / 12))}.`
       : m > HALF ? `${span(m)} counts as a full year because it is more than 6 months. That adds ${rs(g.oneYear)}.`
-      : m > 0 ? `A part year counts only if it is more than 6 months. ${span(HALF + 1 - m)} more of service would add ${rs(g.oneYear)}.`
-      : `Each additional year of service adds ${rs(g.oneYear)}. A salary increase raises the gratuity for all your years of service.`;
+      : m > 0 ? `${span(HALF + 1 - m)} more of service would count as a full year and add ${rs(g.oneYear)}.`
+      : `Each further year adds ${rs(g.oneYear)}. A raise lifts the gratuity for all past years too.`;
     return {
       caseLine,
       headline: { label: 'Gratuity payable', value: rs(g.payable) },
       figures: [
+        { label: 'Monthly wages used', value: rs(g.wages) },
         { label: 'Gratuity per year', value: rs(g.oneYear) },
         { label: 'Years counted', value: count(g.countedYears) },
         g.capped ? { label: 'Above the maximum', value: rs(g.worked - g.payable), tone: 'bad' as const } : { label: 'Below maximum by', value: short(CEILING - g.payable) },

@@ -60,11 +60,11 @@ const spec: Spec = {
     const s = a.schedule, gap = shortfallOf(asked(v), a), needed = Math.max(0, v.value! - v.down!), income = incomeOf(asked(v)), counted = income - v.salary!;
     const by = { salary: 'income', rbi: 'RBI LTV', cash: 'down payment', none: '' }[a.sets], buyer = pct(100 - a.cashPct);
     const says = !gap
-      ? needed > 0 ? `You qualify for the ${short(needed)} this home needs.${a.loan > needed ? ` You could borrow up to ${short(a.loan)}, limited by your ${by === 'RBI LTV' ? 'RBI LTV limit' : by}.` : ''}` : 'Your down payment covers the full price, so this home needs no loan.'
+      ? needed > 0 ? `You qualify for the ${short(needed)} this home needs.${a.loan > needed ? ` You could borrow up to ${short(a.loan)}.` : ''}` : 'Your down payment covers the full price, so this home needs no loan.'
       : a.sets === 'salary'
-        ? `At ${pct(v.foir!)} FOIR your income supports an EMI of ${rs(a.room)}, but a ${short(gap.target)} loan needs ${rs(gap.emiNeeded)}. See how to bridge the gap below.`
-        : `Your down payment limits this loan. With ${short(gap.moreCash)} more cash, the loan on this home can go up to ${short(a.byHome)}. See the options below.`;
-    const old = a.pastRetire ? ` The last EMI falls at age ${a.ageAtEnd}, past the usual retirement age of ${RETIRE_AGE}.` : '';
+        ? `Your income supports an EMI of ${rs(a.room)}. A ${short(gap.target)} loan needs ${rs(gap.emiNeeded)}.`
+        : `Your down payment limits this. ${short(gap.moreCash)} more cash would raise the loan to ${short(a.byHome)}.`;
+    const old = a.pastRetire ? `The last EMI falls at age ${a.ageAtEnd}, past the usual retirement age of ${RETIRE_AGE}.` : undefined;
     return {
       caseLine,
       headline: { label: `Eligible home loan (limited by ${by})`, brief: 'Eligible loan', value: short(a.loan) },
@@ -82,7 +82,7 @@ const spec: Spec = {
       split: gap
         ? [{ label: 'Eligible loan', value: a.loan, shown: short(a.loan) }, { label: 'Down payment', value: v.down!, shown: short(v.down!) }, { label: 'Shortfall', value: gap.shortfall, shown: short(gap.shortfall) }]
         : [{ label: 'Eligible loan', value: a.loan, shown: short(a.loan) }, { label: 'Down payment', value: a.downNeeded, shown: short(a.downNeeded) }],
-      insight: says + old,
+      insight: old ?? says,
       working: [
         { title: 'Income limit (FOIR)', lines: [
           { label: 'In-hand salary a month', value: rs(v.salary!) },

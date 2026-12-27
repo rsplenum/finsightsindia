@@ -42,7 +42,7 @@ const spec: Spec = {
         ? 'At 100% off, the item is free.'
         : two
           ? v.off! > 0
-            ? `The total discount is ${pct(d.totalPct)}, not ${pct(d.addedPct)}, because the second discount applies to the reduced price.`
+            ? `The total is ${pct(d.totalPct)}, not ${pct(d.addedPct)}: the second discount applies to the reduced price.`
             : 'Only the additional discount applies.'
           : v.off! > 0
             ? `An extra ${pct(TRY)} off would make the total discount ${pct(more.totalPct)}, not ${pct(more.addedPct)}.`

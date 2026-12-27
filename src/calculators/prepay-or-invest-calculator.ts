@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { prepayOrInvest } from '../../engine/loans';
+import { prepayOrInvest } from '../../engine/loan-cases';
 import { pct, rs, short, span } from '../kit/format';
 import { months, percent, rupees } from '../kit/parts';
 
@@ -18,8 +18,8 @@ const spec: Spec = {
   lede: 'Prepay your loan or invest the same amount: the return your investment has to beat.',
   fields: [
     rupees('owed', 'Outstanding loan', D.owed, 50000, 500000000, 100000, [2000000, 4000000, 5000000, 7500000]),
-    percent('rate', 'Loan rate a year', D.rate, 1, 36, 0.05, [8, 8.5, 9, 9.5], { half: true }),
-    months('left', 'Remaining tenure', D.left, 12, 360, [60, 120, 180, 240], { half: true }),
+    percent('rate', 'Loan rate a year', D.rate, 1, 36, 0.05, [8, 8.5, 9], { half: true }),
+    months('left', 'Remaining tenure', D.left, 12, 360, [120, 180, 240], { half: true }),
     rupees('lump', 'Lump sum available', D.lump, 1000, 500000000, 50000, [100000, 200000, 500000, 1000000]),
     percent('ret', 'Expected investment return', D.ret, 0, 30, 0.5, [7, 8, 10, 12], { more: true, hint: 'Your own estimate a year. Returns are not guaranteed.' }),
     percent('tax', 'Tax on investment gains', D.tax, 0, 50, 0.5, [0, 12.5, 20, 30], { more: true, hint: 'Applied once, at the end, on the gains.' }),
@@ -41,10 +41,9 @@ const spec: Spec = {
         ahead,
         { label: 'Tenure reduced by', value: by(e.monthsSaved) },
       ],
-      insight: (p.evenPct !== undefined
-        ? `Prepaying gives a certain, tax-free ${pct(v.rate!)}. Investing wins only if it earns more than ${pct(p.evenPct)} a year${v.tax! > 0 ? ' before tax' : ''} for ${span(n)}.`
-        : `With ${pct(v.tax!)} tax on gains, no return up to 60% a year beats prepaying this loan.`)
-        + ` Both amounts are your savings on the loan's original end date, with the same monthly outgo.`,
+      insight: p.evenPct !== undefined
+        ? `Prepaying gives a certain ${pct(v.rate!)}, tax-free. Investing wins only above ${pct(p.evenPct)} ${v.tax! > 0 ? 'before tax' : 'a year'}.`
+        : `With ${pct(v.tax!)} tax on gains, no return up to 60% a year beats prepaying this loan.`,
       working: [
         { title: 'If you prepay', lines: [
           { label: 'Interest saved', value: rs(e.interestSaved) },
@@ -69,8 +68,8 @@ const spec: Spec = {
         ] },
       ],
       years: {
-        head: ['Year', 'Loan if prepaid (₹)', 'Loan if invested (₹)', 'Savings if prepaid (₹)', 'Savings if invested (₹)'],
-        partLabels: ['Investment value'],
+        head: ['Year', 'Loan if prepaid (₹)', 'Loan if invested (₹)', `Savings if prepaid${v.tax! > 0 ? ', before tax' : ''} (₹)`, `Savings if invested${v.tax! > 0 ? ', before tax' : ''} (₹)`],
+        partLabels: [v.tax! > 0 ? 'Investment value, before tax' : 'Investment value'],
         rows: p.years.map((y, i) => ({ label: String(i + 1), cells: [rs(y.owedIfPrepaid).slice(1), rs(y.owedIfInvested).slice(1), rs(y.potIfPrepaid).slice(1), rs(y.potIfInvested).slice(1)], parts: [y.potIfInvested] })),
       },
     };

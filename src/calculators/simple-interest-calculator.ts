@@ -34,7 +34,7 @@ const spec: Spec = {
         { label: 'Compound interest', value: rs(c.interest) },
       ],
       split: [{ label: 'Principal', value: s.principal, shown: short(s.principal) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
-      insight: `Interest stays at ${money(yearly)} every year because it is calculated on the original principal.`,
+      insight: `Interest stays at ${money(yearly)} every year as it is worked on the original principal.`,
       working: [
         { title: 'Simple interest', lines: [
           { label: 'Principal', value: rs(v.amount!) },

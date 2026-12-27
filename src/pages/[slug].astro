@@ -4,15 +4,14 @@ import '../styles/reference.css';
 import AdSlot from '../components/AdSlot.astro';
 import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
-import { answerHtml, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import { answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
-import { INSIGHT_BOOT } from '../kit/insight';
 import CopyLink from '../components/CopyLink.astro';
 import Icon from '../components/Icon.astro';
 import NextSteps from '../components/NextSteps.astro';
 import Rules from '../components/Rules.astro';
 import { toneOf } from '../kit/icons';
-import { hintsShow, readsDown } from '../kit/balance';
+import { deskOf, hintsShow, readsDown } from '../kit/balance';
 import { ADS } from '../kit/build';
 import { showDate } from '../kit/site';
 import { above as stepsTo, calculatorPage } from '../kit/schema';
@@ -39,6 +38,10 @@ const cases = under(spec.slug), first = words.sources[0];
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
 const link = `/${spec.slug}/?${writeParams(spec, v, true)}`;
+// A desk's one size for this page, settled here and never by the window, a slider or a link (src/kit/balance.ts).
+const desk = deskOf(spec), facts = r.facts ?? (desk.assumed ? assumed(spec.fields, v, L) : undefined);
+// Before anything is drawn: a link that changes a box under "More options" opens them, so nothing moves when the page's script arrives.
+const OPEN = `(function(d){var q=new URLSearchParams(location.search);d.querySelectorAll('.field').forEach(function(f){var x=q.get(f.dataset.field),i=f.querySelector('input[checked]')||f.querySelector('input'),n=x===null?NaN:parseFloat(x.replace(/,/g,''));if(!isNaN(n)&&n!==parseFloat(i.value.replace(/,/g,'')))d.open=true})})(document.querySelector('details.more'))`;
 const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['comparison-table', 'Compare'], ['formula', 'Formula'], ['faq', 'Questions']];
 ---
 <Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, words.faqs, parent)} lang={L.tag} waitFor="after">
@@ -54,34 +57,36 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
 
   {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
   <button type="button" class="bar" data-bar data-tone={tone} aria-label={back} set:html={barHtml(r)} />
-  <div id="calculator" class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
-    {/* The answer and its chart are one sheet on a desk, as tall as what is on it, which stays in sight while the boxes beside it are used. On a
-        phone the wrapper is not drawn: the answer, the boxes, then the chart. */}
+  <div id="calculator" class:list={['calc', { tight: desk.tight }]} style={`--out-h:${desk.out}px`} data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
+    {/* The answer and its chart are one sheet on a desk, level with the boxes at the top and at the foot. On a phone the wrapper is not drawn:
+        the answer, the boxes, then the chart. */}
     <div class="dark out" data-tone={tone}>
     <section class="dark answer" data-tone={tone} data-lit={lit} aria-label="The answer" tabindex="-1">
-      <div data-out="answer" aria-live="polite" set:html={answer} />
-      <script is:inline set:html={INSIGHT_BOOT} />
       <CopyLink link={link} place="card" />
+      <div data-out="answer" aria-live="polite" set:html={answer} />
     </section>
     {r.years && (
       <section class="dark years-sheet" data-part="years" data-tone={tone} data-lit={lit}>
-        <h2>Year by year</h2>
+        <h2 data-chart-name>{r.years.title ?? 'Year by year'}</h2>
         <div data-out="chart" set:html={chartHtml(r, L)} />
       </section>
     )}
     {r.bars && <section class="dark years-sheet" data-part="bars" data-out="bars" data-tone={tone} data-lit={lit} set:html={barsHtml(r)} />}
     </div>
-    <section class:list={['sheet', 'boxes', { 'hints-show': hintsShow(main, v) }]} data-boxes aria-label="Your figures">
+    <div class="inputs" data-boxes>
+    <section class:list={['sheet', 'boxes', { 'hints-show': hintsShow(main, v) }]} aria-label="Your figures">
       <h2>Your figures</h2>
       <div class="trays">{main.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
-      {r.facts && <div class="facts" data-out="facts" set:html={factsHtml(r)} />}
-      {more.length > 0 && (
-        <details class="more">
-          <summary>More options</summary>
-          <div>{more.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
-        </details>
-      )}
+      {facts && <div class:list={['facts', { auto: !r.facts }]} data-out="facts" set:html={factsHtml({ facts })} />}
     </section>
+    {/* Under both columns on a desk, so opening it lengthens the page and neither side of the calculator. */}
+    {more.length > 0 && (
+      <Fragment><details class="sheet more">
+        <summary>More options<span class="live" data-live aria-hidden="true" set:html={barHtml(r)} /></summary>
+        <div>{more.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
+      </details><script is:inline set:html={OPEN} /></Fragment>
+    )}
+    </div>
   </div>
   {spec.gap && <section class="bridge" data-out="gap" set:html={gap} />}
 

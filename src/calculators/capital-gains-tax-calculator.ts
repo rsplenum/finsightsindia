@@ -1,7 +1,7 @@
 import type { Line, Result, Spec, Values } from '../kit/types';
 import RULES from '../../engine/data/capital-gains.json';
 import { CESS_PCT, FIRST_INDEX_YEAR, SALE_YEAR, capitalGain, fy, indexFor, termBy, type Asset, type GainIn, type GainOut } from '../../engine/capital-gains';
-import { rs, short } from '../kit/format';
+import { pct, rs, short } from '../kit/format';
 import { choice, months, number, paperSum, rupees } from '../kit/parts';
 
 type Working = Result['working'][number];
@@ -108,23 +108,24 @@ const spec: Spec = {
     }
     working.push({ title: 'Amount after tax', lines: [{ label: 'Sale value', value: rs(x.sale) }, ...sell, { op: '−', label: 'Capital gains tax', value: rs(x.tax) }, { op: '=', label: 'Amount after tax', value: rs(x.kept) }] });
 
-    const term = `${x.longTerm ? 'more than' : 'not more than'} ${x.thresholdMonths} months`;
     const insight =
       x.basis === 'loss' ? (x.gain === 0 ? 'Sale value equals cost, so there is no gain and no tax.'
-        : `No tax is payable. ${x.longTerm ? 'A long-term loss can be set off only against long-term gains' : 'A short-term loss can be set off against any capital gain'}, this year or in the next ${RULES.lossCarriedForYears} years.`)
+        : `No tax. ${x.longTerm ? 'A long-term loss offsets only long-term gains' : 'A short-term loss offsets any capital gain'}, this year or in the next ${RULES.lossCarriedForYears} years.`)
       : x.basis === 'equityLong' ? (x.taxable === 0 ? `This is a long-term gain within the ${rs(FREE)} yearly exemption, so no tax is payable.`
-        : `Held ${term}, so this is a long-term gain. ${rs(x.exempt)} is exempt and the balance is taxed at ${x.ratePct}% plus ${CESS_PCT}% cess.`)
-      : x.basis === 'equityShort' ? `Short-term gain, taxed at ${x.ratePct}% plus cess. If held for more than ${x.thresholdMonths} months, the tax would be ${rs(capitalGain({ ...input(v), heldMonths: x.thresholdMonths + 1 }).tax)}.`
-      : x.basis === 'propertyChoice' ? `Bought before 23 July 2024, so you pay the lower of ${LONG} without indexation (${rs(c!.plainTotal)}) and ${INDEXED} with indexation (${rs(c!.indexedTotal)}).`
-      : x.basis === 'slab' ? (asset === 'debtNew' ? `Debt fund units bought from 1 April 2023 are always taxed at your slab rate, ${v.slab}% here, plus ${CESS_PCT}% cess.`
-        : `${byMonths(v) ? `Held ${term}` : `Bought in ${fy(v.bought!)}`}, so this is a short-term gain taxed at your slab rate, ${v.slab}% here, plus ${CESS_PCT}% cess.`)
-      : `${asset === 'property' ? (v.bought === 2024 ? 'Bought on or after 23 July 2024 and held' : 'Held') : asset === 'debtOld' ? 'Bought before 1 April 2023 and held' : 'Held'} more than ${x.thresholdMonths} months, so this is a long-term gain taxed at ${x.ratePct}% without indexation, plus ${CESS_PCT}% cess.`;
+        : `Long-term gain: ${rs(x.exempt)} is exempt and the rest is taxed at ${x.ratePct}% plus ${CESS_PCT}% cess.`)
+      : x.basis === 'equityShort' ? `Short-term gain, taxed at ${x.ratePct}% plus cess. Held over ${x.thresholdMonths} months, the tax is ${short(capitalGain({ ...input(v), heldMonths: x.thresholdMonths + 1 }).tax)}.`
+      : x.basis === 'propertyChoice' ? `You pay the lower tax: ${short(c!.plainTotal)} at ${LONG}, or ${short(c!.indexedTotal)} at ${INDEXED} with indexation.`
+      : x.basis === 'slab' ? (asset === 'debtNew' ? `Debt funds bought from 1 April 2023 are taxed at your ${v.slab}% slab rate, plus ${CESS_PCT}% cess.`
+        : `Short-term gain (${byMonths(v) ? `held ${x.thresholdMonths} months or less` : `bought in ${fy(v.bought!)}`}), taxed at your ${v.slab}% slab rate plus ${CESS_PCT}% cess.`)
+      : `Long-term gain (held over ${x.thresholdMonths} months), taxed at ${x.ratePct}% without indexation, plus ${CESS_PCT}% cess.`;
     return {
       caseLine: `${NAME[asset]} sold for ${short(x.sale)}, cost ${short(x.cost)}, ${bought}`,
       headline: { label: 'Capital gains tax', value: rs(x.tax) },
       figures: [
         x.gain < 0 ? { label: 'Capital loss', value: rs(x.loss), tone: 'bad' as const } : { label: 'Capital gain', value: rs(x.gain) },
         { label: 'Taxed as', value: taxedAs(x, v.slab!) },
+        { label: 'Amount after tax', value: rs(x.kept) },
+        ...(x.gain > 0 ? [{ label: 'Tax as a share of gain', value: pct((x.tax / x.gain) * 100) }] : []),
         ...(c ? [{ label: c.taken === 'indexed' ? 'Saved with indexation' : 'Saved without indexation', value: rs(c.saved), tone: 'good' as const }] : []),
       ],
       split: x.sale > 0 ? [{ label: 'Amount after tax', value: x.kept, shown: rs(x.kept) }, { label: 'Tax', value: x.tax, shown: rs(x.tax) }, ...(x.expenses > 0 ? [{ label: 'Selling expenses', value: x.expenses, shown: rs(x.expenses) }] : [])] : undefined,

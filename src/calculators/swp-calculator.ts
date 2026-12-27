@@ -20,8 +20,8 @@ const spec: Spec = {
   fields: [
     rupees('corpus', 'Total investment', 10000000, 100000, 5000000000, 500000, [5000000, 10000000, 20000000]),
     rupees('monthly', 'Monthly withdrawal', 50000, 500, 50000000, 5000, [25000, 50000, 100000]),
-    percent('rate', 'Expected return a year', 8, 0, 20, 0.5, [6, 7, 8, 10], { half: true }),
-    years('years', 'Withdrawal period', 25, 1, 50, [15, 20, 25, 30], { half: true }),
+    percent('rate', 'Expected return a year', 8, 0, 20, 0.5, [6, 8, 10], { half: true }),
+    years('years', 'Withdrawal period', 25, 1, 50, [20, 25, 30], { half: true }),
     percent('rise', 'Yearly increase in withdrawal', 6, 0, 15, 0.5, [0, 4, 6, 8], { hint: 'Helps your income keep up with inflation. Set 0 for a fixed withdrawal.' }),
   ],
   compute(v) {
@@ -35,6 +35,7 @@ const spec: Spec = {
       headline: ranOut ? { label: 'Corpus lasts', brief: 'Corpus lasts', value: span(w.lastsMonths!) } : { label: `Balance after ${yrs(v.years!)}`, value: short(w.left) },
       figures: [
         { label: 'Total withdrawn', value: short(w.totalWithdrawn) },
+        { label: 'Total growth', value: short(w.totalGrowth) },
         { label: 'Year 1 withdrawal', value: pct(rate, 1) },
         { label: ranOut ? 'Final withdrawal' : `Monthly in year ${w.rows.length}`, value: rs(w.lastMonthly) },
       ],
@@ -43,10 +44,10 @@ const spec: Spec = {
         ? [{ label: 'Corpus lasts', value: w.lastsMonths!, shown: span(w.lastsMonths!) }, { label: `Short of ${yrs(v.years!)} by`, value: v.years! * 12 - w.lastsMonths!, shown: span(v.years! * 12 - w.lastsMonths!) }]
         : [{ label: 'Withdrawn', value: w.totalWithdrawn, shown: short(w.totalWithdrawn) }, { label: 'Balance', value: w.left, shown: short(w.left) }],
       insight: ranOut
-        ? `The corpus runs out before ${yrs(v.years!)}. Reduce the withdrawal or its yearly increase, or start with a larger corpus.`
+        ? 'The corpus runs out early. Withdraw less, slow the yearly increase or start with more.'
         : firstYear.growth >= firstYear.withdrawn
-          ? `In year 1 the corpus earns ${short(firstYear.growth)} against ${short(firstYear.withdrawn)} withdrawn, so the balance grows.${v.rise ? ' Rising withdrawals can overtake growth later.' : ''}`
-          : `Withdrawals of ${short(firstYear.withdrawn)} exceed growth of ${short(firstYear.growth)} in year 1, so the balance falls every year.`,
+          ? `In year 1 the corpus earns more than you withdraw.${v.rise ? ' Rising withdrawals can overtake it.' : ''}`
+          : `You withdraw ${short(firstYear.withdrawn)} in year 1 and earn ${short(firstYear.growth)}, so the balance falls every year.`,
       working: [
         { title: 'Year 1', lines: [
           { label: 'Amount invested', value: rs(firstYear.open) },

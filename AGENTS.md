@@ -40,7 +40,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/kit/sources.ts` | Every official document the calculators cite, for "How we check". A new source on a calculator needs its line here; the test says so |
 | `src/kit/build.ts`, `src/ads.json` | What the build is told: live or not, advertisements on or not, the ad units' numbers |
 | `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
-| `src/kit/balance.ts` | How many rows the main boxes take on a desk, so whether their hints have room to show, and whether the calculation reads down or across; chosen when the page is built |
+| `src/kit/balance.ts` | What a calculator's layout needs to know before it is painted, worked when the page is built: how many rows its main boxes take (so whether hints show and whether the boxes stand closer), the height its output keeps over all its cases (`deskOf`), whether the opening "More options" figures are listed under the boxes, and whether the calculation reads down or across |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
@@ -58,6 +58,7 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | Module | The sum | Pages that draw on it |
 |---|---|---|
 | `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
+| `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a rate that changes, a transfer, a study loan, a card, a flat rate, a fee | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
 | `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates; what money buys after prices rise | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation, purchasing power |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
@@ -94,8 +95,8 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 ## The page, in order
 
-On a phone, and in the HTML: the answer card with "Copy link with my numbers", "Your figures" (extra inputs under one closed "More
-options"), the chart; then the strip "On this page", with the answer at its right end, and the parts it leads to, which a crawler reads without script: the summary
+On a phone, and in the HTML: the answer card with "Copy link" beside its case, "Your figures" (extra inputs under one closed "More
+options"), the chart; then the strip "On this page", with the answer at its right end from 1024 px, and the parts it leads to, which a crawler reads without script: the summary
 (`#summary`), the comparison (`#comparison-table`), the formula with its step-by-step calculation, its drawn rule and its sources (`#formula`), and the
 questions (`#faq`), with "Continue with these figures" after the comparison, and the year-by-year schedule and "Key assumptions"
 before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer and the first box are on the first screen; the check enforces it.
@@ -106,24 +107,30 @@ stretching a part to fit a height:
 - **The boxes have room.** They take 41% of the width, 400 px at least from 1160 px. A rupee box always has the whole of that column, so `₹ 1,00,00,000` reads
   whole with its slider and its buttons. Only short boxes that are not money (a rate, years, an age) stand two in a row (`Field.half`), always in pairs:
   none is left alone on a row, whatever a choice shows or hides (`tests/balance.test.ts`).
-- **The output is as tall as what it holds.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and
-  one above the other from 900 px. It starts level with the boxes and ends where its own words end, so the two columns need not end on one line. Nothing in it is
-  spread out to fill a height: its parts stack from the top, 12 to 16 px apart. It stays under the header as the page scrolls, so with "More options" open a
-  reader moves a slider and sees the answer and the chart change beside it.
+- **The two columns end level, and nothing makes them grow.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and
+  one above the other from 900 px. It starts level with the boxes and is stretched to their foot, up to 496 px; its own rows share what is left over, so there is no hole in it. Its least
+  height (`--out-h`) is the most its content needs over all its cases, worked when the page is built. Until 27-12-2026 the page "enlarged" after it had loaded: rules on the
+  *window's height* (`max-height`) redrew the calculator whenever a browser's bars came or went, and a page opened from a link was painted with the opening figures and grew when the script put the
+  link's in. So: **no rule of the calculator or the home page may follow the window's height**. It is known once, before the first paint (`WINDOW_BOOT` in `src/kit/theme.ts`: `--wh`, and `html[data-short]` on a short laptop), and "More options" is opened before the first paint when the link sets one.
+- **"More options" is a row of its own under both columns**, so opening it lengthens the page and neither side. While it is open its heading carries the answer (`[data-live]`), so a reader far down it still sees the
+  figure move. A page with room under its boxes lists there what "More options" is set to ("Assumed, change under More options").
+- **A page keeps its parts.** A figure that no longer applies is said ("Never cheaper", "₹0"), not taken away: the tax page has two bars, the scale and five lines at every income.
 - **A page with bars and no yearly chart fills its half with something of use.** Under the bars (`Result.bars`: the three HRA limits, tax by regime) stand a
-  scale (`bars.scale`: where a figure stands on the way to the one that changes the answer), a short ledger (`bars.ledger`: the tax slab by slab), or both.
+  scale (`bars.scale`: where a figure stands on the way to the one that changes the answer, or that there is none), a short ledger (`bars.ledger`: the tax, its highest slab apart, in five lines), or both.
 
 "Copy link with my numbers" (`src/components/CopyLink.astro`) stands at the right of the title's row from 1024 px, and in the flow of the answer card below
 that, so nothing shares a line with the chart's title. The whole ends by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800; the header is 52 px and the title
 with its line 72. "More options" opens shut, unless the address sets a box in it to something other than its opening figure; a link of our own never names one
-that is at its opening figure. A box has one row of ready values, four at most and three where four would be tight, 28 px tall on a desk and 44 on a phone. A
+that is at its opening figure. A box has one row of ready values, four at most and three in half a column, 28 px tall on a desk and 44 on a phone. A
 hint shows only where there are two rows of boxes or fewer; elsewhere it is behind the "i". A page with two short boxes says the scheme's rules under them
-(`Result.facts`: NSC, KVP). On a short laptop (up to 700 px of page: a 1366 by 768 screen leaves about 625) the same calculator ends by 620 px, the title's line
+(`Result.facts`: NSC, KVP).
+**What the card says, the chart says.** `Result.years.title` names a chart that is not the plain case ("Year by year, with the hike"), and its rows, its foot and its mark are that same case. On a short laptop (up to 700 px of page: a 1366 by 768 screen leaves about 625) the same calculator ends by 620 px, the title's line
 standing beside it.
 
 `scripts/check.mjs` holds all of this on every calculator. `quality` runs at 360, 390, 1280, 1366 and 1440 px: no figure cut in its box, as the page opens and with
 one crore typed; a chart title on one line, clear of all else; and no more than 48 px of nothing between two things in the answer or in a card of the formula.
-`laptop` holds the proportions, that "More options" leaves the output's height alone, and that it stays in view; `homeLaptop` that each card of the home
+`laptop` holds the proportions, that "More options" leaves the output's height alone, and that the answer stays in view; `steady` that the output keeps its height
+(32 px at most as a salary goes from ₹10 lakh to ₹2 crore, nothing at all as the window's height changes, and as first painted when opened from a link) and that the two columns end within 90 px; `oneFigure` that a phone never shows two live answers; `curves` that the home page's lines are drawn whole; `homeLaptop` that each card of the home
 page opens its calculator whole, "More options" shut.
 
 Where a case falls short, `Spec.gap` prints a block straight under the calculator, empty when there is no gap: home loan eligibility says the loan required, the
@@ -180,10 +187,12 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
   A table of up to four columns that would still run past a phone's frame (wider letters, or a reader's longer figures)
   draws in before it scrolls: `tableFit` in `shell.ts` marks it `data-tight`. A table that fits is never marked.
-- **The answer card.** Each name over a figure is one line on a phone; the headline and its unit stay on one line; the
-  sentence under them is cut at three lines with "More" only when a fourth line would be more than a few words.
+- **The answer card.** On a phone it is short (352 px at most, 290 to 330 on nearly every page), so the first box and its slider share the first screen: "Copy link" stands beside the case, each figure is a line,
+  and the bar of parts is left to the chart. The headline and its unit stay on one line. The sentence under them is 98 characters at most at every figure a page allows (`tests/copy.test.ts`), so it is whole on two lines and nothing is ever cut.
+- **One live figure on a phone.** The bar at the head of the screen, from the moment the answer card has gone up off it; the strip has none below 1024 px.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
+- **A drawn line is whole from the first paint.** The home page's curves are not uncovered as they come into view: a phone that stopped part way left a plan of 25 years ending at year 8.
 - **The home page.** On a desk the hero, with its worked sum and the six questions, ends on the first screen at every tab, even at 1366 by 625, and the sum
   keeps one height as the tabs change; the six cards are upright, all of one size, three to a row, and each stands whole between the header and the foot of that screen, its way on an arrow in its corner; the tax card draws where the two taxes meet
   (`homeLaptop` in `scripts/check.mjs`; the owner, 27-12-2026). Its own parts are in `src/home/`; its type, colours, header and footer are the shared ones. Under the hero's
@@ -265,7 +274,8 @@ names live only in sample figures.
   no stand-in face: with one, Chrome draws in it and then drops it, and the page moves. The check holds every page to nothing.
 - A slow machine draws a page before it has read all of it, and the output panel of a calculator then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
-- The heaviest page loads 79 KB of script before compression (measured 27-12-2026). The check's budget is 80 KB.
+- The heaviest page (home loan eligibility) loads 68 KB of script before compression (measured 27-12-2026). The check's budget is 70 KB. A calculator's page names its own files in its head (`nameFiles` in `astro.config.mjs`), so they are
+  asked for together; the script that fetches a calculator holds no list of what the others need.
   The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `schedule.words.json` and the rest),
   which only the tests read, so no page sends them to its reader. A new data file does the same. What a page prints and its script never
   reads (`conventions`, `sources`, `related`) is taken out of the script when the site is built (`astro.config.mjs`).

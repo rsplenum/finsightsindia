@@ -1,5 +1,6 @@
 import type { Result, Spec } from '../kit/types';
-import { emiLoan, feeLoan } from '../../engine/loans';
+import { emiLoan } from '../../engine/loans';
+import { feeLoan } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
@@ -21,8 +22,8 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 10000000, 10000, [100000, 300000, 500000, 1000000]),
     percent('rate', 'Interest rate a year', D.rate, 5, 40, 0.05, [10.5, 13, 15, 18]),
-    years('years', 'Loan tenure', D.years, 1, 7, [1, 2, 3, 5], { half: true }),
-    percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2, 3], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
+    years('years', 'Loan tenure', D.years, 1, 7, [2, 3, 5], { half: true }),
+    percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
   ],
   compute(v) {
     const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}, ${v.fee! > 0 ? `${pct(v.fee!)} fee` : 'no fee'}`;
@@ -43,8 +44,8 @@ const spec: Spec = {
         { label: 'Interest', value: s.interest, shown: short(s.interest) },
       ],
       insight: f.fee > 0
-        ? `You repay ${short(v.amount!)} plus interest, but only ${rs(f.inHand)} is credited. The true annual cost (APR) is ${pct(f.truePct)}, not ${pct(v.rate!)}.`
-        : `With no processing fee, the full ${short(v.amount!)} is credited and the APR equals the ${pct(v.rate!)} interest rate.`,
+        ? `Only ${rs(f.inHand)} reaches you, so the true yearly cost (APR) is ${pct(f.truePct)}, not ${pct(v.rate!)}.`
+        : `With no processing fee, the APR is the same as the ${pct(v.rate!)} interest rate.`,
       working: [
         { title: 'Amount credited', lines: [
           { label: 'Loan amount', value: rs(v.amount!) },

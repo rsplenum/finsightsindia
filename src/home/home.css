@@ -240,12 +240,13 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .half span { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c-solid) 70%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px var(--c-edge); color: var(--c-ink); font-size: .6875rem; white-space: nowrap; transition: opacity .25s; }
 .scrubbing .half span { opacity: 0; }
 
-/* 2 and 4. A line across the years, with the ground under it lit. A switch moves the line to another case. */
-.curve svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--hue) 60%, transparent)); transition: clip-path 1.6s var(--ease), -webkit-clip-path 1.6s var(--ease); -webkit-clip-path: inset(-20% -4% -20% 0); clip-path: inset(-20% -4% -20% 0); }
-.js .card:not(.in) .curve svg { -webkit-clip-path: inset(-20% 100% -20% 0); clip-path: inset(-20% 100% -20% 0); }
+/* 2 and 4. A line across the years, with the ground under it lit. A switch moves the line to another case. The line is drawn whole from the first
+   paint: it was once uncovered from left to right as the card came into view, and a phone that stopped that part way left a plan of 25 years
+   ending at year 8. */
+.curve svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--hue) 60%, transparent)); }
 .line { fill: none; stroke: var(--hue); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s; }
 .line-2 { stroke: var(--hue-2); stroke-width: 2; }
-.pin { position: absolute; width: 0; height: 0; transition: opacity .6s var(--ease) 1.2s, transform .6s var(--pop) 1.2s, left .8s var(--ease), top .8s var(--ease); pointer-events: none; }
+.pin { position: absolute; width: 0; height: 0; transition: opacity .3s var(--ease), transform .4s var(--pop), left .8s var(--ease), top .8s var(--ease); pointer-events: none; }
 .js .card:not(.in) .pin { opacity: 0; transform: scale(.4); }
 .pin i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 24%, transparent), 0 0 20px 2px var(--hue); transition: background-color .6s, box-shadow .6s; }
 .pin em { position: absolute; padding: 4px 10px; border-radius: 10px; font-style: normal; font-size: .75rem; font-weight: 550; line-height: 1.35; white-space: nowrap;
@@ -434,7 +435,7 @@ html:not(.js) .fams { display: none; }
   /* The six cards: upright, all of one size, three to a row on a laptop and two on a narrower desk. Their heads, their switches and the way on
      stand level across a row, and the picture takes what is left between. */
   .acts, .all { padding-block: 28px; } .acts-head { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 16px; margin-bottom: 14px; } .acts-head h2 { font-size: 1.75rem; } .acts-head p { font-size: .9375rem; }
-  .bento { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(500px, 100vh - 124px, 580px), 1fr); } .bento > .card { grid-column: auto; }
+  .bento { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(500px, var(--wh, 720px) - 124px, 580px), 1fr); } .bento > .card { grid-column: auto; }
   .card { gap: 12px; padding: 18px 22px; border-radius: 24px; } .card-head p { min-height: 2.6em; font-size: .78125rem; line-height: 1.3; text-wrap: balance; }
   /* The way on is an arrow in the corner of all six, over the same edge; its words stay for a reader who hears the page. */
   .card-head h3 { padding-right: 40px; font-size: .9375rem; line-height: 1.5; }
@@ -445,18 +446,19 @@ html:not(.js) .fams { display: none; }
   .stats { justify-content: space-between; gap: 8px; }
   .lead { gap: 6px; } .shock { gap: 4px; padding: 0; } .shock span { padding: 4px 7px; font-size: .71875rem; letter-spacing: -.012em; } .plot { min-height: 138px; margin-top: 26px; }
   .segs { flex-wrap: nowrap; justify-content: space-between; gap: 8px; } .c-gate .seg button { padding: 0 7px; } .c-gate .seg { padding: 2px; }
-  .gates { flex: 1; --plot: clamp(128px, 100vh - 496px, 168px); margin-top: 34px; align-content: end; gap: 12px; } .cap span { bottom: calc(var(--plot) * (var(--most) - var(--cap)) / 100 + 8px); } .why { min-height: 5.6em; font-size: .78125rem; line-height: 1.4; }
+  .gates { flex: 1; --plot: clamp(128px, var(--wh, 720px) - 496px, 168px); margin-top: 34px; align-content: end; gap: 12px; } .cap span { bottom: calc(var(--plot) * (var(--most) - var(--cap)) / 100 + 8px); } .why { min-height: 5.6em; font-size: .78125rem; line-height: 1.4; }
   .pair { flex-wrap: nowrap; gap: 12px; } .pair .big { flex: 1; } .side { text-align: right; } .gate { padding-bottom: 0; } .gate-name { margin-top: 6px; font-size: .75rem; }
   .card-foot { display: grid; gap: 4px; } .card-foot p { font-size: .78125rem; line-height: 1.4; } .c-tax .card-foot .even { font-size: .8125rem; }
 }
 @media (min-width: 1160px) { .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* How tall the window is, is known once, as the page opens (--wh and [data-short], src/kit/theme.ts): a browser's bars coming and going redraw nothing. */
 /* The shortest one keeps a little in hand, for a device that draws its letters wider. */
-@media (min-width: 900px) and (max-height: 699.98px) { .say { margin-top: 10px; font-size: 1rem; } .seek { margin-top: 12px; } .seek-box { height: 46px; } .asked b { line-height: 1.2; } .asked .pv, .asked strong { font-size: .78125rem; line-height: 1.25; } .asked a { padding-block: 3px; }
-  .card { padding-block: 16px; gap: 10px; } .plot { min-height: 132px; } }
+@media (min-width: 900px) { :where([data-short]) .say { margin-top: 10px; font-size: 1rem; } :where([data-short]) .seek { margin-top: 12px; } :where([data-short]) .seek-box { height: 46px; } :where([data-short]) .asked b { line-height: 1.2; } :where([data-short]) .asked .pv, :where([data-short]) .asked strong { font-size: .78125rem; line-height: 1.25; } :where([data-short]) .asked a { padding-block: 3px; }
+  :where([data-short]) .card { padding-block: 16px; gap: 10px; } :where([data-short]) .plot { min-height: 132px; } }
 /* A taller laptop gives the hero its air back: everything in the worked sum grows together. */
-@media (min-width: 900px) and (min-height: 700px) {
-  .hero { padding-block: 24px 32px; } .say { margin-top: 16px; } .seek { margin-top: 20px; } .seek-box { height: 54px; } .prov { margin-top: 10px; }
-  .spec-card { gap: 14px 16px; padding: 18px 22px 12px; } .seg-tabs button { min-height: 34px; } .spec-name { margin-top: 5px; } .spec-value { margin-top: 2px; } .spec-value strong { font-size: clamp(1.75rem, 9cqi, 2.75rem); } .cta { min-height: 42px; }
-  .ask { gap: 8px; padding: 11px 14px 13px; } .ask-box { height: 42px; } .chip { min-height: 32px; } .ledger-fit { margin-inline: -22px; padding-inline: 22px; min-height: 236px; }
+@media (min-width: 900px) {
+  :where(html:not([data-short])) .hero { padding-block: 24px 32px; } :where(html:not([data-short])) .say { margin-top: 16px; } :where(html:not([data-short])) .seek { margin-top: 20px; } :where(html:not([data-short])) .seek-box { height: 54px; } :where(html:not([data-short])) .prov { margin-top: 10px; }
+  :where(html:not([data-short])) .spec-card { gap: 14px 16px; padding: 18px 22px 12px; } :where(html:not([data-short])) .seg-tabs button { min-height: 34px; } :where(html:not([data-short])) .spec-name { margin-top: 5px; } :where(html:not([data-short])) .spec-value { margin-top: 2px; } :where(html:not([data-short])) .spec-value strong { font-size: clamp(1.75rem, 9cqi, 2.75rem); } :where(html:not([data-short])) .cta { min-height: 42px; }
+  :where(html:not([data-short])) .ask { gap: 8px; padding: 11px 14px 13px; } :where(html:not([data-short])) .ask-box { height: 42px; } :where(html:not([data-short])) .chip { min-height: 32px; } :where(html:not([data-short])) .ledger-fit { margin-inline: -22px; padding-inline: 22px; min-height: 236px; }
 }
 @media (min-width: 900px) and (pointer: coarse) { .chip, .cta, .seg-tabs button, .card .seg button, .ask-box, .ask-slide, .card-foot .go { min-height: 44px; } .card-foot .go { width: 44px; } }

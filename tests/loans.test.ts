@@ -29,7 +29,8 @@
  * to the rupee, as a lender does, so an EMI of ours may be ₹1 higher and a total a few rupees apart. Each test says how far.
  */
 import { describe, expect, it } from 'vitest';
-import { balanceTransfer, clears, emiLoan, feeLoan, flatLoan, loanFromEmi, loanPerRupee, payDown, prepayOrInvest, rateChange, rateFromPayment, studyLoan, yearlyOfMonthly } from '../engine/loans';
+import { emiLoan, loanFromEmi, loanPerRupee } from '../engine/loans';
+import { afterChange, balanceTransfer, clears, feeLoan, flatLoan, payDown, prepayOrInvest, rateChange, rateFromPayment, studyLoan, yearlyOfMonthly } from '../engine/loan-cases';
 import { isSchedule, repaymentSchedule } from '../engine/schedule';
 
 /** The textbook instalment, unrounded. */
@@ -206,6 +207,33 @@ describe('a rate that changes during the loan', () => {
     expect(c.emiAfter).toBeGreaterThan(c.before.first);
     expect(rateChange({ ...loan, after: 240, newPct: 9 })).toBeUndefined();
     expect(rateChange({ ...loan, after: 0, newPct: 9 })).toBeUndefined();
+  });
+});
+
+describe('the loan as it runs after its rate has changed', () => {
+  /** The second working: one month at a time from the first, with nothing taken from the engine. Interest to the nearest rupee, the EMI held while
+   * it covers a month's interest at the new rate and worked again over the months left where it does not. */
+  const byHand = (amount: number, pct: number, months: number, after: number, newPct: number) => {
+    let owed = amount, emi = Math.ceil(pmt(amount, pct, months) - 1e-9), m = 0, interest = 0;
+    const years: { principal: number; interest: number; closing: number }[] = [];
+    while (owed > 0 && m < 1200) {
+      if (m === after && emi <= Math.round((owed * newPct) / 1200)) emi = Math.ceil(pmt(owed, newPct, months - after) - 1e-9);
+      const due = Math.round((owed * (m < after ? pct : newPct)) / 1200), paid = Math.min(emi, owed + due);
+      if (m % 12 === 0) years.push({ principal: 0, interest: 0, closing: 0 });
+      const y = years.at(-1)!;
+      y.principal += paid - due; y.interest += due; owed -= paid - due; y.closing = owed; interest += due; m++;
+    }
+    return { years, months: m, interest };
+  };
+  it('is the same year by year, worked month by month from nothing: a rise, a fall, and an EMI too small for the new rate', () => {
+    for (const [amount, pct, months, after, newPct] of [[4000000, 8.45, 240, 24, 8.95], [4000000, 8.45, 240, 60, 11.45], [5000000, 8.5, 240, 24, 8], [2500000, 9, 180, 120, 12], [5000000, 8.5, 360, 12, 12]] as const) {
+      const c = rateChange({ amount, ratePct: pct, months, after, newPct })!, got = afterChange(c, after), hand = byHand(amount, pct, months, after, newPct);
+      // Over a tenure kept to its end the last instalment settles the rupees of rounding, so the last year alone may be a few rupees apart.
+      expect(got.months, `${newPct}%`).toBe(hand.months);
+      expect(got.interest).toBe(hand.interest);
+      expect(got.years.map((y) => [y.principal, y.interest, y.closing])).toEqual(hand.years.map((y) => [y.principal, y.interest, y.closing]));
+      expect(got.paid).toBe(amount + hand.interest);
+    }
   });
 });
 

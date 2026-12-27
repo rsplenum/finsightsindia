@@ -19,7 +19,7 @@ const spec: Spec = {
   lede: 'What your money will be worth in the future after inflation.',
   fields: [
     rupees('amount', 'Amount today', A, 1, 100000000000, 10000, [100000, 1000000, 5000000]),
-    percent('rate', 'Inflation rate a year', P, 0.1, 30, 0.5, [4, 5, 6, 8], { half: true }),
+    percent('rate', 'Inflation rate a year', P, 0.1, 30, 0.5, [4, 6, 8], { half: true }),
     years('years', 'Years from now', N, 1, 60, [10, 20, 30], { half: true }),
     percent('earn', 'Return earned a year, after tax', 0, 0, 30, 0.5, [0, 3, 5, 7], { hint: 'Use 0 for cash that earns nothing.' }),
   ],
@@ -45,7 +45,7 @@ const spec: Spec = {
       insight: !behind && !ahead ? `The return matches inflation, so the money keeps its value.`
         : ahead ? `The return is above inflation, so the money gains real value every year.`
         : idle ? `To keep its value, the money must earn at least ${pct(v.rate!)} a year after tax.`
-        : `The balance grows to ${short(x.value)} but loses real value, because ${pct(v.earn!)} is below the inflation rate of ${pct(v.rate!)}.`,
+        : `The balance grows, but ${pct(v.earn!)} is below inflation of ${pct(v.rate!)}, so it buys less each year.`,
       working: [
         { title: 'Price increase', lines: [
           { label: 'Price factor for one year', value: (1 + v.rate! / 100).toFixed(4) },

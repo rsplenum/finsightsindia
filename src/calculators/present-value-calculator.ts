@@ -13,7 +13,7 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Future amount', 1000000, 100, 100000000000, 50000, [100000, 500000, 1000000, 10000000]),
     years('years', 'Years from now', 10, 1, 50, [5, 10, 20], { half: true }),
-    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10], { half: true }),
     choice('kind', 'Payment type', 1, [{ value: 1, label: 'One time' }, { value: 2, label: 'Every year' }]),
   ],
   compute(v) {
@@ -40,7 +40,7 @@ const spec: Spec = {
       insight: v.rate === 0
         ? 'At a 0% discount rate, future money is worth the same as money today.'
         : once
-          ? `If you can earn ${pct(v.rate!)} a year, accept any amount above ${short(w.today)} today instead of waiting.`
+          ? `At ${pct(v.rate!)} a year, any amount above ${short(w.today)} today is better than waiting.`
           : `A lump sum of ${short(w.today)} today equals ${short(v.amount!)} a year for ${yrs(n)}.`,
       working: once
         ? [

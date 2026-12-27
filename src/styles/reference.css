@@ -18,7 +18,9 @@ html.dark .under { --tone: var(--hue); --soft: color-mix(in srgb, var(--hue) 17%
 /* The answer in one line, at the strip's right end: the one thing that follows a reader down the page. */
 .here .now { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; max-width: 48%; min-height: 2.25rem; margin-left: auto; padding: 0 0.75rem; border: 0; border-radius: 999px; background: linear-gradient(100deg, var(--s0), var(--s1)); color: var(--c-ink); font: inherit; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
 .now[data-empty] { display: none; } .now span { overflow: hidden; text-overflow: ellipsis; color: var(--c-ink-2); font-size: 0.8125rem; } .now b { flex: none; } .now b small { font-size: 0.75rem; font-weight: 400; } .now i { flex: none; font-style: normal; opacity: .8; }
-@media (max-width: 47.99rem) { .here { gap: 0.5rem; } .here .now { min-height: 2.75rem; padding: 0 0.625rem; } .now span, .now i, .now b small { display: none; } .here > div { flex: 1; -webkit-mask: linear-gradient(to left, transparent, #000 1.5rem); mask: linear-gradient(to left, transparent, #000 1.5rem); padding-right: 1.25rem; } }
+/* Below 1024 px the answer in one line is the bar at the head of the screen (.bar, global.css), and only that. */
+@media (max-width: 63.99rem) { .here .now { display: none; } }
+@media (max-width: 47.99rem) { .here { gap: 0.5rem; } .here > div { flex: 1; -webkit-mask: linear-gradient(to left, transparent, #000 1.5rem); mask: linear-gradient(to left, transparent, #000 1.5rem); padding-right: 1.25rem; } }
 /* Once the row has moved, a name running off at its left fades as one at its right does; at its start nothing fades, so "Calculator" is whole. */
 @media (max-width: 47.99rem) { .here[data-moved] > div { -webkit-mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); } }
 .here a:hover { color: var(--ink); background: var(--wash); } .here a:focus-visible { outline-offset: -3px; }
@@ -59,15 +61,15 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 .steps-on { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
 .step-on { --ico: 40px; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0.75rem 0.875rem; height: 100%; padding: 1.125rem; border-radius: 24px; text-decoration: none; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
 .step-on .ask { align-self: center; font-size: 1.0625rem; font-weight: 600; line-height: 1.32; letter-spacing: -0.016em; text-wrap: pretty; }
-.step-on .gives { grid-column: 1 / -1; } .step-on .gives small { display: block; font-size: 0.8125rem; line-height: 1.35; color: var(--c-ink-2); } .step-on .gives b { font-size: 1.5rem; font-weight: 670; line-height: 1.25; letter-spacing: -0.035em; color: var(--hue); } .step-on .gives i { font-style: normal; font-size: 0.8125rem; color: var(--c-ink-2); }
+.step-on .gives { grid-column: 1 / -1; } .step-on .gives small { display: block; font-size: 0.8125rem; line-height: 1.35; color: var(--c-ink-2); } .step-on .gives b { font-size: 1.5rem; font-weight: 670; line-height: 1.25; letter-spacing: -0.035em; color: var(--hue); } .step-on .gives em { display: block; margin-top: 0.125rem; font-style: normal; font-size: 0.8125rem; line-height: 1.35; color: var(--c-ink-2); } .step-on .gives i { font-style: normal; font-size: 0.8125rem; color: var(--c-ink-2); }
 .step-on .to { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--c-edge); font-size: 0.875rem; font-weight: 560; color: var(--c-ink-2); } .step-on .to i { font-style: normal; font-size: 1.125rem; line-height: 1; color: var(--c-ink); transition: transform .45s var(--ease); }
 @media (hover: hover) { .step-on:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), var(--lift-2); } .step-on:hover .to { color: var(--c-ink); } .step-on:hover .to i { transform: translateX(5px); } }
 .step-on:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (min-width: 56.25rem) { .step-on { padding: 1.5rem; border-radius: 28px; --ico: 48px; gap: 1rem; } .step-on .ask { font-size: 1.125rem; } .step-on .gives b { font-size: 1.875rem; } }
 
 /* The formula on a sheet of its own; beside it, dark, the rule it turns on, drawn. */
-/* Each sheet is as tall as what is on it: neither is stretched to its neighbour's height, which would leave a gap inside the shorter. */
-.proof-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+/* On a desk the two sheets are one height. What the shorter has to spare is shared among its own rows (the symbols, the bars), never left as one gap. */
+.proof-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .plate { display: flex; flex-direction: column; padding: 1.25rem 1.125rem; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
 .formula { display: grid; gap: 0.35rem; font-size: 1.125rem; font-weight: 620; line-height: 1.4; letter-spacing: -0.018em; text-wrap: pretty; overflow-wrap: anywhere; } .formula sup { font-size: 0.68em; line-height: 0; vertical-align: 0.55em; }
 .where { display: grid; margin: 1rem 0 0; } .where > div { display: grid; grid-template-columns: minmax(5.5rem, 28%) minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.45; } .where dt { font-weight: 620; } .where dd { margin: 0; color: var(--ink-2); }
@@ -80,7 +82,10 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 .stamp a { flex: 1 1 18rem; min-width: 0; color: var(--ink); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .stamp a:hover { text-decoration-color: currentColor; } .stamp li span { flex: none; font-size: 0.8125rem; color: var(--ink-3); }
 @media (min-width: 56.25rem) {
   .proof-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } .plate, .rule-card { padding: 1.75rem 2rem; border-radius: 30px; }
-  .formula { font-size: 1.375rem; line-height: 1.35; } .rule-card h3 { font-size: 1.375rem; }
+  .proof { margin-top: 0.5rem; } .where { flex: 1; grid-auto-rows: 1fr; } .where > div { align-content: center; } .rule-card .draw { flex: 1; padding-block: 0.75rem; display: flex; flex-direction: column; justify-content: space-evenly; } .rule-card .v-bars, .rule-card .v-time { flex: 1; } .rule-card .v-bars { align-content: space-evenly; } .rule-card .v-bands { flex: 1; display: flex; flex-direction: column; } .rule-card .v-bands ol { flex: 1; }
+  .rule-card .draw:has(.v-time) { padding-block: 1.25rem; } .rule-card .v-time ol { margin-top: 0.25rem; }
+  .rule-card .v-time { display: flex; flex-direction: column; justify-content: space-evenly; } .rule-card .v-time ol { flex: 1; align-content: space-between; padding-block: 1.5rem 1rem; } .rule-card .v-time li { font-size: 1rem; line-height: 1.5; }
+  .formula { font-size: 1.375rem; line-height: 1.35; } .formula:has(> :nth-child(3)) { font-size: 1.1875rem; } .rule-card h3 { font-size: 1.375rem; }
   /* The paper sums run down the columns, so a short one leaves no blank sheet beside a long one. */
   .work-under .sums, .work-under .sums.down { display: block; columns: 2; column-gap: 1rem; } .work-under .sums .sum { break-inside: avoid; margin-bottom: 1rem; } .work-under .sums .sum:nth-child(3) { break-before: auto; }
   .work-under .sums:has(> :only-child) { columns: 1; max-width: 40rem; }
@@ -93,8 +98,9 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 .draw dl, .draw ol, .draw ul { margin: 0; padding: 0; list-style: none; } .draw dd { margin: 0; }
 .p0 { background: var(--p0); } .p1 { background: var(--p1); } .p2 { background: var(--p2); }
 .v-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.8125rem; color: var(--c-ink-2); } .draw .v-key { margin-bottom: 0.9rem; } .v-key i { display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border-radius: 3px; vertical-align: 0.05em; }
-.v-bars { position: relative; display: grid; gap: 0.8rem; } .v-bars > div { display: grid; gap: 0.3rem; } .v-bars dt { font-size: 0.875rem; line-height: 1.35; color: var(--c-ink-2); } .v-bars .lit dt { color: var(--c-ink); font-weight: 600; }
-.v-bars dd { display: grid; gap: 0.3rem; } .v-bars dd i { display: block; height: 0.875rem; width: var(--w); min-width: 3px; border-radius: 5px; background: var(--p1); transform-origin: left; } .v-bars .lit dd i { background: var(--p0); } .v-bars dd b { font-size: 0.9375rem; font-weight: 620; line-height: 1.3; }
+.v-bars { position: relative; display: grid; gap: 0.7rem; } .v-bars > div { display: grid; gap: 0.3rem; } .v-bars dt { font-size: 0.875rem; line-height: 1.35; color: var(--c-ink-2); } .v-bars .lit dt { color: var(--c-ink); font-weight: 600; }
+/* A bar's name and its amount share a line, and the bar has the whole of the next. */
+.v-bars > div { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: baseline; } .v-bars dd { display: contents; } .v-bars dd i { grid-area: 2 / 1 / 3 / 3; display: block; height: 0.875rem; width: var(--w); min-width: 3px; border-radius: 5px; background: var(--p1); transform-origin: left; } .v-bars .lit dd i { background: var(--p0); } .v-bars dd b { grid-area: 1 / 2; font-size: 0.9375rem; font-weight: 620; line-height: 1.3; }
 .v-bars[style]::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--cap); border-left: 1.5px dashed rgba(255, 255, 255, .6); }
 .v-cap { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8125rem; color: var(--c-ink-2); } .v-cap i { flex: none; width: 1.125rem; border-top: 1.5px dashed rgba(255, 255, 255, .7); }
 .v-stacks { display: grid; gap: 0.9rem; } .v-stacks dt { font-size: 0.875rem; color: var(--c-ink-2); margin-bottom: 0.3rem; } .v-row { display: flex; gap: 2px; height: 0.875rem; } .v-row i { width: var(--w); border-radius: 4px; transform-origin: left; } .v-says { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.3rem; } .v-says b { position: relative; font-size: 0.9375rem; font-weight: 620; }

@@ -50,12 +50,14 @@ export interface Result {
   figures: { label: string; value: string; tone?: 'good' | 'bad' }[];
   /** Parts of one whole, drawn to scale. */
   split?: { label: string; value: number; shown: string }[];
-  /** One plain sentence on what the figures mean for the decision. */
+  /** One plain sentence on what the figures mean for the decision: 98 characters at most, whatever the figures, so a phone shows it whole. */
   insight?: string;
   /** The sum laid out as on paper: each block ends in the line it works out. */
   working: { title: string; lines: Line[] }[];
   /** Year by year, for the chart and the table. `parts` are stacked; their order matches `split` where both exist. */
   years?: { head: string[]; rows: { label: string; cells: string[]; parts: number[] }[]; partLabels: string[]; foot?: string[];
+    /** The chart's name where "Year by year" would leave something out: "Year by year, with the hike". */
+    title?: string;
     /** How the table's money adds up, so a check can cast every row as it is printed: each year the `balance` column is the
      * year before's, plus the `plus` columns, less the `minus` columns. Columns count from the first figure column (0);
      * `open` is the balance before the first row. A table that only compares (two plans side by side) has none. */
@@ -74,8 +76,8 @@ export interface Result {
 }
 
 /** The reader's figure on a line up to the figure that would change the answer: deductions entered, and the deductions at which the old regime
- * becomes cheaper. */
-export interface Scale { title: string; at: { name: string; value: number; shown: string }; to: { name: string; value: number; shown: string } }
+ * becomes cheaper. With no `to.value` there is no such figure, and `to.shown` says so. */
+export interface Scale { title: string; at: { name: string; value: number; shown: string }; to: { name: string; value?: number; shown: string } }
 
 /** A table of ready cases, worked from the reader's own figures: each row changes one of them (`set` holds only what the
  * row changes) and leaves the rest as they stand, so the row and the answer it leads to always agree. With `href` a row's

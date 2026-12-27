@@ -14,8 +14,8 @@ const spec: Spec = {
   lede: 'How much a late start reduces your final SIP value.',
   fields: [
     rupees('monthly', 'Monthly SIP', D.monthly, 500, 10000000, 500, [5000, 10000, 25000, 50000]),
-    years('delay', 'Delay before starting', 1, 1, 30, [1, 2, 3, 5], { half: true, slide: [1, 10] }),
-    years('years', 'Years to your goal', D.years, 2, 40, [10, 15, 20, 25], { half: true }),
+    years('delay', 'Delay before starting', 1, 1, 30, [1, 3, 5], { half: true, slide: [1, 10] }),
+    years('years', 'Years to your goal', D.years, 2, 40, [10, 15, 20], { half: true }),
     percent('rate', 'Expected return a year', D.rate, 1, 30, 0.5, [8, 10, 12, 15]),
   ],
   compute(v): Result {
@@ -33,7 +33,7 @@ const spec: Spec = {
         { label: 'SIP to catch up', value: rs(d.catchUp) },
       ],
       split: [{ label: 'Instalments missed', value: d.skipped, shown: short(d.skipped) }, { label: 'Growth lost', value: d.cost - d.skipped, shown: short(d.cost - d.skipped) }],
-      insight: `You miss ${v.delay! * 12} instalments worth ${short(d.skipped)}. They have the longest time to compound, so the final value falls by ${short(d.cost)}.`,
+      insight: `You miss the ${v.delay! * 12} instalments with the longest time to grow, worth ${short(d.skipped)} when paid.`,
       working: [
         { title: 'If you start today', lines: [
           { label: 'Monthly SIP', value: rs(v.monthly!) },

@@ -1,7 +1,7 @@
 import type { Line, Spec, Values } from '../kit/types';
 import DATA from '../../engine/data/hra.json';
 import { HRA_CITIES, hraExemption, rentThatFillsIt, type HraLimit, type HraOut } from '../../engine/hra';
-import { rs, short } from '../kit/format';
+import { pct, rs, short } from '../kit/format';
 import { choice, paperSum, rupees } from '../kit/parts';
 
 const input = (v: Values) => ({ salary: v.salary!, received: v.hra!, rent: v.rent!, namedCity: v.city === 1 });
@@ -49,9 +49,9 @@ const spec: Spec = {
     const savedTax = saved ? saved.lines.at(-1)!.value : undefined;
     const why = x.received === 0 ? 'You receive no HRA, so there is no exemption.'
       : x.rent === 0 ? 'You pay no rent, so your full HRA is taxable.'
-      : x.exempt === 0 ? `Your rent does not exceed ${TENTH} of salary (${rs(x.tenth)}), so your full HRA is taxable.`
+      : x.exempt === 0 ? `Your rent is within ${TENTH} of salary (${rs(x.tenth)}), so your full HRA is taxable.`
       : x.taxable === 0 ? 'Your full HRA is exempt.'
-      : x.limit === 'rent' ? `Your rent is the limiting factor. The exemption would reach its maximum at a rent of ${rs(rentThatFillsIt(input(v)))} a year.`
+      : x.limit === 'rent' ? `Your rent sets the limit. A rent of ${rs(rentThatFillsIt(input(v)))} a year would give the maximum exemption.`
       : `The ${x.cityPct}% of salary limit applies, so a higher rent will not increase the exemption.`;
     return {
       caseLine: `${short(x.salary)} salary, ${short(x.received)} HRA, ${short(x.rent)} rent, ${named ? 'metro' : 'non-metro'}`,
@@ -59,13 +59,14 @@ const spec: Spec = {
       figures: [
         { label: 'Taxable HRA', value: rs(x.taxable), tone: x.taxable > 0 ? 'bad' : undefined },
         { label: 'Limit that applies', value: limitName(x.limit, x) },
+        ...(x.received > 0 ? [{ label: 'Share of HRA exempt', value: pct((x.exempt / x.received) * 100) }] : []),
         ...(savedTax ? [{ label: `Tax saved at ${rate}%`, value: savedTax, tone: 'good' as const }] : []),
       ],
       split: x.received > 0 ? [{ label: 'Exempt', value: x.exempt, shown: rs(x.exempt) }, { label: 'Taxable', value: x.taxable, shown: rs(x.taxable) }] : undefined,
       bars: { title: 'The three HRA limits', rows: [{ name: 'HRA received', value: x.received, shown: rs(x.received), lit: x.limit === 'received' }, { name: `Rent − ${TENTH} of salary`, value: x.rentOver, shown: rs(x.rentOver), lit: x.limit === 'rent' }, { name: `${x.cityPct}% of salary`, value: x.cityLimit, shown: rs(x.cityLimit), lit: x.limit === 'city' }],
         ...(x.received > 0 ? { scale: { title: 'Rent for the maximum exemption', at: { name: 'Yearly rent paid', value: x.rent, shown: rs(x.rent) }, to: { name: 'Yearly rent needed', value: rentThatFillsIt(input(v)), shown: rs(rentThatFillsIt(input(v))) } } } : {}),
         ledger: { title: 'In a month', rows: [{ name: 'Exempt HRA', shown: rs(x.exempt / 12) }, { name: 'Taxable HRA', shown: rs(x.taxable / 12) }] } },
-      insight: why + ' HRA exemption is available only in the old regime.',
+      insight: why,
       working: [
         { title: `Rent above ${TENTH} of salary`, lines: rentLines },
         { title: 'Lowest of the three limits', lines: [

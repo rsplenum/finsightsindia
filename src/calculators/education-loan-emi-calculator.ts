@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { studyLoan, type StudyLoanIn } from '../../engine/loans';
+import { studyLoan, type StudyLoanIn } from '../../engine/loan-cases';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { choice, months, percent, rupees, years } from '../kit/parts';
 
@@ -20,8 +20,8 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Loan amount', D.amount, 50000, 200000000, 50000, [500000, 1000000, 1500000, 2500000]),
     percent('rate', 'Interest rate a year', D.rate, 4, 20, 0.05, [8.5, 9.5, 10, 11.5]),
-    years('course', 'Course duration', D.course, 1, 7, [2, 3, 4, 5], { half: true }),
-    years('repay', 'Repayment period', D.repay, 1, 15, [5, 7, 10, 15], { half: true }),
+    years('course', 'Course duration', D.course, 1, 7, [3, 4, 5], { half: true }),
+    years('repay', 'Repayment period', D.repay, 1, 15, [5, 7, 10], { half: true }),
     months('grace', 'Moratorium after the course', D.grace, 0, 24, [0, 6, 12], { more: true, hint: 'As stated in the sanction letter.' }),
     choice('how', 'Interest during the course', D.how, [{ value: 1, label: 'Simple, added later' }, { value: 2, label: 'Paid monthly' }, { value: 3, label: 'Compounded monthly' }], { more: true }),
     choice('drawn', 'Disbursement', D.drawn, [{ value: 1, label: 'In yearly parts' }, { value: 0, label: 'All at once' }], { more: true }),
@@ -31,7 +31,7 @@ const spec: Spec = {
     const caseLine = `${short(v.amount!)} at ${pct(v.rate!)}, ${v.course}-year course, ${v.repay}-year EMIs`;
     const s = work(v), alt = work(v, how === 'paid' ? 'simple' : 'paid');
     if (!s || !alt) return none(caseLine, 'These figures do not make a loan. Check the amount and the years.');
-    const first = s.repay.rows[0]!, lastMonth = (how === 'paid' ? s : alt).holiday.at(-1)?.interest ?? 0;
+    const first = s.repay.rows[0]!;
     const drawnAs = parts > 1 ? `in ${parts} equal parts, one at the start of each year` : 'all at the start';
     return {
       caseLine,
@@ -49,8 +49,8 @@ const spec: Spec = {
       insight: H === 0
         ? 'With no moratorium, EMIs start at once and no extra interest builds up.'
         : how === 'paid'
-          ? `Paying interest during the course keeps the loan at ${short(s.base)}. If left unpaid, ${short(alt.added)} is added to the loan, the EMI becomes ${rs(alt.emi)} and the total cost rises by ${short(alt.paid - s.paid)}.`
-          : `Paying the monthly interest during the course (up to ${rs(lastMonth)} a month) cuts the EMI to ${rs(alt.emi)} and saves ${short(s.paid - alt.paid)} in all.`,
+          ? `Left unpaid, this interest adds ${short(alt.added)} to the loan and ${short(alt.paid - s.paid)} to its cost.`
+          : `Paying interest during the course would cut the EMI to ${rs(alt.emi)} and save ${short(s.paid - alt.paid)}.`,
       working: [
         { title: `Moratorium: ${span(H)} with no EMI`, lines: [
           { label: 'Loan amount', note: drawnAs, value: rs(v.amount!) },

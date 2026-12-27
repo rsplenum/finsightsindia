@@ -12,8 +12,8 @@ const spec: Spec = {
   lede: 'Estimate the future value of a one-time investment.',
   fields: [
     rupees('amount', 'Investment amount', 500000, 1000, 1000000000, 50000, [100000, 500000, 1000000, 2500000]),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [7, 10, 12, 15], { half: true }),
-    years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
+    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [10, 12, 15], { half: true }),
+    years('years', 'Investment period', 10, 1, 40, [5, 10, 20], { half: true }),
   ],
   compute(v) {
     const g = grow({ start: v.amount!, annualPct: v.rate!, years: v.years! });

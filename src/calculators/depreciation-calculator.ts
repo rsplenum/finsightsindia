@@ -21,10 +21,10 @@ const spec: Spec = {
     if (!d) return { caseLine, problem: 'Scrap value must be less than the cost. Change it under More options.', headline: { label: '', value: '' }, figures: [], working: [] };
     const last = d.rows.at(-1)!, second = d.rows[1];
     const when = d.crossover === undefined
-      ? 'WDV depreciation is at least as high as SLM in every year.'
+      ? 'WDV never falls below SLM.'
       : d.crossover === 1
-        ? `At ${pct(v.rate!)}, WDV depreciation is lower than SLM from the first year.`
-        : `WDV depreciation is higher than SLM for the first ${yrs(d.crossover - 1)} and lower from year ${d.crossover}.`;
+        ? 'WDV is lower than SLM from the first year.'
+        : `WDV is higher than SLM for the first ${yrs(d.crossover - 1)}.`;
     return {
       caseLine,
       headline: { label: 'Yearly depreciation (SLM)', brief: 'SLM a year', value: rs(d.lineYearly) },
@@ -34,7 +34,7 @@ const spec: Spec = {
         { label: 'End value (SLM)', value: rs(d.lineEnd) },
         { label: 'End value (WDV)', value: rs(d.wdvEnd) },
       ],
-      insight: when + (d.matchRatePct === undefined ? '' : ` A WDV rate of ${pct(d.matchRatePct)} would reach the scrap value exactly.`),
+      insight: when + (d.matchRatePct === undefined ? '' : ` At ${pct(d.matchRatePct)} it ends at the scrap value.`),
       working: [
         { title: 'WDV method', lines: [
           { label: 'Asset cost', value: rs(v.cost!) },

@@ -35,7 +35,7 @@ const spec: Spec = {
         { label: 'Per ₹1,000 more EMI', value: rs(per1000) },
       ],
       split: [{ label: 'Loan', value: loan, shown: short(loan) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
-      insight: `If the rate is 1% higher (${pct(v.rate! + 1)}), the maximum loan drops by ${short(loan - dearer)} to ${short(dearer)}.` + (longer ? ` A tenure 5 years longer raises it to ${short(longer)}.` : ''),
+      insight: `At ${pct(v.rate! + 1)} the maximum drops to ${short(dearer)}.` + (longer ? ` With 5 more years it rises to ${short(longer)}.` : ''),
       working: [
         { title: 'Loan from the EMI', lines: [
           { label: 'EMI each month', value: rs(v.emi!) },

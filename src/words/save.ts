@@ -106,7 +106,7 @@ export const SAVE: Record<string, Words> = {
     law: [ACT],
   },
   'scss-calculator': {
-    formula: ['Quarterly interest = P × r ÷ 4'], where: [['P', `deposit, up to ${short(SCSS.max)}`], ['r', 'yearly interest rate at opening']],
+    formula: ['Quarterly interest = P × r ÷ 4'], where: [['P', `deposit, up to ${short(SCSS.max)}`], ['r', 'yearly interest rate at opening'], ['4', 'payments a year']],
     proof: (c) => `${rs(c.v.amount!)} × ${pct(c.v.rate!)} ÷ 4 = ${c.main} a quarter, for ${SCSS.termMonths / 3} quarters`,
     rule: (c) => bars('Quarterly interest by deposit', [500000, 1500000, SCSS.max].map((a) => ({ name: short(a), value: n(c.at({ amount: a }).main), shown: c.at({ amount: a }).main, lit: a === c.v.amount })), `At ${pct(SCSS.ratePct)}, the rate for ${QUARTER}. The limit is ${short(SCSS.max)} per person.`, { value: n(c.at({ amount: SCSS.max }).main), shown: `Limit, ${short(SCSS.max)}` }),
     faqs: (c) => [

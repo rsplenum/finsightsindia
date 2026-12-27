@@ -15,8 +15,8 @@ const spec: Spec = {
   fields: [
     rupees('price', 'Home price', D.price!, 500000, 1000000000, 500000, [5000000, 7500000, 10000000, 20000000]),
     rupees('rent', 'Monthly rent for a similar home', D.rent!, 1000, 10000000, 1000, [15000, 25000, 40000, 60000]),
-    percent('down', 'Down payment', D.down!, 5, 100, 5, [10, 20, 30, 50], { half: true, hint: 'As a % of the price. The rest is a home loan.' }),
-    years('stay', 'Years you plan to stay', D.stay!, 1, 30, [5, 10, 15, 20], { half: true }),
+    percent('down', 'Down payment', D.down!, 5, 100, 5, [10, 20, 30], { half: true, hint: 'As a % of the price. The rest is a home loan.' }),
+    years('stay', 'Years you plan to stay', D.stay!, 1, 30, [5, 10, 20], { half: true }),
     percent('loanRate', 'Home loan rate a year', D.loanRate!, 1, 20, 0.05, undefined, { more: true }),
     years('tenure', 'Loan tenure', D.tenure!, 1, 30, undefined, { more: true }),
     percent('rentRise', 'Annual rent increase', D.rentRise!, 0, 20, 0.5, undefined, { more: true }),
@@ -42,10 +42,10 @@ const spec: Spec = {
       insight: tie === undefined
         ? 'On these figures, no rate of home price growth makes buying match renting.'
         : tie < 0
-          ? `Buying stays ahead even if the home price does not grow. It falls behind only if the price drops by more than ${pct(-tie)} a year.`
+          ? `Buying stays ahead unless the home price falls by more than ${pct(-tie)} a year.`
           : buy
-            ? `Buying stays ahead if the home price grows more than ${pct(tie)} a year. This case assumes ${pct(v.growth!)}, and a ${pct(v.invest!)} return on the renter's investments.`
-            : `Buying breaks even only if the home price grows ${pct(tie)} a year. This case assumes ${pct(v.growth!)}, and a ${pct(v.invest!)} return on the renter's investments.`,
+            ? `Buying stays ahead if the home price grows more than ${pct(tie)} a year. You assumed ${pct(v.growth!)}.`
+            : `Buying breaks even only if the home price grows ${pct(tie)} a year. You assumed ${pct(v.growth!)}.`,
       working: [
         { title: `Buyer's net worth after ${yrs(v.stay!)}`, lines: [
           { label: 'Home value then', note: `${short(v.price!)} growing ${pct(v.growth!)} a year`, value: rs(r.homeValue) },

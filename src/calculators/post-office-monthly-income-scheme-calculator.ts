@@ -35,7 +35,8 @@ const spec: Spec = {
       ],
       facts: { title: 'POMIS at a glance', rows: [['Maximum, single', short(S.maxSingle)], ['Maximum, joint', short(S.maxJoint)], ['Tenure', TERM], ['Tax', 'Interest taxed at your slab rate']] },
       years: payoutYears(p.years),
-      insight: `Early closure is allowed after 1 year. It costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears3))} (${pct(C.cutPctBeforeYears3)}) before 3 years and ${rs(closureCut(v.amount!, C.cutPctAfter))} (${pct(C.cutPctAfter)}) after that.`,
+      split: [{ label: 'Principal returned', value: p.maturity, shown: short(p.maturity) }, { label: `Interest over ${TERM}`, value: p.paidOut, shown: short(p.paidOut) }],
+      insight: `Closing early (after 1 year) costs ${rs(closureCut(v.amount!, C.cutPctBeforeYears3))} before 3 years and ${rs(closureCut(v.amount!, C.cutPctAfter))} after that.`,
       working: [
         { title: 'Monthly interest', lines: [
           { label: 'Deposit', value: rs(v.amount!) },

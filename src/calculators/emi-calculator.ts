@@ -35,7 +35,7 @@ const spec: Spec = {
       ],
       split: [{ label: 'Loan', value: v.amount!, shown: short(v.amount!) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
       insight: flip && flip.k > 1
-        ? `Until instalment ${flip.k} (year ${Math.ceil(flip.k / 12)}), interest takes the larger share of each EMI. A part-payment before then saves the most.`
+        ? `Interest is over half of each EMI until year ${Math.ceil(flip.k / 12)}. Part-payments before then save the most.`
         : 'Principal takes the larger share of every EMI from the first one.',
       working: [
         { title: 'EMI split in month 1', lines: [

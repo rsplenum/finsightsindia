@@ -12,7 +12,7 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a recurring deposit.',
   fields: [
     rupees('monthly', 'Monthly deposit', 5000, 100, 10000000, 500, [2000, 5000, 10000, 25000]),
-    percent('rate', 'Interest rate a year', 6.7, 1, 15, 0.05, [6, 6.5, 6.7, 7], { half: true }),
+    percent('rate', 'Interest rate a year', 6.7, 1, 15, 0.05, [6, 6.7, 7], { half: true }),
     months('months', 'Tenure', 60, 6, 120, [12, 36, 60], { half: true }),
   ],
   compute(v) {
@@ -26,7 +26,7 @@ const spec: Spec = {
         { label: 'Interest earned', value: rs(d.interest), tone: 'good' },
       ],
       split: [{ label: 'Total deposits', value: d.principal, shown: short(d.principal) }, { label: 'Interest', value: d.interest, shown: short(d.interest) }],
-      insight: `The first instalment earns interest for ${v.months} months and the last for only 1 month, so total interest is about half that of an FD of the same amount.`,
+      insight: 'The money goes in month by month, so it earns about half the interest of an equal FD.',
       working: [
         { title: 'Maturity value and interest', lines: [
           { label: 'First instalment', note: `earns for ${v.months} months`, value: rs(first) },

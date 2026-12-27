@@ -27,8 +27,10 @@ const spec: Spec = {
       headline: { label: `Cost after ${yrs(v.years!)}`, brief: 'Future cost', value: short(x.later) },
       figures: [
         { label: 'Price increase', value: `${times(x.later / v.amount!)}`.replace(' times', '×') },
+        { label: 'Added by inflation', value: short(x.later - v.amount!) },
         { label: 'Cash will be worth', value: short(x.buys), tone: 'bad' },
       ],
+      split: x.later > v.amount! ? [{ label: 'Cost today', value: v.amount!, shown: short(v.amount!) }, { label: 'Added by inflation', value: x.later - v.amount!, shown: short(x.later - v.amount!) }] : undefined,
       insight: `At ${pct(v.rate!)} inflation, prices double about every ${half.toFixed(1)} years.`,
       working: [
         { title: 'Future cost', lines: [

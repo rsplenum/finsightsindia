@@ -2,7 +2,7 @@
 // The head of every page, the home page's too: its title and address, what search engines and shared links read, the theme
 // before first paint, and, once a publisher number is set, the tag by which AdSense knows the site.
 import { SITE } from '../kit/site';
-import { THEME_BOOT, THEME_COLOR } from '../kit/theme';
+import { THEME_BOOT, THEME_COLOR, WINDOW_BOOT } from '../kit/theme';
 import { ADS, LIVE } from '../kit/build';
 import { alternates } from '../kit/hreflang';
 import { written } from '../kit/schema';
@@ -30,6 +30,7 @@ const sandbox = path.startsWith('/_preview/'), found = index && !sandbox;
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <meta name="theme-color" content={THEME_COLOR.light} />
   <script is:inline set:html={THEME_BOOT} />
+  <script is:inline set:html={WINDOW_BOOT} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={SITE.name} />
   <meta property="og:locale" content="en_IN" />

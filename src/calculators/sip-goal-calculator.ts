@@ -22,8 +22,8 @@ const spec: Spec = {
   lede: 'Monthly SIP needed to reach a target amount.',
   fields: [
     rupees('target', 'Target amount', 10000000, 10000, 1000000000, 100000, [2500000, 5000000, 10000000, 20000000]),
-    years('years', 'Time to goal', 15, 1, 40, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    years('years', 'Time to goal', 15, 1, 40, [10, 15, 20], { half: true }),
+    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [10, 12, 15], { half: true }),
     rupees('start', 'Already invested for this goal', 0, 0, 1000000000, 50000, undefined, { more: true }),
     percent('step', 'Yearly step-up', 0, 0, 50, 1, [0, 5, 10], { more: true }),
   ],

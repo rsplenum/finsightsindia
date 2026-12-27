@@ -21,8 +21,8 @@ const spec: Spec = {
   lede: `Your NPS corpus, lump sum and monthly pension at ${EXIT_AGE}.`,
   fields: [
     rupees('monthly', 'Monthly contribution', 5000, 500, 10000000, 500, [2000, 5000, 10000, 25000]),
-    number('age', 'Your current age', 30, 18, EXIT_AGE - 1, 1, 'years', [25, 30, 35, 40], { half: true }),
-    percent('rate', 'Expected return a year', 10, 1, 20, 0.5, [8, 9, 10, 12], { half: true }),
+    number('age', 'Your current age', 30, 18, EXIT_AGE - 1, 1, 'years', [25, 30, 40], { half: true }),
+    percent('rate', 'Expected return a year', 10, 1, 20, 0.5, [8, 10, 12], { half: true }),
     percent('rise', 'Yearly increase in contribution', 0, 0, 20, 1, [0, 5, 10], { more: true }),
     percent('share', 'Share used to buy an annuity', OTHER.minAnnuityPct, 0, 100, 5, [20, 40, 60, 100], { more: true,
       hint: `Minimum ${pct(OTHER.minAnnuityPct)}, or ${pct(GOVT.minAnnuityPct)} for government employees. A lower entry is raised to the minimum.` }),
@@ -45,8 +45,8 @@ const spec: Spec = {
       ],
       split: [{ label: 'Lump sum', value: e.lumpSum, shown: short(e.lumpSum) }, { label: 'Annuity', value: e.annuity, shown: short(e.annuity) }],
       insight: e.wholeAllowed
-        ? `A corpus of up to ${short(OTHER.wholeLumpSumUpTo)} can be withdrawn in full. Above that, a part must buy an annuity.`
-        : `At least ${pct(e.mustPct)} of the corpus must buy an annuity. The pension uses an example annuity rate of ${pct(v.annuity!)}.`,
+        ? `A corpus of up to ${short(OTHER.wholeLumpSumUpTo)} can be withdrawn whole. Above it, part must buy an annuity.`
+        : `At least ${pct(e.mustPct)} must buy an annuity. The pension uses an example annuity rate of ${pct(v.annuity!)}.`,
       working: [
         { title: `Corpus at ${EXIT_AGE}`, lines: [
           { label: 'Total contributions', note: v.rise! > 0 ? `${rs(v.monthly!)} a month, rising ${pct(v.rise!)} a year` : `${rs(v.monthly!)} × ${years * 12} months`, value: rs(g.invested) },

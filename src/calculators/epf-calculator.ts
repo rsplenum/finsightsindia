@@ -19,7 +19,7 @@ const spec: Spec = {
   fields: [
     rupees('wage', 'Monthly basic + DA', 40000, 1000, 10000000, 1000, [25000, 40000, 60000, 100000]),
     years('years', 'Years to retirement', 25, 1, 40, [15, 20, 25], { half: true }),
-    percent('rise', 'Yearly salary increase', 5, 0, 20, 0.5, [0, 5, 8, 10], { half: true }),
+    percent('rise', 'Yearly salary increase', 5, 0, 20, 0.5, [0, 5, 8], { half: true }),
     rupees('opening', 'Current EPF balance', 0, 0, 1000000000, 10000, undefined, { slide: [0, 5000000] }),
     percent('rate', 'EPF interest rate a year', D.interestPct.value, 1, 15, 0.05, undefined, { more: true,
       hint: `EPFO board recommended ${pct(D.interestPct.value)} for ${D.interestPct.year}, the same as ${D.interestPct.yearBefore.year}.` }),
@@ -47,7 +47,7 @@ const spec: Spec = {
       ],
       split,
       insight: m.pension > 0
-        ? `${rs(m.pension)} a month of the employer's share goes to the pension scheme (EPS) and is not part of this balance.`
+        ? `${rs(m.pension)} a month of the employer's share goes to pension (EPS), not to this balance.`
         : `With no pension deduction, the employer's full ${pct(D.employerPct.value)} goes to EPF.`,
       working: [
         { title: 'Monthly contribution, year 1', lines: [

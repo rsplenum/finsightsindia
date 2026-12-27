@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { clears, payDown, yearlyOfMonthly } from '../../engine/loans';
+import { clears, payDown, yearlyOfMonthly } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { pct, rs, short, span } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
@@ -44,8 +44,8 @@ const spec: Spec = {
     const r1 = p.rows[0]!, other = isFixed ? least(v) : fixed(v, p.first);
     const insight = !clears(other) ? `${pct(v.rate!)} a month compounds to ${pct(yearlyOfMonthly(v.rate!))} a year on an unpaid balance.`
       : isFixed
-        ? `Paying only the minimum due (${minimum(v, ' of the balance')}) would take ${span(other.months)} and cost ${short(other.interest)} in interest, against ${short(p.interest)} here.`
-        : `The minimum due falls as the balance falls, so the debt drags on. Paying a steady ${rs(p.first)} a month clears it in ${span(other.months)} with ${short(other.interest)} of interest, against ${short(p.interest)}.`;
+        ? `Paying only the minimum due takes ${span(other.months)} and costs ${short(other.interest)} in interest.`
+        : `A steady ${rs(p.first)} a month clears it in ${span(other.months)} and costs ${short(other.interest)} in interest.`;
     return {
       caseLine,
       headline: { label: 'Time to clear the balance', brief: 'Time to clear', value: span(p.months) },

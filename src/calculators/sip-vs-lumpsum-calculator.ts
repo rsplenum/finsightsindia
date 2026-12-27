@@ -14,8 +14,8 @@ const spec: Spec = {
   lede: 'One lump sum vs the same amount as a SIP.',
   fields: [
     rupees('total', 'Total amount to invest', D.total, 12000, 10000000000, 100000, [600000, 1200000, 2400000, 6000000]),
-    years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Expected return a year', D.rate, 0, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    years('years', 'Investment period', 10, 1, 40, [5, 10, 20], { half: true }),
+    percent('rate', 'Expected return a year', D.rate, 0, 30, 0.5, [10, 12, 15], { half: true }),
   ],
   compute(v) {
     const x = lumpOrSip(v.total!, v.rate!, v.years!), months = v.years! * 12;
@@ -29,7 +29,7 @@ const spec: Spec = {
       ],
       split: x.ahead > 0 ? [{ label: 'SIP value', value: x.sip.value, shown: short(x.sip.value) }, { label: 'Lump sum lead', value: x.ahead, shown: short(x.ahead) }] : undefined,
       insight: x.ahead > 0
-        ? `The lump sum is invested for the full ${yrs(v.years!)}. SIP money is invested for about half that time on average, so it earns ${short(x.sip.gain)} against ${short(x.lump.gain)}.`
+        ? `A lump sum grows for the full ${yrs(v.years!)}; SIP money for about half that time on average.`
         : 'At a 0% return, both options end with the amount invested.',
       working: [
         { title: 'Lump sum', lines: [

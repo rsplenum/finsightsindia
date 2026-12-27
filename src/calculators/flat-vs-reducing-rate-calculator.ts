@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { flatLoan } from '../../engine/loans';
+import { flatLoan } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { castRunning, inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
@@ -42,7 +42,7 @@ const spec: Spec = {
         { label: `Interest at ${pct(v.flat!)} reducing`, value: f.atQuoted.interest, shown: short(f.atQuoted.interest) },
         { label: 'Extra due to flat rate', value: extra, shown: short(extra) },
       ],
-      insight: `A ${pct(v.flat!)} flat rate costs the same as ${pct(f.truePct)} on a reducing balance. When you compare it with a bank loan, compare ${pct(f.truePct)}, not ${pct(v.flat!)}.`,
+      insight: `A ${pct(v.flat!)} flat rate costs the same as ${pct(f.truePct)} on a reducing balance. Compare on that.`,
       working: [
         { title: 'Flat-rate EMI', lines: [
           { label: 'Loan amount', value: rs(v.amount!) },

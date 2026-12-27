@@ -12,8 +12,8 @@ const spec: Spec = {
   lede: 'Estimate the future value of a monthly mutual fund SIP.',
   fields: [
     rupees('monthly', 'Monthly investment', 10000, 100, 10000000, 500, [5000, 10000, 25000, 50000]),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
-    years('years', 'Investment period', 15, 1, 40, [10, 15, 20, 25], { half: true }),
+    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [10, 12, 15], { half: true }),
+    years('years', 'Investment period', 15, 1, 40, [10, 15, 20], { half: true }),
     percent('inflation', 'Inflation a year', 6, 0, 15, 0.5, undefined, { more: true, hint: 'Used only to show the final value in today\'s money.' }),
   ],
   compute(v) {
@@ -30,8 +30,8 @@ const spec: Spec = {
       ],
       split: [{ label: 'Total invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
       insight: over
-        ? `From year ${over}, yearly growth exceeds what you invest in the year. That is compounding at work.`
-        : `Over ${yrs(v.years!)}, yearly growth stays below what you invest in the year. A longer period gives compounding more time.`,
+        ? `From year ${over}, your money earns more in a year than you invest in it.`
+        : 'Growth stays below what you invest each year. A longer period gives it more time.',
       working: [
         { title: 'Total invested', lines: [
           { label: 'Monthly investment', value: rs(v.monthly!) },

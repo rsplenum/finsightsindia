@@ -40,8 +40,8 @@ const spec: Spec = {
       ],
       split: [{ label: 'Total deposits', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: v.when === 1
-        ? `Depositing in March instead of by 5 April would reduce the maturity value by ${short(best.maturity - march.maturity)}, to ${short(march.maturity)}.`
-        : `Depositing the full amount by 5 April would increase the maturity value by ${short(best.maturity - p.maturity)}, to ${short(best.maturity)}.`,
+        ? `Depositing in March, not by 5 April, would cut the maturity value by ${short(best.maturity - march.maturity)}.`
+        : `Depositing in full by 5 April would raise the maturity value by ${short(best.maturity - p.maturity)}.`,
       working: [
         { title: 'Year 1', lines: [
           { label: 'Deposit', note: HOW[v.when!], value: rs(first.paidIn) },

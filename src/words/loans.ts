@@ -1,4 +1,5 @@
-import { emiLoan, payDown, clears } from '../../engine/loans';
+import { emiLoan } from '../../engine/loans';
+import { payDown, clears } from '../../engine/loan-cases';
 import { LTV, FOIR, rbiCeiling } from '../../engine/home-loan';
 import RBI from '../../engine/data/loans.json';
 import SAVINGS_TAX from '../../engine/data/savings-tax.json';

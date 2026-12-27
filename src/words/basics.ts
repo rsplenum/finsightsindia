@@ -8,7 +8,7 @@ const path = (x: Case): [number, number][] => x.r.years!.rows.map((r, i): [numbe
 
 export const BASICS: Record<string, Words> = {
   'cagr-calculator': {
-    formula: ['CAGR = (Final value ÷ Initial value)<sup>1 ÷ t</sup> − 1'], where: [['t', 'number of years']],
+    formula: ['CAGR = (Final value ÷ Initial value)<sup>1 ÷ t</sup> − 1'], where: [['Initial value', 'at the start'], ['Final value', 'at the end'], ['t', 'number of years']],
     proof: (c) => `(${rs(c.v.to!)} ÷ ${rs(c.v.from!)})^(1 ÷ ${c.v.years}) − 1 = ${c.main}`,
     rule: (c) => { const g = num(c.main) / 100, y = c.v.years!, s = c.v.from!, a = num(c.fig('Simple average')) / 100; const p = (r: number) => Array.from({ length: y + 1 }, (_, i): [number, number] => [i, compoundInterest(s, r * 100, i).total]); return curve('CAGR vs simple average', [{ label: `At the CAGR, ${c.main}`, points: p(g), lit: true }, { label: `At the simple average, ${pct(a * 100)}`, points: p(a) }], ['Start', `Year ${y}`], short(s * Math.pow(1 + a, y)), `Growth of ${c.main} a year reaches ${short(c.v.to!)}. The simple average overshoots because it ignores compounding.`); },
     faqs: (c) => [
@@ -41,7 +41,7 @@ export const BASICS: Record<string, Words> = {
     ],
   },
   'discount-calculator': {
-    formula: ['Final price = Marked price × (1 − d₁) × (1 − d₂)'], where: [['d₁', 'first discount'], ['d₂', 'additional discount, applied to the reduced price']],
+    formula: ['Final price = Marked price × (1 − d₁) × (1 − d₂)'], where: [['Marked price', 'before any discount'], ['d₁', 'first discount'], ['d₂', 'additional discount, applied to the reduced price']],
     proof: (c) => `${rs(c.v.price!)} × (1 − ${pct(c.v.off!)}) = ${c.main}`,
     rule: (c) => { const p = c.v.price!, two = c.at({ off: 20, extra: 10 }), flat = c.at({ off: 30, extra: 0 }); return bars('20% + 10% vs a flat 30%', [{ name: 'Marked price', value: p, shown: rs(p) }, { name: 'After 20%', value: num(c.at({ off: 20, extra: 0 }).main), shown: c.at({ off: 20, extra: 0 }).main }, { name: 'Then an extra 10%', value: num(two.main), shown: two.main, lit: true }, { name: 'Flat 30% off', value: num(flat.main), shown: flat.main }], 'The second discount applies to the reduced price, so 20% + 10% is a 28% discount.'); },
     faqs: (c) => [
@@ -63,7 +63,7 @@ export const BASICS: Record<string, Words> = {
     ],
   },
   'effective-annual-rate-calculator': {
-    formula: ['Effective annual rate = (1 + r ÷ m)<sup>m</sup> − 1'], where: [['r', 'quoted yearly rate'], ['m', 'compounding periods a year']],
+    formula: ['Effective annual rate = (1 + r ÷ m)<sup>m</sup> − 1'], where: [['r', 'quoted yearly rate'], ['m', 'compounding periods a year'], ['r ÷ m', 'rate for one period']],
     proof: (c) => `(1 + ${pct(c.v.rate!)} ÷ ${c.v.per})^${c.v.per} − 1 = ${c.main}`,
     rule: (c) => bars(`${pct(c.v.rate!)} quoted, five ways to add it`, [[1, 'Once a year'], [2, 'Every six months'], [4, 'Every quarter'], [12, 'Every month'], [365, 'Every day']].map(([m, name]) => { const s = m === 1 ? pct(c.v.rate!) : c.at({ per: m as number }).main; return { name: name as string, value: num(s), shown: s, lit: m === c.v.per }; }), 'Most of the gain comes from the first few additions. Every day is hardly more than every month.'),
     faqs: (c) => [
@@ -85,7 +85,7 @@ export const BASICS: Record<string, Words> = {
     ],
   },
   'inflation-calculator': {
-    formula: ['Future cost = Cost today × (1 + i)<sup>t</sup>'], where: [['i', 'yearly inflation rate'], ['t', 'years']],
+    formula: ['Future cost = Cost today × (1 + i)<sup>t</sup>'], where: [['Cost today', 'price of the same thing now'], ['i', 'yearly inflation rate'], ['t', 'years']],
     proof: (c) => `${rs(c.v.amount!)} × ${(1 + c.v.rate! / 100).toFixed(2)}^${c.v.years} = ${rs(inflation(c.v.amount!, c.v.rate!, c.v.years!).later)}`,
     rule: (c) => { const p = (r: number) => Array.from({ length: c.v.years! + 1 }, (_, i): [number, number] => [i, inflation(c.v.amount!, r, i).later]); const hi = c.at({ rate: 8 }); return curve(`Future cost at ${pct(c.v.rate!)} vs 8% inflation`, [{ label: `${pct(c.v.rate!)} inflation`, points: p(c.v.rate!), lit: true }, { label: '8% inflation', points: p(8) }], ['Today', `Year ${c.v.years}`], hi.main, `A cost of ${short(c.v.amount!)} today becomes ${c.main} at ${pct(c.v.rate!)} and ${hi.main} at 8%.`); },
     faqs: (c) => [
@@ -96,7 +96,7 @@ export const BASICS: Record<string, Words> = {
     ],
   },
   'percentage-calculator': {
-    formula: ['X% of Y = Y × X ÷ 100', 'X as a % of Y = X ÷ Y × 100', '% change = (Y − X) ÷ X × 100'], where: [['X, Y', 'the two values you enter']],
+    formula: ['X% of Y = Y × X ÷ 100', 'X as a % of Y = X ÷ Y × 100', '% change = (Y − X) ÷ X × 100'], where: [['X', 'the percentage, or the first value'], ['Y', 'the whole, or the second value']],
     proof: (c) => `${c.v.y!.toLocaleString('en-IN')} × ${c.v.x} ÷ 100 = ${c.main}`,
     rule: () => bars('A 20% decrease needs a 25% increase to recover', [{ name: 'Initial value', value: 100, shown: '100' }, { name: 'After a 20% decrease', value: 80, shown: '80', lit: true }, { name: 'Then a 20% increase', value: 96, shown: '96' }, { name: 'Or a 25% increase', value: 100, shown: '100' }], 'The increase applies to a smaller value, so the percentage must be higher.', { value: 100, shown: 'Initial value' }),
     faqs: (c) => [
@@ -140,7 +140,7 @@ export const BASICS: Record<string, Words> = {
     ],
   },
   'salary-hike-calculator': {
-    formula: ['Hike % = (New salary − Current salary) ÷ Current salary × 100', 'New salary = Current salary × (1 + hike %)'], where: [['salary', 'use the same type for both: CTC or in-hand']],
+    formula: ['Hike % = (New salary − Current salary) ÷ Current salary × 100', 'New salary = Current salary × (1 + hike %)'], where: [['Current salary', 'pay before the hike'], ['New salary', 'pay after it; compare CTC with CTC, or in-hand with in-hand']],
     proof: (c) => `(${rs(c.v.next!)} − ${rs(c.v.old!)}) ÷ ${rs(c.v.old!)} = ${c.main}`,
     rule: (c) => bars(`Real hike after ${pct(c.v.prices!)} inflation`, [5, 10, 15, 20].map((h) => { const x = c.at({ next: (c.v.old! * (100 + h)) / 100 }); return { name: `${h}% hike`, value: h, shown: h === c.v.prices ? 'No real increase' : x.fig('Real hike'), lit: h === num(c.main) }; }), 'The figure beside each bar is the increase in your purchasing power.', { value: c.v.prices!, shown: `Inflation, ${pct(c.v.prices!)}` }),
     faqs: (c) => [

@@ -4,14 +4,13 @@
  * One rule keeps the page from ever saying two things: `show` is the only place that writes a figure, it works the Spec
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
-import { cutSentence } from './insight';
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
 
-const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('../calculators/*.ts');
+const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('./*.ts', { base: '../calculators' });
 
 const fmt = (f: Field, v: number, L: LocaleConfig) => (f.kind === 'rupees' ? L.group(v) : String(+v.toFixed(4)));
 const clamp = (f: Field, v: number) => Math.min(f.max, Math.max(f.min, v));
@@ -21,7 +20,7 @@ const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'au
 async function boot() {
   const root = document.querySelector<HTMLElement>('[data-calc]');
   if (!root) return;
-  const load = specs[`../calculators/${root.dataset.calc}.ts`];
+  const load = specs[`./${root.dataset.calc}.ts`];
   if (!load) return;
   const mod = await load();
   const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
@@ -31,7 +30,7 @@ async function boot() {
   const values: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
   // The slots are looked for on the whole page: the working, the years and the ready cases sit below the calculator's own box.
   const out = (name: string) => document.querySelector<HTMLElement>(`[data-out="${name}"]`);
-  const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now]');
+  const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now], [data-live]');
   const card = out('answer')!.closest<HTMLElement>('section')!;
 
   /** The figures in the boxes that differ from the page's opening case, as the address bar carries them. */
@@ -43,7 +42,7 @@ async function boot() {
   /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
    * only reads the page never fetches them. */
   let next: typeof import('./next') | undefined, asked = false;
-  const file = async (name: string) => (await specs[`../calculators/${name}.ts`]?.())?.default;
+  const file = async (name: string) => (await specs[`./${name}.ts`]?.())?.default;
   function follow() {
     if (now?.problem) return;
     if (next) { next.follow(spec.under ?? spec.slug, values, result(), file); return; }
@@ -53,7 +52,7 @@ async function boot() {
   }
 
   /** The answer now on the page, and whether the reader has opened the long table in full: both outlive a redraw. */
-  let now: Result | undefined, allRows = false, allInsight = false;
+  let now: Result | undefined, allRows = false;
   const result = () => (now ??= spec.compute(values));
   function rows() {
     const btn = document.querySelector<HTMLButtonElement>('[data-rows]');
@@ -64,9 +63,6 @@ async function boot() {
   }
   /** Tells the page's shared script that the tables were redrawn or changed size, so it sets their edges again. */
   const drawn = () => document.dispatchEvent(new Event('pf:drawn'));
-
-  /** The sentence under the answer, whole or cut (src/kit/insight.ts). An opened one stays open as the figures change. */
-  const insight = (held = false) => cutSentence(card.querySelector<HTMLElement>('.insight'), allInsight, held);
 
   function show() {
     const r = (now = spec.compute(values));
@@ -81,11 +77,11 @@ async function boot() {
       el.querySelectorAll('.scroller').forEach((s, i) => { if (at[i]) s.scrollLeft = at[i]!; });
     };
     put('answer', answerHtml(r));
-    insight();
     put('working', workingHtml(r, L));
     put('chart', chartHtml(r, L));
     put('bars', barsHtml(r));
-    put('facts', factsHtml(r));
+    put('facts', factsHtml(r.facts ? r : { ...r, facts: assumed(spec.fields, values, L) }));
+    const named = root!.querySelector('[data-chart-name]'); if (named) named.textContent = r.years?.title ?? 'Year by year';
     if (spec.gap) put('gap', r.problem ? '' : spec.gap(values));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
@@ -143,7 +139,8 @@ async function boot() {
   for (const [id, x] of Object.entries(readParams(location.search, spec))) set(id, x);
   if (query()) {
     show();
-    // A figure the link changed inside "More options" is shown, not left working unseen.
+    // A figure the link changed inside "More options" is shown, not left working unseen. The page opens it before it is first drawn
+    // (src/pages/[slug].astro) for a box named by its own name; this is for the other names a link may use.
     if (spec.fields.some((f) => f.more && values[f.id] !== f.value)) root.querySelector<HTMLDetailsElement>('details.more')?.setAttribute('open', '');
   }
 
@@ -222,14 +219,13 @@ async function boot() {
     }
     const btn = t.closest<HTMLButtonElement>('[data-copy]');
     if (btn) {
-      const says = btn.parentElement!.querySelector<HTMLElement>('[data-copied]')!, name = btn.querySelector('span')!;
+      const says = btn.parentElement!.querySelector<HTMLElement>('[data-copied]')!, name = btn.querySelector('span')!, was = (name.dataset.was ??= name.innerHTML);
       copy(link()).then((ok) => {
         says.textContent = ok ? 'Link copied' : 'Could not copy. The link is in the address bar.';
         name.textContent = ok ? 'Link copied' : 'Copy it from the address bar'; btn.toggleAttribute('data-done', ok);
-        setTimeout(() => { says.textContent = ''; name.textContent = 'Copy link with my numbers'; btn.removeAttribute('data-done'); }, 2200);
+        setTimeout(() => { says.textContent = ''; name.innerHTML = was; btn.removeAttribute('data-done'); }, 2200);
       });
     }
-    if (t.closest('[data-insight]')) { allInsight = !allInsight; insight(); }
     // The long table opens in full and closes again.
     if (t.closest('[data-rows]')) { allRows = !allRows; rows(); drawn(); }
     // A tap on a year of the chart reads that year out.
@@ -261,12 +257,6 @@ async function boot() {
     pick(to);
   });
 
-  // The sentence was cut before the first paint, and stays as it was cut when the site's own lettering comes in: only its button is
-  // set again. It is measured afresh when the figures change or the screen does.
-  insight(true);
-  addEventListener('resize', () => insight());
-  document.fonts?.ready.then(() => insight(true));
-  document.fonts?.addEventListener?.('loadingdone', () => insight(true));
   // The strip "On this page" marks the part being read: the last one whose top has passed under the strip.
   const here = document.querySelector<HTMLElement>('[data-here]'), jumps = [...(here?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
   if (here && 'IntersectionObserver' in window) {
@@ -292,13 +282,9 @@ async function boot() {
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 
-  // While the answer card is off screen and the boxes are in use, a thin bar keeps the answer in sight.
-  const boxes = root.querySelector<HTMLElement>('[data-boxes]');
-  if (bar && boxes && 'IntersectionObserver' in window) {
-    let cardSeen = true, boxesSeen = false;
-    const sync = () => bar.toggleAttribute('data-on', !cardSeen && boxesSeen);
-    new IntersectionObserver(([en]) => { cardSeen = en!.isIntersecting; sync(); }).observe(card);
-    new IntersectionObserver(([en]) => { boxesSeen = en!.isIntersecting; sync(); }).observe(boxes);
+  // Once the answer card has gone up off the screen a thin bar keeps the answer in sight for the rest of the page: the one place a phone says it.
+  if (bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => bar.toggleAttribute('data-on', !en!.isIntersecting && en!.boundingClientRect.top < 0)).observe(card);
   }
 }
 boot();

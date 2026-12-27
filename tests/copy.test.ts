@@ -16,6 +16,15 @@ describe('the voice', () => {
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && /SITE\.maker|maker\(\)/.test(readFileSync(p, 'utf8'))).sort()).toEqual(['src/kit/schema.ts', 'src/pages/about.astro']);
   });
+  it('the sentence under an answer is short enough to be read whole on a phone, at every figure its page allows', () => {
+    const long: string[] = [];
+    for (const { s, v } of said) for (const f of s.fields) for (const x of new Set([f.min, f.max, ...(f.chips ?? []), ...(f.options ?? []).map((o) => o.value)])) {
+      if (f.kind === 'choice' && !f.options!.some((o) => o.value === x)) continue;
+      const says = s.compute({ ...v, [f.id]: x }).insight ?? '';
+      if (says.length > 98) long.push(`${s.slug} ${f.id}=${x}: ${says.length} "${says}"`);
+    }
+    expect(long).toEqual([]);
+  });
   it('a next-step card reads a figure by a name its page prints', () => {
     const src = readFileSync('src/data/next-steps.ts', 'utf8');
     for (const [slug] of Object.entries(ROUTES)) {
