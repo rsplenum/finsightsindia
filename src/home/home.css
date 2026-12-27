@@ -427,8 +427,8 @@ html:not(.js) .fams { display: none; }
   .card { gap: 12px; padding: 18px 22px; border-radius: 24px; } .card-head p { min-height: 2.6em; font-size: .78125rem; line-height: 1.3; text-wrap: balance; }
   /* The way on is an arrow in the corner of all six, over the same edge; its words stay for a reader who hears the page. */
   .card-head h3 { padding-right: 40px; font-size: .9375rem; line-height: 1.5; }
-  .card-foot .go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); font-size: 0; transition: background-color .3s; }
-  .card-foot .go i { font-size: 1rem; } .card-foot .go:hover { background: var(--c-ink); color: var(--c-solid); } .card-foot:not(:has(p)) { display: contents; }
+  .card-foot .go { position: absolute; top: 14px; right: 14px; display: flex; justify-content: center; gap: 0; width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); font-size: 0; transition: background-color .3s; }
+  .card-foot .go i { display: block; font-size: 1rem; line-height: 1; } .card-foot .go:hover { background: var(--c-ink); color: var(--c-solid); } .card-foot:not(:has(p)) { display: contents; }
   .card > .seg { align-self: stretch; } .card > .seg button { flex: 1 1 auto; } .card .seg button { min-height: 34px; padding: 0 8px; font-size: .8125rem; } .c-hra .seg button { min-height: 34px; line-height: 1.1; } .c-hra .seg small { font-size: .6875rem; }
   .big strong { font-size: clamp(1.75rem, 11cqi, 2.625rem); } .big.long strong { font-size: clamp(1.5rem, 9.6cqi, 2.375rem); } .big-name { font-size: .8125rem; }
   .stats { justify-content: space-between; gap: 8px; }
@@ -448,4 +448,4 @@ html:not(.js) .fams { display: none; }
   .spec-card { gap: 14px 16px; padding: 18px 22px 12px; } .seg-tabs button { min-height: 34px; } .spec-name { margin-top: 5px; } .spec-value { margin-top: 2px; } .spec-value strong { font-size: clamp(1.75rem, 9cqi, 2.75rem); } .cta { min-height: 42px; }
   .ask { gap: 8px; padding: 11px 14px 13px; } .ask-box { height: 42px; } .chip { min-height: 32px; } .ledger-fit { margin-inline: -22px; padding-inline: 22px; min-height: 236px; }
 }
-@media (min-width: 900px) and (pointer: coarse) { .chip, .cta, .seg-tabs button, .card .seg button, .ask-box, .ask-slide, .card-foot .go { min-height: 44px; } }
+@media (min-width: 900px) and (pointer: coarse) { .chip, .cta, .seg-tabs button, .card .seg button, .ask-box, .ask-slide, .card-foot .go { min-height: 44px; } .card-foot .go { width: 44px; } }

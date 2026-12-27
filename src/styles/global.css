@@ -472,7 +472,7 @@ html:not(.js) .rows { display: none; }
   .split { flex: none; margin-top: auto; } .answer .split-key { display: grid; gap: 0.125rem; margin-top: 0.5rem; } .answer .split-key li { display: flex; align-items: baseline; line-height: 1.25rem; } .answer .split-key b { margin-left: auto; }
   .insight { margin-top: auto; padding-top: 0.75rem; border-top: 0; font-size: 0.875rem; line-height: 1.45; }
 
-  .years-sheet h2 { display: flex; align-items: center; min-height: 1.5rem; padding-right: 13.75rem; line-height: 1.2; }
+  .years-sheet h2 { display: flex; align-items: center; min-height: 1.5rem; padding-right: 14rem; line-height: 1.2; }
   .chart { margin-top: 0.875rem; } .plot { min-height: 9rem; }
   .mark { position: static; order: -1; margin: 0 0 0.625rem; line-height: 1.125rem; }
   .readout { display: block; margin-top: 0.625rem; padding: 0; border: 0; } .readout > b { display: block; padding-bottom: 0.25rem; line-height: 1.25rem; } .readout dl { display: block; }
