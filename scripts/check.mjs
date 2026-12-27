@@ -938,11 +938,14 @@ async function steady(page, fault, viewport, path) {
   if (linked) {
     await page.addInitScript(() => {
       window.heights = [];
-      const see = () => { const c = document.querySelector('.calc'); if (c && document.querySelector('[data-here]')) heights.push(Math.round(c.getBoundingClientRect().height)); if (!document.querySelector('[data-calc][data-ready]')) requestAnimationFrame(see); else requestAnimationFrame(() => heights.push(Math.round(c.getBoundingClientRect().height))); };
+      const see = () => { const c = document.querySelector('.calc'); if (c && document.querySelector('[data-here]')) heights.push(Math.round(c.getBoundingClientRect().height)); if (!document.querySelector('[data-calc][data-ready]')) requestAnimationFrame(see); else requestAnimationFrame(() => { heights.push(Math.round(c.getBoundingClientRect().height)); window.drawn = true; }); };
       requestAnimationFrame(see);
     });
+    // The script comes 400 ms late, as on a slow line, so the page is painted before it has run: on a fast machine nothing else shows a page that grows.
+    await page.route(/\.js(\?|$)/, async (r) => { await new Promise((go) => setTimeout(go, 400)); await r.continue(); });
     await page.goto(ORIGIN + path + linked, { waitUntil: 'load' }); await ready();
-    await page.waitForTimeout(100);
+    // Until the page has drawn itself with the link's figures in it, however long a busy machine takes: a fixed wait once read no height at all.
+    await page.waitForFunction(() => window.drawn, null, { timeout: 15000 });
     const h = await page.evaluate(() => heights);
     if (!h.length || Math.max(...h) - Math.min(...h) > STEADY) fault(`opened from a link the calculator goes from ${Math.min(...h)} to ${Math.max(...h)}px after it is first painted`);
   }
