@@ -6,6 +6,7 @@
  */
 import type { Field, Spec, Values } from '../kit/types';
 import { find, type Entry } from '../kit/search';
+import '../kit/menus';
 import { inWords, short } from '../kit/format';
 import { IN_LOCALE } from '../kit/locale';
 import { SLIDE, fromPos, toPos } from '../kit/render';

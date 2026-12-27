@@ -2,6 +2,7 @@
  * wider than its frame, and the list on "How we check". It holds no figures; a calculator's own script is `client.ts`. The search list is fetched from this site the
  * first time a reader reaches for the search, so a page that is only read pays nothing for it. */
 import { find, type Entry } from './search';
+import './menus';
 
 let list: Promise<Entry[]> | undefined;
 const load = () => (list ??= fetch('/search.json').then((r) => r.json() as Promise<Entry[]>).catch(() => { list = undefined; return [] as Entry[]; }));

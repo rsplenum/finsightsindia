@@ -434,30 +434,30 @@ html:not(.js) .rows { display: none; }
 
 /* ── The desk ── From 1024 px the boxes stand at the left and one dark sheet, the answer and its chart, at the right. From 1160 px that sheet is
    two upright halves, and four rules hold the pair (the owner, 27-12-2026):
-   1. One size. Nothing here asks how tall the window is: the rows are as close as their number calls for (.tight, src/kit/balance.ts), and a
-      browser's own bars, a script that arrives late, a link's figures and a slider all leave the two sides as they are. A short laptop is known
-      once, before the first paint ([data-short], src/pages/[slug].astro).
+   1. Room first. A box is 44 px tall (42 where three rows or more share the card), its ready values 34 px or more, and the title stands on lines of its
+      own with room over and under it. Nothing is pressed to end above a line: a page with more to ask is a little longer. No rule follows the window as
+      its height changes: --wh is read once, before the first paint, and only lets the pair grow to fill a taller screen (--desk-h).
    2. One line at the head and one at the foot. Both sides are held to one height (--desk-h), and each spreads what it has over among its own
       rows and its chart. "More options" is the foot of the boxes' own card: opened, it lengthens that card alone, and the answer stays beside it.
-   3. An amount in rupees has the whole width of its column. Only short figures (a rate, a time, an age) stand two in a row.
+   3. An amount in rupees has the whole width of its column. Short figures (a rate, a time, an age) stand two in a row, four ready values two by two under each.
    4. What acts on the page (copy the link) stands in the title's line, so a chart's name has its line to itself.
    A pointer is assumed: what takes a click is 24 px tall or more, and on a touch screen this wide it is let out again. --box-h and its sisters
    are the one place a row of boxes is given its height. */
 @media (min-width: 64rem) {
-  .calc { --more-h: 2.25rem; --row-top: 0.625rem; --row-foot: 0.6875rem; --head-gap: 0.3125rem; --box-h: 2.5rem; --slide-h: 1.4375rem; --chip-gap: 0.25rem; --chip-h: 1.875rem; --row-gap: 0.4375rem; }
-  .calc.roomy { --row-top: 0.8125rem; --row-foot: 0.875rem; --head-gap: 0.4375rem; --box-h: 2.75rem; --slide-h: 1.625rem; --chip-gap: 0.3125rem; --chip-h: 2rem; --row-gap: 0.5rem; }
-  .calc.tight { --row-top: 0.4375rem; --row-foot: 0.4375rem; --head-gap: 0.125rem; --box-h: 2.25rem; --slide-h: 1.1875rem; --chip-gap: 0.125rem; --chip-h: 1.625rem; --row-gap: 0.3125rem; }
-  .title { --ico: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.875rem; align-items: center; padding-block: 0.375rem 0.4375rem; }
-  .title .crumbs { grid-area: 1 / 2; padding: 0; font-size: 0.75rem; line-height: 1rem; }
-  .title .page-head { display: contents; } .title .ico { grid-area: 1 / 1 / 4 / 2; }
-  .title h1 { grid-area: 2 / 2; font-size: 1.375rem; line-height: 1.5625rem; letter-spacing: -0.03em; }
-  .title .page-head p { grid-area: 3 / 2; margin: 0; max-width: none; font-size: 0.875rem; line-height: 1.125rem; }
+  .calc { --more-h: 2.75rem; --row-top: 0.875rem; --row-foot: 0.875rem; --head-gap: 0.375rem; --box-h: 2.75rem; --slide-h: 1.75rem; --chip-gap: 0.25rem; --chip-h: 2.375rem; --row-gap: 0.5rem; }
+  .calc.tight { --more-h: 2.5rem; --row-top: 0.625rem; --row-foot: 0.6875rem; --head-gap: 0.25rem; --box-h: 2.625rem; --slide-h: 1.5rem; --chip-gap: 0.125rem; --chip-h: 2.125rem; --row-gap: 0.375rem; }
+  /* The title: where the page stands, its name, and what it answers, each on a line of its own. */
+  .title { --ico: 3.25rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding-block: 1.125rem 1.25rem; }
+  .title .crumbs { grid-area: 1 / 1 / 2 / 4; padding: 0 0 0.5rem; font-size: 0.8125rem; line-height: 1rem; }
+  .title .page-head { display: contents; } .title .ico { grid-area: 2 / 1 / 4 / 2; }
+  .title h1 { grid-area: 2 / 2; font-size: 1.625rem; line-height: 1.875rem; letter-spacing: -0.032em; }
+  .title .page-head p { grid-area: 3 / 2; margin: 0.125rem 0 0; max-width: none; font-size: 0.9375rem; line-height: 1.25rem; }
 
   .calc { grid-template-columns: minmax(20rem, 41%) minmax(0, 1fr); gap: 1rem; align-items: start; }
   /* The column of boxes is the card: the main boxes, and "More options" at its foot. */
   .calc > .inputs { order: 1; display: flex; flex-direction: column; background: var(--card); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
   .calc > .inputs > :is(.boxes, .more) { background: none; box-shadow: none; }
-  .calc > .out { order: 2; position: sticky; top: 4rem; display: grid; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
+  .calc > .out { order: 2; position: sticky; top: calc(var(--bar-h) + 0.75rem); display: grid; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
   .out > .answer, .out > .years-sheet { order: 0; padding: 1rem 1.375rem 1.125rem; border-radius: 0; background: none; box-shadow: none; }
   .out > .answer { border-radius: 24px; }
   .out > .years-sheet { border-top: 1px solid var(--c-edge); }
@@ -469,39 +469,41 @@ html:not(.js) .rows { display: none; }
   .figures { display: flex; flex-wrap: wrap; gap: 0.375rem 1.5rem; margin: 0; padding-bottom: 0.25rem; } .figures > div { display: block; } .figures dt { font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; } .figures dd { font-size: 1rem; line-height: 1.25rem; white-space: nowrap; }
   .split { height: 0.625rem; margin-top: 0.875rem; } .split-key { margin-top: 0.5rem; }
   .insight { margin-top: 0.875rem; padding-top: 0.875rem; font-size: 0.875rem; line-height: 1.45; } .insight p { max-width: none; }
-  .share-card { margin-top: 0.875rem; } .share button { min-height: 2.25rem; padding-inline: 0.75rem 1rem; font-size: 0.8125rem; } .share svg { width: 16px; height: 16px; }
+  .share-card { margin-top: 0.875rem; } .share button { min-height: 2.5rem; padding-inline: 0.875rem 1.125rem; font-size: 0.84375rem; } .share svg { width: 16px; height: 16px; }
 
   /* The chart: its name, the bars, and one year read out. The bars take the height the answer beside them leaves. */
   .years-sheet h2 { font-size: 0.9375rem; line-height: 1.25rem; }
   .chart { margin-top: 0.875rem; } .plot { --bars-h: 9rem; grid-template-rows: minmax(var(--bars-h), 1fr) auto; } .chart svg { height: 100%; min-height: 0; }
-  .mark { order: -1; margin: 0 0 0.75rem; font-size: 0.8125rem; line-height: 1.125rem; }
+  .mark { order: -1; margin: 0 0 0.75rem; font-size: 0.8125rem; line-height: 1.125rem; letter-spacing: -0.012em; }
   .readout { margin-top: 0.75rem; padding: 0; border: 0; } .readout > b { font-size: 0.8125rem; line-height: 1.25rem; }
   .readout dt { font-size: 0.8125rem; line-height: 1.25rem; } .readout dd { font-size: 0.9375rem; line-height: 1.25rem; white-space: nowrap; }
   .rows-chart { margin-top: 0.875rem; }
 
   /* The boxes: a row holds one box, or two short ones. */
-  .trays { flex-flow: row wrap; gap: var(--row-gap) 0.4375rem; } .boxes { gap: 0.375rem; }
-  .boxes > h2 { font-size: 0.9375rem; line-height: 1.25rem; padding: 0.125rem 0.75rem 0; }
+  .trays { flex-flow: row wrap; gap: var(--row-gap) 0.4375rem; } .boxes { gap: 0.5rem; }
+  .boxes > h2 { font-size: 1rem; line-height: 1.5rem; padding: 0.375rem 0.875rem 0; } .tight .boxes { gap: 0.25rem; } .tight .boxes > h2 { padding-top: 0.125rem; }
   .trays > .field { flex: 1 0 100%; min-width: 0; } .trays > [data-half] { flex: 1 0 calc(50% - 0.21875rem); }
-  .field { position: relative; padding: var(--row-top) 0.75rem var(--row-foot); border-radius: 14px; container-type: inline-size; } .field-head { flex-wrap: nowrap; align-items: center; margin-bottom: var(--head-gap); line-height: 1.25rem; }
-  .field label:not(.chip), .field legend { font-size: 0.84375rem; line-height: 1.25rem; } .field label:not(.chip) { white-space: nowrap; } .field legend { margin-bottom: 0.3rem; } .said { min-width: 0; font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .field { position: relative; padding: var(--row-top) 0.875rem var(--row-foot); border-radius: 16px; container-type: inline-size; } .field-head { flex-wrap: nowrap; align-items: center; margin-bottom: var(--head-gap); line-height: 1.25rem; }
+  .field label:not(.chip), .field legend { font-size: 0.875rem; line-height: 1.25rem; } .field label:not(.chip) { white-space: nowrap; } .field legend { margin-bottom: 0.3rem; } .said { min-width: 0; font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .said.bad { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.375rem; z-index: 2; background: var(--card); white-space: normal; padding: 0.25rem 0.5rem; border-radius: 8px; box-shadow: var(--lift-1); }
-  .box { border-radius: 11px; } .box input { font-size: 1.0625rem; padding-block: 0.125rem; min-height: var(--box-h); } .box button { width: 2.25rem; min-height: var(--box-h); font-size: 1.125rem; }
-  .slide { height: var(--slide-h); } .slide::-webkit-slider-thumb { width: 1.125rem; height: 1.125rem; margin-top: -7px; } .slide::-moz-range-thumb { width: 1.125rem; height: 1.125rem; }
+  .box { border-radius: 12px; } .box input { font-size: 1.1875rem; padding-block: 0.125rem; min-height: var(--box-h); } .box button { width: 2.5rem; min-height: var(--box-h); font-size: 1.1875rem; }
+  .slide { height: var(--slide-h); } .slide::-webkit-slider-thumb { width: 1.25rem; height: 1.25rem; margin-top: -8px; } .slide::-moz-range-thumb { width: 1.25rem; height: 1.25rem; }
   .chips { flex-wrap: nowrap; gap: 0.375rem; } .box + .chips { margin-top: 0.375rem; } .slide + .chips { margin-top: var(--chip-gap); }
-  .chip { flex: 1 1 auto; min-height: var(--chip-h); padding: 0.125rem 0.25rem; border-radius: 9px; font-size: 0.78125rem; white-space: nowrap; }
-  .trays > [data-half] { padding-inline: 0.625rem; } [data-half] .said:not(.bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-half] .box input { padding-left: 0.625rem; } [data-half] .box input + .unit { padding-inline: 0 0.375rem; font-size: 0.875rem; } [data-half] .box button { width: 1.75rem; }
-  [data-half] .chips { gap: 0.25rem; } [data-half] .chip { padding-inline: 0.0625rem; font-size: 0.75rem; }
+  .chip { flex: 1 1 0; min-height: var(--chip-h); padding: 0.125rem 0.25rem; border-radius: 10px; font-size: 0.84375rem; white-space: nowrap; }
+  .trays > [data-half] { padding-inline: 0.75rem; } [data-half] .said:not(.bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-half] .box input { padding-left: 0.75rem; } [data-half] .box input + .unit { padding-inline: 0 0.375rem; font-size: 0.875rem; } [data-half] .box button { width: 2rem; }
+  [data-half] .chip { padding-inline: 0.0625rem; } fieldset.field .chip { flex: 1 1 auto; }
+  /* Four ready values under a short box stand two by two, so each is as broad as one of the four under an amount and never a thin strip. */
+  [data-half] .chips:has(> :nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hint { font-size: 0.78125rem; margin-top: 0.375rem; }
   /* The facts stand two and two, a name over what it is. */
   .facts { padding: 0.375rem 0.75rem 0.25rem; } .facts h3 { font-size: 0.8125rem; line-height: 1.125rem; margin: 0; } .facts dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; margin: 0; }
   .facts dl > div { display: block; padding-block: 0.3125rem 0.1875rem; font-size: 0.8125rem; line-height: 1.0625rem; } .facts dl > div + div { border-top: 0; } .facts dl > div:nth-child(n + 3) { border-top: 1px solid var(--edge); }
   .facts dl:has(> :only-child) > div { display: flex; grid-column: 1 / -1; padding-block: 0.3125rem; }
   .facts dt { font-size: 0.75rem; } .facts :is(dt, dd) { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  details.more > summary { min-height: var(--more-h); padding-block: 0; border-radius: 0 0 24px 24px; font-size: 0.875rem; } details.more[open] > summary { border-radius: 0; }
+  details.more > summary { min-height: var(--more-h); padding-block: 0; padding-inline: 1.375rem; border-radius: 0 0 24px 24px; font-size: 0.9375rem; } details.more[open] > summary { border-radius: 0; }
   /* The optional boxes are laid as the main ones are: a row holds one box, or two short ones. */
-  details.more > div { display: flex; flex-flow: row wrap; gap: var(--row-gap) 0.4375rem; } details.more .field { flex: 1 0 100%; min-width: 0; } details.more [data-half] { flex: 1 0 calc(50% - 0.21875rem); padding-inline: 0.625rem; }
+  details.more > div { padding-top: 0.25rem; display: flex; flex-flow: row wrap; gap: var(--row-gap) 0.4375rem; } details.more .field { flex: 1 0 100%; min-width: 0; } details.more [data-half] { flex: 1 0 calc(50% - 0.21875rem); padding-inline: 0.75rem; }
   /* With three rows of boxes a hint waits behind the "i" beside the box's name: under the pointer, or with the keyboard's focus. */
   .boxes:not(.hints-show) > .trays > .field > .tip { position: absolute; z-index: 1; top: calc(var(--row-top) - 0.125rem); right: 0.5rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; color: var(--ink-2); font: italic 600 0.75rem/1 Georgia, 'Times New Roman', serif; cursor: help; }
   .tip::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink-3); }
@@ -509,51 +511,43 @@ html:not(.js) .rows { display: none; }
   .boxes:not(.hints-show) > .trays > .field > .hint { position: absolute; z-index: 5; top: calc(var(--row-top) + 1.5rem); left: 0; right: 0; margin: 0; padding: 0.625rem 0.75rem; border-radius: 12px; background: var(--ink); color: var(--canvas); box-shadow: var(--lift-2); visibility: hidden; transition: visibility 0s .15s; }
   .boxes:not(.hints-show) > .trays > .field > :is(.tip:is(:hover, :focus) + .hint, .hint:hover) { visibility: visible; transition-delay: 0s; }
 }
+/* Between 1024 and 1160 px the boxes' column is narrower, and what stands in half of it draws in. */
+@media (min-width: 64rem) and (max-width: 72.49rem) { [data-half] .box button { width: 1.625rem; } [data-half] .box input { font-size: 1.0625rem; padding-inline: 0.625rem 0.125rem; } [data-half] .box input + .unit { padding-inline: 0 0.25rem; font-size: 0.8125rem; } .calc .chip { font-size: 0.78125rem; padding-inline: 0; } }
 /* The link to these figures is an action of the page: from 1024 px it stands at the right of the title's line, on the page's own ground. */
 .share-head { display: none; }
 @media (min-width: 64rem) {
-  .js .share-head { display: block; grid-area: 1 / 3 / 4 / 4; margin: 0; } .share-card, html:not(.js) .share-card { display: none; }
+  .js .share-head { display: block; grid-area: 2 / 3 / 4 / 4; margin: 0; } .share-card, html:not(.js) .share-card { display: none; }
   .share-head button { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); } .share-head button:hover { background: var(--card); box-shadow: inset 0 0 0 1px var(--ink-3), var(--lift-1); }
   .share-head button[data-done] { background: var(--ink); color: var(--canvas); }
 }
 /* From 1160 px the dark sheet is two upright halves, side by side: the answer, and its chart. */
 @media (min-width: 72.5rem) {
-  .calc { grid-template-columns: minmax(25rem, 41%) minmax(0, 1fr); --desk-h: var(--out-h, 30rem); }
+  .calc { grid-template-columns: minmax(25rem, 41%) minmax(0, 1fr); --desk-h: max(var(--out-h, 31.5rem), clamp(31.5rem, calc(var(--wh, 800px) - 11.625rem), 36.25rem)); }
   .calc > .out, .calc > .inputs > .boxes { min-height: var(--desk-h); } .calc > .inputs > .boxes:has(+ .more) { min-height: calc(var(--desk-h) - var(--more-h)); }
   .calc > .out:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* What height a side has over goes to its rows, a few pixels each: the boxes' on the left, the figures' and the chart's on the right. */
-  .trays { flex: 1; align-content: stretch; } .trays > .field { display: flex; flex-direction: column; justify-content: space-between; } .trays > fieldset.field .chips { flex: 1 1 auto; max-height: 2.75rem; }
+  .trays { flex: 1; align-content: stretch; } .trays > .field { display: flex; flex-direction: column; justify-content: center; } .trays > fieldset.field .chips { flex: 1 1 auto; max-height: 2.75rem; }
+  /* On a taller screen the controls themselves grow, the slider's room and the ready values, never the blank between a name and its box. */
+  .trays > .field > .box { flex: none; } .trays > .field > .slide { flex: 1 1 auto; min-height: var(--slide-h); max-height: 2.75rem; } .trays > .field > .slide + .chips { flex: 2 1 auto; max-height: 3rem; } .trays > [data-half] > .slide + .chips:has(> :nth-child(4):last-child) { max-height: 6.375rem; }
   .answer, .answer > [data-out] { display: flex; flex-direction: column; } .answer > [data-out] { flex: 1; justify-content: space-between; } .ans-row { display: contents; } .figures { flex: 1 0 auto; }
   /* What the panel has to spare goes to the rows first, then in equal parts between the figures, the bar and the sentence. */
-  .figures { --rows: 3; max-height: calc(var(--rows) * var(--row-most, 3.25rem)); margin-top: 0.75rem; } .figures > div { flex: 1 1 0; } [data-out='answer']:not(:has(.split)) { --row-most: 4.5rem; } [data-out='answer']:not(:has(.split)) .insight { margin-top: 0.625rem; padding-top: 0.75rem; }
+  .figures { --rows: 3; max-height: calc(var(--rows) * var(--row-most, 3.625rem)); margin-top: 0.75rem; } .figures > div { flex: 1 1 0; } [data-out='answer']:not(:has(.split)) { --row-most: 5rem; } [data-out='answer']:not(:has(.split)) .insight { margin-top: 0.625rem; padding-top: 0.75rem; }
   .figures:has(> :nth-child(2):last-child) { --rows: 2; } .figures:has(> :nth-child(4)) { --rows: 4; } .figures:has(> :nth-child(5)) { --rows: 5; } .answer .headline { margin-top: 0.75rem; }
   /* An answer with little under it is set larger, rather than its lines further apart: a page of few boxes a little, one with no bar under its figures more. */
   .calc.roomy .figures :is(dt, dd) { line-height: 1.5rem; }
   .calc [data-out='answer']:not(:has(.split)) :is(.headline-label, .insight p) { font-size: 1rem; line-height: 1.5rem; } .calc [data-out='answer']:not(:has(.split)) .figures :is(dt, dd) { font-size: 0.9375rem; line-height: 1.75rem; } .calc [data-out='answer']:not(:has(.split)) .figures dd { font-size: 1rem; }
-  .calc.roomy [data-out='answer']:not(:has(.split)) .insight p { font-size: 1.125rem; line-height: 1.8125rem; } .calc.roomy [data-out='answer']:not(:has(.split)) .figures { --row-most: 4.625rem; }
-  .out > .answer, .out > .years-sheet { padding: 1.125rem 1.25rem 1.25rem; }
+  .calc.roomy [data-out='answer']:not(:has(.split)) .insight p { font-size: 1.125rem; line-height: 1.8125rem; } .calc.roomy [data-out='answer']:not(:has(.split)) .figures { --row-most: 5.125rem; }
+  .out > .answer, .out > .years-sheet { padding: 1.5rem 1.375rem; }
   .out > .years-sheet { border-top: 0; border-left: 1px solid var(--c-edge); }
-  .headline-fig { --fit: calc((90cqi - var(--u, 0) * 0.5rem - 0.5rem) / (var(--n, 11) * 0.58)); } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.625rem); } .calc [data-out='answer']:not(:has(.split)) .headline-value { font-size: clamp(1.75rem, var(--fit), 3.5rem); } .calc.roomy [data-out='answer']:not(:has(.split)) .headline-value { font-size: clamp(1.75rem, var(--fit), 4rem); }
-  .figures { display: flex; flex-flow: column nowrap; gap: 0; padding: 0; } .figures > div, .readout dl > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.3125rem; border-top: 1px solid var(--c-edge); } .figures dd { font-size: 0.9375rem; }
-  .answer .split-key { display: grid; gap: 0.125rem; } .answer .split-key li { display: flex; align-items: baseline; line-height: 1.25rem; } .answer .split-key b { margin-left: auto; }
-  .plot { --bars-h: 8rem; }
+  .headline-fig { --fit: calc((90cqi - var(--u, 0) * 0.5rem - 0.5rem) / (var(--n, 11) * 0.58)); } .headline-value { font-size: clamp(1.75rem, var(--fit), 3.125rem); } .calc [data-out='answer']:not(:has(.split)) .headline-value { font-size: clamp(1.75rem, var(--fit), 3.5rem); } .calc.roomy [data-out='answer']:not(:has(.split)) .headline-value { font-size: clamp(1.75rem, var(--fit), 4rem); }
+  .figures { display: flex; flex-flow: column nowrap; gap: 0; padding: 0; } .figures > div, .readout dl > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.375rem; border-top: 1px solid var(--c-edge); } .figures dt { font-size: 0.875rem; } .figures dd { font-size: 1rem; }
+  .answer .split-key { display: grid; gap: 0.1875rem; } .answer .split-key li { display: flex; align-items: baseline; line-height: 1.25rem; } .answer .split-key b { margin-left: auto; }
+  .plot { --bars-h: 11rem; }
   .readout > b { display: block; padding-bottom: 0.25rem; } .readout dl { display: block; margin: 0; } 
   .ends { flex-wrap: wrap; row-gap: 0.125rem; } .ends .split-key { order: 3; flex: 1 0 100%; justify-content: flex-start; }
   .rows-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; flex: 1; align-content: stretch; align-items: stretch; }
   .rows-chart > div { display: grid; grid-template: auto minmax(1.125rem, 1fr) / minmax(0, 1fr) auto; gap: 0.3125rem 0.75rem; align-items: baseline; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; align-self: stretch; } .rows-chart .fig { grid-area: 1 / 2; font-size: 0.9375rem; } .rows-chart i { height: 100%; max-height: 2.25rem; border-radius: 6px; }
 }
-/* A short laptop (1366 by 768, or 1920 by 1080 drawn at 150%) leaves a page about 625 px: the same calculator, whole on that too. The line
-   under the title moves beside it and the edges draw in. It is known once, as the page opens. */
-@media (min-width: 64rem) {
-  [data-short] .calc { --more-h: 2rem; --row-top: 0.5625rem; --row-foot: 0.625rem; --head-gap: 0.25rem; --box-h: 2.375rem; --slide-h: 1.3125rem; --chip-gap: 0.1875rem; --chip-h: 1.75rem; --row-gap: 0.375rem; }
-  [data-short] .calc.tight { --head-gap: 0; --box-h: 2rem; --slide-h: 1.0625rem; --chip-gap: 0.125rem; --chip-h: 1.5rem; --row-gap: 0.3125rem; --row-top: 0.25rem; --row-foot: 0.3125rem; }
-  [data-short] .title { --ico: 36px; grid-template-columns: auto auto minmax(0, 1fr) auto; column-gap: 0.75rem; padding-block: 0.1875rem 0.3125rem; }
-  [data-short] .title .crumbs { grid-area: 1 / 2 / 2 / 4; line-height: 0.9375rem; } [data-short] .title .ico { grid-area: 1 / 1 / 3 / 2; } [data-short] .title h1 { font-size: 1.25rem; line-height: 1.4375rem; }
-  [data-short] .title .page-head p { grid-area: 2 / 3; align-self: end; font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .js[data-short] .title .share-head { grid-area: 1 / 4 / 3 / 5; }
-  [data-short] .boxes { padding: 0.375rem; gap: 0.1875rem; } [data-short] .slip > div { padding-block: 0.0625rem; } [data-short] .facts { padding-block: 0.125rem; } [data-short] .facts dl > div { padding-block: 0.125rem; } [data-short] .hint { margin-top: 0.1875rem; }
-  [data-short] :is(.out > .answer, .out > .years-sheet) { padding-block: 0.875rem; } [data-short] :is(.ans-row, .split, .insight, .chart, .rows-chart) { margin-top: 0.625rem; } [data-short] .insight { padding-top: 0.625rem; line-height: 1.4; }
-}
-@media (min-width: 72.5rem) { [data-short] .calc { --desk-h: min(31.25rem, var(--out-h, 30rem)); } [data-short] .calc.roomy > .out > section { padding-block: 1.125rem 1.25rem; } [data-short] .answer .headline, [data-short] .figures { margin-top: 0.625rem; } [data-short] :is(.figures > div, .readout dl > div) { padding-block: 0.1875rem; } [data-short] .plot { --bars-h: 6.5rem; } }
 /* A touch screen as wide as a desk (a tablet on its side) keeps ready values and buttons a finger can hit. */
 @media (min-width: 64rem) and (pointer: coarse) { .chip, .box button, .box input, .share button, details.more > summary { min-height: 2.75rem; } .slide { height: 2rem; } }
 

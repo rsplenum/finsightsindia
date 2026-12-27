@@ -22,10 +22,10 @@ const spec: Spec = {
   lede: 'Your EMI, total interest, and the effect of a rate hike on a floating-rate loan.',
   fields: [
     rupees('amount', 'Home loan amount', D.amount, 100000, 500000000, 100000, [2500000, 4000000, 5000000, 10000000]),
-    percent('rate', 'Interest rate a year', D.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5]),
-    years('years', 'Loan tenure', D.years, 1, 30, [15, 20, 25, 30]),
-    percent('rise', 'Rate hike to test', 0.5, 0, 5, 0.25, [0.25, 0.5, 1, 2], { more: true, hint: 'In percentage points: 0.5 takes 8.45% to 8.95%.' }),
-    years('after', 'Hike happens after', 2, 1, 29, [1, 2, 5, 10], { more: true }),
+    percent('rate', 'Interest rate a year', D.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { half: true }),
+    years('years', 'Loan tenure', D.years, 1, 30, [15, 20, 25, 30], { half: true }),
+    percent('rise', 'Rate hike to test', 0.5, 0, 5, 0.25, [0.25, 0.5, 1, 2], { more: true, half: true, hint: 'In percentage points: 0.5 takes 8.45% to 8.95%.' }),
+    years('after', 'Hike happens after', 2, 1, 29, [1, 2, 5, 10], { more: true, half: true }),
   ],
   compute(v) {
     const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}`;

@@ -298,3 +298,14 @@ describe('the chart and the long table', () => {
     expect(lasts.years!.mark).toBeUndefined();
   });
 });
+
+describe('the menus in the header', () => {
+  it('hold every calculator of their family once, each with a few words that fit one line', async () => {
+    const { MENUS } = await import('../src/data/menus'); const { ORDER, inGroup } = await import('../src/kit/registry');
+    for (const g of ORDER) {
+      const items = MENUS[g].columns.flatMap((c) => c.items);
+      expect(items.map(([slug]) => slug).sort(), g).toEqual(inGroup(g).map((s) => s.slug).sort());
+      for (const [slug, says] of items) expect(says.length, slug).toBeLessThanOrEqual(38);
+    }
+  });
+});
