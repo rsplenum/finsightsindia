@@ -437,7 +437,7 @@ async function visit(ctx, name, viewport, path) {
     for (const c of seen.chips) fault(c);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
     if (seen.calc) for (const m of await page.evaluate(quality)) fault(m);
-    if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); for (const m of await oneFigure(page)) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
+    if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); for (const m of [...await oneFigure(page), ...await anyLetters(page, '.figures > div')]) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
@@ -914,6 +914,7 @@ async function steady(page, fault, viewport, path) {
   const gap = Math.abs(first.boxes - first.out);
   if (gap > LEVEL) fault(`the boxes are ${first.boxes}px tall and the output ${first.out}px, ${gap} apart, over ${LEVEL}`);
   apart = Math.max(apart, gap);
+  for (const m of await anyLetters(page, '.field-head')) fault(m);
   // The window's own height.
   for (const height of [viewport.height - 40, viewport.height + 60]) {
     await page.setViewportSize({ ...viewport, height });
@@ -953,6 +954,16 @@ async function steady(page, fault, viewport, path) {
 /** The two columns of the calculator end within 90 px of each other as the page opens. */
 const LEVEL = 90;
 let apart = 0;
+/** A row of one name and one figure is as tall in the device's letters as in the site's, so nothing moves if the site's come late: GitHub's run of
+ * 27-12-2026 saw a card grow by 4 px that way, a pixel a row. */
+async function anyLetters(page, rows) {
+  return page.evaluate((rows) => {
+    const tall = () => [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect().height), ours = tall(), style = document.head.appendChild(document.createElement('style')), out = [];
+    for (const name of ['serif', 'sans-serif', 'monospace']) { style.textContent = `body, button, input { font-family: ${name} !important; }`; const n = tall().filter((h, i) => Math.abs(h - ours[i]) > .05).length; if (n) out.push(`${n} row(s) (${rows}) change height when drawn in ${name}`); }
+    style.remove();
+    return out;
+  }, rows);
+}
 /** One live figure on a phone. Read from head to foot, the screen never holds the answer twice in things that stay as the page scrolls, and once the answer
  * card has gone up off it the bar is there and says what the card says. */
 async function oneFigure(page) {

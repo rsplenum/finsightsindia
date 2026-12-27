@@ -270,7 +270,7 @@ names live only in sample figures.
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
 - Nothing moves as a page loads: a layout shift of 0 on every calculator at four sizes, with the font held back (27-12-2026). Inter is taken at the first
-  paint or not at all for that visit (`font-display: optional`, both files preloaded), so a slow first visit reads in the device's own letters. There is
+  paint or not at all for that visit (`font-display: optional`, both files preloaded), so a slow first visit reads in the device's own letters. A row of a name and a figure is centred, not set on a baseline, so it is as tall in any letters (`anyLetters` in the check). There is
   no stand-in face: with one, Chrome draws in it and then drops it, and the page moves. The check holds every page to nothing.
 - A slow machine draws a page before it has read all of it, and the output panel of a calculator then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
