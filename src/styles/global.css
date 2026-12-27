@@ -430,8 +430,10 @@ html:not(.js) .rows { display: none; }
   .slip { display: flex; justify-content: space-between; margin: 0; } .slip > div { display: block; padding: 0; font-size: 0.8125rem; line-height: 1.125rem; } .slip > div + div { text-align: right; } .slip dd { font-size: 0.9375rem; line-height: 1.25rem; }
 
   .js .out[data-view='breakdown'] > .years-sheet, .js .out[data-view='chart']:has(> .views:not([hidden])) > .answer :is(.figures, .split, .split-key, .insight) { visibility: hidden; }
-  @media (min-width: 40rem) { .out { padding: 1.5rem; } .out > .years-sheet { min-height: 17rem; } .answer .insight p { min-height: 1.3125rem; } }
-  @media (max-width: 23.49rem) { .out { padding-inline: 1rem; } .headline-label { font-size: 0.875rem; } .answer .split-key { gap: 0.625rem; font-size: 0.75rem; } .at:has(> :nth-child(4)) { font-size: 0.6875rem; } }
+  /* No bar under the figures: they are set larger, and the sentence stands nearer. */
+  .answer:not(:has(.split)) .figures dt { font-size: 1rem; } .answer:not(:has(.split)) .figures dd { font-size: 1.1875rem; line-height: 1.5rem; } .answer:not(:has(.split)) .insight { margin-top: 0.375rem; }
+  @media (min-width: 40rem) { .out { padding: 1.5rem; } .out:has(.problem) { min-height: 27.625rem; } .out > .years-sheet { min-height: 17rem; } .answer .insight p { min-height: 1.3125rem; } }
+  @media (max-width: 23.49rem) { .out { padding-inline: 1rem; } .headline-label, .answer .figures dt { font-size: 0.875rem; } .answer:not(:has(.split)) .figures dt { font-size: 0.9375rem; } .answer .split-key { gap: 0.625rem; font-size: 0.75rem; } .at:has(> :nth-child(4)) { font-size: 0.6875rem; } }
   html:not(.js) .views { display: none; } html:not(.js) .out > .years-sheet { grid-area: 7 / 1 / 8 / 3; margin-top: 0.75rem; }
 }
 
