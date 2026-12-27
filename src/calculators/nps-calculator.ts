@@ -87,7 +87,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What happens to the money at 60', body: [
+    { h: 'What happens to the money at 60?', body: [
       `For anyone who is not a government employee, at least ${pct(OTHER.minAnnuityPct)} of the money must be used to buy a pension, and up to ${pct(100 - OTHER.minAnnuityPct)} can be taken at once or in instalments. This has been the rule since 16 December 2025; before that the least was ${pct(OTHER.beforePct)}. A government employee still has to use at least ${pct(GOVT.minAnnuityPct)} for the pension.`,
       `Small amounts are treated differently. Up to ${short(OTHER.wholeLumpSumUpTo)}, all of it can be taken with no pension bought. Between ${short(OTHER.wholeLumpSumUpTo)} and ${short(OTHER.middleBandUpTo)} there is a further choice: take up to ${short(OTHER.middleBandLumpSum)} at once and draw the rest in instalments over at least six years, with no pension bought. The pension bought with the money is called an annuity.`,
     ] },

@@ -88,14 +88,14 @@ const spec: Spec = {
       `A trader buys at ${money(EG.cost)}, sells at ${money(EG.price)} and keeps ${money(EG.profit)}. Set against what the buyer paid, ${money(EG.profit)} is ${pct(EG.marginPct)}. Set against what the trader paid, it is ${pct(EG.markupPct)}. The first is the margin and the second the markup.`,
       `On any profit the markup is the larger of the two, and the gap widens as profit grows: a 100% markup is only a ${pct(marginForMarkup(100))} margin, and no markup, however large, reaches a 100% margin.`,
     ] },
-    { h: 'Pricing for a margin', body: [
+    { h: 'How do you price for a margin?', body: [
       `To leave a ${pct(WANT)} margin, the cost must be the other ${pct(100 - WANT)} of the price, so the price is cost ÷ ${((100 - WANT) / 100).toFixed(2)}. On a cost of ${money(EG.cost)} that is ${money(round2(EG_RIGHT))}. Adding ${pct(WANT)} to the cost instead gives ${money(EG_WRONG.price)} and a margin of only ${pct(EG_WRONG.marginPct)}.`,
       'Quoting a margin and pricing by markup is the usual way a seller ends up earning less than planned. Set the margin you want under More options to see its price.',
     ] },
-    { h: 'What a discount does to the margin', body: [
+    { h: 'What does a discount do to the margin?', body: [
       `A discount comes straight out of the profit, because the cost does not fall with it. At a ${pct(EG.marginPct)} margin, 10% off the price takes half the profit: ${money(EG.price)} becomes ${money(EG_CUT.price)}, the cost is still ${money(EG_CUT.cost)}, and ${money(EG.profit)} of profit becomes ${money(EG_CUT.profit)}. The <a href="/discount-calculator/">discount calculator</a> works the price after any offer.`,
     ] },
-    { h: 'What this margin leaves out', body: [
+    { h: 'What does this margin leave out?', body: [
       'The cost here is the direct cost of the item. Rent, wages, transport and interest are paid out of the margin, so this is a gross margin and what is left after them is smaller.',
       'For a business that charges GST, the tax collected from the buyer is passed on and is not part of the selling price here: enter both prices before GST. The <a href="/gst-calculator/">GST calculator</a> takes the tax out of a price that includes it.',
     ] },

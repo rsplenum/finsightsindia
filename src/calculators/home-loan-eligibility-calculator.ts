@@ -155,7 +155,7 @@ const spec: Spec = {
       'A lender first asks how much of your salary can go to EMIs each month, and turns that monthly amount into a loan at its rate and tenure. It then asks what the home is worth, because it may lend only a share of that. Last comes your own cash. The part of the price a bank does not lend is paid by the buyer, so the cash in hand decides how large a loan it can stand beside. The loan is the smallest of the three, and the calculator names the one that held it.',
       'This matters because each limit is moved by something different. If the salary set the loan, a longer tenure, a lower rate or closing another EMI raises it. If RBI\'s limit set it, only more cash or a cheaper home helps. If your cash set it, more cash raises it, until the salary or RBI\'s limit takes over.',
     ] },
-    { h: 'RBI\'s limit on the share of the price', body: [
+    { h: 'How much of a home\'s price may a bank lend?', body: [
       `A bank may not lend the whole price of a home. The share depends on the size of the loan: ${BANDS}. The rest is the down payment. A ${short(EDGE)} home shows the step between bands: ${edge.pct}% of it would be ${short(edge.share)}, but that share is only for loans up to ${short(edge.top ?? edge.amount)}, so the bank may lend ${short(edge.amount)} and the buyer puts down ${short(EDGE - edge.amount)}. Banks call this share the loan-to-value ratio, or LTV.`,
       `The price here leaves out stamp duty, registration and other documentation charges, so the buyer pays those in cash on top of the down payment. The one exception is a home of ${short(CHARGES.upTo)} or less, where a bank may count those charges in the price; this page does not work that exception.`,
     ] },
@@ -166,7 +166,7 @@ const spec: Spec = {
       `Lenders let all your EMIs together take only a share of your in-hand salary. A car loan or personal loan EMI comes out of that share before the home loan does. At ${pct(BASE.rate)} over ${yrs(BASE.years)}, every ₹1,000 a month of other EMIs lowers the home loan the salary can carry by ${rs(per1000)}. The share is called the fixed obligation to income ratio, or FOIR.`,
       `No rule fixes that share. Each lender sets its own, often lower on a smaller salary and higher on a larger one. The page opens at ${pct(FOIR.value)} and lets you change it under More options, from ${pct(FOIR.min)} to ${pct(FOIR.max)}. A lender also reads income its own way: a bonus, rent or a second earner may count in part or not at all.`,
     ] },
-    { h: 'Age and the tenure', body: [
+    { h: 'How does age limit the tenure?', body: [
       `A salary usually stops at retirement, so many lenders want the last EMI paid by about ${RETIRE_AGE}. Lenders differ on this, so the calculator never shortens the tenure by itself: it says how old you would be at the last EMI and leaves the choice of tenure to you. A shorter tenure raises the EMI, which lowers the loan the salary can carry.`,
       'This page owns the question of how much can be borrowed. For what a loan of a known size costs each month, see the <a href="/home-loan-emi-calculator/">home loan EMI calculator</a>; to turn an EMI you can afford straight into a loan, with no salary or property in the sum, see the <a href="/loan-amount-calculator/">loan amount calculator</a>.',
     ] },

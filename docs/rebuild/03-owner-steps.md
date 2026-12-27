@@ -1,16 +1,15 @@
 # What only Rahul can do
 
-Written 22-12-2026, brought up to date 26-12-2026 for the name Arthametic. Screen names in Cloudflare change now
+Written 22-12-2026, brought up to date 26-12-2026 for the name ArthaMetic. Screen names in Cloudflare change now
 and then, so a label may differ slightly from what is written here.
 
 Done: arthametic.com is bought, at Cloudflare (26-12-2026, to 26-12-2027; keep auto-renew on), and this repo is connected
 to the Cloudflare project `finsightsindia`, so every merge to `main` publishes by itself. The project keeps its old
-name: no reader sees it, and changing it would break the connection. projectfinsight.com was never bought, so nothing
-has to be forwarded.
+name: no reader sees it, and changing it would break the connection.
 
 ## To go live, in this order
 
-**1. Merge the change of name.** Until then the site still says Project Finsight.
+**1. Merge the change of name.** Done on 26-12-2026.
 
 **2. Attach the address.** Cloudflare dashboard: Workers & Pages, `finsightsindia`, Settings, Domains & Routes, Add,
 Custom Domain: `arthametic.com`, Add Custom Domain. Cloudflare makes the DNS record and the certificate itself. The site
@@ -35,10 +34,17 @@ record, which goes in Cloudflare's DNS page), then submit `https://arthametic.co
 
 ## To be paid
 
-**7. AdSense.** Apply at adsense.google.com once the tax, salary and savings pages are live (planned for
-26 or 27 December), not before: a thin first application can be refused. When Google gives you a
-publisher number (it starts `pub-`), send it to a session. It is public, not a secret; it goes in
-`src/ads.json` and the ads and the privacy wording switch on together.
+**7. AdSense.** Apply at adsense.google.com once arthametic.com is open to Google (step 5), not before: a thin or hidden
+site can be refused. Everything below is a build variable, in the same place as `PUBLIC_LIVE`, followed by a new build of `main`.
+None of it is secret.
+
+1. *To apply:* `PUBLIC_ADSENSE_PUB_ID`, the number Google gives you (`pub-` and 16 digits). It writes `ads.txt` and the tag
+   Google reads to know the site is yours. No ad and no empty box appears.
+2. *Once approved:* in AdSense make three display units of a fixed size, named `result-anchor`, `desktop-rail` (300 by 600) and
+   `mid-content`, and send their numbers to a session: they go in `src/ads.json`.
+3. In AdSense, Privacy & messaging, publish the message for European visitors: the privacy page says they are asked first.
+4. *To switch on:* `PUBLIC_ADSENSE_ENABLED` with the value `true`. If the publisher or a unit is missing, the live build stops and
+   says which, so an empty box is never published. To switch off, delete it.
 
 ## Three decisions that are yours
 
@@ -52,5 +58,5 @@ something to read, which helps the AdSense review. They were made by the old art
 recommendation is to bring over the best 10 to 15 after a read for accuracy, not all 58 at once. Say if
 you would rather have all or none.
 
-**8c. The name.** Settled on 26-12-2026: Arthametic, at arthametic.com. Still open: a search of India's trademark register in
+**8c. The name.** Settled on 26-12-2026: ArthaMetic, at arthametic.com. Still open: a search of India's trademark register in
 classes 36 (finance) and 42 (software), with "Arthmetic" and other near spellings in it.

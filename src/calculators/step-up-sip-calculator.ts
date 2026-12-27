@@ -65,7 +65,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why a small yearly rise adds so much', body: [
+    { h: 'Why does a small yearly rise add so much?', body: [
       'A flat SIP takes a smaller share of your pay every year, because pay rises and the SIP does not. A step-up keeps the share roughly steady. The extra instalments are small at first, but the early ones have many years to grow, so the final value rises by far more than the extra money you put in.',
       'The catch is the last column of the table above: the monthly amount in the final years. A 10% rise every year nearly quadruples the SIP in 15 years. Pick a rise your pay can actually carry; a 5% rise you keep beats a 15% rise you stop.',
     ] },

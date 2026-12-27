@@ -17,7 +17,7 @@ function finder(root: HTMLElement) {
   const scope = root.dataset.finder === 'filter' ? document : null, most = Number(root.dataset.most) || 99;
   const idle = status.textContent ?? '';
   let turn = 0;
-  root.hidden = false;
+  root.removeAttribute('data-waiting');
 
   async function run() {
     const typed = input.value.trim(), mine = ++turn;
@@ -54,7 +54,14 @@ function finder(root: HTMLElement) {
   return { input, run };
 }
 
-document.querySelectorAll<HTMLElement>('[data-finder]').forEach((el) => { if (!el.closest('dialog')) finder(el); });
+// The list of all calculators opens narrowed to what follows "?q=" in its address: the search a search engine is told of
+// (src/kit/schema.ts), and a link to a search that can be sent to someone.
+const asked = new URLSearchParams(location.search).get('q');
+document.querySelectorAll<HTMLElement>('[data-finder]').forEach((el) => {
+  if (el.closest('dialog')) return;
+  const box = finder(el);
+  if (asked) { box.input.value = asked.slice(0, 80); box.run(); }
+});
 
 // The search box that opens over any page: from the header's button, Ctrl K or ⌘K, or "/" when no box is being typed in.
 const dialog = document.querySelector<HTMLDialogElement>('dialog[data-search]');
@@ -152,7 +159,7 @@ tableFit();
 // "How we check": a link to one calculator's rules opens them.
 function openRules() {
   const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  if (el instanceof HTMLDetailsElement && !el.open) { el.open = true; el.scrollIntoView({ block: 'start' }); }
+  if (el instanceof HTMLDetailsElement && !el.open) { el.open = true; el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
 }
 addEventListener('hashchange', openRules);
 openRules();

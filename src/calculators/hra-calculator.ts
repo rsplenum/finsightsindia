@@ -104,19 +104,19 @@ const spec: Spec = {
       `Take ${short(EG.salary)} of salary, ${short(EG.received)} of allowance and ${rs(EG.rent / 12)} of rent a month in a metro. The three limits are ${rs(EG.received)}, ${rs(EG.rentOver)} and ${rs(EG.cityLimit)}. The middle one is the lowest, so ${rs(EG.exempt)} is exempt and ${rs(EG.taxable)} is taxed. At a rent of ${rs(FULL / 12)} a month or more, the whole ${short(EG.received)} would be exempt.`,
       'Salary here is narrower than the pay slip: basic pay, with dearness allowance only where the terms of employment provide for it. Every other allowance and perquisite is left out. The rule is in Schedule III of the Income-tax Act, 2025 (serial 11 of its table) and rule 279 of the Income-tax Rules, 2026.',
     ] },
-    { h: 'Eight cities at 50% from 1 April 2026', body: [
+    { h: 'Which cities get 50% from 1 April 2026?', body: [
       `The Income-tax Rules, 2026 came into force on 1 April 2026 and name eight cities for the ${DATA.namedCitiesPct}% limit: ${CITIES}. Until then only four stood at ${DATA.namedCitiesPct}%: ${BEFORE}. So ${ADDED} are new to the higher limit from the tax year 2026-27, and returns for the financial year 2025-26 still use the list of four.`,
       `The change matters only where the third limit is the lowest. On ${short(MOVE.salary)} of salary with ${short(MOVE.received)} of allowance and ${rs(MOVE.rent / 12)} of rent a month, the exempt part is ${rs(MOVE_OLD.exempt)} at ${DATA.otherPlacesPct}% and ${rs(MOVE_NEW.exempt)} at ${DATA.namedCitiesPct}%: ${rs(MOVE_NEW.exempt - MOVE_OLD.exempt)} more income out of tax for someone in one of the four added cities.`,
     ] },
-    { h: 'Only in the old regime', body: [
+    { h: 'Is HRA exempt in the new regime?', body: [
       'The new regime, which applies unless a person opts out of it, allows no exemption for house rent allowance: the whole allowance is taxed. The figure on this page counts only for someone who chooses the old regime.',
       'To see which regime leaves less tax, add the exempt figure to the deductions box of the <a href="/income-tax-calculator/">income tax calculator</a>. The <a href="/salary-calculator/">in-hand salary calculator</a> starts from the CTC.',
     ] },
-    { h: 'The papers that go with the claim', body: [
+    { h: 'What papers go with an HRA claim?', body: [
       `An employee claims the exemption from the employer by a declaration in Form No. ${DATA.declaration.form} (Form 12BB under the earlier rules). Where the rent for the year is above ${rs(DATA.declaration.landlordPanWhereRentAbove)}, the form asks for the landlord's name, address and Permanent Account Number, and for the relationship with the landlord, if any.`,
       `A tenant who pays more than ${rs(DATA.tdsOnRent.rentAMonthAbove)} of rent a month deducts tax at ${DATA.tdsOnRent.ratePct}% from the rent and pays it to the Government. Someone who pays rent but gets no house rent allowance has a separate, smaller deduction: rent above ${DATA.noAllowance.rentAboveIncomePct}% of total income, up to ${rs(DATA.noAllowance.capAMonth)} a month or ${DATA.noAllowance.capIncomePct}% of total income, whichever is less (section ${DATA.noAllowance.law.split(' ')[1]} of the 2025 Act, which was section 80GG of the 1961 Act). This page does not work that deduction out.`,
     ] },
-    { h: 'What this page leaves out', body: [
+    { h: 'What does this page leave out?', body: [
       'The page works the year as one period, with the same salary, allowance, rent and city for all twelve months. The rule itself is applied for the period a home was occupied, so a year in which the rent, the pay or the city changed is worked in parts, one for each stretch, and the parts added.',
       'The exemption needs rent actually paid for a home the employee lives in and does not own. The page takes the rent as typed and checks neither.',
     ] },

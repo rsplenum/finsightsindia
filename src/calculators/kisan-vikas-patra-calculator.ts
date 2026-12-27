@@ -74,7 +74,7 @@ const spec: Spec = {
       'The year-by-year table shows the deposit growing at the rate. That is the value building up, not an amount that can be collected. A certificate can be closed early only after two years and six months, and then at a set amount from the scheme\'s own table. Before that it can be closed only if the holder dies, a court orders it, or a pledge is called in.',
       'A certificate can be passed to another person in a few set cases and can be pledged as security for a loan.',
     ] },
-    { h: 'How much, and who', body: [
+    { h: 'How much can go in, and who can buy one?', body: [
       `The least is ${rs(S.min)}, in steps of ${rs(S.multipleOf)}, with no upper limit and any number of certificates. An adult can buy one alone, up to three adults can hold one jointly, a guardian can buy one for a child, and a child of ten or more can hold one.`,
       'For a five-year certificate at its own rate, see the <a href="/nsc-calculator/">NSC calculator</a>. To find the rate behind any doubling, the <a href="/cagr-calculator/">CAGR calculator</a> works it from two amounts and a period.',
     ] },

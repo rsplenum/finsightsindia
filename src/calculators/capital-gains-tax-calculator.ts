@@ -161,7 +161,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What a capital gain is, and when it is taxed', body: [
+    { h: 'What is a capital gain, and when is it taxed?', body: [
       'Selling an asset for more than it cost leaves a gain: the sale value, less what was paid to buy the asset, less what was spent on the sale itself. That gain is income of the year of sale and is taxed in that year, whether or not the money is spent.',
       `How it is taxed depends on two things: what the asset is, and how long it was held. An asset held past a set time gives a long-term gain, taxed at a flat ${LONG}. One sold sooner gives a short-term gain, taxed at ${EQ.shortPct}% for listed shares and equity funds, and at the seller's own slab rate for everything else. On top of the tax comes a ${CESS_PCT}% cess.`,
     ] },
@@ -181,11 +181,11 @@ const spec: Spec = {
       `A Sovereign Gold Bond is treated apart. From 1 April 2026 its redemption is free of tax only for an individual who subscribed at the original issue and held the bond until it matured. On a bond bought later on a stock exchange, or sold before it matured, the gain is taxed. This page does not work the bond out.`,
       `Debt funds are the exception to the holding period. Units of a fund that keeps more than 65% in debt and money-market instruments, bought on or after 1 April 2023, always give a short-term gain taxed at the slab rate, however long they are held. Units bought before that date and sold in ${SOLD_IN} have been held more than ${RULES.holding.otherMonths} months, so the gain is long term at ${LONG}.`,
     ] },
-    { h: 'When the sale makes a loss', body: [
+    { h: 'What if the sale makes a loss?', body: [
       `A sale for less than the asset cost makes a capital loss, and no tax is due on it. The loss still has a use. A short-term loss can be set against any capital gain of the year; a long-term loss only against a long-term gain. What cannot be used in the year is carried forward and set against capital gains of the next ${RULES.lossCarriedForYears} tax years.`,
       'The page shows the loss and the cash kept. It does not set a loss against other gains, since it works one sale at a time.',
     ] },
-    { h: 'What this page leaves out', body: [
+    { h: 'What does this page leave out?', body: [
       `It works one sale by a resident individual in the tax year ${RULES.taxYear}. It leaves out surcharge, which is charged on higher incomes and is held to ${RULES.surchargeCapPct}% on tax on these gains. It takes the gain as the top part of income, so it does not use up any income left under the amount that is not taxed, or the rebate.`,
       'It does not reduce the gain for money put into another house or into specified bonds, which the Act allows under conditions of its own. It takes the cost as typed: money spent on improving a property can be added to the cost before typing it, but then the indexed figure treats it as spent in the year of purchase.',
       'To see the tax on other income, use the <a href="/income-tax-calculator/">income tax calculator</a>.',

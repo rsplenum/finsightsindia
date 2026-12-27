@@ -1,6 +1,6 @@
 /** Facts about the site itself, kept in one place. */
 export const SITE = {
-  name: 'Arthametic',
+  name: 'ArthaMetic',
   url: 'https://arthametic.com',
   tagline: 'Money sums for India, answered first and worked in full.',
   reviewer: { name: 'Rahul Sharma', href: '/about/#rahul-sharma' },
@@ -12,5 +12,7 @@ export const SITE = {
   email: 'hello@arthametic.com',
   /** The day the pages' figures and words were last checked as a whole; each page may carry its own later date. */
   checked: '2026-12-22',
+  /** The day the privacy page and the terms last changed. */
+  policies: '2026-12-26',
 };
 export const showDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

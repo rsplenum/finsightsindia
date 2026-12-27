@@ -4,19 +4,13 @@ import Base from '../layouts/Base.astro';
 import { GROUPS, type Group } from '../kit/types';
 import { inGroup, worked, ORDER } from '../kit/registry';
 import Icon from './Icon.astro';
-import { SITE } from '../kit/site';
+import { hubPage } from '../kit/schema';
 interface Props { group: Group }
 const { group } = Astro.props;
-const g = GROUPS[group], tools = inGroup(group), url = `${SITE.url}/${g.hub}/`;
+const g = GROUPS[group], tools = inGroup(group);
 const others = ORDER.filter((o) => o !== group && inGroup(o).length);
-const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: g.h1, url, inLanguage: 'en-IN',
-    mainEntity: { '@type': 'ItemList', itemListElement: tools.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.h1, url: `${SITE.url}/${s.slug}/` })) } },
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: g.h1, item: url } ] },
-];
 ---
-<Base title={`${g.h1} for India, free, with the working shown`} description={`${g.blurb} ${tools.slice(0, 4).map((s) => s.name).join(', ')} and more, each worked line by line.`} group={group} jsonLd={jsonLd}>
+<Base title={`${g.h1} for India, free, with the working shown`} description={`${g.blurb} ${tools.slice(0, 4).map((s) => s.name).join(', ')} and more, each worked line by line.`} group={group} jsonLd={hubPage(group, tools)}>
   <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / {g.h1}</nav>
   <header class="page-head"><h1>{g.h1}</h1><p>{g.intro}</p></header>
   <ul class="tools">

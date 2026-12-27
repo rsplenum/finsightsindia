@@ -85,11 +85,11 @@ const spec: Spec = {
       `Money earning 7% grows by ${rs(percentOf(7, D.amount))} on each ${short(D.amount)} in a year. Tax takes its share of that gain first: at ${pct(D.tax)} it takes ${rs(EG.taxPaid)} and leaves ${rs(EG.value - D.amount)}. Meanwhile prices have moved. If they rose ${pct(D.inflation)}, it now takes ${rs(D.amount + percentOf(D.inflation, D.amount))} to buy what ${short(D.amount)} bought, and the balance says ${rs(EG.value)}.`,
       'The money has grown and fallen behind at once. What is left after both tax and prices is the real return.',
     ] },
-    { h: 'Why it is a division, not a subtraction', body: [
+    { h: 'Why is it a division, not a subtraction?', body: [
       `The quick way is to subtract: ${pct(EG.afterTaxPct)} less ${pct(D.inflation)} is ${signed(EG.roughPct)}. The exact way divides the growth of the money by the growth of prices: ${(1 + EG.afterTaxPct / 100).toFixed(3)} ÷ ${(1 + D.inflation / 100).toFixed(2)} = ${(1 + EG.realPct / 100).toFixed(4)}, which is ${signed(EG.realPct)}.`,
       'The shortcut is close at low rates and drifts as rates rise. Over many years the small difference compounds, so the table uses the exact figure.',
     ] },
-    { h: 'When the tax falls', body: [
+    { h: 'When is the tax taken?', body: [
       'This page takes tax out of each year\'s gain, which is how interest on deposits and bonds is taxed for most people. Gains on shares, equity funds, gold and property are usually taxed only when sold, so the untaxed gain keeps growing until then and the real return comes out a little higher than shown. Such gains may also be taxed at a different rate from salary or interest.',
       'The tax rate here is the one that applies to your own income; the <a href="/income-tax-calculator/">income tax calculator</a> shows your slab. What prices alone do to an amount is on the <a href="/inflation-calculator/">inflation calculator</a>, and a deposit before tax on the <a href="/fd-calculator/">FD calculator</a>.',
     ] },

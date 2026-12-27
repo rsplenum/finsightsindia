@@ -98,11 +98,11 @@ const spec: Spec = {
       `First, prices: what ${short(D.spend!)} buys today will cost ${short(EG.spendThen)} a month by the time work stops, and goes on rising after. Second, the pot: enough money on the last working day to pay that rising bill every month for all the years of retirement, while whatever is not yet spent goes on earning. Third, the saving: the monthly amount that grows into that pot.`,
       'Each step uses the answer of the one before, and the working above shows all three. The pot is what planners call the retirement corpus.',
     ] },
-    { h: 'Why the years after retiring matter so much', body: [
+    { h: 'Why do the years after retiring matter so much?', body: [
       `A retired household spends its money and invests it at the same time. In the early years most of the pot is still invested, and what it earns pays for a large part of the later years: in the worked case, ${short(EG.need.earned)} of the ${short(EG.need.spent)} spent comes from earnings, not from the pot itself. A lower return there has to be made up with a bigger pot on day one.`,
       `So does a longer life. Planning for 30 years of retirement instead of 25 raises the need from ${short(EG.corpus)} to ${short(EG_LONGER.corpus)}.`,
     ] },
-    { h: 'What the sum leaves out', body: [
+    { h: 'What does the sum leave out?', body: [
       'No return is steady. A fall in markets in the first years of retirement does more harm than the same fall later, because the withdrawals then come out of a smaller pot that has less left to recover with. Tax on gains and withdrawals, a pension, rent from a property, provident fund money and large one-off costs such as medical care are not in the sum. Money already set aside goes under More options.',
       'The result is the size of the task on these assumptions, and a lower return or a longer retirement makes it larger. The spending years on their own are on the <a href="/swp-calculator/">SWP calculator</a>, the saving years on the <a href="/sip-goal-calculator/">SIP goal calculator</a>, and a SIP that rises with pay on the <a href="/step-up-sip-calculator/">step-up SIP calculator</a>.',
     ] },

@@ -96,7 +96,7 @@ const spec: Spec = {
       'Read across any row of the table above. The same target needs a much smaller monthly amount when you give it more years, because growth has longer to work and you pay in over more months. Halving the time more than doubles the monthly amount.',
       'So the useful question is rarely "which fund". It is "how early can I start, and how much can I keep up". Under More options you can add what you have already invested for the goal, and a yearly rise in the SIP.',
     ] },
-    { h: 'A target in tomorrow\'s prices', body: [
+    { h: 'Will the target still buy as much by then?', body: [
       'A crore fifteen years from now will not buy what a crore buys today. If your goal is a cost you know in today\'s prices, such as a degree or a house deposit, first work out what it will cost by then with the <a href="/inflation-calculator/">inflation calculator</a>, and use that larger figure as the target here.',
     ] },
   ],

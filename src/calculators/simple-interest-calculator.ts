@@ -63,7 +63,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Where you meet simple interest', body: [
+    { h: 'Where do you meet simple interest?', body: [
       'Loans between people, some gold loans and short business credit are often quoted this way: a fixed interest per year on the amount lent. Bank deposits and most bank loans are not; they add or charge interest on a changing balance. If a lender quotes a "flat rate" on a loan you repay monthly, the true cost is much higher than the number sounds, because you pay interest on the full amount even after repaying most of it.',
     ] },
   ],

@@ -65,7 +65,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the quoted rate is not the whole rate', body: [
+    { h: 'Why is the quoted rate not the whole rate?', body: [
       'A bank or lender that adds interest every month adds one twelfth of the yearly rate each time, on a balance that already holds last month\'s interest. Over twelve months those additions on additions push the total above the quoted figure. The more often interest is added, the wider the gap, and the higher the rate, the wider again.',
       'The quoted figure is called the nominal rate. The full-year result is the effective annual rate, or on a deposit the annual yield.',
     ] },
@@ -73,7 +73,7 @@ const spec: Spec = {
       `Some borrowing is priced by the month. Multiplying by twelve gives the quoted yearly rate but not the cost: 3% a month is 36% a year on paper and ${pct(CARD)} in fact, when the unpaid balance and its interest are carried forward each month.`,
       'To use this page for a monthly rate, multiply it by 12, enter that as the quoted rate and choose "Every month". With that choice the table above has the common ones.',
     ] },
-    { h: 'Where it applies and where it does not', body: [
+    { h: 'Where does the effective rate apply, and where not?', body: [
       'On a deposit the true rate is what the money earns in a full year, and it lets a deposit that adds interest every quarter be set against one that adds it once a year. The <a href="/fd-calculator/">FD calculator</a> works a whole deposit to maturity.',
       'On a loan repaid by EMI, each month\'s interest is paid with the instalment and is not added to the loan, so nothing compounds unless an instalment is missed. The <a href="/emi-calculator/">EMI calculator</a> shows that schedule. For growth over many years at one rate, see the <a href="/compound-interest-calculator/">compound interest calculator</a>.',
     ] },

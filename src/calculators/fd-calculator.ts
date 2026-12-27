@@ -72,7 +72,7 @@ const spec: Spec = {
     { h: 'Cumulative and payout deposits', body: [
       'This page works a cumulative deposit: the bank keeps adding interest to the deposit and pays everything at the end. A payout deposit instead sends the interest to your account every month or quarter. It pays a little less in all, because the interest paid out stops earning.',
     ] },
-    { h: 'What you actually keep', body: [
+    { h: 'What do you keep after tax?', body: [
       'FD interest is added to your income for the year and taxed at your own rate, and a bank may deduct tax before paying it. So the figure above is before tax. Prices also rise while the money is locked: if they rise as fast as the deposit earns, the larger amount buys no more than the deposit did. The <a href="/inflation-calculator/">inflation calculator</a> shows that side.',
     ] },
   ],

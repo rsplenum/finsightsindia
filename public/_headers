@@ -12,3 +12,7 @@ https://:worker.:account.workers.dev/*
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Prototypes stay out of search on the live site too; each page also says so in its own tag.
+/_preview/*
+  X-Robots-Tag: noindex, nofollow

@@ -3,6 +3,7 @@
 // the families are a row of their own under the bar, which scrolls sideways, and away with the page. On the home page the
 // search button leads to the box in the hero; on every other page it opens the search over the page (src/kit/shell.ts).
 import { SITE } from '../kit/site';
+import Logo from './ArthaMeticLogo.astro';
 import { ORDER, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 interface Props { home?: boolean; group?: string }
@@ -16,7 +17,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
 ---
 <header class="top" data-top>
   <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 18 24" width="16" height="21" aria-hidden="true"><path d="M6.7 1h4.6l5.6 15.4h-4.4L9 6.2 5.5 16.4H1.1zM.6 18.2h16.8v2H.6zM.6 21.8h16.8v2H.6z"/></svg>{SITE.name}</a>
+    <a class="brand" href="/" aria-label={`${SITE.name}, home`}><Logo /></a>
     <nav class="cats cats-desk" aria-label="Calculators by kind" data-cats>
       <div class="cats-row">{cats.map((c) => <a href={c.href} aria-current={c.on}>{c.name}</a>)}</div>
     </nav>

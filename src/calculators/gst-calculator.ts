@@ -100,11 +100,11 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Taking GST out of a bill', body: [
+    { h: 'How is GST taken out of a bill?', body: [
       `A bill of ${money(EG.total)} that includes ${pct(STANDARD)} GST is the price plus ${pct(STANDARD)} of the price: ${100 + STANDARD} parts, of which 100 are the price and ${STANDARD} are tax. So the tax is ${STANDARD} parts in ${100 + STANDARD}, which is ${pct(whatPercent(EG.tax, EG.total)!)} of the bill, and the price before tax is ${money(EG.base)}.`,
       `Taking ${pct(STANDARD)} straight off the bill gives ${money(EG_WRONG)}, which is ${money(EG.base - EG_WRONG)} short, because it takes ${pct(STANDARD)} of the tax as well as of the price. Working back from a tax-inclusive price in this way is often called reverse GST.`,
     ] },
-    { h: 'The rates in force', body: [
+    { h: 'Which GST rates are in force?', body: [
       `Since ${SINCE} most goods and services carry one of two rates: ${pct(MERIT)}, the merit rate, or ${pct(STANDARD)}, the standard rate. A special rate of ${pct(SPECIAL)} applies to a select few goods and services. Some supplies carry no GST at all and a few goods have rates of their own, so the rate box takes any figure.`,
       'This page does the arithmetic. It does not say which rate an item carries: that is set in the government\'s rate schedules, item by item.',
     ] },

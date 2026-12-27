@@ -126,11 +126,11 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Which figure the percent is measured on', body: [
+    { h: 'Which figure is the percent measured on?', body: [
       `Every percent is a share of some other figure, and most mistakes come from picking the wrong one. A shop that buys at ₹${num(SHOP.cost)} and sells at ₹${num(SHOP.price)} has added ₹${num(SHOP.profit)}. That is ${pct(SHOP.markupPct)} of what the shop paid and ${pct(SHOP.marginPct)} of what the buyer paid. Both are right; they answer different questions. Before working a percent, say what it is a percent of. That figure is the base.`,
       'The <a href="/profit-margin-calculator/">profit margin calculator</a> works those two shares for a cost and a selling price.',
     ] },
-    { h: 'Why a fall and a rise of the same percent do not cancel', body: [
+    { h: 'Why do a fall and a rise of the same percent not cancel?', body: [
       `A figure of ${num(50000)} that falls ${pct(-DOWN.pct)} loses ${num(-DOWN.by)} and stands at ${num(40000)}. To climb back it must gain the same ${num(UP.by)}, but now on ${num(40000)}, which is ${pct(UP.pct)}. The deeper the fall, the steeper the climb: a ${pct(-HALF.pct)} fall needs a ${pct(HALF.backPct!)} rise.`,
       'The same catch sits in sale prices. Adding the discount percent back to a sale price does not return the marked price; the <a href="/discount-calculator/">discount calculator</a> has that sum.',
     ] },

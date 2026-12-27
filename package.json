@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "check": "node scripts/check.mjs",
+    "check:ads": "PUBLIC_ADSENSE_ENABLED=true astro build --outDir dist-ads && CHECK_DIST=dist-ads CHECK_PORT=4390 node scripts/check.mjs",
     "verify": "vitest run && astro build && node scripts/check.mjs",
     "deploy": "astro build && wrangler deploy"
   },

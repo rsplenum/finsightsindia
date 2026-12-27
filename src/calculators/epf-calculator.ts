@@ -87,19 +87,19 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Where the two shares go each month', body: [
+    { h: 'Where do the two PF shares go each month?', body: [
       `A member's ${pct(D.employeePct.value)} of basic pay and dearness allowance goes into the provident fund whole. The employer pays the same ${pct(D.employerPct.value)}, but not all of it reaches the fund: ${pct(D.epsPctOfEmployer.value)} of pay, counted only up to ${rs(CEILING)} a month, is sent to the pension scheme, and the rest goes into the fund. The pension share builds a monthly pension after retirement, not a balance, so it is left out of the figure above. It is called the Employees' Pension Scheme, or EPS.`,
       `The ${rs(CEILING)} mark was ${rs(D.wageCeilingMonth.before)} until 17 September 2026. Raising it moved the most that can go to pension from ${rs(pensionBefore)} to ${rs(pensionNow)} a month, so for anyone earning above the old mark a little less of the employer's share now lands in the fund. This mark is the wage ceiling.`,
     ] },
-    { h: 'Full basic pay or pay up to the ceiling', body: [
+    { h: 'Is PF paid on full basic pay or up to the ceiling?', body: [
       `The rule asks for PF only on pay up to ${rs(CEILING)} a month. On that footing a member earning more pays ${rs(epfMonth(CEILING).employee)} and the employer pays the same. Many employers work PF on the full basic pay instead, which puts more in from both sides. The salary slip shows which one applies: a PF deduction equal to ${pct(D.employeePct.value)} of basic pay means the full basic pay is used. The choice is under More options.`,
       'Since 21 November 2025, basic pay and dearness allowance are counted as at least half of whole pay for PF. Where allowances are more than half, the extra is added back, so the pay that PF is worked on can be higher than the basic pay on the slip.',
     ] },
-    { h: 'How the interest is added', body: [
+    { h: 'How is PF interest added?', body: [
       'Interest is worked on the balance of each month and added to the account once, at the end of the financial year. A month\'s contribution reaches the account in the following month and earns from then. Interest added in March earns interest itself from April.',
       `The rate for a year is declared after the year has begun, sometimes after it has ended. The EPFO board recommended ${pct(D.interestPct.value)} for ${D.interestPct.year} on 2 March 2026; ${D.interestPct.yearBefore.year} was also ${pct(D.interestPct.yearBefore.value)}. Later years may differ. This page uses the one rate in the box for every year.`,
     ] },
-    { h: 'What this balance leaves out', body: [
+    { h: 'What does this balance leave out?', body: [
       'Money taken out along the way, for a house, an illness or a gap between jobs, lowers the final balance by more than the amount taken, because that money stops earning. The pension from the pension share, gratuity and any other retirement money are separate. The <a href="/gratuity-calculator/">gratuity calculator</a> works the lump sum an employer pays on leaving, and the <a href="/ppf-calculator/">PPF calculator</a> works a provident fund anyone can open.',
     ] },
   ],

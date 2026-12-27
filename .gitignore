@@ -1,4 +1,5 @@
 dist/
+dist-ads/
 .astro/
 node_modules/
 .wrangler/

@@ -107,7 +107,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Interest starts when a bill is not paid in full', body: [
+    { h: 'When does a credit card start charging interest?', body: [
       'A card bill paid in full by its due date costs nothing: the weeks between a purchase and the due date are free. Pay less than the full bill and that changes. Interest is charged on what is left, and the free period is gone for new purchases too, until the card is cleared; RBI requires issuers to say so in their terms. From then on the balance behaves like a loan at the card\'s monthly rate. Issuers call a balance carried over in this way revolving credit.',
       `Card rates are quoted by the month, which hides their size. ${pct(D.rate)} a month is ${pct(yearly(D.rate))} a year if the interest is paid off each month, and ${pct(yearlyOfMonthly(D.rate))} if it is left to build on itself.`,
     ] },
@@ -115,7 +115,7 @@ const spec: Spec = {
       `Each statement shows a small amount that must be paid to avoid a late fee: a share of what is owed. Because it is a share, it shrinks as the balance shrinks, so the balance falls ever more slowly. On ${short(D.balance)} at ${pct(D.rate)} a month, paying only a minimum of ${pct(D.min)} takes ${clears(dMin) ? span(dMin.months) : 'longer than this page counts'} and costs ${clears(dMin) ? short(dMin.interest) : 'far more'} in interest; a fixed ${rs(D.pay)} a month takes ${clears(dFixed) ? span(dFixed.months) : 'longer'} and costs ${clears(dFixed) ? short(dFixed.interest) : 'more'}. The amount is called the minimum amount due.`,
       'RBI\'s rules say the minimum due must be set so that the debt cannot grow while it is being paid, which means it has to cover at least the month\'s interest and charges, and that statements must warn that paying only the minimum stretches repayment over months or years. RBI\'s own example: on ₹10,000 at 2% a month, the month\'s interest is ₹200, so the minimum due cannot be less than that plus the month\'s tax and charges.',
     ] },
-    { h: 'What a real statement adds', body: [
+    { h: 'What does a real statement add?', body: [
       'This sum assumes nothing more is spent on the card and counts interest alone. A real statement adds GST on the interest and on fees, a late fee if the minimum is missed, and interest worked by the day from the date of each purchase. All of these make the true cost higher than the figure above; none makes it lower.',
       'A loan at a lower rate that clears the card at once can cost much less: the <a href="/personal-loan-emi-calculator/">personal loan EMI calculator</a> works that EMI and its true yearly cost, to set beside the figures here.',
     ] },

@@ -75,10 +75,10 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the lump sum wins this sum', body: [
+    { h: 'Why does the lump sum win this sum?', body: [
       'The lump sum puts every rupee to work on the first day. The monthly route keeps most of the money out for most of the period: half-way through, only half of it has gone in. Money that is not yet invested earns nothing in this sum, so the instalments earn growth on a smaller amount for a shorter time. No skill or luck is involved. The whole gap is time invested.',
     ] },
-    { h: 'Why real markets can turn it round', body: [
+    { h: 'Why can real markets turn it round?', body: [
       'The sum uses one return for every year. Real prices rise and fall. A lump sum invested just before a large fall takes the whole fall, while instalments paid through the fall buy more units at the lower prices and can end ahead. Invested just before a rise, the lump sum\'s lead is larger than shown here.',
       'Nobody knows in advance which it will be. Spreading the money gives up some expected growth in return for not depending on one date. That trade, not the arithmetic above, is the real choice.',
     ] },

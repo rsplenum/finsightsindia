@@ -75,11 +75,11 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Where each EMI goes', body: [
+    { h: 'Where does each EMI go?', body: [
       'Every month the lender first charges interest on what you still owe. Whatever is left of the EMI then reduces the loan. In the early years you owe the most, so interest takes most of each payment and the loan falls slowly. As the balance falls, the interest falls with it, and more of the same EMI goes to the loan.',
       'That is why the year-by-year table above starts with large interest and small repayment and ends the other way round. Banks call this a reducing-balance loan, and the table an amortisation schedule.',
     ] },
-    { h: 'What changes the EMI most', body: [
+    { h: 'What changes the EMI most?', body: [
       'A longer tenure lowers the EMI and raises the total interest, because you owe money for more months. A higher rate raises both. Change the tenure above and watch the two figures move in opposite directions: that trade is the real choice in any loan.',
       'A lump sum paid early does more than the same sum paid late, because it stops interest on that amount for all the years left. The <a href="/loan-prepayment-calculator/">prepayment calculator</a> works that out for your loan.',
     ] },

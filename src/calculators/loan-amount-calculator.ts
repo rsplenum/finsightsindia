@@ -83,7 +83,7 @@ const spec: Spec = {
     { h: 'The rate and the tenure matter as much as the EMI', body: [
       `For ${rs(D.emi)} a month over ${yrs(D.years)}, the loan is ${short(carry(D.emi, 7.5, D.years))} at 7.5%, ${short(carry(D.emi, 8.5, D.years))} at 8.5% and ${short(carry(D.emi, 9.5, D.years))} at 9.5%. At 8.5%, the same EMI repays ${short(carry(D.emi, 8.5, 10))} over 10 years and ${short(carry(D.emi, 8.5, 30))} over 30. A longer tenure adds less with each extra year, because the last years' payments are the ones worth least today, while the interest paid keeps growing.`,
     ] },
-    { h: 'What a lender adds to this sum', body: [
+    { h: 'What does a lender add to this sum?', body: [
       'This page does the arithmetic alone: an EMI in, a loan out. A lender also asks whether your income can carry that EMI beside the ones you already pay, and for a home it may lend only a share of the price. The <a href="/home-loan-eligibility-calculator/">home loan eligibility calculator</a> works those limits. To go the usual way round, from a loan to its EMI, see the <a href="/emi-calculator/">EMI calculator</a>.',
     ] },
   ],

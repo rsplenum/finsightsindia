@@ -135,7 +135,7 @@ const spec: Spec = {
   },
   quick: () => ({ caption: 'In-hand salary by CTC, tax year 2026-27', head: HEAD, rows: [3, 4, 5, 6, 7, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50].map((n) => row(n * 1e5)), note: `${NOTE} Each salary opens its own worked page.` }),
   sections: [
-    { h: 'Why in-hand pay is less than the CTC divided by 12', body: [
+    { h: 'Why is in-hand pay less than the CTC divided by 12?', body: [
       'CTC, cost to company, is what the employer spends on an employee in a year. Two parts of it never appear in a monthly payslip: the employer\'s own share of provident fund, and the amount it sets aside for gratuity. What is left is the salary before tax.',
       'From that salary three more things come off each month: the employee\'s own share of provident fund, professional tax and income tax. The rest is credited to the bank account. That credit is the in-hand, or take-home, salary.',
       `At ${short(1200000)} of CTC, ${rs(EX.employerPf)} is the employer's provident fund share and ${rs(EX.gratuity)} is set aside for gratuity. That leaves ${rs(EX.gross)} of salary, ${rs(EX.gross / 12)} a month. Less ${rs(EX.employeePfMonth)} of own provident fund, ${rs(EX.profTax / 12)} of professional tax and ${rs(EX.taxOnFixed / 12)} of income tax, ${rs(EX.inHandMonth)} reaches the account. A twelfth of the CTC would have been ${rs(100000)}.`,
@@ -147,14 +147,14 @@ const spec: Spec = {
     { h: 'Gratuity: counted in the CTC, not paid each month', body: [
       `Gratuity is a sum paid when an employee leaves after at least ${GRATUITY_MIN_YEARS} years of service: 15 days of the last basic pay for each year worked, with a month taken as 26 days. Many employers count each year's share, ${pct(GRATUITY_SHARE * 100)} of basic pay, inside the CTC. It is not part of the monthly salary, and an employee who leaves before ${GRATUITY_MIN_YEARS} years does not receive it. The <a href="/gratuity-calculator/">gratuity calculator</a> works out the sum itself.`,
     ] },
-    { h: `Why a raise from ${short(D.from)} to ${short(D.to)} of CTC adds nothing in hand`, body: [
+    { h: `Why does a raise from ${short(D.from)} to ${short(D.to)} of CTC add nothing in hand?`, body: [
       `In the new regime no income tax is due while taxable income is within ${short(LINE)}. At the usual split of pay that line is reached at a CTC of about ${short(D.from)}, which pays ${rs(D.inHandAtFrom)} a month in hand.`,
       `Just above the line, the tax is held to the income earned over it, plus cess: ₹104 of tax for each extra ₹100 of salary. Own provident fund rises with the pay as well. So in-hand pay falls, to about ${rs(D.lowest)} a month at its lowest, and is back at ${rs(D.inHandAtFrom)} only at a CTC of about ${short(D.to)}. Part of the difference sits in the provident fund account, so it is not all lost. But a raise that lands inside this stretch is worth working out above before it is agreed.`,
     ] },
-    { h: 'The CTC behind a wanted in-hand salary', body: [
+    { h: 'What CTC gives the in-hand salary you want?', body: [
       `Worked the other way, at the usual split and in the new regime: ${WANTS.map(([w, c]) => `${rs(w)} a month in hand takes a CTC of about ${short(c)}`).join('; ')}.`,
     ] },
-    { h: 'What this page leaves out', body: [
+    { h: 'What does this page leave out?', body: [
       'House rent allowance and other allowances that are partly free of tax matter in the old regime only: add the exempt part to the deductions box. Employees\' State Insurance, which applies to lower pay, is not deducted here. Nor are meal cards, an employer\'s contribution to the National Pension System, stock options or recoveries during a notice period.',
       'For the tax alone, slab by slab and old regime against new, see the <a href="/income-tax-calculator/">income tax calculator</a>.',
     ] },
@@ -200,13 +200,13 @@ function caseSpec(ctc: number): Spec {
     capsule: (r, v) => !opens.every((f) => v[f.id] === f.value) ? spec.capsule(r, v) : `A CTC of ${short(ctc)} a year (${n}) pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27, in the new regime. Of the ${rs(ctc / 12)} a month the employer spends, ${rs(s.employerPf / 12)} is its provident fund share and ${rs(s.gratuity / 12)} is set aside for gratuity. Your own provident fund takes ${rs(s.employeePfMonth)}, professional tax ${rs(s.profTax / 12)}, and ${t.tax === 0 ? 'income tax is nil' : `income tax ${rs(t.tax / 12)}`}.`,
     quick: () => ({ caption: `In-hand salary near ${n}`, head: HEAD, rows: near.map((c) => row(c, c !== ctc)), note: NOTE }),
     sections: [
-      { h: `Where ${short(ctc)} of CTC goes in a year`, body: [
+      { h: `Where does ${short(ctc)} of CTC go in a year?`, body: [
         `${rs(s.inHandYear)} is paid into the bank account, ${share(s.inHandYear)} of the CTC. ${rs(s.employeePf + s.employerPf)} goes into provident fund, half from the employee's pay and half as the employer's share (${share(s.employeePf + s.employerPf)}). ${rs(s.gratuity)} is set aside for gratuity (${share(s.gratuity)}), ${rs(s.profTax)} is professional tax and ${t.tax === 0 ? 'no income tax is due' : `${rs(t.tax)} is income tax (${share(t.tax)})`}.`,
         ...(inDip ? [`At this CTC in-hand pay is below the ${rs(D.inHandAtFrom)} a month that a CTC of ${short(D.from)} pays: from there to about ${short(D.to)}, the extra salary goes to income tax and provident fund.`] : []),
       ] },
-      { h: `Income tax at ${n}`, body: [taxWords, oldWords] },
-      { h: `What a raise to ${lpa(up)} adds`, body: [raiseWords] },
-      { h: 'If the pay is built differently', body: [
+      { h: `How much is the income tax at ${n}?`, body: [taxWords, oldWords] },
+      { h: `What does a raise to ${lpa(up)} add?`, body: [raiseWords] },
+      { h: 'What if the pay is built differently?', body: [
         s.basic / 12 > PF_CEILING_MONTH
           ? `If the employer pays provident fund on ${rs(PF_CEILING_MONTH)} a month only, in-hand pay is ${rs(ceil.inHandMonth)} a month, ${rs(ceil.inHandMonth - s.inHandMonth)} more, and the provident fund account receives ${rs((s.employeePfMonth - ceil.employeePfMonth) * 2)} a month less.`
           : `Basic pay here is ${rs(s.basic / 12)} a month, within the ${rs(PF_CEILING_MONTH)} on which some employers cap provident fund, so that choice changes nothing at this salary.`,

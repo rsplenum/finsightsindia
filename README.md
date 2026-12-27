@@ -1,4 +1,4 @@
-# Arthametic
+# ArthaMetic
 
 Money calculators for India: the answer first, then the working. Built to be served as plain files from
 Cloudflare, at arthametic.com. The name joins artha, money, and arithmetic.

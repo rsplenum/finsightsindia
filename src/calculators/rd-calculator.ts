@@ -55,7 +55,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why an RD earns less than an FD at the same rate', body: [
+    { h: 'Why does an RD earn less than an FD at the same rate?', body: [
       'In a fixed deposit all the money is in from the first day. In a recurring deposit only the first instalment is; each later one earns for fewer months. On average your money is in for about half the tenure, so the interest is roughly half of what the same total would earn as a single deposit. Compare with the <a href="/fd-calculator/">FD calculator</a>.',
     ] },
   ],

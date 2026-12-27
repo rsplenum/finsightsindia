@@ -95,10 +95,10 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why early prepayment saves more', body: [
+    { h: 'Why does early prepayment save more?', body: [
       'Interest is charged every month on what you still owe. A rupee repaid in year two stops interest on that rupee for all the years left; the same rupee repaid in year fifteen stops it for only a few. The table above shows the same lump sum paid at different times: the saving falls steadily the later it goes in.',
     ] },
-    { h: 'Sooner, or smaller', body: [
+    { h: 'Should the loan end sooner, or the EMI get smaller?', body: [
       'After a part-payment a lender offers two choices. Keep the same EMI and the loan ends sooner; this saves the most interest. Or keep the end date and pay a smaller EMI; this saves less in all but frees cash every month. Pick the first if you can afford the EMI, the second if your monthly budget is the problem. Lenders call these tenure reduction and EMI reduction.',
       'Whether to prepay at all, or invest the money instead, depends on your loan rate against what the money could reliably earn after tax. A loan at 8.5% is a certain 8.5% saved; an investment return is not certain.',
     ] },

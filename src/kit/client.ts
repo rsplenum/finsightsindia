@@ -4,6 +4,7 @@
  * One rule keeps the page from ever saying two things: `show` is the only place that writes a figure, it works the Spec
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
+import { cutSentence } from './insight';
 import type { Field, Result, Spec, Values } from './types';
 import { SLIDE, answerHtml, barHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
@@ -51,28 +52,8 @@ async function boot() {
   /** Tells the page's shared script that the tables were redrawn or changed size, so it sets their edges again. */
   const drawn = () => document.dispatchEvent(new Event('pf:drawn'));
 
-  /** The sentence under the answer. On a phone it is cut to three lines, with a "More" button, only when the cut would
-   * hide something worth a tap: more than one further line, or one further line that runs past the middle. Three lines
-   * or fewer, or a few words over, show whole. An opened sentence stays open as the figures change. */
-  function insight() {
-    const box = card.querySelector<HTMLElement>('.insight'), btn = box?.querySelector<HTMLButtonElement>('[data-insight]'), p = box?.querySelector('p');
-    if (!box || !btn || !p) return;
-    box.classList.toggle('open', allInsight);
-    // The sentence is measured as it lies with nothing cut: its lines, and how far the last of them runs.
-    box.classList.add('whole');
-    const line = parseFloat(getComputedStyle(p).lineHeight), count = Math.round(p.getBoundingClientRect().height / line);
-    let cut = count > 4;
-    if (count === 4) {
-      const all = document.createRange(); all.selectNodeContents(p);
-      const rects = [...all.getClientRects()], last = rects.at(-1);
-      cut = !!last && rects.filter((r) => Math.abs(r.top - last.top) < line / 2).reduce((w, r) => w + r.width, 0) >= p.clientWidth / 2;
-    }
-    box.classList.toggle('whole', !cut);
-    // The cut itself is the stylesheet's, and only on a phone: where it has cut nothing, there is nothing to open.
-    btn.hidden = !allInsight && p.scrollHeight <= p.clientHeight + 1;
-    btn.setAttribute('aria-expanded', String(allInsight));
-    btn.textContent = allInsight ? 'Less' : 'More';
-  }
+  /** The sentence under the answer, whole or cut (src/kit/insight.ts). An opened one stays open as the figures change. */
+  const insight = (held = false) => cutSentence(card.querySelector<HTMLElement>('.insight'), allInsight, held);
 
   function show() {
     const r = (now = spec.compute(values));
@@ -250,11 +231,12 @@ async function boot() {
     pick(to);
   });
 
-  insight();
-  addEventListener('resize', insight);
-  // The sentence is measured again once the site's own lettering is in: on a slow line the first measure was of other letters.
-  document.fonts?.ready.then(insight);
-  document.fonts?.addEventListener?.('loadingdone', insight);
+  // The sentence was cut before the first paint, and stays as it was cut when the site's own lettering comes in: only its button is
+  // set again. It is measured afresh when the figures change or the screen does.
+  insight(true);
+  addEventListener('resize', () => insight());
+  document.fonts?.ready.then(() => insight(true));
+  document.fonts?.addEventListener?.('loadingdone', () => insight(true));
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 

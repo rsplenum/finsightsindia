@@ -94,11 +94,11 @@ const spec: Spec = {
       'Money paid into a loan stops interest on that amount from that day. Nothing can take that saving away: it does not depend on markets, and no tax is charged on interest that was never paid. So a lump sum put into a loan at 8.5% earns, in effect, a certain 8.5% a year for as long as the loan would have run.',
       'Invested instead, the same money may earn more or less than that, and tax takes a share of whatever it earns. The fair test is to follow both choices to the same day, the day the loan was due to end, with the borrower paying the same EMI every month in both. With the loan prepaid, the EMIs stop early and those freed payments are saved. With the lump sum invested, the loan runs its full course. The answer above is the yearly return at which the two end level, often called the break-even return.',
     ] },
-    { h: 'Tax on gains raises the bar', body: [
+    { h: 'How does tax change the return to beat?', body: [
       'With no tax, the return to beat is simply the loan\'s rate. Tax on the investment\'s gains pushes it higher, because the invested lump sum has far more growth to be taxed than the freed EMIs do. The table above shows how the bar rises with the tax rate. The rate depends on the investment and on the investor, so it is yours to type; this page assumes none.',
       'Tax can also work the other way. A borrower who gets a deduction for the interest paid on the loan is, in effect, paying a lower rate than the lender charges. That is not worked here; typing the lower effective rate as the loan\'s rate gives a fair comparison.',
     ] },
-    { h: 'What a single number cannot settle', body: [
+    { h: 'What can a single number not settle?', body: [
       'A return typed into a box is steady; real returns are not. An investment that averages 10% may be down by a quarter in the year the money is needed, while the saving from prepaying is fixed. Money paid into a loan is also gone: it cannot be drawn back in an emergency, where an investment usually can be sold. Many borrowers keep an emergency fund aside before doing either.',
       'How much a lump sum saves, and whether to take the saving as a shorter loan or a smaller EMI, is worked by the <a href="/loan-prepayment-calculator/">prepayment calculator</a>. What a lump sum can grow to on its own is the <a href="/lumpsum-calculator/">lumpsum calculator</a>\'s job.',
     ] },

@@ -65,7 +65,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Using it for a goal', body: [
+    { h: 'How do you plan a goal in future prices?', body: [
       'Plan goals in the prices of the year you will pay for them. If a course costs ₹10 lakh today and your child starts in 15 years, the figure to save for is what ₹10 lakh becomes by then, not ₹10 lakh. Work it out here, then put that amount into the <a href="/sip-goal-calculator/">SIP goal calculator</a>.',
       'Not everything rises at the same pace. Education and medical costs in India have often risen faster than everyday prices, so a higher rate is the cautious choice for those goals. The rate is yours to set: this page does not assume what prices will do.',
     ] },

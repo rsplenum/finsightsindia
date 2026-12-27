@@ -1,0 +1,2 @@
+# arthametic.com: no company is authorised to sell advertisements on this site yet.
+# When PUBLIC_ADSENSE_PUB_ID is set, the build writes the line for Google AdSense here.

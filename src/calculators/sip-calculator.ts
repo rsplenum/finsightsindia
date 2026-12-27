@@ -64,10 +64,10 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the last years do most of the work', body: [
+    { h: 'Why do the last years do most of the work?', body: [
       'Each instalment starts earning the month it goes in, and what it earns stays invested and earns too. An instalment from the first year has the whole period to grow; one from the last year has only months. So the value rises slowly at first and quickly at the end, and stopping a few years early costs far more than those years\' instalments. This growth on growth is called compounding.',
     ] },
-    { h: 'What this figure leaves out', body: [
+    { h: 'What does this figure leave out?', body: [
       'No fund returns the same percentage every year. The result above is what a steady return would give; real years come in a different order, some of them losses, and the order matters when you are adding money every month. A fund also charges a yearly fee, and gains are taxed when you sell.',
       'Read the figure as the middle of a range, not a promise. Try a lower return above (8% or 10%) to see a cautious case, and use the "today\'s prices" figure to judge what the money will really buy.',
     ] },

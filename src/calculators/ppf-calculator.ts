@@ -74,15 +74,15 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'Why the 5th of the month matters', body: [
+    { h: 'Why does the 5th of the month matter?', body: [
       'For each month the account earns interest on the lowest amount it held from the end of the 5th day to the end of the month. Money that arrives on the 6th or later was not there for the whole of that stretch, so it earns nothing for that month and starts from the next.',
       'A year\'s deposit made by 5 April therefore earns for all twelve months. The same deposit made in March earns nothing in its first year. Over a full term that one habit is the difference shown under the answer. Deposits in monthly parts fall in between: each part earns only for the months left in the year. This is the lowest-balance rule.',
     ] },
-    { h: 'What 15 years means, and what comes after', body: [
+    { h: 'What do the 15 years mean, and what comes after?', body: [
       `The ${S.termYears} years are counted from the end of the financial year in which the account is opened. An account opened in June 2026 can be closed from April 2042, so there is room for one more deposit than this page counts. This page counts ${S.termYears} full years, each with one year's deposit.`,
       `At the end the money can be taken out, left to earn interest with no new deposits, or kept going with deposits for another ${S.extendBlockYears} years at a time. Choose ${yrs(TERMS[1]!)} or more above to see a term kept going. The choice to continue with deposits has to be made within a year of the term ending. Each further stretch is called a block.`,
     ] },
-    { h: 'The limits on deposits', body: [
+    { h: 'What are the limits on PPF deposits?', body: [
       `The least in a year is ${rs(S.minYear)} and the most is ${rs(S.maxYear)}, in any number of deposits. The ${rs(S.maxYear)} covers a person's own account and any account they run for a child together. A deposit above the limit is against the scheme's rules, so this page does not work one.`,
       'A PPF account is for one person; there are no joint accounts. For a girl under ten, the <a href="/sukanya-samriddhi-calculator/">Sukanya Samriddhi calculator</a> works a scheme with its own rate and a different term. For a salaried member, the <a href="/epf-calculator/">EPF calculator</a> works the provident fund an employer also pays into.',
     ] },

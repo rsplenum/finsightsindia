@@ -7,6 +7,7 @@ import { ORDER, TOOLS, bySlug, defaults, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { prepayOrInvest } from '../../engine/loans';
 import { rs, short } from '../kit/format';
+import { PRIMARY } from '../kit/sources';
 const groups = ORDER.filter((g) => inGroup(g).length);
 // The worked case of a shortened figure: the prepay-or-invest page as it opens. Each figure is rounded from its own exact
 // rupees, so the two shortened figures need not differ by the shortened difference. Shown only while the case shows it.
@@ -26,6 +27,14 @@ const gap = pi && b >= 100000 && a < 9999500 && onPaper !== short(a - b);
   <section><h2>What is not assumed</h2><div class="prose">
     <p>No page guesses a rate for you. Interest rates, returns and the pace of rising prices are yours to enter; the starting figures are examples, not forecasts. Where a rule comes from the law or a regulator, the page names the rule, links its source and gives the date it was read.</p>
   </div></section>
+  <section><h2 id="sources">The documents behind the rules</h2>
+    <div class="prose"><p>Rates, slabs and limits come from the official documents below, not from articles about them. Each is listed with the day we last read it. One figure is still to be confirmed this way: the Cost Inflation Index on the <a href="/capital-gains-tax-calculator/">capital gains</a> page, whose notification we could not open. That page says so.</p></div>
+    {PRIMARY.map((g) => (
+      <div class="source-group"><h3>{g.body}</h3>
+        <ul class="list">{g.docs.map((d) => <li><a href={d.href} rel="noopener">{d.doc}</a>: {d.sets}. <span class="read">Read {showDate(d.read)}.</span></li>)}</ul>
+      </div>
+    ))}
+  </section>
   <section class="rules">
     <h2 id="rules">The rules each calculator follows</h2>
     <div class="jump">

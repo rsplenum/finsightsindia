@@ -88,7 +88,7 @@ const spec: Spec = {
     };
   },
   sections: [
-    { h: 'What each household ends with', body: [
+    { h: 'What does each household end with?', body: [
       'The buyer hands over the down payment and then pays an EMI. Part of each EMI is interest, which is gone; the rest repays the loan and is kept, as a larger share of the home. At the end the buyer has the home at its new price, less whatever loan is left.',
       'The renter keeps the down payment and invests it, pays rent, which is gone, and in any month when the EMI would have been larger than the rent invests the difference. At the end the renter has those investments. This page gives both households the same money to spend each month, so the two are compared like for like.',
     ] },
@@ -100,7 +100,7 @@ const spec: Spec = {
       'How fast the home\'s price grows, how fast rent rises and what invested money earns are all unknown, and each is yours to set under More options. Small changes move the result a long way, because they compound for years. The "they tie" figure gives the growth in the home\'s price at which the two paths end level, to set your own belief against.',
       `The table above changes only the first guess: each step moves what the buyer ends with a long way, and can change which side is ahead. Buying costs weigh most on a short stay, because they are paid once and have few years to be earned back: if they came to ${pct(COSTS)} of the price, the home would have to grow ${pct(SHORT.tieGrowthPct!)} a year to tie over ${yrs(2)}, against ${pct(LONG.tieGrowthPct!)} over ${yrs(D.stay!)}.`,
     ] },
-    { h: 'What the sum leaves out', body: [
+    { h: 'What does the sum leave out?', body: [
       'Upkeep, society charges, property tax and insurance fall on the owner. Selling costs and tax on a gain reduce what the buyer finally keeps, and tax on investment gains reduces what the renter keeps. Tax relief on home-loan interest or on rent paid, for a taxpayer who qualifies, is not counted. Nor is what cannot be priced: not being asked to move, or being free to.',
       'The loan itself, month by month, is on the <a href="/emi-calculator/">EMI calculator</a>, and what paying it off early saves on the <a href="/loan-prepayment-calculator/">prepayment calculator</a>.',
     ] },
