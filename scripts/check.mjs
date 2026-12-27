@@ -426,7 +426,6 @@ async function visit(ctx, name, viewport, path) {
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     for (const m of await page.evaluate(asShown)) fault(m);
-    if (name !== 'small phone') for (const m of await faint(page)) fault(`is hard to read in ${name === 'desktop' ? 'dark' : 'light'}: ${m}`);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
@@ -628,6 +627,9 @@ async function visit(ctx, name, viewport, path) {
     }
     if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
     heaviest = Math.max(heaviest, loaded);
+    // Last, and on the page as it opens: on GitHub's machine a picture of the whole page leaves a touch screen answering as one with a
+    // mouse until the next load (27-12-2026), and a table then says "Scroll" where it should say "Swipe".
+    if (name !== 'small phone') { await open(); for (const m of await faint(page)) fault(`is hard to read in ${name === 'desktop' ? 'dark' : 'light'}: ${m}`); }
     await page.close();
   }
 }
