@@ -12,8 +12,8 @@ const spec: Spec = {
   lede: 'Today\'s value of a future payment.',
   fields: [
     rupees('amount', 'Future amount', 1000000, 100, 100000000000, 50000, [100000, 500000, 1000000, 10000000]),
-    years('years', 'Years from now', 10, 1, 50, [5, 10, 20], { half: true }),
-    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10], { half: true }),
+    years('years', 'Years from now', 10, 1, 50, [5, 10, 15, 20], { half: true }),
+    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
     choice('kind', 'Payment type', 1, [{ value: 1, label: 'One time' }, { value: 2, label: 'Every year' }]),
   ],
   compute(v) {

@@ -14,8 +14,8 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a bank fixed deposit.',
   fields: [
     rupees('amount', 'Deposit amount', 100000, 1000, 1000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 7, 1, 15, 0.05, [6.5, 7, 7.5], { half: true }),
-    months('months', 'Tenure', 60, 1, 120, [12, 36, 60], { half: true }),
+    percent('rate', 'Interest rate a year', 7, 1, 15, 0.05, [6.5, 7, 7.5, 8], { half: true }),
+    months('months', 'Tenure', 60, 1, 120, [12, 24, 36, 60], { half: true }),
     { id: 'per', label: 'Compounding frequency', kind: 'choice', value: 4, min: 1, max: 12, step: 1, more: true,
       options: [{ value: 4, label: 'Quarterly' }, { value: 12, label: 'Monthly' }, { value: 2, label: 'Half-yearly' }, { value: 1, label: 'Yearly' }],
       hint: 'Most Indian banks compound cumulative FDs quarterly.' },

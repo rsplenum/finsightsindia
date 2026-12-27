@@ -15,8 +15,8 @@ const spec: Spec = {
   lede: 'The maximum loan for the EMI you can afford, at any rate and tenure.',
   fields: [
     rupees('emi', 'EMI you can afford', D.emi, 500, 10000000, 1000, [10000, 20000, 30000, 50000]),
-    percent('rate', 'Interest rate a year', D.rate, 1, 36, 0.05, [7.5, 8.5, 9.5, 11]),
-    years('years', 'Loan tenure', D.years, 1, 30, [10, 15, 20, 30]),
+    percent('rate', 'Interest rate a year', D.rate, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
+    years('years', 'Loan tenure', D.years, 1, 30, [10, 15, 20, 30], { half: true }),
   ],
   compute(v) {
     const caseLine = `${rs(v.emi!)} a month at ${pct(v.rate!)} over ${yrs(v.years!)}`;

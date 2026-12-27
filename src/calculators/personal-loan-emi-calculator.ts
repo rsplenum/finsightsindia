@@ -22,8 +22,8 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 10000000, 10000, [100000, 300000, 500000, 1000000]),
     percent('rate', 'Interest rate a year', D.rate, 5, 40, 0.05, [10.5, 13, 15, 18]),
-    years('years', 'Loan tenure', D.years, 1, 7, [2, 3, 5], { half: true }),
-    percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
+    years('years', 'Loan tenure', D.years, 1, 7, [1, 2, 3, 5], { half: true }),
+    percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2, 3], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
   ],
   compute(v) {
     const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}, ${v.fee! > 0 ? `${pct(v.fee!)} fee` : 'no fee'}`;

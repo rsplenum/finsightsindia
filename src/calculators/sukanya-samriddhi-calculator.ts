@@ -17,9 +17,9 @@ const spec: Spec = {
   h1: 'Sukanya Samriddhi Yojana calculator',
   lede: 'Maturity value of a Sukanya Samriddhi account for your daughter.',
   fields: [
-    rupees('yearly', 'Yearly deposit', 100000, S.minYear, 10000000, 500, [12000, 60000, 150000], { slide: [5000, S.maxYear] }),
-    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { half: true, hint: notified(S.ratePct) }),
-    number('age', 'Daughter\'s age at opening', 1, 0, S.maxAgeAtOpening - 1, 1, 'years', [0, 1, 5], { half: true }),
+    rupees('yearly', 'Yearly deposit', 100000, S.minYear, 10000000, 500, [12000, 60000, 100000, 150000], { slide: [5000, S.maxYear] }),
+    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, [7.6, 8, 8.2, 8.5], { half: true, hint: notified(S.ratePct) }),
+    number('age', 'Daughter\'s age at opening', 1, 0, S.maxAgeAtOpening - 1, 1, 'years', [0, 1, 5, 9], { half: true }),
     choice('when', 'Deposit timing', 1, [{ value: 1, label: 'Yearly, by 5 April' }, { value: 2, label: 'Monthly, by the 5th' }, { value: 3, label: 'Yearly, in March' }], { more: true }),
   ],
   compute(v) {

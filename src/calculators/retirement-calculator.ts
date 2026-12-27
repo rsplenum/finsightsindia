@@ -16,11 +16,11 @@ const spec: Spec = {
   lede: 'Retirement corpus and the SIP to build it.',
   fields: [
     rupees('spend', 'Monthly expenses today', D.spend!, 5000, 10000000, 5000, [30000, 50000, 75000, 100000]),
-    years('yearsTo', 'Years to retirement', D.yearsTo!, 1, 45, [20, 25, 30], { half: true }),
-    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [20, 25, 30], { half: true }),
+    years('yearsTo', 'Years to retirement', D.yearsTo!, 1, 45, [15, 20, 25, 30], { half: true }),
+    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [15, 20, 25, 30], { half: true }),
     percent('inflation', 'Inflation a year', D.inflation!, 0, 15, 0.5, undefined, { more: true }),
-    percent('before', 'Return before retirement', D.before!, 0, 20, 0.5, undefined, { more: true }),
-    percent('after', 'Return after retirement', D.after!, 0, 15, 0.5, undefined, { more: true, hint: 'Usually lower, as retirees keep more money in debt and deposits.' }),
+    percent('before', 'Return before retirement', D.before!, 0, 20, 0.5, undefined, { more: true, half: true }),
+    percent('after', 'Return after retirement', D.after!, 0, 15, 0.5, undefined, { more: true, half: true, hint: 'Usually lower, as retirees keep more money in debt and deposits.' }),
     rupees('saved', 'Already saved for retirement', D.saved!, 0, 10000000000, 100000, undefined, { more: true }),
   ],
   compute(v) {

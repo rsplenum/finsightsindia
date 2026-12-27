@@ -21,7 +21,7 @@ const spec: Spec = {
   h1: 'Post office FD calculator',
   lede: 'Yearly interest and total return on a post office time deposit.',
   fields: [
-    rupees('amount', 'Deposit', 100000, S.min, 1000000000, 1000, [50000, 100000, 500000]),
+    rupees('amount', 'Deposit', 100000, S.min, 1000000000, 1000, [50000, 100000, 500000, 1000000]),
     choice('years', 'Tenure and rate', LONG.years, S.terms.map((t) => ({ value: t.years, label: `${yrs(t.years)}, ${pct(t.ratePct)}` })),
       { hint: `Notified rates for ${QUARTER}.` }),
     percent('own', 'Use a different rate', 0, 0, 15, 0.1, undefined, { more: true, hint: 'Leave at 0 for the notified rate. For an older deposit, enter the rate at opening.' }),
@@ -40,7 +40,7 @@ const spec: Spec = {
         { label: 'Principal returned', value: short(p.maturity) },
         { label: 'Total received', value: rs(all) },
       ],
-      facts: { title: 'Post office FD at a glance', rows: [['Minimum', `${rs(S.min)}, no upper limit`], ['Early closure', 'After 6 months, at a lower rate'], ['Section 80C', 'Only the 5-year deposit, old regime'], ['Tax', 'Interest taxed at your slab rate']] },
+      facts: { title: 'Post office FD at a glance', rows: [['Minimum', `${rs(S.min)}, no upper limit`], ['Early closure', 'After 6 months, at a lower rate'], ['Section 80C', '5-year only, old regime'], ['Tax', 'Interest taxed at your slab rate']] },
       years: payoutYears(p.years),
       split: [{ label: 'Deposit', value: p.maturity, shown: short(p.maturity) }, { label: 'Interest', value: p.paidOut, shown: short(p.paidOut) }],
       insight: v.years! > 1

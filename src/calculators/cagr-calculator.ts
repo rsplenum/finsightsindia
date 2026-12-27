@@ -18,8 +18,8 @@ const spec: Spec = {
   h1: 'CAGR calculator',
   lede: 'Compound annual growth rate of any investment.',
   fields: [
-    rupees('from', 'Initial value', 100000, 1, 100000000000, 10000, [100000, 500000, 1000000]),
-    rupees('to', 'Final value', 250000, 1, 100000000000, 10000, [200000, 250000, 500000]),
+    rupees('from', 'Initial value', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
+    rupees('to', 'Final value', 250000, 1, 100000000000, 10000, [200000, 250000, 500000, 1000000]),
     years('years', 'Number of years', 7, 1, 60, [3, 5, 7, 10]),
   ],
   compute(v) {

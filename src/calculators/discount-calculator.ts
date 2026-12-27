@@ -17,8 +17,8 @@ const spec: Spec = {
   lede: 'Final price and savings, with an optional second discount.',
   fields: [
     rupees('price', 'Marked price', 5000, 1, 1000000000, 100, [999, 2499, 5000, 20000]),
-    percent('off', 'Discount', 20, 0, 100, 1, [10, 20, 30, 50]),
-    percent('extra', 'Additional discount', 0, 0, 100, 1, [0, 5, 10, 15], { hint: 'Coupon, card offer or member discount applied after the first.' }),
+    percent('off', 'Discount', 20, 0, 100, 1, [10, 20, 30, 50], { half: true }),
+    percent('extra', 'Additional discount', 0, 0, 100, 1, [0, 5, 10, 15], { half: true, hint: 'Coupon, card offer or member discount applied after the first.' }),
   ],
   compute(v) {
     const d = discount(v.price!, v.off!, v.extra!), two = v.extra! > 0;

@@ -20,8 +20,8 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Loan amount', D.amount, 50000, 200000000, 50000, [500000, 1000000, 1500000, 2500000]),
     percent('rate', 'Interest rate a year', D.rate, 4, 20, 0.05, [8.5, 9.5, 10, 11.5]),
-    years('course', 'Course duration', D.course, 1, 7, [3, 4, 5], { half: true }),
-    years('repay', 'Repayment period', D.repay, 1, 15, [5, 7, 10], { half: true }),
+    years('course', 'Course duration', D.course, 1, 7, [2, 3, 4, 5], { half: true }),
+    years('repay', 'Repayment period', D.repay, 1, 15, [5, 7, 10, 15], { half: true }),
     months('grace', 'Moratorium after the course', D.grace, 0, 24, [0, 6, 12], { more: true, hint: 'As stated in the sanction letter.' }),
     choice('how', 'Interest during the course', D.how, [{ value: 1, label: 'Simple, added later' }, { value: 2, label: 'Paid monthly' }, { value: 3, label: 'Compounded monthly' }], { more: true }),
     choice('drawn', 'Disbursement', D.drawn, [{ value: 1, label: 'In yearly parts' }, { value: 0, label: 'All at once' }], { more: true }),

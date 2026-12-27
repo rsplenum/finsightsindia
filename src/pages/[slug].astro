@@ -57,7 +57,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
 
   {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
   <button type="button" class="bar" data-bar data-tone={tone} aria-label={back} set:html={barHtml(r)} />
-  <div id="calculator" class:list={['calc', { tight: desk.tight, roomy: desk.roomy }]} style={`--out-h:${desk.out}px`} data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
+  <div id="calculator" class:list={['calc', { tight: desk.tight, roomy: desk.roomy }]} style={`--out-h:${desk.out}px;--out-most:${desk.most}px`} data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
     {/* The answer and its chart are one sheet at every width, level with the boxes at the top and at the foot on a desk. Below 1024 px it is one card
         over the boxes: the answer stays at its head, and "Breakdown" and "Chart" take turns in the same place under it. */}
     <div class="dark out" data-tone={tone} data-out-card data-view="breakdown" tabindex="-1">

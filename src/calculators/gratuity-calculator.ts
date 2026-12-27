@@ -18,8 +18,8 @@ const spec: Spec = {
   lede: 'Gratuity payable for your service and last drawn salary.',
   fields: [
     rupees('wage', 'Last drawn basic + DA (monthly)', 50000, 1000, 100000000, 1000, [25000, 50000, 75000, 100000]),
-    years('years', 'Completed years', 10, 0, 50, [5, 10, 20], { half: true }),
-    months('months', 'Additional months', 0, 0, 11, [0, 6, 7], { half: true }),
+    years('years', 'Completed years', 10, 0, 50, [5, 10, 20, 30], { half: true }),
+    months('months', 'Additional months', 0, 0, 11, [0, 3, 6, 7], { half: true }),
     choice('fixed', 'Employment type', 0, [{ value: 0, label: 'Regular' }, { value: 1, label: 'Fixed-term' }], { more: true }),
     rupees('total', 'Total monthly pay', 0, 0, 200000000, 1000, undefined, { more: true,
       hint: `Enter only if basic + DA is below 50% of total pay. Half of total pay is then used as wages.` }),

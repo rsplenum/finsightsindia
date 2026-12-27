@@ -16,9 +16,9 @@ const spec: Spec = {
   h1: 'Real return calculator',
   lede: 'Your actual return after tax and inflation.',
   fields: [
-    rupees('amount', 'Amount invested', D.amount, 1000, 10000000000, 10000, [100000, 500000, 1000000]),
-    percent('rate', 'Return a year, before tax', 7, 0, 30, 0.25, [6, 7, 8], { half: true }),
-    percent('tax', 'Tax rate on the gain', D.tax, 0, 50, 1, undefined, { half: true, hint: 'Your tax slab for this income.' }),
+    rupees('amount', 'Amount invested', D.amount, 1000, 10000000000, 10000, [100000, 500000, 1000000, 2500000]),
+    percent('rate', 'Return a year, before tax', 7, 0, 30, 0.25, [6, 7, 8, 10], { half: true }),
+    percent('tax', 'Tax rate on the gain', D.tax, 0, 50, 1, [5, 10, 20, 30], { half: true, hint: 'Your tax slab for this income.' }),
     percent('inflation', 'Inflation a year', D.inflation, 0, 20, 0.5, [4, 5, 6, 7]),
     years('years', 'Investment period', D.years, 1, 40, [1, 5, 10, 20], { more: true }),
   ],

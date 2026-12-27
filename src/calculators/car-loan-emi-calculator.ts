@@ -19,8 +19,8 @@ const spec: Spec = {
   fields: [
     rupees('price', 'On-road price', D.price, 50000, 100000000, 50000, [700000, 1000000, 1200000, 2000000], { hint: 'Including registration, road tax and insurance, as in the dealer\'s quote.' }),
     rupees('down', 'Down payment', D.down, 0, 100000000, 25000, [100000, 200000, 300000, 500000]),
-    percent('rate', 'Interest rate a year', D.rate, 5, 25, 0.05, [8.5, 9, 10.5], { half: true }),
-    years('years', 'Loan tenure', D.years, 1, 8, [3, 5, 7], { half: true }),
+    percent('rate', 'Interest rate a year', D.rate, 5, 25, 0.05, [8.5, 9, 9.5, 10.5], { half: true }),
+    years('years', 'Loan tenure', D.years, 1, 8, [3, 4, 5, 7], { half: true }),
   ],
   compute(v) {
     const caseLine = `A ${short(v.price!)} car, ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}, at ${pct(v.rate!)} over ${yrs(v.years!)}`;

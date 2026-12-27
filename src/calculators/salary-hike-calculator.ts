@@ -10,8 +10,8 @@ const spec: Spec = {
   h1: 'Salary hike calculator',
   lede: 'Hike percentage, or new salary from a hike.',
   fields: [
-    rupees('old', 'Current monthly salary', 50000, 1000, 100000000, 1000, [25000, 50000, 100000]),
-    rupees('next', 'New monthly salary', 60000, 1000, 100000000, 1000, [55000, 60000, 75000]),
+    rupees('old', 'Current monthly salary', 50000, 1000, 100000000, 1000, [25000, 50000, 75000, 100000]),
+    rupees('next', 'New monthly salary', 60000, 1000, 100000000, 1000, [55000, 60000, 75000, 100000]),
     percent('hike', 'Or enter a hike %', 10, 0, 200, 0.5, [5, 10, 15, 20], { hint: 'Shows the new salary for this hike on your current salary.' }),
     percent('prices', 'Inflation over the year', 5, 0, 30, 0.5, undefined, { more: true, hint: 'Used to calculate your real hike after inflation.' }),
   ],

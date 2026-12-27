@@ -313,7 +313,7 @@ export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.
 
 export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
   // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
-  const away = (f.half ? ' data-half' : '') + (called ? '' : ' hidden');
+  const away = (f.half ? ' data-half' : '') + (f.slim ? ' data-slim' : '') + (called ? '' : ' hidden');
   const id = `f-${f.id}`;
   // On a desk with three rows of boxes or more the hint waits behind a small "i" beside the box's name; a phone prints it.
   const hint = f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint">${esc(f.hint)}</p>` : '';

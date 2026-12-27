@@ -105,8 +105,8 @@ const spec: Spec = {
   lede: 'Percentage of a number, share, and percentage increase or decrease.',
   fields: [
     choice('ask', 'What do you want to calculate?', 1, [{ value: 1, label: 'X% of Y' }, { value: 2, label: 'X is what % of Y' }, { value: 3, label: '% change, X to Y' }]),
-    number('x', 'X', 20, 0, 1000000000, 1, '', undefined, { slide: [0, 100] }),
-    number('y', 'Y', 1500, 0, 1000000000, 1, '', undefined, { slide: [0, 10000] }),
+    number('x', 'X', 20, 0, 1000000000, 1, '', [5, 10, 20, 50], { slide: [0, 100] }),
+    number('y', 'Y', 1500, 0, 1000000000, 1, '', [500, 1000, 1500, 5000], { slide: [0, 10000] }),
   ],
   compute: work,
   title: (r) => `Percentage Calculator: ${r.headline.label} ${r.headline.value}`,

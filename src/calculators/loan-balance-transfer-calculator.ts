@@ -22,8 +22,8 @@ const spec: Spec = {
   fields: [
     rupees('owed', 'Outstanding loan', D.owed, 50000, 500000000, 100000, [2000000, 4000000, 5000000, 7500000]),
     months('left', 'Remaining tenure', D.left, 6, 360, [60, 120, 180, 240]),
-    percent('old', 'Current rate', D.old, 1, 36, 0.05, [8.75, 9.25, 9.5], { half: true }),
-    percent('next', 'New rate offered', D.next, 1, 36, 0.05, [8, 8.25, 8.5], { half: true }),
+    percent('old', 'Current rate', D.old, 1, 36, 0.05, [8.75, 9.25, 9.5, 10], { half: true }),
+    percent('next', 'New rate offered', D.next, 1, 36, 0.05, [8, 8.25, 8.5, 8.75], { half: true }),
     rupees('fees', 'Total transfer costs', D.fees, 0, 5000000, 1000, [0, 10000, 25000, 50000], { more: true, hint: 'Processing fee, legal and valuation charges, stamp duty, and any foreclosure charge.' }),
   ],
   compute(v) {

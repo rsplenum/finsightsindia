@@ -29,6 +29,8 @@ export interface Field {
   hint?: string;
   /** On a desk this box shares its row with the next box so marked, so a page of four or more boxes still fits one laptop screen. */
   half?: boolean;
+  /** On a desk, a box that is seldom used and stands on a page of many: no slider, and where it has a whole row its name and its box share one line. */
+  slim?: boolean;
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
   /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.

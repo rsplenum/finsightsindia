@@ -16,8 +16,8 @@ const spec: Spec = {
   lede: 'A flat rate as the reducing rate banks quote.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 100000000, 10000, [100000, 300000, 500000, 1000000]),
-    percent('flat', 'Flat interest rate a year', D.flat, 0.5, 30, 0.25, [8, 10, 12, 15]),
-    years('years', 'Loan tenure', D.years, 1, 10, [2, 3, 5, 7]),
+    percent('flat', 'Flat interest rate a year', D.flat, 0.5, 30, 0.25, [8, 10, 12, 15], { half: true }),
+    years('years', 'Loan tenure', D.years, 1, 10, [2, 3, 5, 7], { half: true }),
   ],
   compute(v) {
     const caseLine = `${short(v.amount!)} at ${pct(v.flat!)} flat over ${yrs(v.years!)}`;

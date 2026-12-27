@@ -16,7 +16,7 @@ const spec: Spec = {
   fields: [
     percent('rate', 'Quoted rate a year', 12, 0.1, 100, 0.25, [7, 9, 12, 36]),
     choice('per', 'Compounding frequency', 12, [{ value: 12, label: 'Monthly' }, { value: 4, label: 'Quarterly' }, { value: 2, label: 'Half-yearly' }, { value: 365, label: 'Daily' }]),
-    rupees('amount', 'Principal', 100000, 100, 1000000000, 10000, [10000, 100000, 500000]),
+    rupees('amount', 'Principal', 100000, 100, 1000000000, 10000, [10000, 100000, 500000, 1000000]),
   ],
   compute(v) {
     const t = trueRate(v.rate!, v.per!, v.amount!);

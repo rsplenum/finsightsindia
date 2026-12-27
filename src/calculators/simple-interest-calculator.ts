@@ -19,8 +19,8 @@ const spec: Spec = {
   lede: 'Interest on the principal alone, with the total amount.',
   fields: [
     rupees('amount', 'Principal', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 8, 0.1, 60, 0.25, [6, 8, 10, 12]),
-    years('years', 'Tenure', 5, 1, 50, [1, 3, 5, 10]),
+    percent('rate', 'Interest rate a year', 8, 0.1, 60, 0.25, [6, 8, 10, 12], { half: true }),
+    years('years', 'Tenure', 5, 1, 50, [1, 3, 5, 10], { half: true }),
   ],
   compute(v) {
     const s = simpleInterest(v.amount!, v.rate!, v.years!), yearly = aYear(v.amount!, v.rate!);

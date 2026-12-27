@@ -15,14 +15,14 @@ const spec: Spec = {
   fields: [
     rupees('price', 'Home price', D.price!, 500000, 1000000000, 500000, [5000000, 7500000, 10000000, 20000000]),
     rupees('rent', 'Monthly rent for a similar home', D.rent!, 1000, 10000000, 1000, [15000, 25000, 40000, 60000]),
-    percent('down', 'Down payment', D.down!, 5, 100, 5, [10, 20, 30], { half: true, hint: 'As a % of the price. The rest is a home loan.' }),
-    years('stay', 'Years you plan to stay', D.stay!, 1, 30, [5, 10, 20], { half: true }),
-    percent('loanRate', 'Home loan rate a year', D.loanRate!, 1, 20, 0.05, undefined, { more: true }),
-    years('tenure', 'Loan tenure', D.tenure!, 1, 30, undefined, { more: true }),
-    percent('rentRise', 'Annual rent increase', D.rentRise!, 0, 20, 0.5, undefined, { more: true }),
-    percent('growth', 'Annual home price growth', D.growth!, 0, 20, 0.5, undefined, { more: true }),
-    percent('invest', 'Annual return on investments', D.invest!, 0, 25, 0.5, undefined, { more: true }),
-    percent('costs', 'One-time buying costs', D.costs!, 0, 20, 0.5, undefined, { more: true, hint: 'Stamp duty, registration and brokerage, as a % of the price. They vary by state, so this starts at 0.' }),
+    percent('down', 'Down payment', D.down!, 5, 100, 5, [10, 20, 30, 40], { half: true, hint: 'As a % of the price. The rest is a home loan.' }),
+    years('stay', 'Years you plan to stay', D.stay!, 1, 30, [5, 10, 15, 20], { half: true }),
+    percent('loanRate', 'Home loan rate a year', D.loanRate!, 1, 20, 0.05, undefined, { more: true, half: true }),
+    years('tenure', 'Loan tenure', D.tenure!, 1, 30, undefined, { more: true, half: true }),
+    percent('rentRise', 'Annual rent increase', D.rentRise!, 0, 20, 0.5, undefined, { more: true, half: true }),
+    percent('growth', 'Annual home price growth', D.growth!, 0, 20, 0.5, undefined, { more: true, half: true }),
+    percent('invest', 'Annual return on investments', D.invest!, 0, 25, 0.5, undefined, { more: true, half: true }),
+    percent('costs', 'One-time buying costs', D.costs!, 0, 20, 0.5, undefined, { more: true, half: true, hint: 'Stamp duty, registration and brokerage, as a % of the price. They vary by state, so this starts at 0.' }),
   ],
   compute(v): Result {
     const caseLine = `${short(v.price!)} home or ${rs(v.rent!)} a month rent, for ${yrs(v.stay!)}`;

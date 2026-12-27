@@ -27,9 +27,9 @@ const spec: Spec = {
   h1: 'HRA calculator, FY 2026-27',
   lede: 'Exempt and taxable HRA in the old tax regime.',
   fields: [
-    rupees('salary', 'Yearly basic + DA', D.salary, 0, 1000000000, 50000, [600000, 1000000, 1500000],
+    rupees('salary', 'Yearly basic + DA', D.salary, 0, 1000000000, 50000, [600000, 1000000, 1500000, 2000000],
       { slide: [0, 10000000], hint: 'Include dearness allowance only if it forms part of your retirement benefits.' }),
-    rupees('hra', 'Yearly HRA received', D.hra, 0, 1000000000, 10000, [240000, 400000, 600000], { slide: [0, 5000000] }),
+    rupees('hra', 'Yearly HRA received', D.hra, 0, 1000000000, 10000, [240000, 400000, 600000, 800000], { slide: [0, 5000000] }),
     rupees('rent', 'Yearly rent paid', D.rent, 0, 1000000000, 12000, [180000, 240000, 360000, 600000],
       { slide: [0, 5000000], hint: `${rs(D.rent / 12)} a month is ${rs(D.rent)} a year.` }),
     choice('city', 'Work location', D.city, [{ value: 1, label: `Metro, 8 cities (${DATA.namedCitiesPct}%)` }, { value: 0, label: `Non-metro (${DATA.otherPlacesPct}%)` }],

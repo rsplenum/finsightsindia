@@ -12,8 +12,8 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a recurring deposit.',
   fields: [
     rupees('monthly', 'Monthly deposit', 5000, 100, 10000000, 500, [2000, 5000, 10000, 25000]),
-    percent('rate', 'Interest rate a year', 6.7, 1, 15, 0.05, [6, 6.7, 7], { half: true }),
-    months('months', 'Tenure', 60, 6, 120, [12, 36, 60], { half: true }),
+    percent('rate', 'Interest rate a year', 6.7, 1, 15, 0.05, [6, 6.7, 7, 7.5], { half: true }),
+    months('months', 'Tenure', 60, 6, 120, [12, 24, 36, 60], { half: true }),
   ],
   compute(v) {
     const d = recurringDeposit(v.monthly!, v.rate!, v.months!);

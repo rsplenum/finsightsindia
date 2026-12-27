@@ -28,7 +28,7 @@ const spec: Spec = {
     rupees('balance', 'Outstanding card balance', D.balance, 1000, 10000000, 5000, [50000, 100000, 200000, 500000]),
     choice('mode', 'Monthly payment', D.mode, [{ value: 1, label: 'A fixed amount' }, { value: 0, label: 'Only the minimum due' }]),
     percent('rate', 'Interest rate a month', D.rate, 0.5, 5, 0.05, [2.5, 3, 3.5, 3.75], { hint: 'Cards quote a monthly rate. Check your statement.' }),
-    rupees('pay', 'Fixed amount a month', D.pay, 100, 10000000, 500, [5000, 10000, 20000]),
+    rupees('pay', 'Fixed amount a month', D.pay, 100, 10000000, 500, [5000, 10000, 15000, 20000]),
     percent('min', 'Minimum due (% of balance)', D.min, 1, 25, 0.5, [5, 10], { more: true, hint: 'Set by the card issuer. Check your statement.' }),
     rupees('floor', 'Lowest minimum due', D.floor, 0, 10000, 50, [100, 200, 500], { more: true }),
   ],

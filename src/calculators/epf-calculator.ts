@@ -18,8 +18,8 @@ const spec: Spec = {
   lede: 'Your provident fund (PF) balance at retirement.',
   fields: [
     rupees('wage', 'Monthly basic + DA', 40000, 1000, 10000000, 1000, [25000, 40000, 60000, 100000]),
-    years('years', 'Years to retirement', 25, 1, 40, [15, 20, 25], { half: true }),
-    percent('rise', 'Yearly salary increase', 5, 0, 20, 0.5, [0, 5, 8], { half: true }),
+    years('years', 'Years to retirement', 25, 1, 40, [15, 20, 25, 30], { half: true }),
+    percent('rise', 'Yearly salary increase', 5, 0, 20, 0.5, [0, 5, 8, 10], { half: true }),
     rupees('opening', 'Current EPF balance', 0, 0, 1000000000, 10000, undefined, { slide: [0, 5000000] }),
     percent('rate', 'EPF interest rate a year', D.interestPct.value, 1, 15, 0.05, undefined, { more: true,
       hint: `EPFO board recommended ${pct(D.interestPct.value)} for ${D.interestPct.year}, the same as ${D.interestPct.yearBefore.year}.` }),

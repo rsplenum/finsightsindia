@@ -15,8 +15,8 @@ const spec: Spec = {
   lede: 'Monthly EMI and total interest on any loan.',
   fields: [
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
-    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11]),
-    years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30]),
+    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
+    years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30], { half: true }),
   ],
   compute(v) {
     const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}`;

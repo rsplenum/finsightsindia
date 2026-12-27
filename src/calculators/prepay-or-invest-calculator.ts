@@ -18,11 +18,11 @@ const spec: Spec = {
   lede: 'Prepay your loan or invest the same amount: the return your investment has to beat.',
   fields: [
     rupees('owed', 'Outstanding loan', D.owed, 50000, 500000000, 100000, [2000000, 4000000, 5000000, 7500000]),
-    percent('rate', 'Loan rate a year', D.rate, 1, 36, 0.05, [8, 8.5, 9], { half: true }),
-    months('left', 'Remaining tenure', D.left, 12, 360, [120, 180, 240], { half: true }),
+    percent('rate', 'Loan rate a year', D.rate, 1, 36, 0.05, [8, 8.5, 9, 9.5], { half: true }),
+    months('left', 'Remaining tenure', D.left, 12, 360, [60, 120, 180, 240], { half: true }),
     rupees('lump', 'Lump sum available', D.lump, 1000, 500000000, 50000, [100000, 200000, 500000, 1000000]),
-    percent('ret', 'Expected investment return', D.ret, 0, 30, 0.5, [7, 8, 10, 12], { more: true, hint: 'Your own estimate a year. Returns are not guaranteed.' }),
-    percent('tax', 'Tax on investment gains', D.tax, 0, 50, 0.5, [0, 12.5, 20, 30], { more: true, hint: 'Applied once, at the end, on the gains.' }),
+    percent('ret', 'Expected investment return', D.ret, 0, 30, 0.5, [7, 8, 10, 12], { more: true, half: true, hint: 'Your own estimate a year. Returns are not guaranteed.' }),
+    percent('tax', 'Tax on investment gains', D.tax, 0, 50, 0.5, [0, 12.5, 20, 30], { more: true, half: true, hint: 'Applied once, at the end, on the gains.' }),
   ],
   compute(v) {
     const caseLine = `${short(v.lump!)} on a ${short(v.owed!)} loan at ${pct(v.rate!)} for ${span(v.left!)}; investing at ${pct(v.ret!)}, ${pct(v.tax!)} tax`;

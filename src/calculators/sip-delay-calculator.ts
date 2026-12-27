@@ -14,8 +14,8 @@ const spec: Spec = {
   lede: 'How much a late start reduces your final SIP value.',
   fields: [
     rupees('monthly', 'Monthly SIP', D.monthly, 500, 10000000, 500, [5000, 10000, 25000, 50000]),
-    years('delay', 'Delay before starting', 1, 1, 30, [1, 3, 5], { half: true, slide: [1, 10] }),
-    years('years', 'Years to your goal', D.years, 2, 40, [10, 15, 20], { half: true }),
+    years('delay', 'Delay before starting', 1, 1, 30, [1, 2, 3, 5], { half: true, slide: [1, 10] }),
+    years('years', 'Years to your goal', D.years, 2, 40, [10, 15, 20, 25], { half: true }),
     percent('rate', 'Expected return a year', D.rate, 1, 30, 0.5, [8, 10, 12, 15]),
   ],
   compute(v): Result {

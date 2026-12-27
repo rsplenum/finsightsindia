@@ -28,7 +28,7 @@ const spec: Spec = {
         { label: 'Interest in year 1', value: rs(first.growth) },
         { label: `Interest in year ${last.year}`, value: rs(last.growth) },
       ],
-      facts: { title: 'NSC at a glance', rows: [['Lock-in', TERM], ['Minimum', `${rs(S.min)}, no upper limit`], ['Interest', 'Compounded yearly, paid at maturity'], ['Tax', 'Interest taxed at your slab rate']] },
+      facts: { title: 'NSC at a glance', rows: [['Lock-in', TERM], ['Minimum', `${rs(S.min)}, no upper limit`], ['Interest', 'Compounded, paid at maturity'], ['Tax', 'Interest taxed at your slab rate']] },
       split: [{ label: 'Investment', value: p.deposited, shown: short(p.deposited) }, { label: 'Interest', value: p.interest, shown: short(p.interest) }],
       insight: `Interest, paid at maturity, grows from ${short(first.growth)} in year 1 to ${short(last.growth)} in year ${last.year}.`,
       working: [

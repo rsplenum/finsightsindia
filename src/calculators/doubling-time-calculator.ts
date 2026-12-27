@@ -18,7 +18,7 @@ const spec: Spec = {
   fields: [
     percent('rate', 'Growth rate a year', 8, 1, 50, 0.5, [6, 8, 10, 12]),
     choice('times', 'Target', 2, [{ value: 2, label: 'Double' }, { value: 3, label: 'Triple' }, { value: 4, label: '4 times' }]),
-    rupees('amount', 'Initial amount', 100000, 1, 10000000000, 10000, [100000, 500000, 1000000]),
+    rupees('amount', 'Initial amount', 100000, 1, 10000000000, 10000, [50000, 100000, 500000, 1000000]),
   ],
   compute(v) {
     const m = multiply(v.amount!, v.rate!, v.times!);

@@ -14,8 +14,8 @@ const spec: Spec = {
   lede: 'One lump sum vs the same amount as a SIP.',
   fields: [
     rupees('total', 'Total amount to invest', D.total, 12000, 10000000000, 100000, [600000, 1200000, 2400000, 6000000]),
-    years('years', 'Investment period', 10, 1, 40, [5, 10, 20], { half: true }),
-    percent('rate', 'Expected return a year', D.rate, 0, 30, 0.5, [10, 12, 15], { half: true }),
+    years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
+    percent('rate', 'Expected return a year', D.rate, 0, 30, 0.5, [8, 10, 12, 15], { half: true }),
   ],
   compute(v) {
     const x = lumpOrSip(v.total!, v.rate!, v.years!), months = v.years! * 12;

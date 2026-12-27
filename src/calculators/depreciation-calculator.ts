@@ -11,8 +11,8 @@ const spec: Spec = {
   lede: 'Compare straight-line (SLM) and written-down value (WDV) methods.',
   fields: [
     rupees('cost', 'Asset cost', 1000000, 1000, 100000000000, 50000, [100000, 500000, 1000000, 5000000]),
-    years('life', 'Useful life', 5, 1, 40, [3, 5, 10], { half: true }),
-    percent('rate', 'WDV rate a year', 40, 1, 100, 1, undefined, { half: true, hint: 'Used only for the WDV method.' }),
+    years('life', 'Useful life', 5, 1, 40, [3, 5, 10, 15], { half: true }),
+    percent('rate', 'WDV rate a year', 40, 1, 100, 1, [10, 15, 25, 40], { half: true, hint: 'Used only for the WDV method.' }),
     rupees('scrap', 'Scrap value', 50000, 0, 100000000000, 10000, undefined, { more: true, hint: 'Expected resale value at the end of its life.' }),
   ],
   compute(v): Result {

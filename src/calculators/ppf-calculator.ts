@@ -18,7 +18,7 @@ const spec: Spec = {
   h1: 'PPF calculator',
   lede: 'Maturity value of a Public Provident Fund (PPF) account.',
   fields: [
-    rupees('yearly', 'Yearly deposit', S.maxYear, S.minYear, 10000000, 500, [50000, 100000, 150000], { slide: [5000, S.maxYear] }),
+    rupees('yearly', 'Yearly deposit', S.maxYear, S.minYear, 10000000, 500, [12000, 50000, 100000, 150000], { slide: [5000, S.maxYear] }),
     percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
     choice('years', 'Tenure', TERMS[0]!, TERMS.map((y) => ({ value: y, label: yrs(y) }))),
     choice('when', 'Deposit timing', 1, [{ value: 1, label: 'Yearly, by 5 April' }, { value: 2, label: 'Monthly, by the 5th' }, { value: 3, label: 'Yearly, in March' }], { more: true }),
