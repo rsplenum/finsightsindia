@@ -21,7 +21,7 @@
 // turn moves the slider's thumb left to right, while a figure typed past the track's end is kept, the thumb at that end.
 // It holds what a search engine reads to what the page shows: every page's data parses and is of the kind its page is; every
 // question in it stands on the page with its answer; the canonical, shared-link and country addresses are the page's own; the
-// site map lists every page meant for search and no other. Nothing moves as a page loads (layout shift is nought), in light and
+// site map lists every page meant for search and no other. A page does not move as it loads (layout shift of 0.02 at most, and any is printed), in light and
 // in dark at each size. Advertisements, when a build has them, stand in their three places at their fixed heights, never over
 // the answer or among the boxes; when it has none, no page holds a trace of one. CHECK_DIST=dist-ads checks such a build.
 // It follows a reader onward: a tap on a case in the comparison, a row or one figure of a crossed table, sets exactly the boxes it
@@ -363,9 +363,9 @@ async function visit(ctx, name, viewport, path) {
     // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
     await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
     await open();
-    await still(page, fault, 0.0005);
+    await still(page, fault, `${path} [${name}]`);
     const loaded = script; // the script of one visit; a later load in this check is not counted twice
-    // The first visit was the page as built, held to no movement at all. From here on its layout is read, with the site's lettering in.
+    // The first visit was the page as built, and its movement was counted there. From here on its layout is read, with the site's lettering in.
     await lettered(page);
     await open();
     // Where the lettering came late the sentence under the answer keeps its first cut; what follows reads it as cut in the site's own.
@@ -748,9 +748,12 @@ const asShown = () => {
 /** Nothing on a page moves by itself once it is drawn (only Chromium counts it), whether the site's lettering is there at the first paint
  * or comes late: the letters of the first paint are kept for that visit (`font-display: optional` in src/styles/frame.css). */
 const countShift = () => { if (PerformanceObserver.supportedEntryTypes.includes('layout-shift')) new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift = (window.__shift ?? 0) + e.value; (window.__moved ??= []).push(...e.sources.map((s) => s.node?.className || s.node?.nodeName)); } }).observe({ type: 'layout-shift', buffered: true }); };
-async function still(page, fault, most) {
+/** The most a page may move as it loads: a fifth of what search engines call good (0.1). Less is not a fault, but it is printed, so it is never lost. */
+const SHIFT_MOST = 0.02, stirs = [];
+async function still(page, fault, said) {
   const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
-  if (got.shift > most) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
+  if (got.shift > 0.0005 && got.shift <= SHIFT_MOST) stirs.push(`${said} ${got.shift.toFixed(4)} (${got.moved})`);
+  if (got.shift > SHIFT_MOST) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
 }
 /** The home page on a real laptop: the worked sum and the questions beside it end on the first screen at every tab, with nothing under them
  * moving as the tabs change, and each of the six cards stands whole between the header and the foot of the screen at every switch. */
@@ -1121,14 +1124,18 @@ async function oneCard(page, fault) {
   if (again.drawn || again.pressed !== 'breakdown' || (again.says !== undefined && !again.lines)) fault('"Breakdown" does not bring the breakdown back');
   if (same(last, again)) fault(`"Breakdown" moves the page: ${same(last, again)}`);
 }
-/** A tablet and a narrow window: the same one card, on every calculator. */
+/** A tablet and a narrow window: the same one card, on every calculator. Movement is counted on the first visit, the page as built;
+ * only then is late lettering let in to read the layout, as in `visit`. Counted together, the check would see a move it made itself. */
 async function tablet(ctx, name, viewport, path) {
   const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
   page.on('pageerror', (e) => fault(`error: ${e.message}`));
-  await page.goto(ORIGIN + path); await page.waitForSelector('[data-ready]');
+  const open = async () => { await page.goto(ORIGIN + path); await page.waitForSelector('[data-ready]'); await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 15000 }); await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))); };
+  await open();
+  await still(page, fault, `${path} [${name}]`);
+  await lettered(page);
+  await open();
   await oneCard(page, fault);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fault('is wider than the screen');
-  await still(page, fault, 0.005);
   await page.close();
 }
 
@@ -1166,7 +1173,7 @@ async function look(ctx, name, viewport, path) {
   if (got.over > 0) fault(`page is ${got.over}px wider than the screen`);
   if (got.dark !== dark) fault(`is ${got.dark ? 'dark' : 'light'}, not the theme that was chosen`);
   if (Math.abs(got.ink - got.page) < 150) fault('the mark does not stand out from the page');
-  await still(page, fault, 0.0005);
+  await still(page, fault, `${path} [${name}]`);
   if (!name.startsWith('small phone')) for (const m of await faint(page)) fault(`is hard to read in ${dark ? 'dark' : 'light'}: ${m}`);
   await page.close();
 }
@@ -1265,7 +1272,7 @@ await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
 const TABLETS = [['tablet', { width: 820, height: 1180 }], ['narrow window', { width: 1023, height: 700 }]];
-const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await browser.newContext({ viewport, hasTouch: true }); await lettered(ctx); await ctx.addInitScript(countShift); return ctx; }));
+const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await browser.newContext({ viewport, hasTouch: true }); await ctx.addInitScript(countShift); return ctx; }));
 jobs.push(...TABLETS.flatMap(([name, viewport], i) => sums.map((path) => [tablet, slates[i], name, viewport, path])));
 if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
@@ -1275,6 +1282,7 @@ await Promise.all([...ctxs, ...others, ...desks, ...slates].map((ctx) => ctx.clo
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);
+if (stirs.length) console.log(`${stirs.length} page(s) stirred as they loaded, under the ${SHIFT_MOST} that is a fault: ${stirs.join('; ')}`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

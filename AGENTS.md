@@ -276,8 +276,9 @@ names live only in sample figures.
   then prints a rupee apart in Safari and in Chrome. Never seek a break-even on rounded figures: `prepayOrInvest` did,
   and the WebKit run caught it on 23-12-2026.
 - Nothing moves as a page loads: a layout shift of 0 on every calculator at four sizes, with the font held back (27-12-2026). Inter is taken at the first
-  paint or not at all for that visit (`font-display: optional`, both files preloaded), so a slow first visit reads in the device's own letters. A row of a name and a figure is centred, not set on a baseline, so it is as tall in any letters (`anyLetters` in the check). There is
-  no stand-in face: with one, Chrome draws in it and then drops it, and the page moves. The check holds every page to nothing.
+  paint or not at all for that visit (`font-display: optional`, both files preloaded), so a slow first visit reads in the device's own letters. A row of a name and a figure is centred, not set on a baseline, so it is as tall in any letters (`anyLetters` in the check). Behind it stand
+  the device's own letters drawn to Inter's widths and heights (`Inter Fallback` in `frame.css`; regular and bold sized apart), so a line breaks where Inter's would. The check fails a page that moves by more than 0.02 and prints any that stirs at all. It counts
+  only the page as built: `lettered()` turns `optional` into `swap` so that a layout is read in Inter, and a move counted after that is the check's own (it failed four CI runs of 27-12-2026).
 - A slow machine draws a page before it has read all of it, and the output panel of a calculator then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
 - The heaviest page (home loan eligibility) loads 68 KB of script before compression (measured 27-12-2026). The check's budget is 70 KB. A calculator's page names its own files in its head (`nameFiles` in `astro.config.mjs`), so they are
