@@ -27,6 +27,14 @@
     "read": "2026-12-27",
     "source": "The stated assumption of the owner for this site, set at 50% on 27-12-2026 (it was 60%). Not a rule, and unverified against any lender: the box runs from 30% to 80%."
   },
+  "rent": {
+    "sure": "illustrative",
+    "pct": 60,
+    "min": 50,
+    "max": 75,
+    "read": "2026-12-27",
+    "source": "The owner's brief of 27-12-2026: lenders that count expected rent from the home being bought typically count 50% to 75% of the assessed market rent. An indicative lender practice, not a rule, and unverified against any lender; the box starts at 60%."
+  },
   "retireAge": {
     "sure": "illustrative",
     "value": 60,

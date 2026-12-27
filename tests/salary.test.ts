@@ -119,17 +119,17 @@ describe('the sum that ends in the in-hand figure starts at the CTC', () => {
   };
   it('₹20 lakh: CTC 20,00,000 less 1,68,077 set aside is 18,31,923', () => {
     const { last } = blocks(2000000);
-    expect(last.slice(0, 3).map((l) => [l.op, l.label, l.value])).toEqual([[undefined, 'CTC for the year', '₹20,00,000'], ['−', 'Set aside by employer', '₹1,68,077'], ['=', 'Salary before tax', '₹18,31,923']]);
+    expect(last.slice(0, 3).map((l) => [l.op, l.label, l.value])).toEqual([[undefined, 'Yearly CTC', '₹20,00,000'], ['−', 'Employer PF and gratuity', '₹1,68,077'], ['=', 'Yearly gross salary', '₹18,31,923']]);
     expect(last[1]!.note).toBe('provident fund ₹1,20,000, gratuity ₹48,077');
   });
   it('the one line set aside is the sum of the amounts printed in the first block, at any CTC and any way the pay is built', () => {
     const BUILT: Record<string, number>[] = [{}, { pf: 1 }, { pf: 2 }, { gratuity: 0 }, { pf: 2, gratuity: 0 }, { basic: 40 }, { variable: 100000 }];
     for (const more of BUILT) for (let ctc = 300000; ctc <= 6000000; ctc += 37313) {
-      const { first, last } = blocks(ctc, more), aside = first.filter((l) => l.op === '−' && l.label !== 'Variable pay, paid when it falls due');
+      const { first, last } = blocks(ctc, more), aside = first.filter((l) => l.op === '−' && l.label !== 'Variable pay');
       expect(last[0]!.value, `${ctc} ${JSON.stringify(more)}`).toBe(first[0]!.value);
-      const line = last.find((l) => l.label === 'Set aside by employer');
+      const line = last.find((l) => l.label === 'Employer PF and gratuity');
       expect(line ? rupees(line.value) : 0, `${ctc} ${JSON.stringify(more)}`).toBe(aside.reduce((sum, l) => sum + rupees(l.value), 0));
-      if (line) expect(line.note).toBe(aside.map((l) => `${l.label === 'Gratuity set aside' ? 'gratuity' : 'provident fund'} ${l.value}`).join(', '));
+      if (line) expect(line.note).toBe(aside.map((l) => `${l.label === 'Gratuity' ? 'gratuity' : 'provident fund'} ${l.value}`).join(', '));
     }
   });
 });

@@ -51,10 +51,22 @@ export function paperSum() {
 /** Year rows of money paid in and its growth, as the table and chart want them. `open` is a balance already there on day one. */
 export function growthYears(rows: YearRow[], paidLabel = 'Paid in', growthLabel = 'Growth', open = 0): NonNullable<Result['years']> {
   return {
-    head: ['Year', `${paidLabel} this year (₹)`, `${growthLabel} this year (₹)`, 'Value at year end (₹)'],
+    head: ['Year', `${paidLabel} this year (₹)`, `${growthLabel} this year (₹)`, 'Closing balance (₹)'],
     partLabels: [paidLabel, growthLabel],
     ledger: { balance: 2, plus: [0, 1], open: rs(open).slice(1) },
     rows: rows.map((r) => ({ label: String(r.year), cells: [rs(r.paidIn).slice(1), rs(r.growth).slice(1), rs(r.value).slice(1)], parts: [r.totalPaidIn, Math.max(0, r.value - r.totalPaidIn)] })),
+  };
+}
+
+/** The years of a deposit that pays its interest out: what each year pays, and the total so far, which is what the chart draws. */
+export function payoutYears(rows: { year: number; paidOut: number }[]): NonNullable<Result['years']> {
+  let sofar = 0;
+  const all = rows.map((r) => ({ year: r.year, paid: r.paidOut, sofar: (sofar += r.paidOut) }));
+  return {
+    head: ['Year', 'Interest received (₹)', 'Total interest so far (₹)'],
+    partLabels: ['Total interest received'],
+    ledger: { balance: 1, plus: [0], open: '0' },
+    rows: all.map((r) => ({ label: String(r.year), cells: [rs(r.paid).slice(1), rs(r.sofar).slice(1)], parts: [r.sofar] })),
   };
 }
 

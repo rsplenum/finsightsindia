@@ -18,7 +18,7 @@ html.dark { --head: #1c1d21; --tint: #26282d; --hold: rgba(255, 255, 255, .22); 
 body { line-height: 1.55; font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum', 'lnum', 'cv11'; }
 input, button, table { font-variant-numeric: inherit; }
 /* Running words take the font's own digits: digits of one width widen the hyphen too, and "in-hand" would read "in - hand". */
-h1, h2, h3, summary, legend, label, .find-box input, .prose, .list, .capsule, .page-head p, .by, .fine, .hint, .case, .insight, .tool, .crumbs, .roll, .find-list, .tbl-note, .sum th { font-variant-numeric: lining-nums; font-feature-settings: 'lnum', 'cv11'; }
+h1, h2, h3, summary, legend, label, .find-box input, .prose, .list, .capsule, .page-head p, .by, .fine, .hint, .case, .insight, .tool, .crumbs, .roll, .find-list, .tbl-note, .sum th, .headline-label, .figures dt, .rows-chart dt, .facts dt, .now span, .bar span, .chip { font-variant-numeric: lining-nums; font-feature-settings: 'lnum', 'cv11'; }
 h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 .prose a, .list a, .by a, .fine a, .crumbs a, .cases a, .page-head p a { text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .prose a, .list a, .by a, .fine a, .cases a { color: var(--ink); font-weight: 550; }
@@ -53,57 +53,29 @@ main .finder { max-width: 34rem; }
 
 /* ── The calculator page ──
    Phone first: the answer comes first, the boxes right under it, and the first box is on the first screen. From 56.25rem
-   (900 px, where the home page's hero parts too) the boxes stand at the left and the answer at the right. */
+   (900 px, where the home page's hero parts too) the boxes stand at the left and the answer at the right, and all of it, the chart
+   too, is on one laptop screen: see "The desk" at the foot of this file. */
 .crumbs { font-size: 0.8125rem; color: var(--ink-3); padding-top: 0.35rem; } .crumbs a { color: inherit; }
-.page-head { padding-block: 0.3rem 0.7rem; }
+.page-head { padding-block: 0.3rem 0.55rem; }
 .page-head h1 { font-size: clamp(1.4375rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 680; line-height: 1.08; letter-spacing: -0.035em; }
 .page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.3rem; max-width: var(--measure); text-wrap: balance; }
 /* The calculator's picture stands beside its name. */
 .page-head.pic { --ico: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; padding-top: 0.25rem; }
 @media (max-width: 56.24rem) { .page-head.pic p { grid-column: 1 / -1; } }
-@media (min-width: 56.25rem) {
-  .crumbs { padding-top: 1.75rem; }
-  .page-head { padding-block: 0.5rem 1.75rem; } .page-head p { font-size: 1.0625rem; }
-  .page-head.pic { --ico: 72px; column-gap: 1.25rem; padding-top: 0.75rem; }
-  .page-head.pic .ico { grid-row: 1 / 3; } .page-head.pic h1 { align-self: end; } .page-head.pic p { align-self: start; }
-}
+@media (min-width: 56.25rem) { main > .crumbs { padding-top: 1.75rem; } main > .page-head { padding-block: 0.5rem 1.75rem; } main > .page-head p { font-size: 1.0625rem; } }
 
 .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-/* The boxes' own column on a desk. On a phone it is no box at all, and a working that stands in it comes after the chart. */
-.calc > .left { display: contents; } .left > .work { order: 1; }
 .sheet { background: var(--card); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
 /* A dark sheet in the family's surface (src/styles/frame.css): the answer, and the chart that goes with it. */
 .dark { color: var(--c-ink); --good: #7fe9c3; --bad: #ffb3a4; --focus: #fff; }
-.answer { position: relative; container-type: inline-size; padding: 0.75rem 1.125rem 1rem; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
+.answer { position: relative; container-type: inline-size; padding: 0.625rem 1.125rem 0.875rem; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
 .years-sheet { padding: 1.125rem; border-radius: 24px; background: linear-gradient(180deg, var(--s1), var(--s2)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); }
 .years-sheet h2 { font-size: 1rem; font-weight: 620; letter-spacing: -0.015em; }
 .years-sheet:has([data-out='chart']:empty) { display: none; }
 @media (max-width: 23.49rem) { .answer, .years-sheet { padding-inline: 1rem; } }
 
-/* The working stands in the first view only on a desk; on a phone it is a part of the page like any other, with no sheet of its own. */
-@media (max-width: 56.24rem) { .calc .work { margin-top: 1.75rem; background: none; box-shadow: none; } .calc .work h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; } }
-@media (min-width: 56.25rem) {
-  /* The boxes at the left; the answer, with its chart under it as one sheet, at the right. Both columns end on one line:
-     the chart takes up what the boxes leave. A page with no chart may have its working in the chart's place (src/kit/balance.ts). */
-  .calc { grid-template-columns: var(--desk); grid-template-rows: auto 1fr; gap: 0 1.25rem; }
-  .calc > .left { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; } .left > .boxes { flex: 1; } .left > .boxes:not(:last-child) { flex: none; }
-  .left > .work { order: 0; flex: 1; padding: 1.25rem; border-radius: 30px; } .left > .work h2 { margin-bottom: 0.75rem; } .left > .work .sums { grid-template-columns: minmax(0, 1fr); flex: 1; }
-  .calc > .answer { grid-area: 1 / 2; padding: 1.75rem 2rem 1.75rem; border-radius: 30px; }
-  .calc > .years-sheet { grid-area: 2 / 2; padding: 1.5rem 2rem 1.75rem; border-radius: 30px; }
-  .calc:has(> .years-sheet:not([hidden]) .chart) > .answer { border-radius: 30px 30px 0 0; box-shadow: inset 0 0 0 1px var(--c-edge); }
-  .calc:has(> .years-sheet:not([hidden]) .chart) > .years-sheet { border-radius: 0 0 30px 30px; box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); margin-top: -1px; }
-  .calc > .work { grid-area: 2 / 2; padding: 1.75rem 2rem; border-radius: 30px; margin-top: 1.25rem; }
-  /* The answer alone beside the boxes ends where they end. */
-  .calc:not(:has(> .years-sheet, > .work)) > .answer { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; }
-  .calc .work { display: flex; flex-direction: column; } .calc > .work > .sums { flex: 1; }
-  .work h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; } .calc > .work h2 { margin-bottom: 0.75rem; }
-}
-
-/* The two columns of a desk, one pair of widths for the calculator and what is under it. On a narrower desk the boxes give
-   way first, so the sums keep two to a row. */
-:root { --desk: minmax(19rem, 37%) minmax(0, 1fr); --desk-gap: 2rem; }
-@media (min-width: 75rem) { :root { --desk: minmax(20rem, 25.5rem) minmax(0, 1fr); --desk-gap: clamp(2rem, 4vw, 3.5rem); } }
-@media (min-width: 56.25rem) and (max-width: 74.99rem) { .calc > .work.sheet:not(.boxes) { padding: 1.5rem 1.25rem; } }
+:root { --desk-gap: 2rem; }
+@media (min-width: 75rem) { :root { --desk-gap: clamp(2rem, 4vw, 3.5rem); } }
 
 /* The answer. The card measures itself, so its headline can be as large as one line of the card allows. */
 .case { color: var(--c-ink-2); font-size: 0.875rem; line-height: 1.4; }
@@ -115,7 +87,6 @@ main .finder { max-width: 34rem; }
 .headline-fig { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; max-width: 100%; --fit: calc((100cqi - var(--u, 0) * 0.5rem - 0.5rem) / (var(--n, 11) * 0.58)); }
 .headline-value { font-size: 2rem; font-size: clamp(1.625rem, var(--fit), 2.625rem); line-height: 1.12; letter-spacing: -0.045em; font-weight: 680; overflow-wrap: anywhere; }
 .headline-unit { color: var(--c-ink-2); font-size: 0.875rem; white-space: nowrap; }
-@media (min-width: 56.25rem) { .headline { margin-top: 0.9rem; } .headline-value { font-size: clamp(2rem, var(--fit), 3.5rem); } .headline-unit { font-size: 1rem; } }
 /* The figures beside the headline: two to a row on a phone, so four make a square and none takes a row to itself. A
    name and its figure share their rows with the pair beside them (subgrid), so the figures of a row stand on one line
    even where one name runs to two. The columns are 8 px apart on a phone: a name over a figure must hold one line with
@@ -137,10 +108,10 @@ main .finder { max-width: 34rem; }
 .split-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.45rem 0 0; padding: 0; font-size: 0.8125rem; color: var(--c-ink-2); }
 .split-key i { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: 0.05em; }
 .split-key b { color: var(--c-ink); font-weight: 620; }
-@media (min-width: 56.25rem) { .split { margin-top: 1.25rem; } .split-key { margin-top: 0.7rem; } }
+/* On a phone each part's name stands over its amount, side by side, so two or three parts take two short lines. */
+@media (max-width: 47.99rem) { .answer .split-key { flex-wrap: nowrap; justify-content: space-between; gap: 0.75rem; margin-top: 0.375rem; line-height: 1.3; } .insight, .share { margin-top: 0.5625rem; } .insight { padding-top: 0.5625rem; } .headline { margin-top: 0.25rem; } .figures { margin-top: 0.5625rem; } .answer .split-key b { display: block; } }
 .insight { position: relative; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--c-edge); font-size: 0.9375rem; line-height: 1.45; }
 .insight p { max-width: var(--measure); text-wrap: pretty; }
-@media (min-width: 56.25rem) { .insight { margin-top: 1.1rem; padding-top: 1.1rem; } }
 /* On a phone, with script, a long sentence shows three lines and "More" opens the rest; the button sits over the end of
    the third line so nothing moves when it appears. A sentence of three lines or fewer, or one that would hide only a few
    words, shows whole (.whole, set in src/kit/insight.ts). Without script, and from 56.25rem, the whole sentence shows. */
@@ -158,15 +129,6 @@ main .finder { max-width: 34rem; }
 .share button[data-done] { background: var(--c-ink); color: var(--solid); }
 .share path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .share .tick { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s var(--ease); } .share .link { transition: opacity .2s; }
 .share [data-done] .link { opacity: 0; } .share [data-done] .tick { stroke-dashoffset: 0; }
-@media (min-width: 56.25rem) { .share { margin-top: 1.25rem; } }
-/* On a phone the button hangs on the card's lower edge, at the right, clear of "Your figures" at the left: a row of its own would
-   push the first box off the first screen. */
-@media (max-width: 56.24rem) {
-  .calc > .answer { padding-bottom: 1.75rem; }
-  .share { position: absolute; z-index: 2; right: 1rem; bottom: -1.375rem; margin: 0; }
-  .share button { background: color-mix(in srgb, var(--s0) 82%, #fff); box-shadow: inset 0 0 0 1px var(--c-edge), 0 8px 20px -8px rgba(0, 0, 0, .5); }
-  .share button:hover { background: color-mix(in srgb, var(--s0) 74%, #fff); } .share button[data-done] { background: var(--c-ink); }
-}
 html:not(.js) .share { display: none; }
 
 /* The chart: a scale at the left (nothing, half, the top), the bars, and under them one year's figures in words. The year
@@ -176,7 +138,6 @@ html:not(.js) .share { display: none; }
 .plot { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.6rem; }
 .axis { display: flex; flex-direction: column; justify-content: space-between; margin-block: -0.4rem; text-align: right; font-size: 0.75rem; line-height: 0.8rem; color: var(--c-ink-2); white-space: nowrap; }
 .chart svg { width: 100%; height: 11rem; display: block; overflow: visible; }
-@media (min-width: 56.25rem) { .chart svg { height: 100%; min-height: 0; } .plot { contain: size; min-height: 12.75rem; grid-template-rows: minmax(0, 1fr) auto; } }
 .rules line { stroke: rgba(255, 255, 255, .14); stroke-width: 1; vector-effect: non-scaling-stroke; } .rules line:last-child { stroke: rgba(255, 255, 255, .34); }
 .stop-0 { stop-color: var(--part-0); } .stop-1 { stop-color: var(--part-1); } .stop-2 { stop-color: var(--part-2); }
 .bar-0 { fill: url(#lit-0); } .bar-1 { fill: url(#lit-1); } .bar-2 { fill: url(#lit-2); }
@@ -190,13 +151,12 @@ html:not(.js) .share { display: none; }
 .readout { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--c-edge); }
 .readout > b { display: block; font-size: 0.875rem; }
 .readout dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr)); gap: 0.4rem 1rem; margin: 0.3rem 0 0; }
-@media (min-width: 56.25rem) { .readout { display: flex; gap: 0.5rem 2.25rem; align-items: baseline; } .readout > b { white-space: nowrap; } .readout dl { flex: 1; display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; margin: 0; } }
 .readout dt { font-size: 0.75rem; line-height: 1.3; color: var(--c-ink-2); } .readout dd { margin: 0; font-size: 0.9375rem; font-weight: 620; }
 
 /* The boxes: a white sheet, and on it one tray for each figure, as in the home page's worked sum: its name with the amount
    read back in words beside it, the box with − and +, a slider, and the ready values in even rows. Everything that takes a
    tap is 44 px tall. */
-.boxes { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; } .boxes > .field { flex: 1 0 auto; }
+.boxes, .trays { display: flex; flex-direction: column; gap: 0.5rem; } .boxes { padding: 0.5rem; } .trays > .field { flex: 1 0 auto; }
 .boxes > h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.015em; padding: 0.35rem 0.75rem 0; }
 .field { border: 0; margin: 0; padding: 0.75rem; min-width: 0; border-radius: 17px; background: var(--wash); }
 .field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 0.75rem; margin-bottom: 0.4rem; }
@@ -234,35 +194,32 @@ html:not(.js) .share { display: none; }
 html.dark :is(.chip[aria-pressed='true'], .chip:has(input:checked)) { background: rgba(255, 255, 255, .15); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .42); }
 .chip input { position: absolute; opacity: 0; width: 0; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tip { display: none; }
 .hint { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); margin-top: 0.5rem; }
 details.more > summary { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.25rem 0.75rem; border-radius: 14px; font-weight: 600; font-size: 0.9375rem; cursor: pointer; list-style: none; } details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::after { content: ''; width: 0.5rem; height: 0.5rem; margin-right: 0.35rem; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s var(--ease); } details.more[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 details.more > summary:hover { background: var(--wash); }
 details.more > div { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
 
-/* The answer in one line, while the answer itself is off the screen and the boxes are in use. On a phone it lies over the
-   header; on a desk it is a tablet under it. The label gives way first (it shortens with an ellipsis), the figure never
-   breaks. A tap on it goes back up to the answer. */
+/* The answer in one line. On a phone, while the answer card is off the screen and the boxes are in use, it takes the header's place. On a desk the
+   whole calculator is on one screen, and below it the sticky strip "On this page" carries the same line (.now, reference.css). */
 .bar { position: fixed; inset: 0 0 auto 0; z-index: 25; display: none; align-items: center; gap: 0.75rem; width: 100%; height: var(--bar-h); margin: 0; padding: 0 var(--gutter); border: 0; border-radius: 0; font: inherit; text-align: left; cursor: pointer; background: linear-gradient(100deg, var(--s0), var(--s1)); color: var(--c-ink); white-space: nowrap; box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .5); }
 .bar[data-on]:not([data-empty]) { display: flex; }
 .bar span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem; color: var(--c-ink-2); }
 .bar b { flex: none; margin-left: auto; font-size: 1.125rem; letter-spacing: -0.02em; } .bar b small { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
 .bar i { flex: none; font-style: normal; font-size: 0.9375rem; opacity: 0.8; }
 .bar:focus-visible { outline-offset: -3px; outline-color: #fff; }
-@media (min-width: 56.25rem) { .bar { inset: calc(var(--bar-h) + 10px) auto auto 50%; width: auto; padding-inline: 1.25rem; border-radius: 999px; transform: translateX(-50%); box-shadow: inset 0 0 0 1px var(--c-edge), 0 14px 34px -12px rgba(0, 0, 0, .55); } }
+@media (min-width: 56.25rem) { .bar, .bar[data-on]:not([data-empty]) { display: none; } }
 
-/* "How this is worked": the rules, then the sources, then who reviewed them. */
-.worked .sources { margin-top: 0.75rem; } .worked .by { margin-top: 0.9rem; }
+/* "Key assumptions", and the line that leads to how they are checked. */
+.worked .by { margin-top: 0.9rem; }
 
 /* ── Below the calculator ── On a phone one column. On a desk two, on the edges the calculator above keeps to: the words
    at the left in a line's reading width, the sums and tables at the right on their sheets. */
 .below { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
 .below h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-.words-col, .words-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-content: start; }
 @media (min-width: 56.25rem) {
   .below { margin-top: 3.5rem; } .below h2 { font-size: 1.5rem; }
-  .words-row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--desk-gap); align-items: start; }
-  .words-row.one .words-col { grid-column: 1 / -1; } .words-row.one .prose { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .words-row.one .prose p + p { margin-top: 0.85rem; }
 }
 .prose { max-width: var(--measure); display: grid; gap: 0.85rem; color: var(--ink-2); } .prose b, .prose strong { color: var(--ink); }
 .capsule { font-size: 1.0625rem; line-height: 1.55; max-width: var(--measure); text-wrap: pretty; }
@@ -379,7 +336,7 @@ html:not(.js) .rows { display: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Grid children may shrink below their content, so a wide table scrolls inside its own box and never widens the page. */
-.under > *, .below > *, .calc > *, .below > section > *, .words-col > *, .sums > * { min-width: 0; }
+.under > *, .below > *, .calc > *, .below > section > *, .sums > * { min-width: 0; }
 
 /* "How we check": the official documents, by who issued them. */
 .source-group { margin-top: 1.5rem; } .source-group h3 { font-size: 1rem; font-weight: 650; margin-bottom: 0.5rem; } .source-group a { overflow-wrap: anywhere; } .source-group .read { color: var(--ink-3); }
@@ -409,3 +366,86 @@ html:not(.js) .rows { display: none; }
 .rule > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.6rem 1rem 0.6rem 0.75rem; font-weight: 600; cursor: pointer; list-style: none; border-radius: 18px; } .rule > summary::-webkit-details-marker { display: none; }
 .rule > summary::after { content: '+'; flex: none; margin-left: auto; font-size: 1.25rem; font-weight: 400; line-height: 1; color: var(--ink-3); } .rule[open] > summary::after { content: '−'; }
 .rule > .list { padding: 0.25rem 1rem 0 2.1rem; max-width: none; } .rule > .fine { padding: 0 1rem 0.9rem; margin-top: 0.75rem; }
+
+/* The chart of a page with no years in it: one row for each figure, on the same dark sheet, in the chart's place. */
+.rows-chart { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr) auto; gap: 0.7rem 0.875rem; align-items: center; margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.3; }
+.rows-chart > div { display: contents; } .rows-chart dt { color: var(--c-ink-2); } .rows-chart dd { margin: 0; } .rows-chart .fig { text-align: right; font-weight: 620; white-space: nowrap; }
+.rows-chart i { display: block; height: 0.875rem; border-radius: 5px; background: var(--part-0); transition: width .4s var(--ease); } .rows-chart .lit i { background: var(--hue); } .rows-chart .lit dt { color: var(--c-ink); font-weight: 600; }
+.dark[data-lit='second'] .rows-chart > div:not(.lit) i { background: rgba(255, 255, 255, .3); }
+
+/* Three or four short facts under the boxes: a scheme's fixed terms, or what the page has assumed. */
+.facts { padding: 0.5rem 0.75rem 0.6rem; } .facts h3 { font-size: 0.875rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 0.2rem; }
+.facts dl > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem; font-size: 0.8125rem; line-height: 1.35; } .facts dl > div + div { border-top: 1px solid var(--edge); }
+.facts dt { flex: none; color: var(--ink-3); } .facts dd { margin: 0; text-align: right; font-weight: 550; }
+
+/* ── The desk ── From 900 px the whole calculator, its boxes, the answer and the chart, stands on one laptop screen (720 px tall at 1280,
+   800 at 1440) with nothing to scroll: a short title, tight trays, one row of ready values, a chart of about 190 px. Both columns end on one
+   line. A pointer is assumed: what takes a click is 28 px tall or more, and on any touch screen this wide it is let out again. */
+@media (min-width: 56.25rem) {
+  .title { --ico: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; align-items: center; padding-block: 0.375rem 0.4375rem; }
+  .title .crumbs { grid-area: 1 / 2; padding: 0; font-size: 0.75rem; line-height: 1rem; }
+  .title .page-head { display: contents; } .title .ico { grid-area: 1 / 1 / 4 / 2; }
+  .title h1 { grid-area: 2 / 2; font-size: 1.375rem; line-height: 1.5625rem; letter-spacing: -0.03em; }
+  .title .page-head p { grid-area: 3 / 2; margin: 0; max-width: none; font-size: 0.875rem; line-height: 1.125rem; }
+
+  .calc { grid-template-columns: minmax(20rem, 38%) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 1rem; }
+  .calc > .boxes { grid-area: 1 / 1 / 3 / 2; }
+  .calc > .answer { grid-area: 1 / 2; padding: 0.875rem 1.375rem 1rem; }
+  .calc > .years-sheet { grid-area: 2 / 2; padding: 0.875rem 1.375rem 1rem; }
+  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .answer { border-radius: 24px 24px 0 0; box-shadow: inset 0 0 0 1px var(--c-edge); }
+  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .years-sheet { border-radius: 0 0 24px 24px; box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); margin-top: -1px; }
+  .calc:not(:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart))) > .answer { grid-row: 1 / 3; }
+
+  /* The answer: its case and the copy button on one row, the figure with the others beside it, one bar, one sentence. */
+  .case { min-height: 2rem; display: flex; align-items: center; padding-right: 13.5rem; font-size: 0.8125rem; line-height: 1rem; }
+  .share { position: absolute; top: 0.875rem; right: 1.375rem; margin: 0; } .share button { min-height: 2rem; padding-inline: 0.625rem 0.875rem; font-size: 0.8125rem; } .share svg { width: 16px; height: 16px; }
+  .ans-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.625rem 2rem; margin-top: 0.375rem; }
+  .headline { margin: 0; flex: none; max-width: 100%; } .headline-label { font-size: 0.875rem; line-height: 1.25rem; } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.75rem); line-height: 1.1; }
+  .figures { display: flex; flex-wrap: wrap; gap: 0.375rem 1.5rem; margin: 0; padding-bottom: 0.25rem; } .figures > div { display: block; } .figures dt { font-size: 0.78125rem; white-space: nowrap; } .figures dd { font-size: 1rem; }
+  .split { height: 0.625rem; margin-top: 0.75rem; } .split-key { margin-top: 0.375rem; }
+  .insight { margin-top: 0.625rem; padding-top: 0.625rem; font-size: 0.875rem; line-height: 1.4; } .insight p { max-width: none; }
+
+  /* The chart: its name and its legend, the bars, and one year read out on one line. */
+  .years-sheet h2 { font-size: 0.9375rem; line-height: 1.25rem; }
+  .chart { position: relative; margin-top: 0.625rem; } .plot { contain: size; min-height: 11.5rem; grid-template-rows: minmax(0, 1fr) auto; } .chart svg { height: 100%; min-height: 0; }
+  .mark { position: absolute; top: -1.875rem; right: 0; margin: 0; font-size: 0.8125rem; line-height: 1.25rem; }
+  .readout { display: flex; align-items: baseline; gap: 0.25rem 1.25rem; margin-top: 0.625rem; padding-top: 0.5rem; font-size: 0.8125rem; } .readout > b { font-size: 0.8125rem; white-space: nowrap; }
+  .readout dl { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.125rem 1.25rem; margin: 0; } .readout dl > div { display: flex; align-items: baseline; gap: 0.375rem; } .readout dt { font-size: 0.78125rem; } .readout dd { font-size: 0.8125rem; }
+  .years-sheet:has(> .rows-chart) { justify-content: center; } .rows-chart { flex: 1; align-content: space-evenly; row-gap: 0.625rem; }
+
+  /* The boxes: a row holds one box, or two halves. */
+  .trays { flex: 1; flex-flow: row wrap; align-content: stretch; }
+  .boxes > h2 { font-size: 0.9375rem; line-height: 1.25rem; padding: 0.25rem 0.75rem 0; }
+  .trays > .field { flex: 1 0 100%; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0.5rem 0.75rem 0.5625rem; border-radius: 14px; }
+  .trays > [data-half] { flex: 1 0 calc(50% - 0.25rem); }
+  .field { position: relative; } .field-head { flex-wrap: nowrap; margin-bottom: 0.25rem; line-height: 1.25rem; }
+  .field label:not(.chip), .field legend { font-size: 0.84375rem; line-height: 1.25rem; } .field legend { margin-bottom: 0.3rem; } .said { font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .said.bad { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.375rem; z-index: 2; background: var(--card); white-space: normal; padding: 0.25rem 0.5rem; border-radius: 8px; box-shadow: var(--lift-1); }
+  .box { border-radius: 11px; } .box input { font-size: 1.0625rem; padding-block: 0.25rem; min-height: 2.375rem; } .box button { width: 2.25rem; min-height: 2.375rem; font-size: 1.125rem; }
+  .slide { height: 1.375rem; } .slide::-webkit-slider-thumb { width: 1.125rem; height: 1.125rem; margin-top: -7px; } .slide::-moz-range-thumb { width: 1.125rem; height: 1.125rem; }
+  .chips { flex-wrap: nowrap; gap: 0.3125rem; } .box + .chips { margin-top: 0.375rem; }
+  .chip { flex: 1 1 auto; min-height: 1.75rem; padding: 0.125rem 0.375rem; border-radius: 9px; font-size: 0.78125rem; white-space: nowrap; }
+  .trays > [data-half] { padding-inline: 0.625rem; } [data-half] .said:not(.bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-half] .box input { font-size: 1rem; padding-left: 0.625rem; } [data-half] .box .unit { padding-left: 0.625rem; } [data-half] .box .unit + input { padding-left: 0.25rem; } [data-half] .box input + .unit { padding-inline: 0 0.375rem; } [data-half] .box button { width: 1.75rem; }
+  [data-half] .chips { gap: 0.25rem; } [data-half] .chip { padding-inline: 0.125rem; font-size: 0.75rem; }
+  .hint { font-size: 0.78125rem; margin-top: 0.375rem; }
+  .facts { padding: 0.375rem 0.75rem; }
+  details.more > summary { min-height: 2.25rem; padding-block: 0; font-size: 0.875rem; } details.more .field { padding: 0.5rem 0.75rem; }
+  /* With three rows of boxes a hint waits behind the "i" beside the box's name: under the pointer, or with the keyboard's focus. */
+  .boxes:not(.hints-show) > .trays > .field > .tip { order: -1; align-self: flex-end; position: relative; z-index: 1; margin: -0.125rem -0.25rem -1.375rem 0; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; color: var(--ink-2); font: italic 600 0.75rem/1 Georgia, 'Times New Roman', serif; cursor: help; }
+  .tip::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink-3); }
+  .boxes:not(.hints-show) > .trays > .field:has(> .tip) .field-head, .boxes:not(.hints-show) > .trays > .field:has(> .tip) > legend { padding-right: 1.5rem; }
+  .boxes:not(.hints-show) > .trays > .field > .hint { position: absolute; z-index: 5; top: calc(50% - 1.75rem); right: 0; width: 100%; margin: 0; padding: 0.625rem 0.75rem; border-radius: 12px; background: var(--ink); color: var(--canvas); box-shadow: var(--lift-2); visibility: hidden; transition: visibility 0s .15s; }
+  .boxes:not(.hints-show) > .trays > .field > :is(.tip:is(:hover, :focus) + .hint, .hint:hover) { visibility: visible; transition-delay: 0s; }
+}
+/* A touch screen as wide as a desk (a tablet on its side) keeps ready values and buttons a finger can hit. */
+@media (min-width: 56.25rem) and (pointer: coarse) { .chip, .box button, .box input, .share button, details.more > summary { min-height: 2.75rem; } .slide { height: 2rem; } }
+
+/* The gap between the loan wanted and the loan allowed, and the ways across it (home loan eligibility). */
+.bridge { margin-top: 0.75rem; padding: 1.125rem; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); } .bridge:empty { display: none; }
+.bridge h2 { font-size: 1.1875rem; font-weight: 670; letter-spacing: -0.025em; } .bridge > p { margin-top: 0.3rem; color: var(--ink-2); font-size: 0.9375rem; }
+.bridge ol { list-style: none; margin: 0.875rem 0 0; padding: 0; display: grid; gap: 0.625rem; } .bridge li { display: flex; flex-direction: column; padding: 0.875rem 1rem; border-radius: 17px; background: var(--wash); }
+.bridge li small { font-size: 0.8125rem; font-weight: 600; line-height: 1.35; color: var(--ink-2); } .bridge li b { margin-top: 0.15rem; font-size: 1.25rem; font-weight: 670; line-height: 1.25; letter-spacing: -0.03em; } .bridge li span { margin-top: 0.35rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-2); }
+@media (min-width: 40rem) { .bridge ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 56.25rem) { .bridge { margin-top: 1rem; padding: 1.25rem 1.5rem 1.375rem; } .bridge h2 { font-size: 1.25rem; } }
+@media (min-width: 75rem) { .bridge ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -3,71 +3,70 @@ import { payAfterHike, payChange } from '../../engine/arithmetic';
 import { pct, rs, short } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
 
-const EG = payChange(50000, 60000, 5)!, EG_BIG = payChange(100000, 110000)!;
-
 const spec: Spec = {
   slug: 'salary-hike-calculator',
   group: 'basics',
   name: 'Salary hike',
   h1: 'Salary hike calculator',
-  lede: 'A pay rise as a percent, or the pay a percent hike gives.',
+  lede: 'Hike percentage, or new salary from a hike.',
   fields: [
-    rupees('old', 'Pay now, a month', 50000, 1000, 100000000, 1000, [25000, 50000, 75000, 100000]),
-    rupees('next', 'New pay, a month', 60000, 1000, 100000000, 1000, [55000, 60000, 65000, 75000]),
-    percent('hike', 'Or a hike of', 10, 0, 200, 0.5, [5, 8, 10, 15, 20, 30], { hint: 'Shows the pay this percent would give on the pay now, whatever the new pay above says.' }),
-    percent('prices', 'Prices rose over the year', 5, 0, 30, 0.5, undefined, { more: true, hint: 'Your own figure. Used to say what the hike is worth after rising prices.' }),
+    rupees('old', 'Current monthly salary', 50000, 1000, 100000000, 1000, [25000, 50000, 100000], { half: true }),
+    rupees('next', 'New monthly salary', 60000, 1000, 100000000, 1000, [55000, 60000, 75000], { half: true }),
+    percent('hike', 'Or enter a hike %', 10, 0, 200, 0.5, [5, 10, 15, 20], { hint: 'Shows the new salary for this hike on your current salary.' }),
+    percent('prices', 'Inflation over the year', 5, 0, 30, 0.5, undefined, { more: true, hint: 'Used to calculate your real hike after inflation.' }),
   ],
   compute(v): Result {
     const caseLine = `${rs(v.old!)} to ${rs(v.next!)} a month`;
     const c = payChange(v.old!, v.next!, v.prices!);
-    if (!c) return { caseLine, problem: 'Give the pay now a figure above 0.', headline: { label: '', value: '' }, figures: [], working: [] };
+    if (!c) return { caseLine, problem: 'Enter a current salary above 0.', headline: { label: '', value: '' }, figures: [], working: [] };
     const h = payAfterHike(v.old!, v.hike!);
     const up = c.byMonth > 0, cut = c.byMonth < 0;
-    const worth = Math.abs(c.realPct) < 0.005 ? 'no more and no less' : c.realPct > 0 ? `${pct(c.realPct)} more` : `${pct(-c.realPct)} less`;
+    const worth = Math.abs(c.realPct) < 0.005 ? 'No real change' : c.realPct > 0 ? `+${pct(c.realPct)}` : `−${pct(-c.realPct)}`;
     return {
       caseLine,
-      headline: cut ? { label: 'Pay cut', value: pct(-c.pct) } : { label: 'Hike', value: pct(c.pct) },
+      headline: cut ? { label: 'Pay cut', value: pct(-c.pct) } : { label: 'Salary hike', brief: 'Hike', value: pct(c.pct) },
       figures: [
-        { label: cut ? 'Less a month' : 'More a month', value: rs(Math.abs(c.byMonth)), tone: up ? 'good' : cut ? 'bad' : undefined },
-        { label: cut ? 'Less a year' : 'More a year', value: short(Math.abs(c.byYear)) },
-        { label: `After ${pct(v.prices!)} inflation`, value: worth },
-        { label: `A ${pct(v.hike!)} hike would give`, value: rs(h.pay) },
+        { label: cut ? 'Monthly decrease' : 'Monthly increase', value: rs(Math.abs(c.byMonth)), tone: up ? 'good' : cut ? 'bad' : undefined },
+        { label: cut ? 'Yearly decrease' : 'Yearly increase', value: short(Math.abs(c.byYear)) },
+        { label: `Real hike`, value: worth },
+        { label: `Pay at ${pct(v.hike!)} hike`, value: rs(h.pay) },
       ],
       insight: cut
-        ? `Getting back from ${rs(v.next!)} to ${rs(v.old!)} would take a ${pct(c.backPct!)} hike, not ${pct(-c.pct)}: it would be measured on the lower pay.`
+        ? `You would need a ${pct(c.backPct!)} hike to return to ${rs(v.old!)}.`
         : c.realPct > 0.005
-          ? `Prices rising ${pct(v.prices!)} take back part of it. The new pay buys ${pct(c.realPct)} more than the old pay did a year ago, not ${pct(c.pct)} more.`
-          : `With prices up ${pct(v.prices!)}, this does not keep up: the new pay buys ${worth === 'no more and no less' ? 'the same as' : `${pct(-c.realPct)} less than`} the old pay did a year ago.`,
+          ? `After ${pct(v.prices!)} inflation, your purchasing power rises by ${pct(c.realPct)}, not ${pct(c.pct)}.`
+          : `The hike ${worth === 'No real change' ? 'only matches' : 'is below'} inflation of ${pct(v.prices!)}.`,
       working: [
-        { title: `The pay a ${pct(v.hike!)} hike gives`, lines: [
-          { label: 'Pay now', value: rs(v.old!) },
+        { title: `New salary at a ${pct(v.hike!)} hike`, lines: [
+          { label: 'Current salary', value: rs(v.old!) },
           { op: '×', label: 'Hike', value: pct(v.hike!) },
-          { op: '=', label: 'More a month', value: rs(h.byMonth) },
-          { label: 'Pay now', value: rs(v.old!) },
-          { op: '+', label: 'More a month', value: rs(h.byMonth) },
-          { op: '=', label: `Pay after a ${pct(v.hike!)} hike`, value: rs(h.pay) },
+          { op: '=', label: 'Monthly increase', value: rs(h.byMonth) },
+          { label: 'Current salary', value: rs(v.old!) },
+          { op: '+', label: 'Monthly increase', value: rs(h.byMonth) },
+          { op: '=', label: `Pay at ${pct(v.hike!)} hike`, value: rs(h.pay) },
         ] },
-        { title: cut ? 'The cut as a percent' : 'The hike as a percent', lines: [
-          { label: cut ? 'Pay now' : 'New pay', value: rs(cut ? v.old! : v.next!) },
-          { op: '−', label: cut ? 'New pay' : 'Pay now', value: rs(cut ? v.next! : v.old!) },
-          { op: '=', label: cut ? 'Less a month' : 'More a month', value: rs(Math.abs(c.byMonth)) },
-          { op: '÷', label: 'Pay now', note: 'the pay the change is measured on', value: rs(v.old!) },
-          { op: '=', label: cut ? 'Pay cut' : 'Hike', value: pct(Math.abs(c.pct)) },
+        { title: cut ? 'Pay cut percentage' : 'Hike percentage', lines: [
+          { label: cut ? 'Current salary' : 'New salary', value: rs(cut ? v.old! : v.next!) },
+          { op: '−', label: cut ? 'New salary' : 'Current salary', value: rs(cut ? v.next! : v.old!) },
+          { op: '=', label: cut ? 'Monthly decrease' : 'Monthly increase', value: rs(Math.abs(c.byMonth)) },
+          { op: '÷', label: 'Current salary', value: rs(v.old!) },
+          { op: '=', label: cut ? 'Pay cut' : 'Salary hike', value: pct(Math.abs(c.pct)) },
         ] },
       ],
+      bars: { title: 'Monthly salary', rows: [{ name: 'Current salary', value: v.old!, shown: rs(v.old!) }, { name: 'New salary', value: v.next!, shown: rs(v.next!), lit: true }, { name: `At ${pct(v.hike!)} hike`, value: h.pay, shown: rs(h.pay) }, { name: `To match ${pct(v.prices!)} inflation`, value: payAfterHike(v.old!, v.prices!).pay, shown: rs(payAfterHike(v.old!, v.prices!).pay) }] },
     };
   },
   title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' a month', '')} is ${r.headline.value}`,
-  description: (r) => `Pay going from ${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more a month, ${r.figures[1]!.value} more a year. Or enter a percent to see the new pay. Before tax.`,
+  description: (r) => `${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more a month and ${r.figures[1]!.value} more a year. Or enter a hike percentage to find the new salary.`,
   capsule: (r, v) => {
     const cut = r.headline.label === 'Pay cut', same = v.next === v.old;
     const change = same
-      ? `Pay that stays at ${rs(v.old!)} a month is a hike of ${r.headline.value}: nothing more a month or over a year.`
+      ? `A salary that stays at ${rs(v.old!)} a month is a hike of ${r.headline.value}.`
       : cut
-        ? `Going from ${rs(v.old!)} to ${rs(v.next!)} a month is ${r.figures[0]!.value} less, a ${r.headline.value} cut, and ${r.figures[1]!.value} less over a year.`
-        : `Going from ${rs(v.old!)} to ${rs(v.next!)} a month is ${r.figures[0]!.value} more, a ${r.headline.value} hike, and ${r.figures[1]!.value} more over a year.`;
-    const other = v.hike! > 0 ? `a ${pct(v.hike!)} hike on ${rs(v.old!)} gives ${r.figures[3]!.value}` : `a hike of 0% leaves the pay at ${r.figures[3]!.value}`;
-    return `A hike is the rise in pay as a percent of the old pay. ${change} Worked the other way, ${other}. Both are pay before tax.`;
+        ? `A change from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} pay cut, or ${r.figures[1]!.value} less a year.`
+        : `An increase from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} hike, or ${r.figures[1]!.value} more a year.`;
+    const other = v.hike! > 0 ? `A ${pct(v.hike!)} hike on ${rs(v.old!)} gives a new salary of ${r.figures[3]!.value}` : `A 0% hike leaves the salary at ${r.figures[3]!.value}`;
+    return `A salary hike is the increase in pay as a percentage of your current salary. ${change} ${other}. Compare the hike with inflation to see your real increase, and use CTC or in-hand salary for both figures, not a mix of the two.`;
   },
   quick(v: Values) {
     // A tap sets the hike and, with it, the new pay that hike gives: the two boxes say one thing. Where the new pay of any
@@ -76,34 +75,19 @@ const spec: Spec = {
     const rows = [5, 8, 10, 12, 15, 20, 30].map((hike) => ({ hike, h: payAfterHike(v.old!, hike) }));
     const fits = rows.every(({ h }) => h.pay <= top);
     return {
-      caption: `What a hike adds to ${rs(v.old!)} a month`,
-      head: ['Hike', 'New pay a month (₹)', 'More a month (₹)', 'More a year (₹)'],
+      caption: `New salary by hike percentage, on ${rs(v.old!)} a month`,
+      head: ['Hike', 'New salary (₹)', 'Monthly increase (₹)', 'Yearly increase (₹)'],
       rows: rows.map(({ hike, h }) => ({ cells: [pct(hike), rs(h.pay).slice(1), rs(h.byMonth).slice(1), rs(h.byYear).slice(1)], set: (fits ? { next: h.pay, hike } : { hike }) as Values })),
       note: fits
-        ? 'Tap a hike to set the hike and the new pay it gives. The pay now and the rise in prices stay as you set them.'
-        : 'Tap a hike to set the hike box to it. The new pay box takes no figure this large, so it stays as you set it.',
+        ? 'Tap a row to load it. Other inputs stay the same.'
+        : 'Tap a row to load it. Other inputs stay the same.',
     };
   },
-  sections: [
-    { h: 'A hike is measured on the old pay', body: [
-      `An employer adds an amount to the pay, and the percent is that amount set against what was paid before. ${rs(EG.byMonth)} more on ${rs(50000)} is ${pct(EG.pct)}. The same ${rs(EG_BIG.byMonth)} on ${rs(100000)} is ${pct(EG_BIG.pct)}. That is why the same rupee raise looks smaller every year: the pay it is measured on has grown.`,
-      'The two figures have to be of the same kind. If the old figure is the yearly package (CTC) spread over twelve months, the new one must be too; if it is the amount that reaches the bank, so must the new one be.',
-    ] },
-    { h: 'What is the hike worth after prices?', body: [
-      `Rent, food and fees rise through the year, so part of any hike only keeps pay level with them. A ${pct(EG.pct)} hike in a year when prices rose 5% leaves the pay able to buy ${pct(EG.realPct)} more, not ${pct(EG.pct - 5)} more: the two are divided, not subtracted. A hike smaller than the rise in prices is a cut in what the pay buys.`,
-      'The rise in prices is your own figure, under More options. What rising prices do over many years is on the <a href="/inflation-calculator/">inflation calculator</a>.',
-    ] },
-    { h: 'Tax is not in this sum', body: [
-      'The figures here are pay before tax. More pay can move part of the income into a higher slab, so the rise that reaches the bank is usually a smaller percent than the hike on paper.',
-      'The <a href="/income-tax-calculator/">income tax calculator</a> works the tax on the new pay, and the <a href="/salary-calculator/">salary calculator</a> turns a yearly package into monthly in-hand pay. For any other percent sum, see the <a href="/percentage-calculator/">percentage calculator</a>.',
-    ] },
-  ],
   conventions: [
-    'Hike = (new pay − pay now) ÷ pay now × 100.',
-    'Both figures are one month\'s pay of the same kind: both the package, or both in-hand. A year is twelve months of it.',
-    'The pay a percent hike gives is rounded to the rupee.',
-    'No tax, provident fund or other deduction is worked here.',
-    'The rise in prices is your own figure; 5% is only a worked example. What the hike is worth after it is (1 + hike) ÷ (1 + rise in prices) − 1.',
+    'Hike % = (new salary − current salary) ÷ current salary × 100.',
+    'Use the same type of salary for both: CTC with CTC, or in-hand with in-hand.',
+    'Real hike = (1 + hike) ÷ (1 + inflation) − 1. The 5% inflation default is an assumption.',
+    'Tax and PF are not calculated here.',
   ],
   related: ['income-tax-calculator', 'salary-calculator', 'percentage-calculator', 'inflation-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value}`,

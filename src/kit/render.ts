@@ -20,10 +20,10 @@ export function answerHtml(r: Result): string {
   // The headline is told its own length and its unit's, so the page can set the figure as large as one line of a phone
   // allows with the unit still beside it: the two are one piece and never part.
   return (
-    `<p class="case">${esc(r.caseLine)}</p>` +
+    `<p class="case">${esc(r.caseLine)}</p><div class="ans-row">` +
     `<p class="headline"><span class="headline-label">${esc(r.headline.label)}</span>` +
     `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
-    `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl>` +
+    `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl></div>` +
     split +
     // On a phone a long sentence shows its first three lines, so the first box stays on the first screen; "More" opens the
     // rest. A sentence that would hide only a few words is shown whole (src/kit/client.ts).
@@ -101,6 +101,15 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
 
+/** The chart of a page with no years: one row for each figure, the longest filling the width. */
+export function barsHtml(r: Result): string {
+  if (r.problem || !r.bars) return '';
+  const top = Math.max(...r.bars.rows.map((x) => x.value), 1);
+  return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>';
+}
+/** The short facts under the boxes. */
+export const factsHtml = (r: Result) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');
+
 /** Where a table says its rupees. A column of figures is in rupees when its heading ends "(₹)" or each of its figures
  * carries the sign itself; the first column is the row's name and says its own unit ("₹30,000", "8%", "10 years").
  *  - 'over': every column of figures is in rupees, so the sign is said once, in a line over the table ("All amounts in
@@ -144,7 +153,8 @@ export function yearsHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
     (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
 }
 
-/** The thin bar's words: the answer in one line, and an arrow because a tap on it goes back up to the answer card. */
+/** The answer in one line, for the sticky strip "On this page" and, on a phone, for the header's place while the boxes are in use. A tap on it goes
+ * back up to the answer card, which the arrow says. */
 export function barHtml(r: Result): string {
   if (r.problem) return '';
   const h = r.headline;
@@ -176,7 +186,7 @@ export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE)
     (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
 
-/** "In short" as the page prints it: the same words, with each amount and rate set a shade stronger so the eye finds them. */
+/** The summary as the page prints it: the same words, with each amount and rate set a shade stronger so the eye finds them. */
 export const capsuleHtml = (text: string, L: LocaleConfig = IN_LOCALE) =>
   esc(text).replace(new RegExp(`\\${L.currency.symbol}\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?: (?:${L.magnitudes.join('|')}))?|\\d+(?:\\.\\d+)?%`, 'g'), (m) => `<b>${m.replace(' ', '&nbsp;')}</b>`);
 
@@ -290,12 +300,14 @@ export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.
 
 export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
   // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
-  const away = called ? '' : ' hidden';
+  const away = (f.half ? ' data-half' : '') + (called ? '' : ' hidden');
   const id = `f-${f.id}`;
+  // On a desk with three rows of boxes or more the hint waits behind a small "i" beside the box's name; a phone prints it.
+  const hint = f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint">${esc(f.hint)}</p>` : '';
   if (f.kind === 'choice') {
     return `<fieldset class="field" data-field="${f.id}" data-kind="choice"${away}><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +
-      `</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</fieldset>`;
+      `</div>${hint}</fieldset>`;
   }
   const shown = f.kind === 'rupees' ? L.group(value) : String(value);
   const pos = toPos(f, value), { lo, hi } = track(f);
@@ -310,5 +322,5 @@ export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, 
     `<button type="button" data-step="-1" aria-label="Less: ${esc(f.label)}">−</button><button type="button" data-step="1" aria-label="More: ${esc(f.label)}">+</button></div>` +
     slide +
     (f.chips ? `<div class="chips" style="--cols:${chipCols(f.chips.map((c) => chipLabel(f, c, L)))}">` + f.chips.map((c) => `<button type="button" class="chip" data-chip="${c}"${c === value ? ' aria-pressed="true"' : ''}>${esc(chipLabel(f, c, L))}</button>`).join('') + `</div>` : '') +
-    (f.hint ? `<p class="hint">${esc(f.hint)}</p>` : '') + `</div>`;
+    hint + `</div>`;
 }

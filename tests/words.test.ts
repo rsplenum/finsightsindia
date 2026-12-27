@@ -36,7 +36,6 @@ describe('the questions', () => {
         if (n < 30 || n > 58) out.push(`${s.slug}: ${n} words to "${f.q}"`);
         if (!f.q.endsWith('?')) out.push(`${s.slug}: "${f.q}" asks nothing`);
         if (/undefined|NaN|Infinity|—|!/.test(f.q + f.a)) out.push(`${s.slug}: "${f.q}" holds a mark it may not`);
-        if (s.sections.some((x) => x.h === f.q)) out.push(`${s.slug}: "${f.q}" is asked twice on the page`);
       }
       out.push(...twice(w.faqs.map((f) => f.q)).map((q) => `${s.slug}: "${q}" twice`));
     }

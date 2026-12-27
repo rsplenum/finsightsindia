@@ -6,7 +6,7 @@
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import { cutSentence } from './insight';
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, barHtml, capsuleHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
@@ -31,7 +31,7 @@ async function boot() {
   const values: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
   // The slots are looked for on the whole page: the working, the years and the ready cases sit below the calculator's own box.
   const out = (name: string) => document.querySelector<HTMLElement>(`[data-out="${name}"]`);
-  const bar = document.querySelector<HTMLElement>('[data-bar]');
+  const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now]');
   const card = out('answer')!.closest<HTMLElement>('section')!;
 
   /** The figures in the boxes that differ from the page's opening case, as the address bar carries them. */
@@ -84,15 +84,18 @@ async function boot() {
     insight();
     put('working', workingHtml(r, L));
     put('chart', chartHtml(r, L));
+    put('bars', barsHtml(r));
+    put('facts', factsHtml(r));
+    if (spec.gap) put('gap', r.problem ? '' : spec.gap(values));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
     const cap = out('capsule'); if (cap && !r.problem) cap.innerHTML = capsuleHtml(spec.capsule(r, values), L);
     if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years); });
-    if (bar) { bar.innerHTML = barHtml(r); bar.toggleAttribute('data-empty', !!r.problem); bar.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); }
+    said.forEach((b) => { b.innerHTML = barHtml(r); b.toggleAttribute('data-empty', !!r.problem); b.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); });
     const s = query(), state = document.querySelector<HTMLElement>('[data-state]');
-    if (state) { state.dataset.state = s ? 'yours' : 'opening'; state.querySelector('span')!.textContent = s ? 'Your figures' : 'The opening case'; }
+    if (state) { state.dataset.state = s ? 'yours' : 'opening'; state.querySelector('span')!.textContent = s ? 'Your figures' : 'Example figures'; }
     // Where the reader's own figure falls on a drawn scale.
     document.querySelectorAll<HTMLElement>('[data-you]').forEach((el) => {
       const from = el.dataset.you!, x = from.startsWith('split:') ? r.split?.[+from.slice(6)]?.value : values[from], you = el.querySelector<HTMLElement>('.v-you');
@@ -232,8 +235,8 @@ async function boot() {
     // A tap on a year of the chart reads that year out.
     const year = t.closest<SVGGElement>('.chart g[data-i]');
     if (year) pick(+year.dataset.i!);
-    // The thin bar is a way back up to the answer card.
-    if (t.closest('[data-bar]')) card.scrollIntoView({ behavior: calm(), block: 'start' });
+    // The answer in one line is a way back up to the answer card.
+    if (t.closest('[data-bar], [data-now]')) (matchMedia('(min-width: 56.25rem)').matches ? root : card).scrollIntoView({ behavior: calm(), block: 'start' });
   });
 
   /** The year the chart reads out: its bar is lit and its figures are said under the bars. */
@@ -270,12 +273,15 @@ async function boot() {
     const parts = jumps.map((a) => document.querySelector<HTMLElement>(a.hash));
     let at = -1;
     const mark = () => {
-      const edge = here.getBoundingClientRect().bottom + 80, i = Math.max(0, parts.reduce((k, el, n) => (el && !el.hidden && el.getBoundingClientRect().top <= edge ? n : k), 0));
+      // Until the strip has reached its place under the header the reader is still at the calculator, whatever stands close under the strip.
+      const at0 = here.getBoundingClientRect(), edge = at0.bottom + 80, stuck = at0.top <= parseFloat(getComputedStyle(here).top) + 1;
+      const i = !stuck ? 0 : Math.max(0, parts.reduce((k, el, n) => (el && !el.hidden && el.getBoundingClientRect().top <= edge ? n : k), 0));
       if (i === at) return;
       at = i;
       jumps.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
       const a = jumps[i]!, row = a.parentElement!;
-      row.scrollTo({ left: a.offsetLeft - row.offsetLeft - 24, behavior: calm() });
+      here.toggleAttribute('data-moved', i > 0);
+      row.scrollTo({ left: i ? a.offsetLeft - row.offsetLeft - 24 : 0, behavior: calm() });
     };
     let due = 0;
     addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true });

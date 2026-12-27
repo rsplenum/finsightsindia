@@ -9,7 +9,7 @@ order of work are in `docs/rebuild/02-plan.md`; start there.
 1. Every figure a reader sees comes from code in `engine/` (pure TypeScript, no screen code). Never from an AI.
 2. Every sum has a second, separate working in its test, and a public worked figure with its source and date where one exists.
 3. Rates, slabs and limits set by law or government live in dated files under `engine/data/`, each value with its primary source. No tax or scheme page goes live on an unverified value.
-4. A missing fact is never filled in silently. State the assumption on the page ("How this is worked").
+4. A missing fact is never filled in silently. State the assumption on the page ("Key assumptions").
 5. Nothing from Rahul's office or employer, and no mention of any employer on the site. No PAN, no GSTIN. Secrets only in environment settings.
 6. TypeScript only.
 7. No ad above the answer or inside the inputs. Ad boxes keep a fixed size. Three places, no more (see "Advertisements").
@@ -33,14 +33,14 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `src/styles/global.css` | The look of every page but the home page, on top of `frame.css` |
-| `src/styles/reference.css` | The look of what stands under a calculator: the strip, the short answer, the comparison, the cards, the formula, the drawings, the questions |
+| `src/styles/reference.css` | The look of what stands under a calculator: the strip, the summary, the comparison, the cards, the formula, the drawings, the questions |
 | `src/components/Head.astro` | The head of every page, the home page's too: canonical, country tags, shared-link tags, data for search engines, theme |
 | `src/kit/schema.ts` | Everything a search engine reads as data (JSON-LD), made in one place. It says only what the page shows |
 | `src/kit/hreflang.ts` | Which page of one country answers for another. A `/us/` page is paired by one line in `US_PAIRS`; both sides then name each other |
 | `src/kit/sources.ts` | Every official document the calculators cite, for "How we check". A new source on a calculator needs its line here; the test says so |
 | `src/kit/build.ts`, `src/ads.json` | What the build is told: live or not, advertisements on or not, the ad units' numbers |
 | `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
-| `src/kit/balance.ts` | Whether the working stands beside the boxes on a desk, and where the words part into two columns, chosen when the page is built |
+| `src/kit/balance.ts` | How many rows the main boxes take on a desk, so whether their hints have room to show, and whether the calculation reads down or across; chosen when the page is built |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
@@ -95,16 +95,21 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 ## The page, in order
 
 On a phone, and in the HTML: the answer card with "Copy link with my numbers", "Your figures" (extra inputs under one closed "More
-options"), the chart; then the strip "On this page", and five parts it leads to and a crawler reads without script: the short answer
-(`#summary`), the comparison (`#comparison-table`), the formula with its working, its drawn rule and its sources (`#formula`), and the
-questions (`#faq`), with "Continue with these figures" after the comparison and the year table, "How this is worked" and the explanation
-before the questions. Related tools end the page. On a phone the answer and the first box are on the first screen; the check enforces it.
+options"), the chart; then the strip "On this page", with the answer at its right end, and the parts it leads to, which a crawler reads without script: the summary
+(`#summary`), the comparison (`#comparison-table`), the formula with its step-by-step calculation, its drawn rule and its sources (`#formula`), and the
+questions (`#faq`), with "Continue with these figures" after the comparison, and the year-by-year schedule and "Key assumptions"
+before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer and the first box are on the first screen; the check enforces it.
 
-On a desk the boxes stand at the left and the answer at the right, with the chart under it as one dark sheet. What is under it runs the full width, part by part, and
-the explanation parts into two columns where `plan` in `src/kit/balance.ts` finds them nearest to level. A page with no chart has its
-working in the chart's place where the boxes are tall enough; a page with a chart and two short boxes (NSC, KVP) has it under the boxes, so
-that no box stretches hollow. The check fails where the first view's two columns end more than 2 px
-apart, or the two columns of words more than 320.
+On a desk the whole calculator is on one screen (the owner, 27-12-2026): the boxes at the left, the answer at the right with its chart
+under it as one dark sheet, both ending on one line, by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800. The header is 52 px and the title with its
+line 72. "More options" opens shut on every page. Short boxes stand two in a row (`Field.half`), a box has one row of ready values, four
+at most, 28 px tall on a desk and 44 on a phone, and a hint shows only where there are two rows of boxes or fewer; elsewhere it is behind the "i". A page
+with no yearly chart draws its own bars there (`Result.bars`: the three HRA limits, tax by regime), and one with two short boxes says the
+scheme's rules under them (`Result.facts`: NSC, KVP). `laptop` in `scripts/check.mjs` holds all of it on every calculator, and that
+nothing which stays on the screen lies over the strip.
+
+Where a case falls short, `Spec.gap` prints a block straight under the calculator, empty when there is no gap: home loan eligibility says the loan required, the
+shortfall and four ways to bridge it.
 
 ## The shared frame
 
@@ -139,7 +144,7 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   figures only) on a track of its own, so the thumb says where the figure stands: a fixed reach set by the ready values
   (`track` in `src/kit/render.ts`; `Field.slide` sets it by hand), in equal stops of 1, 2, 5 for rupees and a straight
   line otherwise. A figure typed past the track is kept, and the thumb waits at that end. Under it, ready values
-  in equal columns with none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall. A box may be shown only
+  in equal columns with none alone on a last row (`chipCols`). Everything that takes a tap is 44 px tall on a phone. A box may be shown only
   while an earlier answer calls for it (`Field.when`: the capital gains page asks the year bought only for property), and a figure
   that is not an amount may be read back in its own words (`Field.read`: 2015 as "2015-16").
 - **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
@@ -189,7 +194,7 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 ## One state, and sums that add up as printed
 
 - **One state.** The boxes are the only state. One `compute(v)` gives one `Result`, and every part that shows a figure is
-  drawn from it by the same code at build time and in the browser: the answer card, the thin bar, "In short"
+  drawn from it by the same code at build time and in the browser: the answer card, the thin bar (a phone only, while the boxes are in use), the strip's right end, the summary
   (`capsule(r, v)`), the copied link, the three cards, the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
   into it, or drawn from a second sum, will fall out of step.
 - **Ready cases.** `quick(v)` is worked from the reader's own boxes. A row's `set` holds only the figure the table
@@ -208,6 +213,10 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
   shared frame above. `tests/shell.test.ts` holds the search, the slider and the short table.
 
 ## Words
+
+Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,
+Eligible loan amount. Phrases taken off the site for good are listed in `scripts/audit-aio.mjs` (every built page) and `tests/copy.test.ts` (every page's words).
+The maker is named on About alone; every calculator says "Verified against primary sources · Checked [date]", linked to "How we check".
 
 Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading; rupees once, over the table. No "first
 principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor"; invented
@@ -236,14 +245,14 @@ names live only in sample figures.
 - A slow machine draws a page before it has read all of it, and the two sides of a calculator, which end on one line, then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
 - The heaviest page loads 79 KB of script before compression (measured 27-12-2026). The check's budget is 80 KB.
-  The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `hra.words.json`, `capital-gains.words.json`),
+  The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `schedule.words.json` and the rest),
   which only the tests read, so no page sends them to its reader. A new data file does the same. What a page prints and its script never
-  reads (`sections`, `conventions`, `sources`, `related`) is taken out of the script when the site is built (`astro.config.mjs`).
+  reads (`conventions`, `sources`, `related`) is taken out of the script when the site is built (`astro.config.mjs`).
 - The Cost Inflation Index (`engine/data/cost-inflation-index.json`, 384 for 2026-27) is the owner's table: on 23-12-2026 neither the
   notification nor the department's table could be opened from here. The file and the capital gains page say so. Confirm it at the source.
-- The provident fund's 8.25% is the rate recommended for 2025-26 on 2 March 2026; none for 2026-27 had been found on 27-12-2026. How the interest on
-  NSC and KVP is taxed, and which line of the TDS table covers SCSS, POMIS and post office deposits, could not be read at a primary source;
-  the pages say nothing of either. Home loan eligibility opens at half of in-hand pay (the owner's brief, 27-12-2026); no rule fixes that share.
+- The provident fund's 8.25% is the rate recommended for 2025-26 on 2 March 2026; none for 2026-27 had been found on 27-12-2026. That
+  POMIS interest bears no TDS, and whether KVP's interest is taxed year by year or at the end, could not be read at a primary source; the pages say neither, only that the interest is taxable.
+  The share of rent a lender counts (60%, usually 50% to 75%) is the owner's brief of 27-12-2026, said on the page as indicative lender policy. Home loan eligibility opens at half of in-hand pay (the owner's brief, 27-12-2026); no rule fixes that share.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).
   A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.

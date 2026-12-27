@@ -20,6 +20,9 @@ const LIST: { body: string; docs: Doc[] }[] = [
     { doc: 'Memorandum explaining the Finance Bill, 2026', sets: 'new-regime slabs for the tax year 2026-27, and cess', href: 'https://www.indiabudget.gov.in/doc/memo.pdf' },
     { doc: 'Finance Act, 2026 (Act No. 4 of 2026)', sets: 'tax on Sovereign Gold Bonds', href: BILLS + 'finance47202624824PM.pdf?source=legislation' },
     { doc: 'Income Tax Department, Salaried Individuals for AY 2026-27', sets: 'the rebate in each regime, and the savings listed under section 80C', href: 'https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1' },
+    { doc: 'Income Tax Department, tutorial on section 80C', sets: 'how interest on NSC is taxed, and its deduction in the old regime', href: 'https://wm.incometaxindia.gov.in/web/guest/w/tax-benefits-due-to-life-insurance-policy-health-insurance-policy-and-expenditure-on-medical-treatment' },
+    { doc: 'Income Tax Department, benefits allowable to a resident', sets: 'the deposits on which no TDS is deducted: NSC and KVP', href: 'https://wm.incometaxindia.gov.in/w/resident-benefits-allowable' },
+    { doc: 'Income-tax Act, 2025, section 393', sets: 'the interest above which TDS applies to SCSS', href: 'https://wm.incometaxindia.gov.in/w/section-393-6' },
     { doc: 'Budget speech, 2024-25', sets: 'the standard deduction from salary', href: 'https://www.indiabudget.gov.in/budget2024-25/doc/budget_speech.pdf' },
   ] },
   { body: 'Small savings: the Finance Ministry\'s rates, through India Post', docs: [

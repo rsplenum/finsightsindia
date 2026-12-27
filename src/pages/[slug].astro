@@ -4,15 +4,14 @@ import '../styles/reference.css';
 import AdSlot from '../components/AdSlot.astro';
 import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
-import { answerHtml, barHtml, capsuleHtml, chartHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import { answerHtml, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
 import { INSIGHT_BOOT } from '../kit/insight';
 import Icon from '../components/Icon.astro';
 import NextSteps from '../components/NextSteps.astro';
-import Words from '../components/Words.astro';
 import Rules from '../components/Rules.astro';
 import { toneOf } from '../kit/icons';
-import { plan, readsDown } from '../kit/balance';
+import { hintsShow, readsDown } from '../kit/balance';
 import { ADS } from '../kit/build';
 import { showDate } from '../kit/site';
 import { above as stepsTo, calculatorPage } from '../kit/schema';
@@ -27,12 +26,9 @@ const r = spec.compute(v);
 const quick = spec.quick?.(v);
 const words = wordsOf(spec);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
-const drawn = !!r.years, answer = answerHtml(r), working = workingHtml(r, L);
+const drawn = !!r.years, answer = answerHtml(r), working = workingHtml(r, L), gap = spec.gap?.(v);
 const boxOf = (f: (typeof main)[number]) => fieldHtml(f, f.value, L, !f.when || f.when(v));
-const boxes = main.map(boxOf);
-// Whether the working stands beside the boxes on a desk, and where the words part into two columns.
-const p = plan({ answer, boxes: boxes.filter((_, i) => !main[i]!.when || main[i]!.when!(v)), more: more.length > 0, drawn, working, sections: spec.sections, ads: ADS.enabled });
-const parts = p.columns.map((col) => col.map((i) => spec.sections[i]!));
+const back = `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`;
 const tone = toneOf(spec);
 // What is lit in the answer's bar and the chart: on a loan the loan itself, unless the page is about what is saved.
 const lit = spec.group === 'loans' && !r.years?.partLabels.some((l) => /saved/i.test(l)) ? 'first' : 'second';
@@ -41,18 +37,21 @@ const parent = spec.under ? bySlug(spec.under) : undefined;
 const cases = under(spec.slug), first = words.sources[0];
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
-const JUMPS = [['calculator', 'Calculator'], ['summary', 'In short'], ['comparison-table', 'Compare'], ['formula', 'Formula'], ['faq', 'Questions']];
+const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['comparison-table', 'Compare'], ['formula', 'Formula'], ['faq', 'Questions']];
 ---
 <Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, words.faqs, parent)} lang={L.tag} waitFor="after">
+  <div class="title">
   <nav class="crumbs" aria-label="You are here">{above.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head pic">
     <Icon of={spec} />
     <h1>{spec.h1}</h1>
     <p>{spec.lede}</p>
   </header>
+  </div>
 
-  <button type="button" class="bar" data-bar data-tone={tone} aria-label={`Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`} set:html={barHtml(r)} />
-  <div id="calculator" class:list={['calc', { drawn }]} data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
+  {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
+  <button type="button" class="bar" data-bar data-tone={tone} aria-label={back} set:html={barHtml(r)} />
+  <div id="calculator" class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
     <section class="dark answer" data-tone={tone} data-lit={lit} aria-label="The answer" tabindex="-1">
       <div data-out="answer" aria-live="polite" set:html={answer} />
       <script is:inline set:html={INSIGHT_BOOT} />
@@ -60,10 +59,10 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'In short'], ['comparis
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="link" d="M8.5 11.5a3.25 3.25 0 0 0 4.6 0l2.65-2.65a3.25 3.25 0 0 0-4.6-4.6l-.9.9M11.5 8.5a3.25 3.25 0 0 0-4.6 0L4.25 11.15a3.25 3.25 0 0 0 4.6 4.6l.9-.9"/><path class="tick" d="M4.5 10.5l3.75 3.75L15.5 6.5" pathLength="1"/></svg>
         <span>Copy link with my numbers</span></button><span class="sr" data-copied role="status"></span></p>
     </section>
-    <div class="left">
-    <section class="sheet boxes" data-boxes aria-label="Your figures">
+    <section class:list={['sheet', 'boxes', { 'hints-show': hintsShow(main, v) }]} data-boxes aria-label="Your figures">
       <h2>Your figures</h2>
-      {boxes.map((b) => <Fragment set:html={b} />)}
+      <div class="trays">{main.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
+      {r.facts && <div class="facts" data-out="facts" set:html={factsHtml(r)} />}
       {more.length > 0 && (
         <details class="more">
           <summary>More options</summary>
@@ -71,47 +70,47 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'In short'], ['comparis
         </details>
       )}
     </section>
-    {p.working === 'below' && <section class="sheet work" data-part="working"><h2>The working</h2><div class="sums" data-out="working" set:html={working} /></section>}
-    </div>
     {r.years && (
       <section class="dark years-sheet" data-part="years" data-tone={tone} data-lit={lit}>
         <h2>Year by year</h2>
         <div data-out="chart" set:html={chartHtml(r, L)} />
       </section>
     )}
-    {p.working === 'beside' && <section class="sheet work" data-part="working"><h2>The working</h2><div class:list={['sums', { down: readsDown(working) }]} data-out="working" set:html={working} /></section>}
+    {r.bars && <section class="dark years-sheet" data-part="bars" data-out="bars" data-tone={tone} data-lit={lit} set:html={barsHtml(r)} />}
   </div>
+  {spec.gap && <section class="bridge" data-out="gap" set:html={gap} />}
 
   <!-- Everything under the calculator. With advertisements on, a wide desk gives it a rail at the right (src/components/AdSlot.astro). -->
   <div id="after" class:list={['under', { railed: ADS.enabled }]} data-tone={tone}>
   <div class="under-main">
   <AdSlot slot="result-anchor" />
-  <nav class="here" aria-label="On this page" data-here><span>On this page</span><div>{JUMPS.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div></nav>
+  <nav class="here" aria-label="On this page" data-here><span>On this page</span><div>{JUMPS.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div>
+    <button type="button" class="now" data-now aria-label={back} set:html={barHtml(r)} /></nav>
 
   <section id="summary" class="block lead" data-part="short">
-    <div class="lead-head"><h2>In short</h2><p class="state" data-state="opening"><i aria-hidden="true"></i><span>The opening case</span></p></div>
+    <div class="lead-head"><h2>Summary</h2><p class="state" data-state="opening"><i aria-hidden="true"></i><span>Example figures</span></p></div>
     <div>
       <p class="capsule" data-out="capsule" set:html={capsuleHtml(spec.capsule(r, v), L)} />
-      <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment>Worked by the <a href="#formula">formula below</a>, to the rupee</Fragment>}</p>
+      <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment>Calculated with the <a href="#formula">formula below</a>, to the rupee</Fragment>}</p>
     </div>
   </section>
 
   {quick && (
     <section id="comparison-table" class="block">
       <div data-part="quick" data-out="quick" set:html={quickHtml(quick, v, L)} />
-      {cases.length > 0 && <Fragment><h3 class="cases-h">Worked in full, one page each</h3><ul class="cases">{cases.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}</ul></Fragment>}
+      {cases.length > 0 && <Fragment><h3 class="cases-h">Full calculation for each amount</h3><ul class="cases">{cases.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}</ul></Fragment>}
     </section>
   )}
 
   <NextSteps of={spec} v={v} r={r} />
 
   <section id="formula" class="block">
-    <h2>The formula and the working</h2>
+    <h2>Formula and calculation</h2>
     <div class="proof-row">
       <div class="plate">
         <div class="formula">{words.formula.map((line) => <p set:html={line} />)}</div>
         <dl class="where">{words.where.map(([k, says]) => <div><dt>{k}</dt><dd>{says}</dd></div>)}</dl>
-        <p class="proof"><small>{spec.under ? 'For this case' : 'With the opening figures'}</small><span set:html={words.proof.replace(/\^(?:\(([^)]*)\)|([\d.]+))/g, (_, a, b) => `<sup>${a ?? b}</sup>`)} /></p>
+        <p class="proof"><small>{spec.under ? 'For this amount' : 'With the example figures'}</small><span set:html={words.proof.replace(/\^(?:\(([^)]*)\)|([\d.]+))/g, (_, a, b) => `<sup>${a ?? b}</sup>`)} /></p>
       </div>
       <figure class="dark rule-card" data-tone={tone}>
         <h3>{words.rule.title}</h3>
@@ -119,10 +118,10 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'In short'], ['comparis
         <figcaption>{words.rule.note}</figcaption>
       </figure>
     </div>
-    {p.working === 'under' && <div class="work-under" data-part="working"><h3>Line by line, on the figures in the boxes</h3><div class:list={['sums', { down: readsDown(working) }]} data-out="working" set:html={working} /></div>}
+    <div class="work-under" data-part="working"><h3>Step-by-step calculation</h3><div class:list={['sums', { down: readsDown(working) }]} data-out="working" set:html={working} /></div>
     <div class="stamp">
-      <h3>{words.sources.length ? 'What it rests on' : 'No law sets this sum'}</h3>
-      {words.sources.length ? <ul>{words.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a><span>Read {showDate(s.date)}</span></li>)}</ul> : <p>It is arithmetic on your own figures. No rate, limit or date in it comes from a rule.</p>}
+      <h3>Sources</h3>
+      {words.sources.length ? <ul>{words.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a><span>Read {showDate(s.date)}</span></li>)}</ul> : <p>This is arithmetic on your own figures. No rate, limit or date comes from a law or a regulator.</p>}
     </div>
   </section>
   <AdSlot slot="mid-content" />
@@ -130,13 +129,12 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'In short'], ['comparis
   <div class:list={['block', { pair: drawn }]}>
     {drawn && (
       <section data-part="years">
-        <h2>Every year in figures</h2>
+        <h2>Year-by-year schedule</h2>
         <div data-out="years" set:html={yearsHtml(r, L)} />
       </section>
     )}
     <Rules of={spec} />
   </div>
-  {parts.length > 0 && <div class:list={['block', 'words-row', { one: parts.length === 1 }]}>{parts.map((col) => <div class="words-col">{col.map((s) => <Words of={s} />)}</div>)}</div>}
 
   <section id="faq" class="block faq">
     <h2>Questions people ask</h2>

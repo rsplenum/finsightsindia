@@ -23,7 +23,7 @@ const adsTxt = {
 
 // A calculator's file holds its boxes, its sum and its words. The words are in the page's HTML already and its script never reads
 // them, so they are left out of what a browser is sent: every part named here is written as an empty list in the script.
-const PRINTED = new Set(['sections', 'conventions', 'sources', 'related']);
+const PRINTED = new Set(['conventions', 'sources', 'related']);
 /** @type {import('vite').Plugin} */
 const wordsStayHome = {
   name: 'words-stay-home', enforce: 'post', apply: 'build',

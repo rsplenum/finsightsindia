@@ -1,0 +1,27 @@
+// The site's voice, held in one place: phrases the owner struck out on 27-12-2026 stay out of every page's words, every label a sum
+// prints and every card; and the next-step cards find the figures they look for by name.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { SPECS, defaults } from '../src/kit/registry';
+import { wordsOf } from '../src/words';
+import { ROUTES, stepsFor } from '../src/data/next-steps';
+
+const GONE = /what it rests on|owns the question|in the boxes|\bcan carry\b|\bcarries a\b|another tenth|joins the certificate|line by line|every year in figures|how this is worked|the least of the three|room for the new emi|put aside now|you put in|in the head\b|first principles/i;
+const said = SPECS.map((s) => { const v = defaults(s), r = s.compute(v); return { s, v, r, text: JSON.stringify([s.title(r), s.description(r), s.capsule(r, v), s.lede, s.fields.map((f) => [f.label, f.hint, f.options?.map((o) => o.label)]), r, s.quick?.(v), s.conventions, wordsOf(s), stepsFor(s.slug, v, r).map((x) => x.ask), s.gap?.(v)]) }; });
+
+describe('the voice', () => {
+  for (const { s, text } of said) it(s.slug, () => { const m = text.match(GONE); expect(m ? text.slice(Math.max(0, m.index! - 40), m.index! + 60) : '').toBe(''); });
+  it('names the maker on the About page alone', () => {
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
+    expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);
+    expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && /SITE\.maker|maker\(\)/.test(readFileSync(p, 'utf8'))).sort()).toEqual(['src/kit/schema.ts', 'src/pages/about.astro']);
+  });
+  it('a next-step card reads a figure by a name its page prints', () => {
+    const src = readFileSync('src/data/next-steps.ts', 'utf8');
+    for (const [slug] of Object.entries(ROUTES)) {
+      const line = src.split('\n').find((l) => l.trimStart().startsWith(`'${slug}':`)) ?? '';
+      const page = said.find((x) => x.s.slug === slug)!;
+      for (const m of line.matchAll(/of\(r, '([^']+)'\)/g)) expect(page.r.figures.some((f) => f.label.startsWith(m[1]!)), `${slug} looks for "${m[1]}" among ${page.r.figures.map((f) => f.label).join(', ')}`).toBe(true);
+    }
+  });
+});

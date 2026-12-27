@@ -29,6 +29,22 @@
     {
       "at": "tds",
       "words": "Any income by way of interest other than interest on securities. [...] Threshold limit: (a) ₹ 1,00,000 in the case of a senior citizen; (b) ₹ 50,000 in case of person other than senior citizen."
+    },
+    {
+      "at": "otherSources",
+      "words": "Income of every kind which is not to be excluded from the total income under this Act, shall be chargeable to income-tax under the head \"Income from other sources\", if it is not chargeable to income-tax under any of the heads specified in section 13(a) to (d)."
+    },
+    {
+      "at": "nscInterest",
+      "words": "Accrued interest on NSC is taxed in the hands of the receiver and the same will be treated as an investment during the year of accrual (except for last year) and will qualify for deduction under section 80C."
+    },
+    {
+      "at": "noTds",
+      "words": "No TDS on Interest paid in respect of deposits under any notified scheme or Post Office deposits, Kisan Vikas Patra, NSC VIII Issue, Indira Vikas Patra, etc."
+    },
+    {
+      "at": "scssTds",
+      "words": "vide notification No. S.O. 861 (E) dated 1st June, 2007, notified the Senior Citizens Savings Scheme, 2004 for the purposes of sub-clause (c) of clause (i) of sub-section (3) of section 194-A."
     }
   ]
 }

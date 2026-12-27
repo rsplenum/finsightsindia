@@ -15,11 +15,17 @@ html.dark .under { --tone: var(--hue); --soft: color-mix(in srgb, var(--hue) 17%
 .here > span { flex: none; font-size: 0.8125rem; color: var(--ink-3); } @media (max-width: 47.99rem) { .here > span { display: none; } }
 .here > div { display: flex; gap: 0.125rem; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .here > div::-webkit-scrollbar { display: none; }
 .here a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.8125rem; border-radius: 999px; color: var(--ink-2); font-size: 0.875rem; font-weight: 560; letter-spacing: -0.006em; text-decoration: none; white-space: nowrap; transition: background-color .3s var(--ease), color .3s; }
+/* The answer in one line, at the strip's right end: the one thing that follows a reader down the page. */
+.here .now { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; max-width: 48%; min-height: 2.25rem; margin-left: auto; padding: 0 0.75rem; border: 0; border-radius: 999px; background: linear-gradient(100deg, var(--s0), var(--s1)); color: var(--c-ink); font: inherit; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+.now[data-empty] { display: none; } .now span { overflow: hidden; text-overflow: ellipsis; color: var(--c-ink-2); font-size: 0.8125rem; } .now b { flex: none; } .now b small { font-size: 0.75rem; font-weight: 400; } .now i { flex: none; font-style: normal; opacity: .8; }
+@media (max-width: 47.99rem) { .here { gap: 0.5rem; } .here .now { min-height: 2.75rem; padding: 0 0.625rem; } .now span, .now i, .now b small { display: none; } .here > div { flex: 1; -webkit-mask: linear-gradient(to left, transparent, #000 1.5rem); mask: linear-gradient(to left, transparent, #000 1.5rem); padding-right: 1.25rem; } }
+/* Once the row has moved, a name running off at its left fades as one at its right does; at its start nothing fades, so "Calculator" is whole. */
+@media (max-width: 47.99rem) { .here[data-moved] > div { -webkit-mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); } }
 .here a:hover { color: var(--ink); background: var(--wash); } .here a:focus-visible { outline-offset: -3px; }
 .here a[aria-current] { background: var(--ink); color: var(--canvas); }
 @media (max-width: 24.99rem) { .here a { padding-inline: 0.625rem; font-size: 0.8125rem; } }
 
-/* In short: the answer as a lead paragraph, its figures a shade stronger. The mark beside the heading says whose figures they are. */
+/* Summary: the answer as a lead paragraph, its figures a shade stronger. The mark beside the heading says whose figures they are. */
 .lead-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.6rem; } .under .lead-head h2 { margin: 0; }
 .state { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; padding-inline: 0.7rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); background: var(--card); font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); }
 .state i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-3); transition: background-color .3s; }
@@ -98,15 +104,14 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 .v-time ol { display: grid; gap: 0.45rem; } .v-time li { display: grid; grid-template-columns: minmax(6.25rem, 32%) minmax(0, 1fr); gap: 0.75rem; font-size: 0.9375rem; line-height: 1.4; } .v-time li b { font-weight: 620; } .v-time li span { color: var(--c-ink-2); } .v-time .lit b { color: var(--hue); } .v-time .lit span { color: var(--c-ink); }
 .v-curve svg { display: block; width: 100%; height: 9.5rem; overflow: visible; border-bottom: 1px solid rgba(255, 255, 255, .34); } .v-curve path { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; stroke: var(--p2); } .v-curve path.lit { stroke: var(--hue); } .v-curve path.area { stroke: none; fill: color-mix(in srgb, var(--hue) 16%, transparent); } .v-top { display: block; margin-bottom: 0.35rem; font-size: 0.8125rem; color: var(--c-ink-2); } .v-x { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.8125rem; color: var(--c-ink-2); }
 
-/* The years and how it is worked, side by side on a desk; then the words, then the questions. */
+/* The years and the key assumptions, side by side on a desk; then the questions. */
 @media (min-width: 56.25rem) { .pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--desk-gap); align-items: start; } .pair:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); } .block:not(.pair) > .worked .list { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .block:not(.pair) > .worked li { break-inside: avoid; padding-bottom: 0.5rem; } }
 .pair { display: grid; row-gap: 3.25rem; } .pair > * { min-width: 0; }
-.words-row section h2 { font-size: 1.25rem; font-weight: 660; line-height: 1.2; letter-spacing: -0.025em; margin-bottom: 0.6rem; }
 .qa { padding-block: 1.125rem; border-top: 1px solid var(--edge); } .qa:first-child { border-top: 0; padding-top: 0.25rem; } .qa h3 { font-size: 1.0625rem; font-weight: 640; line-height: 1.3; letter-spacing: -0.016em; } .qa p { margin-top: 0.4rem; color: var(--ink-2); max-width: var(--measure); text-wrap: pretty; } .qa p a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 @media (min-width: 56.25rem) { .faq { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); } .faq > h2 { position: sticky; top: calc(var(--bar-h) + 5rem); align-self: start; } .qa { padding-block: 1.375rem; } .qa h3 { font-size: 1.1875rem; } }
 
 /* With the advertisement rail, what is under the calculator is a narrower column. */
-@media (min-width: 75rem) { .railed .proof-row, .railed .pair, .railed .faq, .railed .lead { grid-template-columns: minmax(0, 1fr); row-gap: 1.25rem; } .railed .pair { row-gap: 4rem; } .railed .words-row { grid-template-columns: minmax(0, 1fr); } .railed .faq > h2 { position: static; } }
+@media (min-width: 75rem) { .railed .proof-row, .railed .pair, .railed .faq, .railed .lead { grid-template-columns: minmax(0, 1fr); row-gap: 1.25rem; } .railed .pair { row-gap: 4rem; } .railed .faq > h2 { position: static; } }
 
 /* Movement: a drawing grows as it comes into view, a tapped case lights the answer. Nothing here moves anything else, and none of it
    runs for a reader who has asked for less motion. */

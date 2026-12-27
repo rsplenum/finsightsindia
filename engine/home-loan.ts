@@ -20,6 +20,8 @@ export const LTV = DATA.ltv as { bands: { upTo?: number; pct: number }[]; source
 export const CHARGES = DATA.charges;
 export const ROUND_TO: number = DATA.roundTo.value;
 export const FOIR = DATA.foir;
+/** The share of expected rent from the home being bought that a lender may count as income: indicative, never a rule. */
+export const RENT = DATA.rent;
 export const RETIRE_AGE: number = DATA.retireAge.value;
 export const MAX_YEARS: number = DATA.maxYears.value;
 export const OPENING_RATE = DATA.rate;
@@ -47,7 +49,10 @@ export function leastHome(loan: number): number | undefined {
   return one === two ? two : undefined;
 }
 
-export interface EligibilityIn { salary: number; foirPct: number; otherEmi: number; ratePct: number; years: number; value: number; down: number; /** In whole years, today. */ age?: number }
+export interface EligibilityIn { salary: number; foirPct: number; otherEmi: number; ratePct: number; years: number; value: number; down: number; /** In whole years, today. */ age?: number;
+  /** Rent expected each month from the home being bought, and the share of it the lender counts as income, in percent. */ rent?: number; rentPct?: number }
+/** The monthly income a lender works from: the salary and the counted share of the expected rent. */
+export const incomeOf = (x: Pick<EligibilityIn, 'salary' | 'rent' | 'rentPct'>) => x.salary + ((x.rent ?? 0) * (x.rentPct ?? 0)) / 100;
 export type Sets = 'salary' | 'rbi' | 'down' | 'none';
 export interface Eligibility {
   /** The loan, to the thousand below; 0 when nothing can or need be borrowed. */
@@ -72,7 +77,7 @@ export interface Eligibility {
 
 /** The loan, which ceiling set it, and what each of the three would have allowed. Undefined for figures out of range. */
 export function eligibility(x: EligibilityIn): Eligibility | undefined {
-  const { salary, foirPct, otherEmi, ratePct, years, value, down } = x;
+  const { foirPct, otherEmi, ratePct, years, value, down } = x, salary = incomeOf(x);
   if (![salary, foirPct, otherEmi, ratePct, years, value, down].every(Number.isFinite)) return undefined;
   if (!(salary > 0) || !(years > 0) || !(ratePct >= 0) || !(foirPct > 0 && foirPct <= 100) || otherEmi < 0 || !(value > 0) || down < 0) return undefined;
   const months = Math.round(years * 12), room = (salary * foirPct) / 100 - otherEmi;
@@ -90,8 +95,8 @@ export function eligibility(x: EligibilityIn): Eligibility | undefined {
 
 /** The salary page's ready case, as the owner's calculator starts it: the loan a salary allows, on the least home RBI lends
  * the whole of it on, the rest as the down payment. Undefined when the start does not give back its own loan. */
-export function caseForSalary(salary: number, b: Pick<EligibilityIn, 'foirPct' | 'otherEmi' | 'ratePct' | 'years'>): { x: EligibilityIn; a: Eligibility } | undefined {
-  const months = Math.round(b.years * 12), room = (salary * b.foirPct) / 100 - b.otherEmi;
+export function caseForSalary(salary: number, b: Pick<EligibilityIn, 'foirPct' | 'otherEmi' | 'ratePct' | 'years' | 'rent' | 'rentPct'>): { x: EligibilityIn; a: Eligibility } | undefined {
+  const months = Math.round(b.years * 12), room = (incomeOf({ ...b, salary }) * b.foirPct) / 100 - b.otherEmi;
   const loan = room > 0 ? loanFromEmi({ emi: room, ratePct: b.ratePct, months, roundTo: ROUND_TO }) : 0, value = leastHome(loan);
   if (!value) return undefined;
   const x = { ...b, salary, value, down: value - loan }, a = eligibility(x);
@@ -169,5 +174,36 @@ export function loanInReach(x: EligibilityIn): InReach | undefined {
     perRupee: a.perRupee, rbiShare: a.rbiShare, ...(a.rbiTop !== undefined ? { rbiTop: a.rbiTop } : {}),
     ...(a.ageAtEnd !== undefined ? { ageAtEnd: a.ageAtEnd, pastRetire: a.pastRetire } : {}),
     ...(schedule ? { schedule } : {}), emi: schedule?.first ?? 0, months: a.months, interest: schedule?.interest ?? 0,
+  };
+}
+
+/** What stands between the loan in reach and the loan the home priced needs, and what would close it. */
+export interface Shortfall {
+  /** The price less the cash, and how much of it the loan in reach leaves uncovered. */
+  loanNeeded: number; shortfall: number;
+  /** The most of `loanNeeded` any income could bring on this home: RBI's limit where that is lower. */
+  target: number;
+  /** The EMI on `target`, how far it is above the EMI the income has room for, and the monthly income that room needs at the same
+   * share, each to the rupee above; nil where it is not the income that falls short. */
+  emiNeeded: number; emiGap: number; extraIncomeNeeded: number;
+  /** The rent a month that would count as that income, where the lender counts `rentPct` of it. */
+  rentNeeded?: number;
+  /** The cash that closes the gap by itself, and the whole down payment it makes. */
+  moreCash: number; totalDown: number;
+  /** The dearest home the loan in reach and the cash buy. */
+  maxHomeWithCash: number;
+}
+const wholeUp = (x: number) => Math.ceil(x - 1e-6) + 0;
+/** The gap on the home priced; undefined where the loan in reach covers it (loans are worked to the thousand below, so less than that
+ * is no gap). Each way to close it is closed again through `loanInReach` in the tests. */
+export function shortfallOf(x: EligibilityIn, a: InReach): Shortfall | undefined {
+  const loanNeeded = x.value - x.down, shortfall = loanNeeded - a.loan;
+  if (!(shortfall >= ROUND_TO)) return undefined;
+  const target = Math.min(loanNeeded, a.byRbi), emiNeeded = emiLoan({ amount: target, ratePct: x.ratePct, months: a.months })?.first ?? 0;
+  const over = a.bySalary < target ? emiNeeded - a.room : 0, income = (over * 100) / x.foirPct;
+  return {
+    loanNeeded, shortfall, target, emiNeeded, emiGap: wholeUp(over), extraIncomeNeeded: wholeUp(income),
+    ...(x.rentPct && over > 0 ? { rentNeeded: wholeUp((income * 100) / x.rentPct) } : {}),
+    moreCash: a.cashShort, totalDown: x.down + a.cashShort, maxHomeWithCash: a.loan + x.down,
   };
 }

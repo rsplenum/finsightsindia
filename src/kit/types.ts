@@ -27,6 +27,8 @@ export interface Field {
   options?: { value: number; label: string }[];
   /** One short line under the box, only where the label cannot carry it. */
   hint?: string;
+  /** On a desk this box shares its row with the next box so marked, so a page of four or more boxes still fits one laptop screen. */
+  half?: boolean;
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
   /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.
@@ -61,6 +63,10 @@ export interface Result {
     /** One year the chart points out, with the words that say why: the year the money runs out. Left unset, a balance that
      * rises and then falls has its highest year pointed out. `row` counts from 0. */
     mark?: { row: number; note: string; tone?: 'bad' } };
+  /** The chart of a page with no years in it: lengths side by side, in the chart's place. */
+  bars?: { title: string; rows: { name: string; value: number; shown: string; lit?: boolean }[] };
+  /** Three or four short facts under the boxes: a scheme's fixed terms, or what the page has assumed for the reader. */
+  facts?: { title: string; rows: [string, string][] };
   /** Said in place of an answer when the figures cannot make one. */
   problem?: string;
 }
@@ -92,9 +98,10 @@ export interface Spec {
   capsule(r: Result, v: Values): string;
   /** A table of ready cases around the figures in the boxes; a tap on a row sets the one figure that row changes. */
   quick?(v: Values): QuickTable;
-  /** The explanation: cash first, the term last. HTML allowed in body strings (ours, never the reader's). */
-  sections: { h: string; body: string[] }[];
-  /** How the sum is worked, each choice stated. */
+  /** A block under the calculator for a case that falls short of what the reader asked, worked from the boxes; HTML of our own making, or nothing
+   * where there is no gap to close. */
+  gap?(v: Values): string;
+  /** "Key assumptions": what the sum takes as given, one short line each. */
   conventions: string[];
   /** Law or rules this page leans on; empty when it is arithmetic alone. */
   sources?: Source[];
@@ -118,14 +125,14 @@ export interface Spec {
 
 /** Each family has one hub page: its address, its heading, and what the family answers. */
 export const GROUPS: Record<Group, { name: string; blurb: string; hub: string; h1: string; intro: string }> = {
-  loans: { name: 'Loans', blurb: 'What a loan costs each month, in all, and what paying early saves.', hub: 'loan-calculators', h1: 'Loan calculators',
-    intro: 'A loan is one sum seen from different sides: the instalment, the interest over its life, how much can be borrowed, and what changes when a part is paid early or the rate moves. Each calculator here takes one side and shows the working month by month.' },
-  invest: { name: 'Investing', blurb: 'What regular investing can grow to, and what a goal needs each month.', hub: 'investment-calculators', h1: 'Investment calculators',
-    intro: 'Money put aside grows on itself: each year the growth is on a larger amount. These calculators show what a monthly amount or a lump sum becomes at a return you assume, what a goal needs, and how long a corpus lasts once you start drawing on it. Every return here is your assumption, not a forecast.' },
-  save: { name: 'Deposits and schemes', blurb: 'What a bank deposit, a post office scheme or a provident fund pays at the end.', hub: 'savings-scheme-calculators', h1: 'Deposit and savings scheme calculators',
-    intro: 'A deposit or a government savings scheme pays a rate fixed in advance, so its sum is certain once the rule is known: how often interest is added, whether it is paid out or kept, and for how long. Each calculator follows its own scheme\'s rule and names the rate it starts from.' },
-  tax: { name: 'Tax and salary', blurb: 'What the tax comes to on a salary, a rent allowance or a sale, and what reaches your account.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
-    intro: 'Between the salary in an offer letter and the amount credited each month stand provident fund and income tax. These calculators work out each one for the tax year 2026-27, slab by slab, from rates read from the Finance Bill and the Income Tax Department. Two more take the questions that come up at the same desk: how much of a house rent allowance is free of tax, and the tax on selling shares, property, gold or debt funds.' },
-  basics: { name: 'Money basics', blurb: 'What money will buy later, then interest, growth rates and percentages, worked plainly.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
-    intro: 'The sums underneath everything else. The first is purchasing power: what an amount of money will buy once prices have risen, which is the measure every return, salary and goal is held against. After it come a percentage, a growth rate and interest that is simple or compounded. Short pages, each with its working shown.' },
+  loans: { name: 'Loans', blurb: 'EMI, total interest, eligibility and prepayment savings.', hub: 'loan-calculators', h1: 'Loan calculators',
+    intro: 'Calculate the EMI on any loan, the total interest you will pay, how much you can borrow, and how much you save by prepaying or switching lenders. Every calculator shows the year-by-year schedule and the formula behind it.' },
+  invest: { name: 'Investing', blurb: 'SIP, lump sum, SWP and goal planning.', hub: 'investment-calculators', h1: 'Investment calculators',
+    intro: 'Estimate the future value of a SIP or lump sum, the monthly investment needed for a goal, and how long a retirement corpus lasts. You choose the expected return. Market returns are not guaranteed, so test a lower rate as well.' },
+  save: { name: 'Deposits and schemes', blurb: 'FD, RD, PPF, EPF, NPS and post office schemes.', hub: 'savings-scheme-calculators', h1: 'Deposit and savings scheme calculators',
+    intro: 'Calculate the maturity value and interest on bank deposits, post office schemes, PPF, EPF and NPS. Each calculator follows the official rules of its scheme, starts from the current rate and links to the source.' },
+  tax: { name: 'Tax and salary', blurb: 'Income tax, in-hand salary, HRA and capital gains.', hub: 'tax-calculators', h1: 'Income tax and salary calculators',
+    intro: 'Calculate your income tax under both regimes, your monthly in-hand salary from CTC, your HRA exemption, and the tax on selling shares, property, gold or debt funds. Rates are for tax year 2026-27, taken from the Finance Bill and the Income Tax Department.' },
+  basics: { name: 'Money basics', blurb: 'Interest, inflation, CAGR, GST and percentages.', hub: 'money-basics-calculators', h1: 'Money basics calculators',
+    intro: 'Quick calculators for everyday money questions: simple and compound interest, CAGR, inflation, present value, GST, discounts, profit margin and percentages. Each one shows the formula and a step-by-step calculation.' },
 };

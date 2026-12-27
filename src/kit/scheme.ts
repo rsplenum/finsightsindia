@@ -3,8 +3,8 @@ import type { Result, Spec } from './types';
 import { QUARTER, SAVINGS } from '../../engine/schemes/quarter';
 import { pct } from './format';
 
-/** "7.1% is the rate notified for October to December 2026." The rate comes from the data file, never from the page. */
-export const notified = (ratePct: number) => `${pct(ratePct)} is the rate notified for ${QUARTER}.`;
+/** "Notified rate for October to December 2026: 7.1%." The rate comes from the data file, never from the page. */
+export const notified = (ratePct: number) => `Notified rate for ${QUARTER}: ${pct(ratePct)}.`;
 
 /** Said in place of an answer when the figures cannot make one. */
 export const noAnswer = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
@@ -13,12 +13,12 @@ export const noAnswer = (caseLine: string, problem: string): Result => ({ caseLi
 export function postOfficeSources(rules: { name: string; rulesUrl: string }, rulesLabel: string): NonNullable<Spec['sources']> {
   const [table, order] = SAVINGS.quarter.sources;
   return [
-    { label: `India Post: interest rates on small savings schemes, with the working of each`, href: table!.url, date: table!.readOn },
+    { label: `India Post: interest rates on small savings schemes`, href: table!.url, date: table!.readOn },
     { label: `Department of Posts, SB Order 12/2026: the same rates continue for ${QUARTER} (in Hindi)`, href: order!.url, date: order!.readOn },
     { label: rulesLabel, href: rules.rulesUrl, date: SAVINGS.readOn },
   ];
 }
 
-/** One line for "How this is worked" on every page whose rate is reset each quarter. */
+/** One line for "Key assumptions" on every page whose rate is reset each quarter. */
 export const oneRate = (scheme: string) =>
-  `The Government can change the ${scheme} rate every quarter. This page works the whole period at the one rate in the box.`;
+  `The Government reviews the ${scheme} rate every quarter. The calculation uses one rate for the full period.`;

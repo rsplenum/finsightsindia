@@ -28,7 +28,7 @@ export function calculatorPage(spec: Spec, description: string, asked: { q: stri
   return [
     node('WebApplication', { '@id': `${url}#app`, name: spec.h1, url, description, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: L.currency.code }, dateModified: SITE.checked, inLanguage: L.tag, publisher: { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url } }),
-    node('WebPage', { '@id': url, url, name: spec.h1, inLanguage: L.tag, isPartOf: { '@id': WEBSITE }, lastReviewed: SITE.checked, reviewedBy: { '@id': PERSON } }),
+    node('WebPage', { '@id': url, url, name: spec.h1, inLanguage: L.tag, isPartOf: { '@id': WEBSITE }, lastReviewed: SITE.checked }),
     breadcrumbs([...above(spec, parent), { name: spec.h1, path: `/${spec.slug}/` }]),
     ...faq(asked),
   ];

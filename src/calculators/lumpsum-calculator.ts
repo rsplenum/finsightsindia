@@ -9,11 +9,11 @@ const spec: Spec = {
   rank: 3,
   name: 'Lump sum',
   h1: 'Lump sum calculator',
-  lede: 'What a one-time investment grows to if left alone.',
+  lede: 'Estimate the future value of a one-time investment.',
   fields: [
-    rupees('amount', 'Amount invested once', 500000, 1000, 1000000000, 50000, [100000, 500000, 1000000, 2500000]),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [7, 10, 12, 15]),
-    years('years', 'For how long', 10, 1, 40, [5, 10, 15, 20]),
+    rupees('amount', 'Investment amount', 500000, 1000, 1000000000, 50000, [100000, 500000, 1000000, 2500000]),
+    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [7, 10, 12, 15], { half: true }),
+    years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
   ],
   compute(v) {
     const g = grow({ start: v.amount!, annualPct: v.rate!, years: v.years! });
@@ -22,49 +22,43 @@ const spec: Spec = {
       caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
       headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
-        { label: 'You put in', value: short(g.invested) },
+        { label: 'Amount invested', value: short(g.invested) },
         { label: 'Growth', value: short(g.gain), tone: 'good' },
-        { label: 'Your money becomes', value: times(g.value / g.invested) },
+        { label: 'Growth multiple', value: times(g.value / g.invested) },
       ],
-      split: [{ label: 'You put in', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
-      insight: `At ${pct(v.rate!)} a year, money doubles about every ${double.toFixed(1)} years. In ${yrs(v.years!)} that is ${(v.years! / double).toFixed(1)} doublings.`,
+      split: [{ label: 'Amount invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
+      insight: `At ${pct(v.rate!)} a year, money doubles about every ${double.toFixed(1)} years.`,
       working: [
-        { title: 'Year one, then every year after', lines: [
+        { title: 'Yearly compounding', lines: [
           { label: 'Amount invested', value: rs(v.amount!) },
-          { op: '×', label: 'One year of growth', value: `1 + ${pct(v.rate!)}` },
+          { op: '×', label: 'Growth in year 1', value: `1 + ${pct(v.rate!)}` },
           { op: '=', label: 'After 1 year', value: rs(g.years[0]!.value) },
-          { op: '×', label: `The same again, ${v.years! - 1} more time${v.years === 2 ? '' : 's'}`, note: `each year grows last year's total`, value: Math.pow(1 + v.rate! / 100, v.years! - 1).toFixed(4) },
+          { op: '×', label: `Growth over the next ${yrs(v.years! - 1)}`, note: `compounded yearly`, value: Math.pow(1 + v.rate! / 100, v.years! - 1).toFixed(4) },
           { op: '=', label: `After ${yrs(v.years!)}`, value: rs(g.value) },
         ] },
       ],
-      years: growthYears(g.years, 'You put in'),
+      years: growthYears(g.years, 'Amount invested'),
     };
   },
   title: (r) => `Lump Sum Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `${r.caseLine} grows to ${r.headline.value}, ${r.figures[2]!.value} what you put in. Year-by-year table and the working shown.`,
-  capsule: (r, v) => `A lump sum is money invested once and left to grow. ${short(v.amount!)} at ${pct(v.rate!)} a year becomes ${r.headline.value} in ${yrs(v.years!)}, ${r.figures[2]!.value} what you put in. Each year's growth is added to the total and grows the next year too, which is why the later years add more rupees than the early ones.`,
+  description: (r) => `${r.caseLine} grows to ${r.headline.value}, ${r.figures[2]!.value} the amount invested. Year-by-year schedule, formula and calculation.`,
+  capsule: (r, v) => `A lump sum is a one-time investment that compounds until you redeem it. ${short(v.amount!)} at an assumed ${pct(v.rate!)} a year grows to ${r.headline.value} in ${yrs(v.years!)}, which is ${r.figures[2]!.value} the amount invested. Each year's growth earns returns in the following years, so the later years add the most.`,
   quick(v) {
     return {
-      caption: `What ${short(v.amount!)} becomes at ${pct(v.rate!)} a year`,
-      head: ['Left for', 'Growth (₹)', 'Value (₹)', 'Times your money'],
+      caption: `Lump sum value of ${short(v.amount!)} at ${pct(v.rate!)} a year`,
+      head: ['Period', 'Growth (₹)', 'Value (₹)', 'Growth multiple'],
       rows: [5, 10, 15, 20, 25].map((y) => {
         const g = grow({ start: v.amount!, annualPct: v.rate!, years: y });
         return { cells: [yrs(y), rs(g.gain).slice(1), rs(g.value).slice(1), (g.value / g.invested).toFixed(2)], set: { years: y } };
       }),
       bar: 1,
-      note: 'A tap sets the years. The amount and the return stay as you set them.',
+      note: 'Tap a period to load it. Other inputs stay the same.',
     };
   },
-  sections: [
-    { h: 'Is one payment better than many?', body: [
-      'A lump sum has all its money working from the first day, so at the same steady return it ends higher than the same total spread over monthly instalments. The price is risk of timing: all of it is exposed to whatever the market does next. Monthly instalments buy at many prices instead of one.',
-      'The <a href="/sip-calculator/">SIP calculator</a> works the monthly route. Many people with a large sum do both: part now, the rest in instalments over a year or two.',
-    ] },
-  ],
   conventions: [
-    'Growth is added once a year: 12% a year means ₹1 lakh is ₹1.12 lakh after one year.',
-    'The return is the same every year. Real returns differ year to year, and their order matters.',
-    'Fund fees and tax on gains are not deducted.',
+    'Growth is compounded once a year: at 12%, ₹1 lakh becomes ₹1.12 lakh after one year.',
+    'The return is an assumption and stays the same every year. Actual returns vary.',
+    'Expense ratio, exit load and tax on gains are not deducted.',
   ],
   related: ['sip-calculator', 'cagr-calculator', 'fd-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value}`,

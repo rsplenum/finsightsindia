@@ -8,6 +8,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Phrases taken off the site for good (the owner, 27-12-2026), looked for in all a page prints and tells, and the one page that names its maker.
+const BANNED = ['what it rests on', 'owns the question', 'in the boxes', 'can carry', 'carries a', 'another tenth', 'joins the certificate', 'put aside now', 'line by line, on the figures', 'every year in figures', 'how this is worked', 'in short', 'the least of the three', 'first principles'];
+const MAKER = 'Rahul Sharma', ABOUT = 'about';
+
 const DIST = process.env.AUDIT_DIST || 'dist', SITE = 'https://arthametic.com';
 const faults = [], titles = new Map(), descriptions = new Map(), answers = new Map();
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'", '#160': ' ', '#38': '&', '#34': '"' };
@@ -88,6 +92,17 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if (total < 450) say(`has ${total} words under the calculator, fewer than 450`);
   if (total < least[0]) least = [total, path];
 }
+(function walk(dir) {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    const at = join(dir, f.name);
+    if (f.isDirectory()) { walk(at); continue; }
+    if (!/\.(html|txt|xml)$/.test(f.name)) continue;
+    const raw = readFileSync(at, 'utf8'), page = at.slice(DIST.length), low = read(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    for (const p of BANNED) if (low.includes(p)) faults.push(`${page} says "${p}"`);
+    if (raw.includes(MAKER) !== (page === `/${ABOUT}/index.html`)) faults.push(`${page} ${raw.includes(MAKER) ? 'names' : 'does not name'} ${MAKER}: About alone does`);
+    if (raw.includes('data-calc=') && !/<a href="\/how-we-check\/[^"]*">Verified against primary sources<\/a> · Checked \d/.test(raw)) faults.push(`${page} does not say "Verified against primary sources" with its date`);
+  }
+})(DIST);
 if (main < 53) faults.push(`only ${main} calculators were read: the site has 53`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }

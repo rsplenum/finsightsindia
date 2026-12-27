@@ -18,56 +18,56 @@ const spec: Spec = {
   rank: 6,
   name: 'Loan prepayment',
   h1: 'Loan prepayment calculator',
-  lede: 'What a lump sum paid into your loan saves, in interest and in time.',
+  lede: 'Interest and tenure saved by prepaying.',
   fields: [
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
-    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11]),
-    years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 25, 30]),
-    rupees('lump', 'Lump sum you can pay', 500000, 1000, 500000000, 50000, [100000, 200000, 500000, 1000000]),
-    months('at', 'Paid with EMI number', 24, 1, 359, [12, 24, 36, 60, 120], { hint: 'EMI 24 is the last EMI of the second year.' }),
-    { id: 'then', label: 'After paying it', kind: 'choice', value: 1, min: 0, max: 1, step: 1,
-      options: [{ value: 1, label: 'Keep the EMI, finish sooner' }, { value: 0, label: 'Keep the end date, pay a smaller EMI' }] },
+    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
+    years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30], { half: true }),
+    rupees('lump', 'Prepayment amount', 500000, 1000, 500000000, 50000, [100000, 500000, 1000000], { half: true }),
+    months('at', 'Paid along with EMI no.', 24, 1, 359, [12, 24, 60, 120], { half: true, hint: 'EMI 24 is the last EMI of year 2.' }),
+    { id: 'then', label: 'After the prepayment', kind: 'choice', value: 1, min: 0, max: 1, step: 1,
+      options: [{ value: 1, label: 'Same EMI, shorter tenure' }, { value: 0, label: 'Same tenure, lower EMI' }] },
   ],
   compute(v) {
     const caseLine = `${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`;
     const none = (problem: string) => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
-    if (v.at! >= v.years! * 12) return none(`This loan has ${v.years! * 12} EMIs. Pick an EMI number before the last one.`);
+    if (v.at! >= v.years! * 12) return none(`This loan has ${v.years! * 12} EMIs. Choose an EMI number before the last one.`);
     const sooner = v.then === 1;
     const e = effect(v);
     if (!e) return none('These figures do not make a loan. Check the amount and the tenure.');
     const owed = e.without.rows[v.at! - 1]!.closing;
-    if (v.lump! >= owed) return none(`After EMI ${v.at} only ${rs(owed)} is still owed. A lump sum of that size closes the loan; try a smaller one.`);
+    if (v.lump! >= owed) return none(`After EMI ${v.at} only ${rs(owed)} is outstanding, so this amount closes the loan. Try a smaller prepayment.`);
     const other = effect(v, v.at!, !sooner)!;
     const per = (e.interestSaved / v.lump!).toFixed(2);
     return {
       caseLine,
       headline: { label: 'Interest saved', value: short(e.interestSaved) },
       figures: sooner
-        ? [{ label: 'Loan ends sooner by', value: by(e.monthsSaved), tone: 'good' }, { label: 'EMI stays', value: rs(e.emiBefore) }, { label: 'Saved per ₹1 prepaid', value: `₹${per}` }]
-        : [{ label: 'EMI falls to', value: rs(e.emiAfter), tone: 'good' }, { label: 'From', value: rs(e.emiBefore) }, { label: 'Saved per ₹1 prepaid', value: `₹${per}` }],
-      split: [{ label: 'Interest you still pay', value: e.withIt.interest, shown: short(e.withIt.interest) }, { label: 'Interest saved', value: e.interestSaved, shown: short(e.interestSaved) }],
+        ? [{ label: 'Tenure reduced by', value: by(e.monthsSaved), tone: 'good' }, { label: 'EMI unchanged at', value: rs(e.emiBefore) }, { label: 'Saved per ₹1 prepaid', value: `₹${per}` }]
+        : [{ label: 'EMI falls to', value: rs(e.emiAfter), tone: 'good' }, { label: 'EMI was', value: rs(e.emiBefore) }, { label: 'Saved per ₹1 prepaid', value: `₹${per}` }],
+      split: [{ label: 'Interest payable', value: e.withIt.interest, shown: short(e.withIt.interest) }, { label: 'Interest saved', value: e.interestSaved, shown: short(e.interestSaved) }],
       insight: sooner
-        ? `Keeping the EMI saves ${short(e.interestSaved)}. Taking a smaller EMI instead would save ${short(other.interestSaved)}: less, because the loan runs its full length.`
-        : `A smaller EMI saves ${short(e.interestSaved)}. Keeping the EMI at ${rs(e.emiBefore)} instead would save ${short(other.interestSaved)} and end the loan ${by(other.monthsSaved)} sooner.`,
+        ? `Keeping the same EMI saves ${short(e.interestSaved)}. Reducing the EMI instead saves only ${short(other.interestSaved)}, as the loan runs its full tenure.`
+        : `A lower EMI saves ${short(e.interestSaved)}. If you keep the EMI at ${rs(e.emiBefore)} instead, you save ${short(other.interestSaved)} and close the loan ${by(other.monthsSaved)} earlier.`,
       working: [
-        { title: `The month you pay it (EMI ${v.at})`, lines: [
-          { label: `Owed after EMI ${v.at}`, value: rs(owed) },
-          { op: '−', label: 'Lump sum', value: rs(v.lump!) },
-          { op: '=', label: 'Owed after the lump sum', value: rs(owed - v.lump!) },
-          { label: 'Interest it stops next month', note: `${rs(v.lump!)} × ${pct(v.rate!)} ÷ 12`, value: rs(Math.round((v.lump! * v.rate!) / 1200)) },
+        { title: `Prepayment with EMI ${v.at}`, lines: [
+          { label: `Outstanding after EMI ${v.at}`, value: rs(owed) },
+          { op: '−', label: 'Prepayment', value: rs(v.lump!) },
+          { op: '=', label: 'Outstanding after prepayment', value: rs(owed - v.lump!) },
+          { label: 'Interest saved next month', note: `${rs(v.lump!)} × ${pct(v.rate!)} ÷ 12`, value: rs(Math.round((v.lump! * v.rate!) / 1200)) },
         ] },
-        { title: 'The whole loan', lines: [
-          { label: 'Interest with no prepayment', value: rs(e.without.interest) },
-          { op: '−', label: 'Interest with it', value: rs(e.withIt.interest) },
+        { title: 'Interest saved', lines: [
+          { label: 'Interest without prepayment', value: rs(e.without.interest) },
+          { op: '−', label: 'Interest with prepayment', value: rs(e.withIt.interest) },
           { op: '=', label: 'Interest saved', value: rs(e.interestSaved) },
           sooner
-            ? { label: 'EMIs', note: `${e.without.count} without, ${e.withIt.count} with`, value: `${e.monthsSaved} fewer` }
+            ? { label: 'Number of EMIs', note: `${e.without.count} before, ${e.withIt.count} after`, value: `${e.monthsSaved} fewer` }
             : { label: 'EMI', note: `${rs(e.emiBefore)} before, ${rs(e.emiAfter)} after`, value: `${rs(e.emiBefore - e.emiAfter)} less` },
         ] },
       ],
       years: {
-        head: ['Year', 'Interest with no prepayment (₹)', 'Interest with it (₹)', 'Still owed with it (₹)'],
-        partLabels: ['Interest with it', 'Interest saved'],
+        head: ['Year', 'Interest without prepayment (₹)', 'Interest with prepayment (₹)', 'Outstanding (₹)'],
+        partLabels: ['Interest payable', 'Interest saved'],
         rows: e.without.years.map((y, i) => {
           const w = e.withIt.years[i];
           return { label: String(i + 1), cells: [rs(y.interest).slice(1), rs(w?.interest ?? 0).slice(1), rs(w?.closing ?? 0).slice(1)], parts: [w?.interest ?? 0, Math.max(0, y.interest - (w?.interest ?? 0))] };
@@ -77,8 +77,8 @@ const spec: Spec = {
     };
   },
   title: (r) => `Loan Prepayment Calculator: ${r.headline.value} saved by one part-payment`,
-  description: (r) => `${r.caseLine} saves ${r.headline.value} of interest. Finish sooner or pay a smaller EMI, compared.`,
-  capsule: (r, v) => `A lump sum paid into a loan cuts what you owe, so every later month charges less interest. ${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} saves ${r.headline.value} of interest ${v.then === 1 ? (r.figures[0]!.value === by(0) ? 'with the EMI kept the same, though too little to end the loan a month sooner' : `and ends the loan ${r.figures[0]!.value} sooner, if the EMI stays the same`) : `and lowers the EMI from ${r.figures[1]!.value} to ${r.figures[0]!.value}, if the end date stays the same`}. That is ₹${r.figures[2]!.value.slice(1)} saved for each rupee prepaid.`,
+  description: (r) => `${r.caseLine} saves ${r.headline.value} of interest. Compare a shorter tenure with a lower EMI.`,
+  capsule: (r, v) => `A part-payment reduces the principal, so every later EMI carries less interest. ${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} saves ${r.headline.value} of interest ${v.then === 1 ? (r.figures[0]!.value === by(0) ? 'with the same EMI, though it is too small to shorten the tenure by a month' : `and closes the loan ${r.figures[0]!.value} earlier with the same EMI`) : `and lowers the EMI from ${r.figures[1]!.value} to ${r.figures[0]!.value} with the same tenure`}. Each rupee prepaid saves ₹${r.figures[2]!.value.slice(1)}.`,
   quick(v) {
     const sooner = v.then === 1;
     // A time by which the lump sum would clear the loan gives no answer and is left out; the first EMI always gives one.
@@ -88,26 +88,17 @@ const spec: Spec = {
     };
     const rows = WHEN(v.years!).flatMap(row);
     return {
-      caption: `When you pay matters: ${short(v.lump!)} into a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`,
-      head: ['Paid at the end of', 'Interest saved (₹)', sooner ? 'Loan ends sooner by' : 'EMI falls to (₹)'],
+      caption: `Savings by when you prepay: ${short(v.lump!)} on a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`,
+      head: ['Paid at the end of', 'Interest saved (₹)', sooner ? 'Tenure reduced by' : 'EMI falls to (₹)'],
       rows: rows.length ? rows : row({ at: 1, name: 'Month 1' }),
-      note: `${sooner ? 'The EMI stays the same and the loan ends sooner.' : 'The end date stays the same and the EMI falls.'} Tap a row to set when the lump sum is paid. The other figures stay as you set them.`,
+      note: `${sooner ? 'The EMI stays the same.' : 'The tenure stays the same.'} Tap a row to load that timing. Other inputs stay the same.`,
     };
   },
-  sections: [
-    { h: 'Why does early prepayment save more?', body: [
-      'Interest is charged every month on what you still owe. A rupee repaid in year two stops interest on that rupee for all the years left; the same rupee repaid in year fifteen stops it for only a few. The table above shows the same lump sum paid at different times: the saving falls steadily the later it goes in.',
-    ] },
-    { h: 'Should the loan end sooner, or the EMI get smaller?', body: [
-      'After a part-payment a lender offers two choices. Keep the same EMI and the loan ends sooner; this saves the most interest. Or keep the end date and pay a smaller EMI; this saves less in all but frees cash every month. Pick the first if you can afford the EMI, the second if your monthly budget is the problem. Lenders call these tenure reduction and EMI reduction.',
-      'Whether to prepay at all, or invest the money instead, depends on your loan rate against what the money could reliably earn after tax. A loan at 8.5% is a certain 8.5% saved; an investment return is not certain.',
-    ] },
-  ],
   conventions: [
-    'The lump sum is paid along with the EMI you name and reduces the balance after that EMI.',
-    'With "keep the end date", the EMI is worked again on the smaller balance so the loan ends on its original last instalment.',
-    'EMIs are rounded up to the next rupee and monthly interest to the nearest rupee, as lenders do.',
-    'Prepayment charges, where a lender has them, are not deducted. Ask your lender whether your loan carries any.',
+    'The prepayment is made along with the EMI you choose and reduces the principal after it.',
+    'With "Same tenure, lower EMI", the EMI is recalculated on the reduced balance over the months left.',
+    'EMIs are rounded up to the next rupee, and the rate stays the same throughout.',
+    'Prepayment charges, if any, are not deducted.',
   ],
   related: ['emi-calculator', 'sip-calculator', 'fd-calculator'],
   card: (r) => `${r.caseLine.split(' of a ')[0]}: saves ${r.headline.value}`,

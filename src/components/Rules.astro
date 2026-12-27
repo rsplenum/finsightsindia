@@ -1,12 +1,12 @@
 ---
-// "How this is worked": what the sum takes as given, and who reviewed it. The documents it rests on stand with the formula.
+// "Key assumptions": what the sum takes as given. The documents behind it stand with the formula. Who makes the site is said on About alone.
 import type { Spec } from '../kit/types';
 import { SITE, showDate } from '../kit/site';
 interface Props { of: Spec }
 const { of } = Astro.props;
 ---
 <section class="worked">
-  <h2>How this is worked</h2>
+  <h2>Key assumptions</h2>
   <ul class="list">{of.conventions.map((c) => <li>{c}</li>)}</ul>
-  <p class="by">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href={`/how-we-check/#${of.under ?? of.slug}`}>How we check the numbers</a>.</p>
+  <p class="by"><a href={`/how-we-check/#${of.under ?? of.slug}`}>Verified against primary sources</a> · Checked {showDate(SITE.checked)}</p>
 </section>

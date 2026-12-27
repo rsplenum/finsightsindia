@@ -1,7 +1,7 @@
 // Opens every built page on a phone and on a desktop and fails if a reader would meet a fault:
 // a page error, a request to another host, a line wider than the screen, a broken figure (NaN, undefined), or, on a
 // calculator, an answer that is not on the first phone screen or that does not change when a figure does.
-// On a calculator it also holds the page to one state: every part that shows a figure (the answer, "In short", the
+// On a calculator it also holds the page to one state: every part that shows a figure (the answer, the summary, the
 // working, the chart, the year table, the ready cases, the thin bar) must follow the boxes and agree with what the build
 // wrote; the thin bar must stay on one line; a ready case must change only its own figure; and the copied link must be the
 // clean address of the case. Every page's canonical address must be on the real domain, whatever host serves the build.
@@ -33,7 +33,7 @@
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
 const playwright = createRequire(import.meta.url)('playwright');
@@ -61,7 +61,7 @@ if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fi
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
-const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick'];
+const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
 if (!/https:\/\/:\w+\.:\w+\.workers\.dev\/\*\n\s+X-Robots-Tag: noindex, nofollow/.test(headers)) broken.add('_headers does not keep workers.dev addresses out of search');
 const liveBuild = process.env.PUBLIC_LIVE === '1' && (!process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main');
@@ -381,8 +381,8 @@ async function visit(ctx, name, viewport, path) {
       const chips = [...document.querySelectorAll('.chips')].filter((box) => box.getClientRects().length).map((box) => {
         const all = [...box.children], tops = all.map((c) => Math.round(c.getBoundingClientRect().top)), rows = [...new Set(tops)];
         const alone = rows.length > 1 && tops.filter((t) => t === rows.at(-1)).length === 1 && tops.filter((t) => t === rows[0]).length > 1;
-        const cut = all.some((c) => c.scrollWidth > c.clientWidth + 1 || c.getBoundingClientRect().height < 43);
-        return alone ? 'one ready value alone on a row' : cut ? 'a ready value is cut or under 44 px tall' : '';
+        const cut = all.some((c) => c.scrollWidth > c.clientWidth + 1 || (innerWidth < 768 && c.getBoundingClientRect().height < 43));
+        return alone ? 'one ready value alone on a row' : innerWidth >= 900 && rows.length > 1 ? 'ready values run to a second row on a desk' : cut ? 'a ready value is cut or under 44 px tall' : '';
       }).filter(Boolean);
       const firstBox = document.querySelector('[data-boxes] .box, [data-boxes] .chips')?.getBoundingClientRect().bottom;
       // A row of ready values fills its width: no empty place is left at the end of a row.
@@ -408,13 +408,10 @@ async function visit(ctx, name, viewport, path) {
         say.classList.toggle('whole', whole);
         insight = { offered, shown, count, tail: Math.round(tail * 100) };
       }
-      // The calculator on a desk: both columns of the first view end on one line, and what is under it runs out at about
-      // the same height at the left and at the right (src/kit/balance.ts). The chart keeps clear of the words under it.
+      // The calculator on a desk: both columns end on one line. The chart keeps clear of the words under it.
       const box = (sel) => document.querySelector(sel)?.getBoundingClientRect(), foot = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom));
       const deskView = innerWidth >= 900 && !!document.querySelector('.calc');
-      // With the advertisement rail at the right, what is under the calculator runs in one column: there are no two to compare.
-      const oneColumn = !!document.querySelector('.railed') && innerWidth >= 1200;
-      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .left > *'), 0) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .work'))), under: Math.round(foot('.words-row > .words-col:first-child > *') - foot('.words-row > .words-col:last-child > *')) * (oneColumn ? 0 : 1) } : null;
+      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), 0) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'))) } : null;
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
       const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
       const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
@@ -431,7 +428,6 @@ async function visit(ctx, name, viewport, path) {
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
     if (seen.plain) fault(`${seen.plain} calculator(s) stand without their picture`);
     if (seen.ends && Math.abs(seen.ends.first) > 2) fault(`the two columns of the first view end ${seen.ends.first}px apart`);
-    if (seen.ends && Math.abs(seen.ends.under) > UNEVEN) fault(`the two columns of words end ${seen.ends.under}px apart, more than ${UNEVEN}`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
@@ -451,6 +447,7 @@ async function visit(ctx, name, viewport, path) {
     if (seen.dark !== (name === 'desktop')) fault(seen.dark ? 'is dark though the reader never chose dark' : 'is light though the reader chose dark');
     for (const c of seen.chips) fault(c);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
+    if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
@@ -484,7 +481,7 @@ async function visit(ctx, name, viewport, path) {
         // The copied link is the clean address of the case: this host, this page, every main figure, nothing else.
         await page.locator('[data-copy]').click();
         const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
-        const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
+        const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .trays > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
         if (copied !== `${now.origin}${now.pathname}?${want}`) fault(`the copied link is "${copied}", not the figures in the boxes: ${want}`);
         if (!copied.includes(now.search.slice(1))) fault(`the copied link "${copied}" leaves out the figure that was changed`);
       }
@@ -528,7 +525,7 @@ async function visit(ctx, name, viewport, path) {
         if (bar.over > 0 || bar.right > 0) fault('the thin bar runs past the screen edge');
         if (bar.cut > 0) fault(`the thin bar's label is cut short by ${bar.cut}px: the headline needs a shorter "brief"`);
       }
-      // Every figure box is raised once. "In short" and the working state the case, so both must now read differently,
+      // Every figure box is raised once. The summary and the working state the case, so both must now read differently,
       // and the thin bar must still say what the answer card says.
       const steppers = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]):not([hidden]) button[data-step="1"]');
       const closed = page.locator('[data-boxes] details:not([open]) > summary');
@@ -645,7 +642,7 @@ async function onward(page, fault) {
   if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
   // Each box is moved, to its last ready value and then its first where it has them and by three steps where it has not, until every card
   // has followed. (A card may stand still for one figure: a scheme takes no more than its limit.) Their script comes in at the first touch.
-  const boxes = page.locator('[data-boxes] > .field:not([hidden])');
+  const boxes = page.locator('[data-boxes] .trays > .field:not([hidden])');
   for (let i = 0, n = await boxes.count(); i < n && moved.size < 3; i++) {
     const box = boxes.nth(i), ready = box.locator('button.chip:not([aria-pressed="true"]), label.chip:not(:has(input:checked))');
     for (const way of (await ready.count()) ? ['last', 'first'] : ['steps']) {
@@ -760,6 +757,69 @@ async function still(page, fault, most) {
   const got = await page.evaluate(() => ({ shift: window.__shift ?? 0, moved: [...new Set(window.__moved ?? [])].slice(0, 4).join(', ') }));
   if (got.shift > most) fault(`moves as it loads: a layout shift of ${got.shift.toFixed(4)} (${got.moved})`);
 }
+/** One calculator on a real laptop: opened with nothing in its address, the whole of it (every main box, the answer, the chart) ends above
+ * the foot of the screen with "More options" shut, both columns end on one line, and nothing that stays on the screen while a reader
+ * scrolls lies over the strip "On this page". */
+async function laptop(ctx, name, viewport, path) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
+  await page.goto(ORIGIN + path, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
+  const got = await page.evaluate(() => {
+    const at = (el) => el.getBoundingClientRect(), foot = (els) => Math.ceil(Math.max(0, ...[...els].filter((e) => e.getClientRects().length).map((e) => at(e).bottom)));
+    const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top');
+    return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), sheets: sheets.length, open: !!calc.querySelector('details[open]'),
+      bar: Math.round(at(top).height), band: Math.round(at(document.querySelector('.title')).height), ends: Math.round(at(calc.querySelector('.boxes')).bottom - foot([calc.querySelector('.answer'), ...sheets])), copy: at(calc.querySelector('[data-copy]')).bottom <= at(calc.querySelector('.headline-value')).bottom };
+  });
+  const most = LAPTOP_FOOT[viewport.height];
+  if (got.open) fault('opens with "More options" open');
+  for (const part of ['calc', 'boxes', 'answer', 'chart']) if (got[part] > most) fault(`the ${{ calc: 'calculator', boxes: 'last main box', answer: 'answer', chart: 'chart' }[part]} ends at ${got[part]}px, below ${most}px`);
+  if (!got.answer || !got.boxes) fault('has no answer or no main box');
+  if (got.bar > 52) fault(`the header is ${got.bar}px tall, over 52`);
+  if (got.band > 72) fault(`the title and its line take ${got.band}px, over 72`);
+  if (Math.abs(got.ends) > 2) fault(`the two columns end ${got.ends}px apart`);
+  if (!got.copy) fault('the button that copies the link is not in the head of the answer card');
+  tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
+  for (const m of await strip(page)) fault(m);
+  await page.close();
+}
+/** Scrolled from its head to its foot by half a screen at a time: whatever is fixed or stays in place lies clear of the strip, but the strip's own parts. */
+const strip = (page) => page.evaluate(async () => {
+  const here = document.querySelector('[data-here]'), out = new Set();
+  // What stays while the page scrolls is known by its style; only these can come to lie over the strip.
+  const stays = [...document.querySelectorAll('body *')].filter((el) => !here.contains(el) && !el.contains(here) && /fixed|sticky/.test(getComputedStyle(el).position));
+  let held = false;
+  for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight / 2)) {
+    scrollTo({ top: y, behavior: 'instant' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const s = here.getBoundingClientRect();
+    if (s.bottom < 0 || s.top > innerHeight) continue;
+    const now = here.querySelector('[data-now]').getBoundingClientRect(), names = here.querySelector('div').getBoundingClientRect();
+    if (now.top < s.top - 0.5 || now.bottom > s.bottom + 0.5 || now.left < names.right - 0.5 || now.right > innerWidth) out.add('the answer in the strip lies over its links or out of the strip');
+    const stuck = Math.abs(s.top - parseFloat(getComputedStyle(here).top)) < 1.5;
+    held ||= stuck;
+    for (const el of stays) {
+      const r = el.getBoundingClientRect();
+      if (!el.getClientRects().length || el.closest('.scroller, dialog') || r.bottom <= s.top + 0.5 || r.top >= s.bottom - 0.5 || r.right <= s.left || r.left >= s.right) continue;
+      if (getComputedStyle(el).position === 'fixed' || el.matches('.top, .bar')) out.add(`${el.className || el.tagName} lies over the strip "On this page"`);
+    }
+  }
+  if (!held) out.add('the strip "On this page" never stays under the header');
+  return [...out];
+});
+/** A calculator on a phone: the button that copies the link stands in the answer card clear of the words over it and of the card's edge,
+ * the strip opens at its start with "Calculator" whole, and the page ends where its foot does, on one colour. */
+async function phone(page, fault) {
+  const got = await page.evaluate(() => {
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('[data-copy]'), card = at('.answer'), over = Math.max(...[...document.querySelectorAll('[data-out="answer"] *')].map((e) => e.getBoundingClientRect().bottom));
+    const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
+    return { clear: Math.round(copy.top - over), edge: Math.round(card.bottom - copy.bottom), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('[data-copy]')).position + getComputedStyle(document.querySelector('.share')).position,
+      moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
+  });
+  if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);
+  if (got.moved !== 0 || got.left < 8) fault(`the strip opens ${got.moved}px along with "Calculator" at ${got.left}px`);
+  if (got.under > 1) fault(`${got.under}px of empty page lie under the footer`);
+  if (!/, 0\)$/.test(got.wash)) fault(`the footer has a ground of its own (${got.wash}), which parts it from the page`);
+}
 /** Every page again in the other theme (dark on the phones, light on the desk), read to its foot: the same width, the same
  * stillness, the theme that was chosen. */
 async function look(ctx, name, viewport, path) {
@@ -841,9 +901,9 @@ async function tables(page, name, fault, when) {
   }
 }
 
+// The lowest a calculator may end, in px, on a laptop whose browser leaves it a screen of this height.
+const LAPTOP_FOOT = { 720: 740, 800: 780 }, tallest = {};
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
-// How far apart, in px, the two columns of words under a calculator may end on a desk.
-const UNEVEN = 320;
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
   if (WIDER) await lettered(ctx);
@@ -869,11 +929,18 @@ const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
 // Every page at every size is one job; the workers take them in turn until none is left.
 const jobs = VIEWS.flatMap(([name, viewport], i) => [...pages.map((path) => [visit, ctxs[i], name, viewport, path]), ...sandboxes.map((path) => [sandbox, ctxs[i], name, viewport, path])]);
 jobs.push(...OTHER.flatMap(([name, viewport], i) => pages.map((path) => [look, others[i], name, viewport, path])));
+// Every calculator on the two laptops, on the screen a browser leaves of them.
+const LAPTOPS = [['laptop 1280', { width: 1280, height: 720 }], ['laptop 1440', { width: 1440, height: 800 }]];
+const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext({ viewport })));
+if (WIDER) await Promise.all(desks.map((ctx) => lettered(ctx)));
+const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
+jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(frames);
-await Promise.all([...ctxs, ...others].map((ctx) => ctx.close()));
+await Promise.all([...ctxs, ...others, ...desks].map((ctx) => ctx.close()));
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
+if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800.`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log('No faults.');

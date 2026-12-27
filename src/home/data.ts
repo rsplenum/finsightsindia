@@ -109,7 +109,7 @@ export const home = (() => {
   });
   return {
     name: 'Home loan EMI and a rate rise', on: 0, states, most: Math.max(...states.map((x) => x.years.length)),
-    value: rs(base.first), unit: 'a month', names: ['Loan repaid', 'Interest paid', 'Still owed'], restNames: ['Loan repaid', 'Interest paid', 'Repaid in all'],
+    value: rs(base.first), unit: 'a month', names: ['Principal', 'Interest', 'Balance'], restNames: ['Principal', 'Total interest', 'Total payment'],
   };
 })();
 
@@ -138,7 +138,7 @@ export const swp = (() => {
       steps: rows.map((x, i) => { const p = !lasts && i === rows.length - 1 ? end : at(x.year, x.left); return { x: p[0], ys: [p[1]], tag: `Year ${x.year}`, cells: [rs(x.monthly), short(x.left)] }; }),
     };
   });
-  return { name: s.name, on: 1, span: years, states, names: ['Monthly draw', 'Left at year end'], restNames: ['First monthly draw', 'Withdrawn in all'] };
+  return { name: s.name, on: 1, span: years, states, names: ['Monthly withdrawal', 'Balance'], restNames: ['Monthly withdrawal', 'Total withdrawn'] };
 })();
 
 // ── 3. Old regime or new: the two taxes on one salary, at three amounts of deductions, and where the old one wins. ──
@@ -149,13 +149,13 @@ export const tax = (() => {
   if (even === undefined) throw new Error('preview: the tax card needs a salary on which deductions can make the old regime lower');
   const most = Math.max(...runs.flatMap((x) => [x.c.new.tax, x.c.old.tax]));
   const states = runs.map(({ deductions, c }) => ({
-    label: IN_LOCALE.chip(deductions), caseLine: `${short(v.salary!)} salary, ${short(deductions)} of deductions in the old regime`,
-    head: c.lower === 'same' ? 'Both regimes come to' : `Lower in the ${c.lower} regime by`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
+    label: IN_LOCALE.chip(deductions), caseLine: `${short(v.salary!)} salary, ${short(deductions)} old regime deductions`,
+    head: c.lower === 'same' ? 'Same tax in both regimes' : `You save in the ${c.lower} regime`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
     rows: [{ shown: rs(c.new.tax), width: round2((c.new.tax / most) * 100), low: c.lower === 'new' }, { shown: rs(c.old.tax), width: round2((c.old.tax / most) * 100), low: c.lower === 'old' }],
     href: link(s, { ...v, deductions }),
   }));
   // The engine's break-even is the least deductions at which the old regime's tax is the lower one: it wins from that figure.
-  return { name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'], even: `Old regime wins from ${rs(even)} in deductions` };
+  return { name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'], even: `Old regime is better from ${rs(even)} of deductions` };
 })();
 
 // ── 4. Step-up SIP: what was put in against what it grew by, at three yearly rises. ──
@@ -180,7 +180,7 @@ export const sip = (() => {
     };
   });
   const r = runs[0]!.r;
-  return { name: s.name, on: 1, span: years, states, names: ['You put in', 'Growth', 'Value'], restNames: [r.figures[0]!.label, r.figures[1]!.label, r.figures[2]!.label] };
+  return { name: s.name, on: 1, span: years, states, names: ['Invested', 'Returns', 'Value'], restNames: [r.figures[0]!.label, r.figures[1]!.label, r.figures[2]!.label] };
 })();
 
 // ── 5. The home loan in reach: three ceilings, each of which rises with what it is named for, and the lowest is the loan.
@@ -196,31 +196,31 @@ export const gates = (() => {
     return { vv, a, caseLine: s.compute(vv).caseLine };
   }));
   const top = Math.max(...runs.flatMap(({ a }) => [a.bySalary, a.byRbi, a.byCash]));
-  const KEYS: Holds[] = ['salary', 'rbi', 'cash'], SETS: Record<Holds, string> = { salary: 'Your salary', rbi: 'RBI\'s limit', cash: 'Your cash', none: '' };
+  const KEYS: Holds[] = ['salary', 'rbi', 'cash'], SETS: Record<Holds, string> = { salary: 'salary', rbi: 'the RBI limit', cash: 'down payment', none: '' };
   const states = runs.map(({ vv, a, caseLine }) => {
-    const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `${short(vv.down!)} of cash`;
+    const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `a ${short(vv.down!)} down payment`;
     must(a.loan === Math.min(...amounts) && amounts[on] === a.loan, 'the loan is not the lowest of the three bars');
     const why = [
-      `${pct(v.foir!)} of ${rs(vv.salary!)} in hand is ${rs(a.share)} a month for EMIs. At ${pct(v.rate!)} over ${yrs(v.years!)}, that carries a loan of ${short(a.bySalary)}.`,
-      `On a ${short(VALUE)} home, RBI lets a bank lend ${pct(a.rbiPct)} of the price: ${short(a.byRbi)}.`,
+      `At ${pct(v.foir!)} FOIR, your maximum EMI is ${rs(a.share)} a month. At ${pct(v.rate!)} for ${yrs(v.years!)}, you are eligible for ${short(a.bySalary)}.`,
+      `On a ${short(VALUE)} home, the RBI limit is ${pct(a.rbiPct)} of the price, or ${short(a.byRbi)}.`,
       // Held at a band's top: the band's share would reach further, but the share ends at loans of that size.
       a.cashTop !== undefined
-        ? `At RBI's ${pct(a.cashPct)} share, ${cash} would reach a loan of ${short(a.cashShare)}. That share ends at loans of ${short(a.cashTop)}, and the smaller share above it asks for more cash. So ${short(a.byCash)}.`
-        : `${cash} is the buyer's ${pct(100 - a.cashPct)} of a ${short(a.cashHome)} home at most. A bank lends the other ${pct(a.cashPct)}: ${short(a.byCash)}.`,
+        ? `With ${cash}, the ${pct(a.cashPct)} LTV limit applies only to loans up to ${short(a.cashTop)}. A larger loan needs a higher down payment, so the limit is ${short(a.byCash)}.`
+        : `With ${cash} as your ${pct(100 - a.cashPct)} share, you can buy a home of up to ${short(a.cashHome)} with a loan of ${short(a.byCash)}.`,
     ];
     // What the loan means for the home priced: it and the cash buy it, or they buy a cheaper one and this one costs more.
     const then = a.short > 0
-      ? (a.sets === 'cash' && a.cashTop === undefined ? ` This home costs ${short(a.short)} more.` : ` With the ${cash} it buys a ${short(a.home)} home; this one costs ${short(a.short)} more.`)
-      : ` The home then needs ${short(a.downNeeded)} down, within the ${cash}.`;
+      ? (a.sets === 'cash' && a.cashTop === undefined ? ` This home needs ${short(a.short)} more.` : ` With ${cash}, your budget is ${short(a.home)}, which is ${short(a.short)} short of this home.`)
+      : ` You need a down payment of ${short(a.downNeeded)}.`;
     return {
-      caseLine, head: 'Home loan you can get', value: short(a.loan), href: link(s, vv),
-      on, cap: round2((a.loan / top) * 100), capText: `${SETS[a.sets]} sets the loan`,
+      caseLine, head: 'Eligible loan', value: short(a.loan), href: link(s, vv),
+      on, cap: round2((a.loan / top) * 100), capText: `Limited by ${SETS[a.sets]}`,
       all: amounts.map((x, i) => ({ shown: short(x), height: round2((x / top) * 100), why: why[i]! + (i === on ? then : '') })),
     };
   });
   return {
     name: s.name, pay: PAY.map((p) => IN_LOCALE.chip(p)), cash: CASH.map((c) => IN_LOCALE.chip(c)), payOn: 1, cashOn: 0, states,
-    gateNames: ['Salary limit', 'RBI limit', 'Cash limit'],
+    gateNames: ['By income', 'By RBI limit', 'By down payment'],
   };
 })();
 
@@ -230,7 +230,7 @@ export const hra = (() => {
   const CASE = { salary: 1500000, received: 800000, rent: 960000 };
   const out = [false, true].map((namedCity) => hraExemption({ ...CASE, namedCity }));
   const top = Math.max(...out.flatMap((x) => [x.received, x.rentOver, x.cityLimit]));
-  const names: Record<HraLimit, (p: number) => string> = { received: () => 'HRA received', rent: () => `Rent less ${HRA.rentAboveSalaryPct}% of salary`, city: (p) => `${p}% of salary` };
+  const names: Record<HraLimit, (p: number) => string> = { received: () => 'HRA received', rent: () => `Rent − ${HRA.rentAboveSalaryPct}% of salary`, city: (p) => `${p}% of salary` };
   const states = out.map((x, i) => ({
     label: i ? `Metro ${HRA.namedCitiesPct}%` : `Non-metro ${HRA.otherPlacesPct}%`, sub: i ? `${HRA.namedCities.length} cities` : '',
     exempt: rs(x.exempt), taxed: rs(x.taxable), href: link(s, { ...v, salary: CASE.salary, hra: CASE.received, rent: CASE.rent, city: i }),
@@ -241,7 +241,7 @@ export const hra = (() => {
   return {
     name: 'HRA exemption', year: `FY ${HRA.taxYear}`, on: 0, states,
     caseLine: `${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent a month, old regime`,
-    moved: `${list(HRA.citiesAdded)} moved to ${HRA.namedCitiesPct}% on ${showDate(HRA.addedOn)}. On this pay and rent, that takes ${rs(out[1]!.exempt - out[0]!.exempt)} more out of tax.`,
+    moved: `${list(HRA.citiesAdded)} moved to ${HRA.namedCitiesPct}% on ${showDate(HRA.addedOn)}. On this salary and rent, the exemption is ${rs(out[1]!.exempt - out[0]!.exempt)} higher.`,
   };
 })();
 
@@ -263,12 +263,12 @@ export const families = ORDER.filter((g) => inGroup(g).length).map((g) => ({
 /** Six questions people come with, under the search: each opens the calculator that answers it, with that page's own opening
  * case and answer beside it. None is among the hero's four sums or the six cards further down. */
 export const asked = ([
-  ['prepay-or-invest-calculator', 'Prepay the loan, or invest?'],
-  ['rent-vs-buy-calculator', 'Rent a home, or buy one?'],
-  ['epf-calculator', 'What will a PF come to?'],
-  ['capital-gains-tax-calculator', 'Tax on shares you sold?'],
-  ['retirement-calculator', 'What will retirement take?'],
-  ['purchasing-power-calculator', 'What will cash buy later?'],
+  ['prepay-or-invest-calculator', 'Should I prepay or invest?'],
+  ['rent-vs-buy-calculator', 'Is it better to rent or buy?'],
+  ['epf-calculator', 'What will my EPF be worth?'],
+  ['capital-gains-tax-calculator', 'How much tax on shares sold?'],
+  ['retirement-calculator', 'How much do I need to retire?'],
+  ['purchasing-power-calculator', 'What will my cash be worth?'],
 ] as const).map(([slug, q]) => { const s = spec(slug); return { href: `/${slug}/`, q, icon: iconHtml(s), ...card(s) }; });
 
 export const count = TOOLS.length;

@@ -1,6 +1,6 @@
 import type { Line, Spec, Values } from '../kit/types';
 import { otherRouteEnds, policyReturn, type PolicyIn } from '../../engine/policy';
-import { pct, rs, short, times, yrs } from '../kit/format';
+import { pct, rs, short, yrs } from '../kit/format';
 import { paperSum, percent, rupees, years } from '../kit/parts';
 import { noAnswer } from '../kit/scheme';
 
@@ -18,7 +18,6 @@ function said(x: PolicyIn): string {
 
 // The opening case, worked by the engine for the words below.
 const D: PolicyIn = { premium: 100000, payYears: 10, term: 20, maturity: 2400000, income: 0, incomeFrom: 11, termPremium: 2500, elsewherePct: 7 };
-const EG = policyReturn(D);
 
 const spec: Spec = {
   slug: 'insurance-policy-return-calculator',
@@ -26,112 +25,94 @@ const spec: Spec = {
   rank: 7,
   name: 'Insurance policy return',
   h1: 'Life insurance policy return calculator',
-  lede: 'What an endowment, money-back or income plan really returns a year, against a term plan with the rest invested.',
+  lede: 'IRR of an endowment, money-back or income plan vs a term plan plus investment.',
   fields: [
-    rupees('premium', 'Premium a year', D.premium, 1000, 100000000, 5000, [50000, 100000, 200000, 500000]),
-    years('payYears', 'Years you pay it', D.payYears, 1, 40, [5, 7, 10, 12, 20]),
-    years('term', 'Year the policy ends and pays', D.term, 1, 60, [10, 15, 20, 25, 30]),
-    rupees('maturity', 'Lump sum it pays at the end', D.maturity, 0, 10000000000, 50000, [1500000, 2000000, 2400000, 3000000]),
-    percent('elsewhere', 'Return you could earn instead, after tax', D.elsewherePct, 0, 30, 0.5, [5, 6, 7, 8, 10, 12]),
-    rupees('termPremium', 'Term plan for the same cover, a year', D.termPremium, 0, 10000000, 500, undefined,
-      { more: true, hint: 'From a quote for the same cover and the same years. ₹2,500 is an example until you type yours.' }),
-    rupees('income', 'Income the policy pays each year', 0, 0, 100000000, 5000, undefined, { more: true, hint: 'For a plan that pays a yearly income. Leave it at 0 for a plan that pays only at the end.' }),
-    years('incomeFrom', 'The income starts at the end of year', D.incomeFrom, 1, 60, undefined, { more: true }),
+    rupees('premium', 'Yearly premium', D.premium, 1000, 100000000, 5000, [50000, 100000, 200000]),
+    years('payYears', 'Premium payment years', D.payYears, 1, 40, [5, 10, 12, 20], { half: true }),
+    years('term', 'Policy term', D.term, 1, 60, [15, 20, 25, 30], { half: true }),
+    rupees('maturity', 'Maturity amount', D.maturity, 0, 10000000000, 50000, [2000000, 2400000, 3000000], { half: true }),
+    percent('elsewhere', 'Alternative return, post-tax', D.elsewherePct, 0, 30, 0.5, [6, 7, 8, 10], { half: true }),
+    rupees('termPremium', 'Term plan premium a year', D.termPremium, 0, 10000000, 500, undefined,
+      { more: true, hint: 'For the same cover and term. ₹2,500 is an example; enter your own quote.' }),
+    rupees('income', 'Yearly income from the policy', 0, 0, 100000000, 5000, undefined, { more: true, hint: 'For plans that pay yearly income. Leave at 0 if the policy pays only at maturity.' }),
+    years('incomeFrom', 'Income starts at the end of year', D.incomeFrom, 1, 60, undefined, { more: true }),
   ],
   compute(v) {
     const x = input(v), n = x.term;
     const caseLine = said(x);
-    if (x.term < x.payYears) return noAnswer(caseLine, `A policy cannot end before its last premium. This one ends after ${yrs(x.term)} but is paid for ${yrs(x.payYears)}: change one of the two.`);
-    if (x.termPremium >= x.premium) return noAnswer(caseLine, 'The term plan costs as much as the policy\'s own premium, so nothing is left to invest. Check the two figures.');
+    if (x.term < x.payYears) return noAnswer(caseLine, `The policy term (${yrs(x.term)}) is shorter than the premium payment period (${yrs(x.payYears)}). Change one of them.`);
+    if (x.termPremium >= x.premium) return noAnswer(caseLine, 'The term plan premium is as high as the policy premium, so nothing is left to invest. Check both figures.');
     const r = policyReturn(x), o = r.other;
-    if (r.received <= 0) return noAnswer(caseLine, 'The policy pays nothing back at these figures. Enter the lump sum it pays at the end, or the income it pays each year.');
-    if (r.yieldPct === undefined) return noAnswer(caseLine, 'What the policy pays back is too little against its premiums to give a yearly return.');
+    if (r.received <= 0) return noAnswer(caseLine, 'The policy pays nothing back on these figures. Enter the maturity amount or the yearly income.');
+    if (r.yieldPct === undefined) return noAnswer(caseLine, 'The policy pays back too little against its premiums to calculate a yearly return.');
     const y = pct(r.yieldPct), ahead = o.ahead >= 0, withIncome = r.incomeTotal > 0, lump = Math.round(x.maturity);
     const pays: Line[] = [];
     const sum = paperSum();
-    if (lump > 0) sum.start(`Lump sum at the end of year ${n}`, lump);
+    if (lump > 0) sum.start(`Maturity amount, end of year ${n}`, lump);
     if (withIncome) (lump > 0 ? sum.plus : sum.start)(`Income, ${rs(x.income)} a year for ${yrs(r.incomeYears)}`, r.incomeTotal, `paid at the end of years ${x.incomeFrom} to ${n}`);
-    sum.total('All that the policy pays').less(`Premiums, ${rs(x.premium)} a year for ${yrs(x.payYears)}`, r.paid).total(r.gain >= 0 ? 'More than was paid in' : 'Less than was paid in, shown below nothing');
+    sum.total('Total policy benefits').less(`Premiums, ${rs(x.premium)} a year for ${yrs(x.payYears)}`, r.paid).total(r.gain >= 0 ? 'Gain over premiums paid' : 'Loss against premiums paid');
     pays.push(...sum.lines);
-    const proof = paperSum().start(`Premiums, each grown at ${y} a year to the end of year ${n}`, r.grown.premiums, 'the rate is worked to more places than are shown');
-    if (withIncome) proof.less('The income paid on the way, grown the same', r.grown.income);
-    proof.settle(lump, 'Rounding, to the rupee', 'Rounding, to the rupee').total(lump > 0 ? 'The lump sum the policy pays' : 'Nothing is left over at the end');
+    const proof = paperSum().start(`Premiums compounded at ${y} to year ${n}`, r.grown.premiums, 'calculated at the unrounded rate');
+    if (withIncome) proof.less('Income received, compounded at the same rate', r.grown.income);
+    proof.settle(lump, 'Rounding, to the rupee', 'Rounding, to the rupee').total(lump > 0 ? 'Maturity amount' : 'Balance at the end');
     const ends: Line[] = ahead
-      ? [{ label: `The investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '−', label: 'The policy\'s lump sum', value: rs(lump) }, { op: '=', label: 'The investment ends ahead by', value: rs(o.ahead) }]
-      : [{ label: 'The policy\'s lump sum', value: rs(lump) }, { op: '−', label: `The investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '=', label: 'The policy ends ahead by', value: rs(-o.ahead) }];
+      ? [{ label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '−', label: 'Policy maturity amount', value: rs(lump) }, { op: '=', label: 'Investment ahead by', value: rs(o.ahead) }]
+      : [{ label: 'Policy maturity amount', value: rs(lump) }, { op: '−', label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '=', label: 'Policy ahead by', value: rs(-o.ahead) }];
     const match = o.matchPct === undefined ? undefined : pct(o.matchPct);
     return {
       caseLine,
-      headline: { label: 'The policy\'s return a year', brief: 'Policy returns', value: y },
+      headline: { label: 'Policy return a year (IRR)', brief: 'Policy return', value: y },
       figures: [
-        { label: 'You pay in all', value: short(r.paid) },
-        { label: 'It pays back in all', value: short(r.received) },
-        { label: 'Investing ends at', value: short(o.ends) },
-        { label: ahead ? 'Investing is ahead by' : 'The policy is ahead by', value: short(Math.abs(o.ahead)), tone: ahead ? 'good' : undefined },
+        { label: 'Total premiums', value: short(r.paid) },
+        { label: 'Total benefits', value: short(r.received) },
+        { label: 'Term plan + investment', value: short(o.ends) },
+        { label: ahead ? 'Investment ahead by' : 'Policy ahead by', value: short(Math.abs(o.ahead)), tone: ahead ? 'good' : undefined },
       ],
-      split: r.gain > 0 ? [{ label: 'Premiums paid', value: r.paid, shown: short(r.paid) }, { label: 'Paid back over them', value: r.gain, shown: short(r.gain) }] : undefined,
-      insight: o.shortIn !== undefined ? `An investment at ${pct(x.elsewherePct)} cannot pay the same income as the policy: it runs out in year ${o.shortIn}.${match ? ` It would need ${match} a year after tax to match the policy.` : ''}`
-        : ahead ? `With the same cover bought as a term plan and the rest invested at ${pct(x.elsewherePct)} after tax, the money ends ${short(o.ahead)} ahead of the policy.${match ? ` The policy comes out level only if the investment earns ${match} or less.` : ''}`
-        : `The policy ends ${short(-o.ahead)} ahead of a term plan with the rest invested at ${pct(x.elsewherePct)} after tax.${match ? ` The investment would need ${match} a year to match it.` : ''}`,
+      split: r.gain > 0 ? [{ label: 'Premiums paid', value: r.paid, shown: short(r.paid) }, { label: 'Gain', value: r.gain, shown: short(r.gain) }] : undefined,
+      insight: o.shortIn !== undefined ? `At ${pct(x.elsewherePct)}, the investment cannot pay the same income as the policy and runs out in year ${o.shortIn}.${match ? ` It needs ${match} a year after tax to match.` : ''}`
+        : ahead ? `A term plan with the balance invested at ${pct(x.elsewherePct)} after tax gives ${short(o.ahead)} more than the policy.${match ? ` The two are equal at ${match} a year.` : ''}`
+        : `The policy gives ${short(-o.ahead)} more than a term plan with the balance invested at ${pct(x.elsewherePct)} after tax.${match ? ` The investment needs ${match} a year to match it.` : ''}`,
       working: [
-        { title: 'What the policy takes and what it pays', lines: pays },
+        { title: 'Policy cash flows', lines: pays },
         // At a return in the thousands of percent the grown sums run past what a paper sum can hold; the proof is left out there.
-        ...(r.grown.premiums < 1e13 ? [{ title: 'The yearly return that makes the two equal', lines: proof.lines }] : []),
-        { title: 'A term plan and an investment instead', lines: paperSum().start('The policy\'s premium, a year', x.premium).less('A term plan for the same cover, a year', x.termPremium)
-          .total(`Invested each year, for ${yrs(x.payYears)}`, x.term > x.payYears ? 'after that the term plan is paid from the investment' : undefined).lines },
-        { title: 'Where each route ends', lines: ends },
+        ...(r.grown.premiums < 1e13 ? [{ title: 'Check of the return (IRR)', lines: proof.lines }] : []),
+        { title: 'Term plan plus investment', lines: paperSum().start('Policy premium a year', x.premium).less('Term plan premium a year', x.termPremium)
+          .total(`Invested each year, for ${yrs(x.payYears)}`, x.term > x.payYears ? 'later term premiums are paid from the investment' : undefined).lines },
+        { title: 'Comparison at maturity', lines: ends },
       ],
       years: {
-        head: ['Year', 'Put in, less paid out (₹)', 'Growth (₹)', 'Balance (₹)'],
-        partLabels: ['Balance of the investment'],
+        head: ['Year', 'Net invested (₹)', 'Growth (₹)', 'Balance (₹)'],
+        partLabels: ['Investment balance'],
         ledger: { balance: 2, plus: [0, 1], open: '0' },
         rows: o.rows.map((row) => ({ label: String(row.year), cells: [bare(row.paidIn - row.takenOut), bare(row.growth), bare(row.balance)], parts: [Math.max(0, row.balance)] })),
-        mark: o.shortIn !== undefined ? { row: o.shortIn - 1, note: `The investment runs out in year ${o.shortIn}`, tone: 'bad' } : undefined,
+        mark: o.shortIn !== undefined ? { row: o.shortIn - 1, note: `Investment runs out in year ${o.shortIn}`, tone: 'bad' } : undefined,
       },
     };
   },
   title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} a year (IRR)`,
-  description: (r) => `${r.caseLine.replace(', ', ' and ')}: a return of ${r.headline.value} a year. A term plan with the rest invested ends at ${r.figures[2]!.value}. Worked year by year.`,
+  description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} a year. A term plan plus investment gives ${r.figures[2]!.value}.`,
   capsule: (r, v) => {
     const x = input(v), o = policyReturn(x).other;
-    return `A policy that takes ${said(x).replace(', ', ' and pays ')} returns ${r.headline.value} a year on its premiums. The same premiums, with ${rs(x.termPremium)} a year buying a term plan for the same cover and the rest invested at ${pct(x.elsewherePct)} after tax, would end at ${short(o.ends)}: ${short(Math.abs(o.ahead))} ${o.ahead >= 0 ? 'more' : 'less'} than the policy's lump sum.`;
+    return `A policy with a premium of ${said(x).replace(', ', ' that pays ')} gives an IRR of ${r.headline.value} a year. If you buy a term plan for ${rs(x.termPremium)} a year instead and invest the balance at ${pct(x.elsewherePct)} after tax, you would have ${short(o.ends)} at the end: ${short(Math.abs(o.ahead))} ${o.ahead >= 0 ? 'more' : 'less'} than the maturity amount.`;
   },
   quick(v) {
     const x = input(v), lump = Math.round(x.maturity);
     return {
-      caption: 'A term plan and an investment, at other returns',
-      head: ['Return after tax', 'The investment ends at (₹)', 'Against the policy\'s lump sum (₹)'],
+      caption: 'Term plan plus investment, by rate of return',
+      head: ['Return after tax', 'Final value (₹)', 'Difference from policy (₹)'],
       rows: [4, 5, 6, 7, 8, 10, 12].map((e) => { const ends = otherRouteEnds(x, e); return { cells: [pct(e), bare(ends), gap(ends - lump)], set: { elsewhere: e } }; }),
-      note: 'Tap a return to set it. A plus sign means the investment ends ahead of the policy, a minus sign behind it. The policy and the term plan stay as you set them.',
+      note: 'Tap a return to load it. Plus means the investment is ahead of the policy, minus means it is behind.',
     };
   },
-  sections: [
-    { h: 'One premium, two jobs', body: [
-      'A policy that pays money back does two things with each premium. A small part pays for life cover: the sum the family gets if the holder dies. The rest is saved by the insurer and handed back years later, as a lump sum, a yearly income or both. Because the two are sold as one, the return on the saved part is not printed anywhere on the policy.',
-      'This page works it out. It finds the one yearly rate at which every premium, grown from the day it is paid, comes to exactly what the policy pays. That rate is the policy\'s internal rate of return, and it can be set beside a deposit or a fund like any other yearly return.',
-    ] },
-    { h: 'Why does the total look better than the return?', body: [
-      `A policy that takes ${short(EG.paid)} and pays ${short(EG.received)} has paid back ${times(EG.received / EG.paid)} the money, which sounds generous. But the first premium waited ${yrs(D.term)} for that payment and the last one ${yrs(D.term - D.payYears + 1)}. Spread over those years, ${times(EG.received / EG.paid)} the money is ${pct(EG.yieldPct!)} a year.`,
-      'Long waits make large totals out of modest returns. The yearly rate is the figure that can be compared; the total is not.',
-    ] },
-    { h: 'The comparison that is fair to both', body: [
-      `The other way to do the policy's two jobs is to buy them apart: a term plan for the cover, which costs little because it pays only on death, and an investment for the saving. This page gives that route the same cover to the same last year, the same money out of the holder's pocket in the same years, and the same income drawn in the same years. Once the premiums stop, the term plan is paid from the investment. Only the sum at the end can then differ.`,
-      `In the opening case ${rs(D.termPremium)} of each ${short(D.premium)} buys the term plan and ${rs(EG.other.investYearly)} is invested. At ${pct(D.elsewherePct)} after tax that ends at ${short(EG.other.ends)} against the policy's ${short(D.maturity)}. The two routes end level when the investment earns ${pct(EG.other.matchPct!)}: a little above the policy's own ${pct(EG.yieldPct!)}, because the policy also gave cover that the other route had to pay for.`,
-    ] },
-    { h: 'What can this page not see?', body: [
-      'A guaranteed plan pays its stated sum whatever happens; an investment\'s return is an assumption, and yours to set. Where a policy\'s payment depends on bonuses or on a market, use the figure in its own benefit illustration and treat the answer as that illustration\'s return, not a promise.',
-      'Tax is left out on both sides. What a policy pays may be free of tax or taxed, depending on when it was issued, how its premium stands against its cover and how large the yearly premium is. So the return to compare with is asked after tax. A policy already running is a different question: giving it up early has a cost of its own, which this page does not work out.',
-    ] },
-  ],
   conventions: [
-    'A premium is paid at the start of each policy year. An income is paid at the end of each year, from the year you give to the policy\'s last year. The lump sum is paid at the end of the last year.',
-    'The policy\'s return is the yearly rate at which the premiums, each grown from its own date, come to exactly what the policy pays (the internal rate of return), found to more places than are shown.',
-    'The other route pays for the term plan every year to the policy\'s last year: out of the premium while premiums are paid, and out of the investment afterwards. It draws the same income in the same years.',
-    'The investment grows once a year at the return you give, taken as after tax. No tax is taken off what the policy pays.',
-    'The term plan\'s premium is your own quote for the same cover; ₹2,500 a year is an example, not a rate from any insurer. No charge, bonus or surrender value is assumed.',
+    'Premiums are paid at the start of each policy year. Income is paid at the end of the year, and the maturity amount at the end of the last year.',
+    'The policy return is the internal rate of return (IRR) on these cash flows.',
+    'The term plan is paid for the full policy term: from the premium first, then from the investment. The investment pays the same yearly income as the policy.',
+    'The alternative return is taken as after tax. No tax is deducted from policy payouts.',
+    'The ₹2,500 term premium is an example, not an insurer\'s quote. Bonuses, charges and surrender value are not assumed.',
   ],
   sources: [
-    { label: 'Income-tax Act, 2025, Schedule II, serial 2: when a sum paid under a life insurance policy is not taxed (not worked on this page)', href: 'https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation', date: '2026-12-23' },
+    { label: 'Income-tax Act, 2025, Schedule II, serial 2: tax exemption on life insurance policy payouts (tax is not calculated on this page)', href: 'https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation', date: '2026-12-23' },
   ],
   related: ['real-return-calculator', 'sip-calculator', 'fd-calculator', 'ppf-calculator', 'cagr-calculator', 'purchasing-power-calculator'],
   card: (r) => `${r.caseLine}: returns ${r.headline.value} a year`,
