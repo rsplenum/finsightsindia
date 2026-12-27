@@ -71,6 +71,8 @@ for (const path of pages) {
   const html = readFileSync(join(DIST, path, 'index.html'), 'utf8');
   const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
   if (canonical !== SITE_URL + path) broken.add(`${path} has the canonical address ${canonical}, not ${SITE_URL + path}`);
+  // A width in ch is measured in no letter while the site's own are on their way, and the page moves when they come (27-12-2026).
+  if (/[:( ,][\d.]+ch\b/.test([...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join(''))) broken.add(`${path} has a width in ch in its styles; say it in em (--measure in src/styles/global.css)`);
   if (!liveBuild && !/<meta name="robots" content="noindex/.test(html)) broken.add(`${path} can be indexed from a build that is not the live site`);
   for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) if (!built.has(m[1]) && !m[1].startsWith('/_astro/') && !m[1].startsWith('/fonts/')) broken.add(`${path} links to ${m[1]}, which is not built`);
   readData(path, html);
