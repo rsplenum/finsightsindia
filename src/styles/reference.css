@@ -75,6 +75,8 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 .where { display: grid; margin: 1rem 0 0; } .where > div { display: grid; grid-template-columns: minmax(5.5rem, 28%) minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.45; } .where dt { font-weight: 620; } .where dd { margin: 0; color: var(--ink-2); }
 .proof { margin-top: 1.125rem; padding: 0.875rem 1rem; border-radius: 16px; background: var(--soft); } .proof small { display: block; font-size: 0.8125rem; color: var(--ink-2); margin-bottom: 0.15rem; } .proof span { font-weight: 600; line-height: 1.5; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .rule-card { margin: 0; display: flex; flex-direction: column; padding: 1.25rem 1.125rem; border-radius: 24px; background: var(--glow), linear-gradient(180deg, var(--s0), var(--s2)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); }
+/* A drawing worked from the opening case says so: it stands as it is when the reader's own figures change. */
+.rule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; } .eg-pill { flex: none; padding: 0.1875rem 0.5625rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--c-edge); background: var(--c-wash); color: var(--c-ink); font-size: 0.75rem; font-weight: 560; line-height: 1rem; white-space: nowrap; }
 .rule-card h3 { font-size: 1.125rem; font-weight: 640; line-height: 1.25; letter-spacing: -0.02em; } .rule-card .draw { display: grid; padding-block: 1.25rem; } .rule-card figcaption { font-size: 0.875rem; line-height: 1.45; color: var(--c-ink-2); text-wrap: pretty; }
 .work-under { margin-top: 2rem; } .work-under > h3 { margin-bottom: 0.75rem; }
 .under .stamp { margin-top: 1.5rem; } .stamp ul { list-style: none; margin: 0.6rem 0 0; padding: 0; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); } .stamp > p { margin-top: 0.3rem; color: var(--ink-2); font-size: 0.9375rem; }
@@ -126,7 +128,7 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 @keyframes trace { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
 @keyframes lit { 0% { filter: brightness(1.45); } 100% { filter: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .answer.fresh { animation: lit .9s var(--ease); }
+  :is(.answer, .out).fresh { animation: lit .9s var(--ease); }
   @supports (animation-timeline: view()) { .v-bars dd i, .v-row, .v-line::before { transform-origin: left; animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; } }
 }
 @media (forced-colors: active) { .grid.quick [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } .here a[aria-current] { outline: 2px solid; } }

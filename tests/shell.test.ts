@@ -10,7 +10,7 @@ import { find } from '../src/kit/search';
 import { searchIndex } from '../src/kit/search-index';
 import { WORDS } from '../src/kit/search-words';
 import { TOOLS, SPECS } from '../src/kit/registry';
-import { SLIDE, chartHtml, chipCols, fieldHtml, fromPos, marked, milestone, quickHtml, roundUp, slides, toPos, track, yearsHtml } from '../src/kit/render';
+import { SLIDE, chartHtml, chipCols, fieldHtml, fromPos, marked, milestone, quickHtml, readoutHtml, roundUp, slides, toPos, track, yearsHtml } from '../src/kit/render';
 
 const index = searchIndex();
 const first = (typed: string) => find(index, typed)[0]?.s;
@@ -270,6 +270,23 @@ describe('the chart and the long table', () => {
   it('keeps no more than a dozen or so rows of a 50-year table in view', () => {
     const shown = Array.from({ length: 50 }, (_, i) => milestone(i, 50)).filter(Boolean).length;
     expect(shown).toBe(14);
+  });
+  it('reads a year out on one line for a phone: the year, and what each part of its bar stands for', () => {
+    const wrong: string[] = [];
+    let seen = 0;
+    for (const s of SPECS) {
+      const y = def(s).years;
+      if (!y) continue;
+      y.rows.forEach((row, i) => {
+        const line = readoutHtml(y, i).match(/<p class="at">(.*?)<\/p>/)?.[1] ?? '', said = [...line.matchAll(/<\/i>([^<]*)<\/span>/g)].map((m) => m[1]!.replace(/\u00a0/g, ' '));
+        // Read back from its letters, each amount is the part's own to the last place shown: half a hundredth of a crore or a lakh, or half a rupee.
+        const near = (t: string, x: number) => { const of = /crore/.test(t) ? 1e7 : /lakh/.test(t) ? 1e5 : 1; return Math.abs((/^−/.test(t) ? -1 : 1) * Number(t.replace(/[^\d.]/g, '')) * of - x) <= (of === 1 ? 0.5 : of / 200) + 1; };
+        if (!line.startsWith(`<strong>${y.head[0]} ${row.label}</strong>`) || said.length !== y.partLabels.length || !said.every((t, k) => near(t, row.parts[k]!))) wrong.push(`${s.slug} ${row.label}: ${line}`);
+        seen++;
+      });
+    }
+    expect(seen).toBeGreaterThan(300);
+    expect(wrong).toEqual([]);
   });
   it('points out the year the money runs out on the withdrawal page, and reads that year out first', () => {
     const swp = SPECS.find((s) => s.slug === 'swp-calculator')!;

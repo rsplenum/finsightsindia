@@ -17,11 +17,14 @@ export function answerHtml(r: Result): string {
       r.split.map((p, i) => `<span class="split-${i}" style="flex:${Math.max(0, p.value) / total}"></span>`).join('') + `</div>` +
       `<ul class="split-key">` + r.split.map((p, i) => `<li><i class="split-${i}"></i>${esc(p.label)} <b>${esc(p.shown)}</b></li>`).join('') + `</ul>`
     : '';
+  // A long name over the figure leaves the phone's card room for the copy button's picture alone (data-long); one too long for a phone's line gives
+  // way there to its short form.
+  const name = r.headline.label, short = name.length > 38 && r.headline.brief ? r.headline.brief : '';
   // The headline is told its own length and its unit's, so the page can set the figure as large as one line of a phone
   // allows with the unit still beside it: the two are one piece and never part.
   return (
     `<p class="case">${esc(held(r.caseLine))}</p><div class="ans-row">` +
-    `<p class="headline"><span class="headline-label">${esc(r.headline.label)}</span>` +
+    `<p class="headline"${(short || name).length > 27 ? ' data-long' : ''}><span class="headline-label">${short ? `<span class="whole">${esc(name)}</span><span class="brief" aria-hidden="true">${esc(short)}</span>` : esc(name)}</span>` +
     `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
     `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl></div>` +
     split +
@@ -63,7 +66,9 @@ export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): s
   const row = y.rows[i];
   if (!row) return '';
   const unit = moneyHead(L);
-  return `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
+  // On a phone the same year is one line over the bars: what each part of its bar stands for, in the parts' own colours.
+  const line = `<p class="at"><strong>${esc(y.head[0]!)} ${esc(row.label)}</strong>` + row.parts.map((p, k) => `<span><i class="split-${k}"></i>${esc(held(L.compact(Math.round(p)), L))}</span>`).join('') + '</p>';
+  return line + `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
     const h = y.head[k + 1] ?? '';
     return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${esc(unit.test(h) ? c.replace(/^(−?)/, `$1${L.currency.symbol}`) : c)}</dd></div>`;
   }).join('') + `</dl>`;

@@ -31,7 +31,9 @@ async function boot() {
   // The slots are looked for on the whole page: the working, the years and the ready cases sit below the calculator's own box.
   const out = (name: string) => document.querySelector<HTMLElement>(`[data-out="${name}"]`);
   const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now], [data-live]');
-  const card = out('answer')!.closest<HTMLElement>('section')!;
+  // On a desk the calculator is seen whole; below that the card over the boxes is the place a reader is brought back to.
+  const desk = () => matchMedia('(min-width: 64rem)').matches, panel = root.querySelector<HTMLElement>('[data-out-card]')!, answer = out('answer')!.closest<HTMLElement>('section')!;
+  const card = () => (desk() ? answer : panel), home = () => (desk() ? root : panel).scrollIntoView({ behavior: calm(), block: 'start' });
 
   /** The figures in the boxes that differ from the page's opening case, as the address bar carries them. */
   const query = () => writeParams(spec, values);
@@ -88,7 +90,7 @@ async function boot() {
     const cap = out('capsule'); if (cap && !r.problem) cap.innerHTML = capsuleHtml(spec.capsule(r, values), L);
     if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
-    document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years); });
+    document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years) || (el.dataset.part === 'views' && !r.years && !r.bars); });
     said.forEach((b) => { b.innerHTML = barHtml(r); b.toggleAttribute('data-empty', !!r.problem); b.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); });
     const s = query(), state = document.querySelector<HTMLElement>('[data-state]');
     if (state) { state.dataset.state = s ? 'yours' : 'opening'; state.querySelector('span')!.textContent = s ? 'Your figures' : 'Example figures'; }
@@ -184,6 +186,12 @@ async function boot() {
   });
   root.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest<HTMLElement>('button');
+    // Below 1024 px the card shows one of two things under the answer. Only the card's mark changes, so a redraw keeps the choice.
+    if (t?.dataset.show) {
+      panel.dataset.view = t.dataset.show;
+      panel.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+      return;
+    }
     const el = t?.closest<HTMLElement>('[data-field]');
     if (!t || !el) return;
     const f = fields.get(el.dataset.field!)!;
@@ -213,9 +221,10 @@ async function boot() {
     if (row && !t.closest('a') && !getSelection()?.toString()) {
       for (const [k, v] of Object.entries(JSON.parse(row.dataset.set!) as Values)) set(k, v);
       show();
-      card.focus({ preventScroll: true });
-      card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
-      (matchMedia('(min-width: 56.25rem)').matches ? root : card).scrollIntoView({ behavior: calm(), block: 'start' });
+      const at = card();
+      at.focus({ preventScroll: true });
+      at.classList.remove('fresh'); void at.offsetWidth; at.classList.add('fresh');
+      home();
     }
     const btn = t.closest<HTMLButtonElement>('[data-copy]');
     if (btn) {
@@ -232,7 +241,7 @@ async function boot() {
     const year = t.closest<SVGGElement>('.chart g[data-i]');
     if (year) pick(+year.dataset.i!);
     // The answer in one line is a way back up to the answer card.
-    if (t.closest('[data-bar], [data-now]')) (matchMedia('(min-width: 56.25rem)').matches ? root : card).scrollIntoView({ behavior: calm(), block: 'start' });
+    if (t.closest('[data-bar], [data-now]')) home();
   });
 
   /** The year the chart reads out: its bar is lit and its figures are said under the bars. */
@@ -282,9 +291,11 @@ async function boot() {
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 
-  // Once the answer card has gone up off the screen a thin bar keeps the answer in sight for the rest of the page: the one place a phone says it.
-  if (bar && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => bar.toggleAttribute('data-on', !en!.isIntersecting && en!.boundingClientRect.top < 0)).observe(card);
+  // Once the figure at the head of the card has gone up off the screen a thin bar says it for the rest of the page: the one place a phone does. The
+  // card's chart can then still be in view over the lower boxes, with the figure above it. The copy button stands in that head and is never redrawn.
+  const top = answer.querySelector('.share-card');
+  if (bar && top && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => bar.toggleAttribute('data-on', !en!.isIntersecting && en!.boundingClientRect.top < 0)).observe(top);
   }
 }
 boot();

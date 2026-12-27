@@ -407,7 +407,8 @@ async function visit(ctx, name, viewport, path) {
       const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
       // The chart keeps clear of the words under it.
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
-      const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
+      // Below 1024 px the year read out stands over the bars; on a desk under them.
+      const chartOver = bars && scale && year ? Math.round(innerWidth < 1024 ? Math.max(year.bottom - bars.top, bars.bottom - scale.top, scale.bottom - sheet.bottom) : Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
       const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
       // The crumbs a reader sees and the list a search engine reads name each step alike and lead to the same page.
       const steps = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
@@ -486,9 +487,12 @@ async function visit(ctx, name, viewport, path) {
         const read = await page.evaluate(() => {
           document.querySelector('.chart g[data-i="1"] .hit').dispatchEvent(new MouseEvent('click', { bubbles: true }));
           const row = document.querySelectorAll('[data-out="years"] tbody tr')[1];
-          return { said: document.querySelector('[data-readout]').innerText.replace(/[₹\s]+/g, ' ').trim(), row: [...row.cells].map((c) => c.innerText.trim()).filter(Boolean), lit: document.querySelector('.chart g.on')?.dataset.i };
+          // A phone's one line over the bars names the year and gives one amount for each part of its bar; a desk says the table's whole row.
+          const at = document.querySelector('.chart .at'), short = at.getClientRects().length ? { year: at.querySelector('strong').textContent, amounts: [...at.querySelectorAll('span')].filter((s) => /\d/.test(s.textContent)).length, parts: document.querySelectorAll('.ends .split-key li').length } : null;
+          return { short, second: row.cells[0].textContent.trim(), said: document.querySelector('[data-readout]').innerText.replace(/[₹\s]+/g, ' ').trim(), row: [...row.cells].map((c) => c.innerText.trim()).filter(Boolean), lit: document.querySelector('.chart g.on')?.dataset.i };
         });
-        if (read.lit !== '1' || !read.row.every((c) => read.said.includes(c))) fault(`the chart reads out "${read.said}" for the second year, whose row is ${read.row.join(' | ')}`);
+        if (read.short) { if (read.lit !== '1' || !read.short.year.endsWith(` ${read.second}`) || read.short.amounts !== read.short.parts) fault(`the chart reads out ${JSON.stringify(read.short)} for the second year, ${read.second}`); }
+        else if (read.lit !== '1' || !read.row.every((c) => read.said.includes(c))) fault(`the chart reads out "${read.said}" for the second year, whose row is ${read.row.join(' | ')}`);
       }
       const more = page.locator('[data-rows]');
       if (await more.count()) {
@@ -549,7 +553,7 @@ async function visit(ctx, name, viewport, path) {
         if (was !== await rows()) fault('the ready cases changed when one of them was tapped');
         if (!(await page.locator('[data-out="quick"] [aria-current]').count())) fault('the ready case that was tapped is not marked as the case in the boxes');
         if ((await page.locator('[data-out="answer"] .problem').count()) > 0) fault('a ready case led to no answer');
-        if (await page.evaluate(() => document.activeElement?.closest('.answer') === null)) fault('a tapped ready case does not hand the focus to the answer');
+        if (await page.evaluate(() => document.activeElement?.closest('.out') === null)) fault('a tapped ready case does not hand the focus to the answer');
       }
       // A figure typed with units is read: "75 L" in the first rupee box.
       const amount = page.locator('[data-boxes] .field[data-kind="rupees"] input').first();
@@ -610,6 +614,7 @@ async function visit(ctx, name, viewport, path) {
       }
       const txt = await page.evaluate(() => document.body.innerText);
       for (const bad of ['NaN', 'undefined', 'Infinity']) if (txt.includes(bad)) fault(`shows "${bad}" after a change`);
+      if (name !== 'desktop') { await open(); await oneCard(page, fault); }
       if (name !== 'small phone') { await open(); await onward(page, fault); }
     }
     if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
@@ -679,7 +684,7 @@ async function faint(page, tries = 3) {
       const el = n.parentElement;
       if (!n.data.trim() || !el.getClientRects().length || el.closest('script, style, .sr, [hidden], [aria-hidden="true"], :disabled, dialog:not([open]), details:not([open]) > :not(summary)')) continue;
       const s = getComputedStyle(el), svg = el.closest('svg'), size = parseFloat(s.fontSize), want = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
-      if (s.visibility === 'hidden') continue;
+      if (s.visibility === 'hidden' || (s.clipPath === 'inset(50%)' && el.offsetWidth <= 1)) continue;
       let fade = 1; for (let e = el; e; e = e.parentElement) fade *= +getComputedStyle(e).opacity;
       if (fade < 0.05) continue;
       const ink = rgba(svg ? s.fill : s.color), frame = el.closest('.scroller, nav div, nav, .insight p')?.getBoundingClientRect(), got = [];
@@ -834,7 +839,7 @@ const quality = () => {
     }
     if (!spots.length) out.push(`nothing to be seen in ${name}`);
   };
-  hollow(document.querySelector('.answer'), 'the answer');
+  hollow(document.querySelector(innerWidth < 1024 ? '.calc .out' : '.answer'), 'the answer');
   hollow(document.querySelector('#formula .plate'), 'the formula card');
   hollow(document.querySelector('#formula .rule-card'), 'the card of the drawn rule');
   return out;
@@ -956,11 +961,11 @@ const LEVEL = 90;
 let apart = 0;
 /** A row of one name and one figure is as tall in the device's letters as in the site's, so nothing moves if the site's come late: GitHub's run of
  * 27-12-2026 saw a card grow by 4 px that way, a pixel a row.
- * Fixed-width letters are far wider than any device's own, so with them a name is held to its line: they stand for odd heights, not for width. */
+ * Fixed-width letters are far wider than any device's own, so with them a name is held to its line, and the sentence under the figures to its lines: they stand for odd heights, not for width. */
 async function anyLetters(page, rows) {
   return page.evaluate((rows) => {
-    const tall = () => [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect().height), ours = tall(), style = document.head.appendChild(document.createElement('style')), out = [];
-    for (const name of ['serif', 'sans-serif', 'monospace']) { style.textContent = `body, button, input { font-family: ${name} !important; }${name === 'monospace' ? ` :is(${rows}) * { white-space: nowrap !important; }` : ''}`; const n = tall().filter((h, i) => Math.abs(h - ours[i]) > .05).length; if (n) out.push(`${n} row(s) (${rows}) change height when drawn in ${name}`); }
+    const tall = () => [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect().height), ours = tall(), say = document.querySelector('.insight p')?.getBoundingClientRect().height ?? 0, style = document.head.appendChild(document.createElement('style')), out = [];
+    for (const name of ['serif', 'sans-serif', 'monospace']) { style.textContent = `body, button, input { font-family: ${name} !important; }${name === 'monospace' ? ` :is(${rows}, .chart, .rows-chart, .scale) * { white-space: nowrap !important; } .ends .split-key { flex-wrap: nowrap !important; } .insight p { height: ${say}px; overflow: hidden; }` : ''}`; const n = tall().filter((h, i) => Math.abs(h - ours[i]) > .05).length; if (n) out.push(`${n} row(s) (${rows}) change height when drawn in ${name}`); }
     style.remove();
     return out;
   }, rows);
@@ -974,9 +979,9 @@ async function oneFigure(page) {
       scrollTo({ top: y, behavior: 'instant' });
       // The bar comes and goes a moment after the scroll, later on a busy machine: a fault is one that is still there after a second and a half.
       const read = () => {
-        const wrong = [], live = [...document.querySelectorAll('[data-bar], [data-now]')].filter(seen), card = document.querySelector('.answer').getBoundingClientRect();
+        const wrong = [], live = [...document.querySelectorAll('[data-bar], [data-now]')].filter(seen), card = document.querySelector('.calc .out').getBoundingClientRect(), figure = document.querySelector('.answer .headline').getBoundingClientRect();
         if (live.length > 1) wrong.push(`${live.length} badges say the answer at once`);
-        if (card.bottom < 0 && live.length !== 1) wrong.push('nothing says the answer once its card is off the screen');
+        if (figure.bottom < 0 && live.length !== 1) wrong.push('nothing says the answer once the figure at the head of its card is off the screen');
         if (card.bottom > 60 && card.top >= 0 && live.length) wrong.push('the bar says the answer over the card that says it');
         if (live[0] && !plain(live[0].querySelector('b')).startsWith(says)) wrong.push(`the bar says "${live[0].querySelector('b').textContent}" and the card "${says}"`);
         return wrong;
@@ -1047,20 +1052,90 @@ const strip = (page) => page.evaluate(async () => {
   if (!held) out.add('the strip "On this page" never stays under the header');
   return [...out];
 });
+/** Below 1024 px the answer and its chart are one card over the boxes (the owner, 27-12-2026): one coloured sheet, with nothing coloured under the boxes. "Chart" puts the
+ * drawing in the breakdown's place with the figure still over it, and neither the card nor a box under it moves by a pixel; the drawing follows a slider, and a redraw
+ * keeps it on show. Without a chart there are no buttons. Read by its place on the screen, since a shift that follows a tap is not counted by the browser. */
+const CARD_TALLEST = 290;
+async function oneCard(page, fault) {
+  const read = () => page.evaluate(() => {
+    const at = (e) => e.getBoundingClientRect(), calc = document.querySelector('.calc'), out = calc.querySelector('.out'), o = at(out), boxes = at(calc.querySelector('.boxes')), seen = (e) => !!e && e.getClientRects().length > 0 && at(e).width > 1 && getComputedStyle(e).visibility === 'visible';
+    const within = (e) => at(e).top >= o.top && at(e).bottom <= o.bottom + 0.5 && at(e).left >= o.left && at(e).right <= o.right + 0.5;
+    const painted = [...calc.querySelectorAll('.dark')].filter((e) => seen(e) && getComputedStyle(e).backgroundImage !== 'none'), drawing = out.querySelector('.chart svg, .rows-chart'), slide = calc.querySelector('.boxes .field:not([hidden]) .slide');
+    const swap = [...out.querySelectorAll('.views button')].filter(seen);
+    // A finger 21 px over or under a button's middle still lands on it.
+    const reach = swap.every((b) => { const r = at(b), x = r.left + r.width / 2, y = r.top + r.height / 2; return [-21, 21].every((d) => document.elementFromPoint(x, y + d)?.closest('button') === b); });
+    return { painted: painted.length, first: painted[0] === out && o.bottom <= boxes.top, tall: o.height, top: o.top + scrollY, boxes: boxes.top + scrollY, swap: swap.length, reach, pressed: swap.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.show).join(),
+      figure: seen(out.querySelector('.headline-value')) && within(out.querySelector('.headline-value')), says: out.querySelector('.headline-value')?.textContent, all: out.textContent, lines: [...out.querySelectorAll('.answer :is(.figures, .split, .insight)')].filter(seen).length, drawn: seen(drawing) && within(drawing) && at(drawing).height >= 40, art: drawing?.outerHTML ?? '', has: !!drawing,
+      slide: slide ? Math.round(at(slide).bottom + scrollY) : null, over: [...out.querySelectorAll('.headline-label, .headline-value, .figures > div, .split-key, .at, .ends, .rows-chart > div > *, .slip')].filter((e) => seen(e) && (!within(e) || e.scrollWidth > e.clientWidth + 1)).map((e) => `${e.className || e.tagName} "${e.textContent.trim().slice(0, 40)}"`) };
+  });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  const plain = await read(), same = (a, b) => ['tall', 'top', 'boxes'].filter((k) => Math.abs(a[k] - b[k]) > 0.5).map((k) => `${k} ${a[k]} to ${b[k]}`).join(', ');
+  if (plain.painted !== 1 || !plain.first) fault(`shows ${plain.painted} coloured card(s) in the calculator, not the one over the boxes`);
+  if (!plain.figure || !plain.lines) fault('the card does not open on the answer with its breakdown');
+  if (plain.over.length) fault(`the breakdown runs past its card or its line: ${plain.over.join('; ')}`);
+  if (plain.swap !== (plain.has ? 2 : 0)) fault(`has ${plain.swap} button(s) to change the card, with ${plain.has ? 'a' : 'no'} chart to show`);
+  if (!plain.has || plain.swap !== 2) return;
+  if (plain.drawn || plain.pressed !== 'breakdown') fault('the card does not open on its breakdown');
+  if (!plain.reach) fault('"Breakdown" and "Chart" are under 44 px to a finger');
+  const phone = page.viewportSize();
+  if (phone.width === 390 && phone.height === 844 && plain.slide !== null && plain.slide > phone.height && !(await page.evaluate(() => document.querySelector('.boxes .field').dataset.kind === 'choice'))) fault(`the first slider ends at ${plain.slide}px, under the first screen`);
+  await page.locator('[data-show="chart"]').click();
+  const chart = await read();
+  if (!chart.drawn || !chart.figure || chart.lines || chart.pressed !== 'chart') fault(`"Chart" does not put the chart in the breakdown's place under the answer: ${JSON.stringify({ ...chart, art: undefined, all: undefined })}`);
+  if (chart.painted !== 1) fault(`"Chart" shows ${chart.painted} coloured cards`);
+  if (chart.over.length) fault(`the chart runs past its card or its line: ${chart.over.join('; ')}`);
+  if (same(plain, chart)) fault(`"Chart" moves the page: ${same(plain, chart)}`);
+  // Every slider in turn, up or, where that has no answer, down again: the card follows, and at least one moves the drawing while it is in sight.
+  const sliders = page.locator('.boxes .field:not([hidden]) .slide'), slideBy = (i, by) => sliders.nth(i).evaluate((e, by) => { e.value = String(+e.value + (+e.value > 500 ? -by : by)); for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })); }, by);
+  let drew = 0;
+  for (let i = 0; i < await sliders.count(); i++) {
+    const was = await read();
+    await slideBy(i, 120);
+    let is = await read();
+    if (is.says === undefined) {
+      // These figures have no answer: the card says why in the answer's place, its buttons are put away, and no box jumps.
+      if (is.swap || is.tall < was.tall - 20) fault(`with no answer to give the card shows ${is.swap} buttons and goes from ${was.tall}px to ${is.tall}px`);
+      await sliders.nth(i).evaluate((e, by) => { e.value = String(by); for (const n of ['input', 'change']) e.dispatchEvent(new Event(n, { bubbles: true })); }, 0);
+      is = await read();
+      if (is.says === undefined) { await page.goto(page.url().split('?')[0]); await page.waitForSelector('[data-ready]'); await page.locator('[data-show="chart"]').click(); continue; }
+    }
+    if (is.all === was.all && is.art === was.art) fault(`slider ${i + 1} changes nothing in the card`);
+    if (is.art !== was.art) drew++;
+    if (!is.drawn || is.pressed !== 'chart') fault('a slider puts the chart away');
+    if (is.over.length) fault(`with slider ${i + 1} moved the chart runs past its card or its line: ${is.over.join('; ')}`);
+  }
+  if (await sliders.count() && !drew) fault('no slider moves the chart');
+  const last = await read();
+  await page.locator('[data-show="breakdown"]').click();
+  const again = await read();
+  if (again.drawn || again.pressed !== 'breakdown' || (again.says !== undefined && !again.lines)) fault('"Breakdown" does not bring the breakdown back');
+  if (same(last, again)) fault(`"Breakdown" moves the page: ${same(last, again)}`);
+}
+/** A tablet and a narrow window: the same one card, on every calculator. */
+async function tablet(ctx, name, viewport, path) {
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
+  page.on('pageerror', (e) => fault(`error: ${e.message}`));
+  await page.goto(ORIGIN + path); await page.waitForSelector('[data-ready]');
+  await oneCard(page, fault);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fault('is wider than the screen');
+  await still(page, fault, 0.005);
+  await page.close();
+}
+
 /** A calculator on a phone: the button that copies the link stands in the answer card clear of the words over it and of the card's edge,
  * the strip opens at its start with "Calculator" whole, and the page ends where its foot does, on one colour. */
 async function phone(page, fault) {
   const got = await page.evaluate(() => {
-    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.answer');
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.calc .out');
     // Its distance from the nearest words, whichever side of it they are on.
-    const words = [...document.querySelectorAll('[data-out="answer"] *')].filter((e) => !e.children.length && e.textContent.trim()).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
+    const words = [...document.querySelectorAll('[data-out="answer"] *')].filter((e) => !e.children.length && e.textContent.trim() && !e.closest('.case')).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
     const near = Math.min(...words.map((w) => Math.max(w.left - copy.right, copy.left - w.right, w.top - copy.bottom, copy.top - w.bottom)));
     const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
     return { clear: Math.round(near), tall: Math.round(card.height), edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
       moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
   });
   if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);
-  if (got.tall > 352) fault(`the answer card is ${got.tall}px tall on a phone, over 352`);
+  if (got.tall > CARD_TALLEST) fault(`the answer card is ${got.tall}px tall on a phone, over ${CARD_TALLEST}`);
   if (got.moved !== 0 || got.left < 8) fault(`the strip opens ${got.moved}px along with "Calculator" at ${got.left}px`);
   if (got.under > 1) fault(`${got.under}px of empty page lie under the footer`);
   if (!/, 0\)$/.test(got.wash)) fault(`the footer has a ground of its own (${got.wash}), which parts it from the page`);
@@ -1179,11 +1254,14 @@ const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
+const TABLETS = [['tablet', { width: 820, height: 1180 }], ['narrow window', { width: 1023, height: 700 }]];
+const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await browser.newContext({ viewport, hasTouch: true }); await lettered(ctx); await ctx.addInitScript(countShift); return ctx; }));
+jobs.push(...TABLETS.flatMap(([name, viewport], i) => sums.map((path) => [tablet, slates[i], name, viewport, path])));
 if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(frames);
-await Promise.all([...ctxs, ...others, ...desks].map((ctx) => ctx.close()));
+await Promise.all([...ctxs, ...others, ...desks, ...slates].map((ctx) => ctx.close()));
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);

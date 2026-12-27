@@ -20,11 +20,22 @@ function caseOf(spec: Spec, set: Values = {}): Case {
     return f.value;
   } };
 }
-export function ctxOf(spec: Spec): Ctx {
-  return { spec, ...caseOf(spec), at: (set) => caseOf(spec, set), of: (slug, set) => { const s = bySlug(slug); if (!s) throw new Error(`No calculator ${slug}`); return caseOf(s, set); } };
+export function ctxOf(spec: Spec, base: Values = {}): Ctx {
+  return { spec, ...caseOf(spec, base), at: (set) => caseOf(spec, { ...base, ...set }), of: (slug, set) => { const s = bySlug(slug); if (!s) throw new Error(`No calculator ${slug}`); return caseOf(s, set); } };
 }
 
-export interface Read { formula: string[]; where: [string, string][]; proof: string; rule: Visual; faqs: QA[]; sources: Source[] }
+/** Whether a rule is drawn for the opening case alone: with another figure in any one box it would come out otherwise, and the page does not redraw
+ * it, so its card says "Example case". A rule that is the same for everyone (a law's limits), or that moves with the reader, does not. */
+function ofExample(spec: Spec, w: Words, drawn: Visual): boolean {
+  if (drawn.html.includes('data-you')) return false;
+  const same = (x: Visual) => x.html === drawn.html && x.title === drawn.title && x.note === drawn.note;
+  return spec.fields.some((f) => [...(f.options?.map((o) => o.value) ?? f.chips ?? []), ...(f.options ? [] : [f.value + f.step, f.value - f.step])].some((x) => {
+    if (x === f.value || x < f.min || x > f.max) return false;
+    try { return !same(w.rule(ctxOf(spec, { [f.id]: x }))); } catch { return false; /* a figure this rule cannot be drawn for says nothing of it */ }
+  }));
+}
+
+export interface Read { formula: string[]; where: [string, string][]; proof: string; rule: Visual; example: boolean; faqs: QA[]; sources: Source[] }
 /** A page's words, worked for its own opening case. A worked page under a calculator takes the calculator's formula and rule,
  * and has questions of its own, since it answers for one figure. */
 export function wordsOf(spec: Spec): Read {
@@ -32,6 +43,7 @@ export function wordsOf(spec: Spec): Read {
   if (!w) throw new Error(`No words for ${spec.slug} in src/words`);
   const c = ctxOf(spec), cited = new Map<string, Source>();
   for (const s of [...(spec.sources ?? []), ...(w.law ?? [])]) if (!cited.has(s.href)) cited.set(s.href, s);
-  return { formula: w.formula, where: w.where, proof: w.proof(c), rule: w.rule(c), faqs: spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
+  const rule = w.rule(c);
+  return { formula: w.formula, where: w.where, proof: w.proof(c), rule, example: ofExample(spec, w, rule), faqs: spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
 }
 export const LAWS: Source[] = Object.values(ALL).flatMap((w) => w.law ?? []);

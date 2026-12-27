@@ -95,8 +95,8 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 ## The page, in order
 
-On a phone, and in the HTML: the answer card with "Copy link" beside its case, "Your figures" (extra inputs under one closed "More
-options"), the chart; then the strip "On this page", with the answer at its right end from 1024 px, and the parts it leads to, which a crawler reads without script: the summary
+Below 1024 px: one card with the answer and its chart (see "The answer card"), "Your figures" (extra inputs under one closed "More
+options"); then the strip "On this page", with the answer at its right end from 1024 px, and the parts it leads to, which a crawler reads without script: the summary
 (`#summary`), the comparison (`#comparison-table`), the formula with its step-by-step calculation, its drawn rule and its sources (`#formula`), and the
 questions (`#faq`), with "Continue with these figures" after the comparison, and the year-by-year schedule and "Key assumptions"
 before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer and the first box are on the first screen; the check enforces it.
@@ -108,7 +108,7 @@ stretching a part to fit a height:
   whole with its slider and its buttons. Only short boxes that are not money (a rate, years, an age) stand two in a row (`Field.half`), always in pairs:
   none is left alone on a row, whatever a choice shows or hides (`tests/balance.test.ts`).
 - **The two columns end level, and nothing makes them grow.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and
-  one above the other from 900 px. It starts level with the boxes and is stretched to their foot, up to 496 px; its own rows share what is left over, so there is no hole in it. Its least
+  one above the other from 1024 px. It starts level with the boxes and is stretched to their foot, up to 496 px; its own rows share what is left over, so there is no hole in it. Its least
   height (`--out-h`) is the most its content needs over all its cases, worked when the page is built. Until 27-12-2026 the page "enlarged" after it had loaded: rules on the
   *window's height* (`max-height`) redrew the calculator whenever a browser's bars came or went, and a page opened from a link was painted with the opening figures and grew when the script put the
   link's in. So: **no rule of the calculator or the home page may follow the window's height**. It is known once, before the first paint (`WINDOW_BOOT` in `src/kit/theme.ts`: `--wh`, and `html[data-short]` on a short laptop), and "More options" is opened before the first paint when the link sets one.
@@ -118,7 +118,7 @@ stretching a part to fit a height:
 - **A page with bars and no yearly chart fills its half with something of use.** Under the bars (`Result.bars`: the three HRA limits, tax by regime) stand a
   scale (`bars.scale`: where a figure stands on the way to the one that changes the answer, or that there is none), a short ledger (`bars.ledger`: the tax, its highest slab apart, in five lines), or both.
 
-"Copy link with my numbers" (`src/components/CopyLink.astro`) stands at the right of the title's row from 1024 px, and in the flow of the answer card below
+"Copy link with my numbers" (`src/components/CopyLink.astro`) stands at the right of the title's row from 1024 px, and at the head of the answer card below
 that, so nothing shares a line with the chart's title. The whole ends by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800; the header is 52 px and the title
 with its line 72. "More options" opens shut, unless the address sets a box in it to something other than its opening figure; a link of our own never names one
 that is at its opening figure. A box has one row of ready values, four at most and three in half a column, 28 px tall on a desk and 44 on a phone. A
@@ -175,6 +175,8 @@ from `src/kit/render.ts` and `src/styles/global.css`.
 - **The chart.** A scale of three round figures, one year read out in words under the bars (a tap, a
   pointer or the arrow keys move it), and one year pointed out: `years.mark` from the page, or the highest
   year of a balance that rises and falls.
+- **An example says so.** A drawn rule worked from the opening case carries "Example case" (`ofExample` in `src/words/index.ts` draws it again with other figures and sees whether it changes); one a law sets, or one
+  that moves with the reader, does not.
 - **A table.** Its rupees are said once (`rupeesSaid` in `src/kit/render.ts`). Where every column of figures is in rupees, the
   line over it says so ("All amounts in ₹") and no heading does. Where rupees stand beside a rate, a time or a count (SWP's
   ready cases), there is no such line: each rupee column says "(₹)" in its own heading, as the others say "(%)" or "(months)".
@@ -187,9 +189,13 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   more lies beyond, and the line over it says to swipe (`tableHtml` in `src/kit/render.ts`, `tableEdges` in `shell.ts`).
   A table of up to four columns that would still run past a phone's frame (wider letters, or a reader's longer figures)
   draws in before it scrolls: `tableFit` in `shell.ts` marks it `data-tight`. A table that fits is never marked.
-- **The answer card.** On a phone it is short (352 px at most, 290 to 330 on nearly every page), so the first box and its slider share the first screen: "Copy link" stands beside the case, each figure is a line,
-  and the bar of parts is left to the chart. The headline and its unit stay on one line. The sentence under them is 98 characters at most at every figure a page allows (`tests/copy.test.ts`), so it is whole on two lines and nothing is ever cut.
-- **One live figure on a phone.** The bar at the head of the screen, from the moment the answer card has gone up off it; the strip has none below 1024 px.
+- **The answer card, below 1024 px.** One card over the boxes holds the answer and its chart, and nothing coloured stands under the boxes (the owner, 27-12-2026).
+  At its head, always: the headline's name, its figure and "Copy link" (the picture alone where the name is long). Under them two buttons, "Breakdown | Chart": the figures as lines, one bar with its
+  key and the sentence; or the chart, with the year read out in one line over it. The two are laid in the same cells and one is hidden (`data-view` on `.out`), so **the card is as tall as the taller of
+  them whichever is shown and nothing moves when they change places**: 270 to 285 px on a phone, 290 at most. The bars take the height that is left. The case line is there for a reader who listens; the boxes say it to
+  the eye. A page with neither chart nor bars has no buttons. A page's ledger under its bars, and its scale where there are four bars or more, are on a desk only. `oneCard` in `scripts/check.mjs` holds
+  all of it on every calculator at 360, 390, 820 and 1023 px. The sentence is 98 characters at most at every figure a page allows (`tests/copy.test.ts`), so nothing is ever cut.
+- **One live figure on a phone.** The bar at the head of the screen, from the moment the figure at the head of the answer card has gone up off it, so that the figure and the card's chart are both in sight over the lower boxes; the strip has none below 1024 px.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
 - **A drawn line is whole from the first paint.** The home page's curves are not uncovered as they come into view: a phone that stopped part way left a plan of 25 years ending at year 8.

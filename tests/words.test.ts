@@ -52,6 +52,11 @@ describe('the questions', () => {
 });
 
 describe('the formula and the rule', () => {
+  it('a drawing says "Example case" where it is worked from the opening figures, and not where a law sets it or it moves with the reader', () => {
+    const marked = (slug: string) => pages.find((p) => p.s.slug === slug)!.w.example;
+    for (const slug of ['emi-calculator', 'home-loan-emi-calculator', 'sip-calculator', 'swp-calculator', 'fd-calculator']) expect(marked(slug), slug).toBe(true);
+    for (const slug of ['home-loan-eligibility-calculator', 'hra-calculator', 'income-tax-calculator', 'nps-calculator']) expect(marked(slug), slug).toBe(false);
+  });
   it('every page has a formula, its names, the opening case put into it, and a drawing with words', () => {
     for (const { s, w } of pages) {
       expect(w.formula.length, s.slug).toBeGreaterThan(0);
