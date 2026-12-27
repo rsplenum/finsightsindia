@@ -75,7 +75,7 @@ const spec: Spec = {
   },
   title: (r) => `Rent vs Buy Calculator: ${r.caseLine.split(' a month')[0]} rent`,
   description: (r) => `A ${r.caseLine.split(' or ')[0]} against rent of ${r.caseLine.split(' or ')[1]!.split(' rent')[0]}: after ${r.caseLine.split('for ')[1]} the buyer has ${r.figures[0]!.value}, the renter ${r.figures[1]!.value}. Every growth rate is yours to change.`,
-  capsule: (r, v) => `Buying builds a share in a home; renting leaves the down payment and any monthly saving free to invest. For a ${short(v.price!)} home against rent of ${rs(v.rent!)} a month, after ${yrs(v.stay!)} the buyer has ${r.figures[0]!.value} and the renter ${r.figures[1]!.value}, if the home ${v.growth ? `grows ${pct(v.growth)} a year` : 'holds its price'} and investments earn ${v.invest ? pct(v.invest) : 'nothing'}. The answer rests on both guesses.`,
+  capsule: (r, v) => `For a ${short(v.price!)} home against rent of ${rs(v.rent!)} a month, ${/^The two/.test(r.headline.label) ? `the two end level after ${yrs(v.stay!)}` : `${r.headline.label.split(' ')[0]!.toLowerCase()} is ahead by ${r.headline.value} after ${yrs(v.stay!)}`}. The buyer then has ${r.figures[0]!.value} and the renter, who invests the down payment and any monthly saving, ${r.figures[1]!.value}, if the home ${v.growth ? `grows ${pct(v.growth)} a year` : 'holds its price'} and investments earn ${v.invest ? pct(v.invest) : 'nothing'}. The answer rests on both guesses.`,
   quick(v) {
     return {
       caption: `Buying a ${short(v.price!)} home against renting at ${rs(v.rent!)} a month for ${yrs(v.stay!)}, by growth in the home's price`,

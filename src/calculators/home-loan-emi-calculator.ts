@@ -11,6 +11,9 @@ const D = { amount: 4000000, rate: OPENING_RATE.value, years: 20 };
 const at = (y: number) => emiLoan({ amount: D.amount, ratePct: D.rate, months: y * 12 })!;
 const short20 = at(20), long30 = at(30);
 
+/** The table: these loans, crossed with these years. */
+const AMOUNTS = [2000000, 3000000, 4000000, 5000000, 7500000, 10000000], TENURES = [15, 20, 25, 30];
+
 const spec: Spec = {
   slug: 'home-loan-emi-calculator',
   group: 'loans',
@@ -89,13 +92,13 @@ const spec: Spec = {
   capsule: (r, v) => `A home loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value}. Over the whole tenure the interest comes to ${r.figures[0]!.value}, so ${r.figures[1]!.value} is repaid in all. Most home loans carry a floating rate: when it rises, either the EMI goes up or the loan runs longer.`,
   quick(v) {
     return {
-      caption: `EMI of a ${short(v.amount!)} home loan by tenure, at ${pct(v.rate!)}`,
-      head: ['Tenure', 'EMI a month (₹)', 'Total interest (₹)', 'Interest per ₹100 (₹)'],
-      rows: [10, 15, 20, 25, 30].flatMap((y) => {
-        const s = emiLoan({ amount: v.amount!, ratePct: v.rate!, months: y * 12 });
-        return s ? [{ cells: [yrs(y), rs(s.first).slice(1), rs(s.interest).slice(1), String(Math.round((s.interest / v.amount!) * 100))], set: { years: y } }] : [];
-      }),
-      note: 'Tap a tenure to set the loan to it. The amount and the rate stay as you set them.',
+      caption: `Home loan EMI by amount and tenure, at ${pct(v.rate!)}`,
+      head: ['Loan', ...TENURES.map((y) => `${yrs(y)} (₹)`)],
+      rows: AMOUNTS.map((amount) => ({
+        cells: [short(amount), ...TENURES.map((y) => rs(emiLoan({ amount, ratePct: v.rate!, months: y * 12 })!.first).slice(1))],
+        sets: TENURES.map((years) => ({ amount, years })),
+      })),
+      note: `A tap sets the loan and the tenure. The rate stays as you set it.`,
     };
   },
   sections: [

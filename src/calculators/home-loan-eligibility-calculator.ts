@@ -1,5 +1,5 @@
 import type { Result, Spec, Values } from '../kit/types';
-import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, cashCeiling, loanInReach, rbiCeiling } from '../../engine/home-loan';
+import { CHARGES, FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, caseForSalary, cashCeiling, loanInReach, rbiCeiling } from '../../engine/home-loan';
 import { loanFromEmi } from '../../engine/loans';
 import { pct, rs, short, yrs } from '../kit/format';
 import { number, percent, rupees, years } from '../kit/parts';
@@ -21,16 +21,17 @@ const per1000 = loanFromEmi({ emi: 1000, ratePct: BASE.rate, months: BASE.years 
 /** The case in the boxes, at the salary typed or at another one: the answer card and the table of salaries are both this. */
 const at = (v: Values, salary = v.salary!) => loanInReach({ salary, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years!, value: v.value!, down: v.down!, age: v.age! });
 const cashOf = (v: Values) => (v.down! > 0 ? `${short(v.down!)} of cash` : 'no cash');
-/** Ready salaries that give a loan at the other figures. EMIs already paid take their share of a salary first; when they
- * leave most of the usual list with no room for a new EMI, the list starts above the salary those EMIs alone use up. */
-const SALARIES = (v: Values) => {
-  const gives = (salary: number) => { const a = at(v, salary); return !!a && a.loan > 0 && !!a.schedule; };
-  const usual = [25000, 30000, 40000, 50000, 75000, 100000, 150000].filter(gives);
-  if (usual.length >= 3) return usual;
-  const need = (v.other! * 100) / v.foir!;
-  const round = (x: number) => { const unit = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.min(10000000, Math.ceil(x / unit) * unit); };
-  const above = [...new Set([1.25, 1.5, 2, 3, 5].map((k) => round(need * k)))].filter(gives);
-  return above.length ? above : [10000000];
+/** Ready salaries, each with the loan it carries and the least-priced home a bank may lend the whole of that loan on, the rest of the
+ * price in cash. EMIs already paid take their share of a salary first; where they leave most of the usual list with no room for a new
+ * EMI, the list starts above the salary those EMIs alone use up. */
+const MOST = 500000000;
+const READY = (v: Values) => {
+  const on = { foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, years: v.years! };
+  const rows = (salaries: number[]) => salaries.flatMap((salary) => { const c = salary <= 10000000 ? caseForSalary(salary, on) : undefined; return c && c.x.value >= 500000 && c.x.value <= MOST ? [c] : []; });
+  const usual = rows([50000, 60000, 75000, 100000, 125000, 150000, 200000]);
+  if (usual.length >= 4) return usual;
+  const need = (v.other! * 100) / v.foir!, round = (x: number) => { const unit = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.ceil(x / unit) * unit; };
+  return rows([...new Set([1.25, 1.5, 2, 3, 5].map((k) => round(Math.max(need, 50000) * k)))]);
 };
 
 const spec: Spec = {
@@ -38,7 +39,7 @@ const spec: Spec = {
   group: 'loans',
   rank: 3,
   name: 'Home loan eligibility',
-  h1: 'Home loan eligibility calculator',
+  h1: 'Home loan eligibility calculator, based on salary',
   lede: 'The home loan your salary, the home\'s price and your cash allow, and which of the three set it.',
   fields: [
     rupees('salary', 'In-hand salary a month', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000, 200000]),
@@ -134,20 +135,17 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Home Loan Eligibility: ${r.headline.value} on ${r.caseLine.split(' a month')[0]} a month`,
-  description: (r) => `On ${r.caseLine.split(' in hand')[0]} in hand, a home loan of ${r.headline.value} at an EMI of ${r.figures[0]!.value}. See which limit set it: salary, RBI's rule or your cash.`,
+  title: () => 'Home Loan Eligibility Calculator Based on Salary (RBI LTV)',
+  description: (r) => `${r.caseLine.split(' in hand')[0]} in hand carries a home loan of ${r.headline.value} at an EMI of ${r.figures[0]!.value}. The loan for ₹50,000 to ₹2 lakh, with RBI's 90%, 80% and 75% limits.`,
   capsule: (r, v) => `A home loan is the smallest of three amounts: what your salary can carry, what RBI lets a bank lend on the home's price, and what your cash can be the down payment for. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, the loan is ${r.headline.value} at an EMI of ${r.figures[0]!.value}.`,
   quick(v) {
-    // Each row is the reader's own home and cash at another salary: the loan rises with the salary until RBI's limit or the cash holds it.
-    const setBy = { salary: 'The salary', rbi: 'RBI\'s limit', cash: 'Your cash', none: '' };
+    // Each row is a whole case: the salary, the home and the cash it needs, so a tap sets all three.
     return {
-      caption: `Home loan by in-hand salary, on a ${short(v.value!)} home with ${cashOf(v)}`,
-      head: ['In-hand salary a month', 'Home loan (₹)', 'EMI a month (₹)', 'Down payment needed (₹)', 'Set by'],
-      rows: SALARIES(v).flatMap((salary) => {
-        const a = at(v, salary);
-        return a ? [{ cells: [rs(salary), rs(a.loan).slice(1), rs(a.emi).slice(1), rs(a.cashNeeded).slice(1), setBy[a.sets]], set: { salary } }] : [];
-      }),
-      note: `At ${pct(v.rate!)} over ${yrs(v.years!)}. All EMIs together may take ${pct(v.foir!)} of the salary, ${v.other! > 0 ? `and ${rs(v.other!)} a month of that goes to EMIs already paid` : 'and no other EMI is being paid'}. Tap a salary to set the salary to it. The price of the home and your cash stay as you set them.`,
+      caption: `Home loan by in-hand salary, all EMIs at ${pct(v.foir!)} of it`,
+      head: ['In-hand salary a month', 'Home loan (₹)', 'RBI limit (%)', 'Home it buys (₹)', 'Own money (₹)'],
+      rows: READY(v).map(({ x, a }) => ({ cells: [rs(x.salary), rs(a.loan).slice(1), String(a.rbiPct), rs(x.value).slice(1), rs(x.down).slice(1)], set: { salary: x.salary, value: x.value, down: x.down } })),
+      bar: 0,
+      note: `At ${pct(v.rate!)} over ${yrs(v.years!)}${v.other! > 0 ? `, with ${rs(v.other!)} a month going to EMIs already paid` : ', with no other EMI'}. RBI lets a bank lend ${BANDS}; the home is the least-priced one on which it may lend the whole loan. Stamp duty and registration are extra. A tap sets the salary, the price and the cash.`,
     };
   },
   sections: [

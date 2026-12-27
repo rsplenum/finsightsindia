@@ -48,7 +48,7 @@ const spec: Spec = {
       ],
     };
   },
-  title: (r) => `Simple Interest Calculator: ${r.headline.value} on ${r.caseLine}`,
+  title: (r) => `Simple Interest Calculator: ${r.headline.value} on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `Simple interest on ${r.caseLine} is ${r.headline.value}; with the amount, ${r.figures[0]!.value}. The sum is shown line by line.`,
   capsule: (r, v) => `Simple interest is charged on the original amount only. On ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, it is ${v.years === 1 ? r.headline.value : `${r.figures[1]!.value} each year and ${r.headline.value} in all`}, so the amount with interest is ${r.figures[0]!.value}. The formula is amount × rate × years ÷ 100.`,
   quick(v: Values) {

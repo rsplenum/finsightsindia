@@ -5,9 +5,10 @@ import { ORDER, SPECS, bySlug, inGroup, worked } from '../src/kit/registry';
 import { GROUPS } from '../src/kit/types';
 import { SITE } from '../src/kit/site';
 import { alternates } from '../src/kit/hreflang';
-import { calculatorPage, faq, homePage, hubPage, isQuestion, plain, written } from '../src/kit/schema';
+import { calculatorPage, faq, homePage, hubPage, plain, written } from '../src/kit/schema';
 import { AD_SLOTS, readAds } from '../src/kit/build';
 import { CITED, PRIMARY } from '../src/kit/sources';
+import { wordsOf } from '../src/words';
 
 const typed = (nodes: Record<string, any>[], type: string) => nodes.find((n) => n['@type'] === type)!;
 
@@ -52,21 +53,21 @@ describe('what a search engine reads', () => {
   });
   it('every calculator is a free finance application with its trail and the questions on its page', () => {
     for (const s of SPECS) {
-      const nodes = calculatorPage(s, s.description(worked(s)), s.under ? bySlug(s.under) : undefined);
+      const nodes = calculatorPage(s, s.description(worked(s)), wordsOf(s).faqs, s.under ? bySlug(s.under) : undefined);
       expect(typed(nodes, 'WebApplication')).toMatchObject({ applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } });
       const steps = typed(nodes, 'BreadcrumbList').itemListElement as { item: string }[];
       expect([steps[0]!.item, steps[1]!.item, steps.at(-1)!.item], s.slug).toEqual([`${SITE.url}/`, `${SITE.url}/${GROUPS[s.group].hub}/`, `${SITE.url}/${s.slug}/`]);
-      const asked = s.sections.filter(isQuestion);
-      expect(asked.length, `${s.slug} answers no question in its headings`).toBeGreaterThan(0);
-      expect(typed(nodes, 'FAQPage').mainEntity.map((q: any) => q.name)).toEqual(asked.map((q) => q.h));
+      const asked = wordsOf(s).faqs;
+      expect(asked.length, `${s.slug} answers fewer than four questions`).toBeGreaterThanOrEqual(4);
+      expect(typed(nodes, 'FAQPage').mainEntity.map((q: any) => [q.name, q.acceptedAnswer.text])).toEqual(asked.map((x) => [plain(x.q), plain(x.a)]));
     }
   });
   it('a page that asks nothing has no list of questions', () => {
-    expect(faq([{ h: 'Two ways to spread it', body: ['x'] }])).toEqual([]);
+    expect(faq([])).toEqual([]);
   });
   it('an answer is the words of the page without their tags', () => {
     expect(plain('Use the <a href="/fd-calculator/">FD calculator</a> &amp; compare.')).toBe('Use the FD calculator & compare.');
-    for (const s of SPECS) for (const n of faq(s.sections)) expect(JSON.stringify(n), s.slug).not.toMatch(/<\/?[a-z]|&[a-z#0-9]+;/i);
+    for (const s of SPECS) for (const n of faq(wordsOf(s).faqs)) expect(JSON.stringify(n), s.slug).not.toMatch(/<\/?[a-z]|&[a-z#0-9]+;/i);
   });
   it('a hub lists its family in order', () => {
     for (const g of ORDER) {

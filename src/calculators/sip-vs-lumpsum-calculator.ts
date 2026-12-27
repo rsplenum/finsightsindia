@@ -61,7 +61,7 @@ const spec: Spec = {
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} as a lump sum, ${r.figures[1]!.value} as monthly instalments. The gap year by year, and why it exists.`,
   // The bar is drawn only when the lump sum ends ahead; at no return the two end level and the words say so.
   capsule: (r, v) => (r.split
-    ? `At one steady return, a lump sum always ends ahead of the same money paid in monthly, because all of it is invested from the first day. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} becomes ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} as ${r.figures[1]!.label.replace(' instead', '')}: a gap of ${r.headline.value}.`
+    ? `At one steady return, a lump sum always ends ahead of the same money paid in monthly, because all of it is invested from the first day. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} becomes ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} paid in at ${r.figures[1]!.label.slice(3)}: a gap of ${r.headline.value}.`
     : `A lump sum ends ahead of the same money paid in monthly only because all of it is invested from the first day. At no return that counts for nothing: ${short(v.total!)} is still ${r.figures[0]!.value} after ${yrs(v.years!)}, as a lump sum or as ${r.figures[1]!.label.replace(' instead', '')}.`),
   quick(v) {
     return {

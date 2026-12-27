@@ -50,17 +50,17 @@ const spec: Spec = {
     };
   },
   title: (r) => `SIP Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of your own money and ${r.figures[1]!.value} of growth. Year-by-year table and the working shown.`,
+  description: (r) => `${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of your own money and ${r.figures[1]!.value} of growth. The value after 5 to 25 years, worked.`,
   capsule: (r, v) => `A SIP puts the same amount into a mutual fund every month. ${rs(v.monthly!)} a month for ${yrs(v.years!)}, if the fund returns ${pct(v.rate!)} a year, grows to ${r.headline.value}. You put in ${r.figures[0]!.value}; the other ${r.figures[1]!.value} is growth on money that stayed invested.${v.inflation ? ` With prices rising ${pct(v.inflation)} a year, that amount would buy what ${r.figures[2]!.value} buys now.` : ''}`,
   quick(v) {
     return {
-      caption: `What a monthly SIP becomes, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
-      head: ['Monthly SIP', 'You put in (₹)', 'Growth (₹)', 'Value (₹)'],
-      rows: [1000, 2000, 5000, 10000, 20000, 50000, 100000].map((monthly) => {
-        const g = grow({ monthly, annualPct: v.rate!, years: v.years! });
-        return { cells: [short(monthly), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { monthly } };
+      caption: `What ${rs(v.monthly!)} a month becomes, at ${pct(v.rate!)} a year`,
+      head: ['After', 'You put in (₹)', 'Growth (₹)', 'Value (₹)'],
+      rows: [5, 10, 15, 20, 25].map((y) => {
+        const g = grow({ monthly: v.monthly!, annualPct: v.rate!, years: y });
+        return { cells: [yrs(y), rs(g.invested).slice(1), rs(g.gain).slice(1), rs(g.value).slice(1)], set: { years: y } };
       }),
-      note: 'Tap an amount to set the monthly investment to it. The return and the years stay as you set them.',
+      note: 'A tap sets the years. The monthly amount and the return stay as you set them.',
     };
   },
   sections: [

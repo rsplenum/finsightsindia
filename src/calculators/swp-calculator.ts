@@ -72,7 +72,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `SWP Calculator: ${r.headline.label.toLowerCase()} ${r.headline.value}`,
-  description: (r) => `${r.caseLine}: ${r.headline.label.toLowerCase()} ${r.headline.value}. Year-by-year balance, with the withdrawal rising with prices and the working shown.`,
+  description: (r) => `${r.caseLine}: ${r.headline.label.toLowerCase()} ${r.headline.value}. The balance year by year.`,
   capsule: (r, v) => `A withdrawal plan pays you a monthly amount from an invested sum while the rest keeps growing. Taking ${rs(v.monthly!)} a month from ${short(v.corpus!)}, ${v.rise ? `raised ${pct(v.rise)} a year for prices` : 'the same amount every month'}, with the money earning ${pct(v.rate!)}: ${r.headline.label.toLowerCase()} ${r.headline.value}. In all, ${r.figures[0]!.value} is withdrawn.`,
   quick(v) {
     return {

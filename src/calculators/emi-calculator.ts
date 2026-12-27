@@ -3,6 +3,9 @@ import { emiLoan } from '../../engine/loans';
 import { pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
+/** The table: these loans, crossed with these years. */
+const AMOUNTS = [1000000, 2000000, 3000000, 5000000, 7500000, 10000000], TENURES = [10, 15, 20, 25];
+
 const spec: Spec = {
   slug: 'emi-calculator',
   group: 'loans',
@@ -61,17 +64,17 @@ const spec: Spec = {
     };
   },
   title: (r) => `EMI Calculator: ${r.headline.value} a month on ${r.caseLine.replace(' over ', ' for ')}`,
-  description: (r) => `A loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. Change any figure and see the EMI, the year-by-year schedule and the working.`,
+  description: (r) => `A loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. The EMI for other loans and years, and the working.`,
   capsule: (r, v) => `An EMI is one fixed monthly payment that clears a loan and its interest together. A loan of ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} costs ${r.headline.value} every month. Over the whole tenure you repay ${r.figures[1]!.value}, of which ${r.figures[0]!.value} is interest: ₹${Math.round((+r.split![1]!.value / v.amount!) * 100)} for every ₹100 borrowed.`,
   quick(v) {
     return {
-      caption: `EMI by loan amount, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
-      head: ['Loan', 'EMI a month (₹)', 'Total interest (₹)', 'Total repaid (₹)'],
-      rows: [1000000, 2000000, 3000000, 4000000, 5000000, 7500000, 10000000].map((amount) => {
-        const s = emiLoan({ amount, ratePct: v.rate!, months: v.years! * 12 })!;
-        return { cells: [short(amount), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.paid).slice(1)], set: { amount } };
-      }),
-      note: 'Tap a loan amount to set the loan to it. The rate and the tenure stay as you set them.',
+      caption: `EMI a month by loan and tenure, at ${pct(v.rate!)}`,
+      head: ['Loan', ...TENURES.map((y) => `${yrs(y)} (₹)`)],
+      rows: AMOUNTS.map((amount) => ({
+        cells: [short(amount), ...TENURES.map((y) => rs(emiLoan({ amount, ratePct: v.rate!, months: y * 12 })!.first).slice(1))],
+        sets: TENURES.map((years) => ({ amount, years })),
+      })),
+      note: `A tap sets the loan and the tenure. The rate stays as you set it.`,
     };
   },
   sections: [

@@ -20,6 +20,9 @@ const FULL = rentThatFillsIt({ salary: D.salary, received: D.hra, namedCity: tru
 const MOVE = { salary: 1500000, received: 750000, rent: 960000 };
 const MOVE_OLD = hraExemption({ ...MOVE, namedCity: false }), MOVE_NEW = hraExemption({ ...MOVE, namedCity: true });
 
+/** What a link may say in place of the number: a city's name, or "metro" and "non-metro". */
+const CITY_WORDS: Record<string, number> = { ...Object.fromEntries(HRA_CITIES.map((c) => [c.toLowerCase(), 1])), bangalore: 1, bombay: 1, metro: 1, 'non-metro': 0, other: 0 };
+
 const spec: Spec = {
   slug: 'hra-calculator',
   group: 'tax',
@@ -34,7 +37,7 @@ const spec: Spec = {
     rupees('rent', 'Rent paid, a year', D.rent, 0, 1000000000, 12000, [180000, 240000, 360000, 480000, 600000],
       { slide: [0, 5000000], hint: `Twelve months of rent: ${rs(D.rent / 12)} a month is ${rs(D.rent)} a year.` }),
     choice('city', 'Where the job is', D.city, [{ value: 1, label: `Metro, 8 cities (${DATA.namedCitiesPct}%)` }, { value: 0, label: `Non-metro (${DATA.otherPlacesPct}%)` }],
-      { hint: `Metro here means ${CITIES}. Any other place is non-metro.` }),
+      { words: CITY_WORDS, hint: `Metro here means ${CITIES}. Any other place is non-metro.` }),
     choice('slab', 'Old-regime slab rate, to show the tax saved', D.slab, [{ value: 0, label: 'Leave out' }, ...SLABS.map((r) => ({ value: r, label: `${r}%` }))],
       { more: true, hint: 'The rate on the top part of your income in the old regime. A rough figure: surcharge is left out.' }),
   ],
@@ -81,8 +84,8 @@ const spec: Spec = {
       ],
     };
   },
-  title: () => `HRA exemption calculator FY 2026-27: ${HRA_CITIES.length} metro cities at ${DATA.namedCitiesPct}%, all three limits worked`,
-  description: (r) => `${r.caseLine}: ${r.headline.value} of HRA is exempt and ${r.figures[0]!.value} is taxed in FY 2026-27. All three limits worked, with Bengaluru, Hyderabad, Pune and Ahmedabad now at 50%.`,
+  title: () => `HRA Exemption Calculator FY 2026-27: ${HRA_CITIES.length} Cities at ${DATA.namedCitiesPct}%`,
+  description: (r) => `${r.caseLine}: ${r.headline.value} of HRA is free of tax in FY 2026-27, ${r.figures[0]!.value} taxed. Eight cities now count at 50%.`,
   capsule: (r, v) => {
     const x = hraExemption(input(v));
     return `House rent allowance is free of tax up to the lowest of three amounts: the allowance received (${rs(x.received)}), the rent paid above one-tenth of salary (${rs(x.rentOver)}), and ${x.cityPct}% of salary (${rs(x.cityLimit)}). Here ${rs(x.exempt)} is exempt for the tax year ${DATA.taxYear} and ${rs(x.taxable)} is taxed as salary. The exemption is for the old regime only.`;

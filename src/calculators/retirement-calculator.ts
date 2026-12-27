@@ -13,7 +13,7 @@ const spec: Spec = {
   group: 'invest',
   rank: 6,
   name: 'Retirement',
-  h1: 'Retirement calculator',
+  h1: 'Retirement planning calculator, India',
   lede: 'The monthly SIP that pays for retirement, and the money it has to reach by the day work stops.',
   fields: [
     rupees('spend', 'Monthly spending today', D.spend!, 5000, 10000000, 5000, [30000, 50000, 75000, 100000]),
@@ -76,8 +76,8 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Retirement Calculator: ${r.figures[0]!.value} needed, SIP ${r.headline.value}`,
-  description: (r) => `Spending ${r.caseLine.split(', ')[0]} and ${r.caseLine.split(', ')[1]} needs ${r.figures[0]!.value}, reached by a SIP of ${r.headline.value} a month. Change the years, inflation and returns.`,
+  title: () => 'Retirement Planning Calculator India — Corpus & Monthly SIP',
+  description: (r) => `Spending ${r.caseLine.split(', ')[0]}, ${r.caseLine.split(', ')[1]}: a corpus of ${r.figures[0]!.value} and a SIP of ${r.headline.value} a month. Inflation and later withdrawals worked in.`,
   // The answer card names the SIP "needed" only when today's savings already cover the need, and the SIP is nothing.
   capsule: (r, v) => `To keep spending what ${short(v.spend!)} buys today, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month by then, ${v.inflation ? `if prices rise ${pct(v.inflation)} a year` : 'if prices do not rise'}. Paying that for ${yrs(v.yearsIn!)}, with the money earning ${v.after ? pct(v.after) : 'nothing'}, takes ${r.figures[0]!.value} on the day of retiring. ` + (r.headline.label === 'Monthly SIP needed'
     ? `The ${short(v.saved!)} already saved ${v.before ? `grows at ${pct(v.before)} to cover that` : 'covers that'} on its own, so no SIP is needed.`

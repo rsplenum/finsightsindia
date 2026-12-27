@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { feeLoan } from '../../engine/loans';
+import { emiLoan, feeLoan } from '../../engine/loans';
 import RULES from '../../engine/data/loans.json';
 import { inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
@@ -10,13 +10,16 @@ const D = { amount: 500000, rate: 13, years: 3, fee: 2 };
 const base = feeLoan({ amount: D.amount, ratePct: D.rate, months: D.years * 12, feePct: D.fee })!;
 const oneYear = feeLoan({ amount: D.amount, ratePct: D.rate, months: 12, feePct: D.fee })!;
 
+/** The table: these loans, crossed with these years. */
+const AMOUNTS = [100000, 200000, 300000, 500000, 750000, 1000000], TENURES = [1, 2, 3, 5];
+
 const spec: Spec = {
   slug: 'personal-loan-emi-calculator',
   group: 'loans',
   rank: 4,
   name: 'Personal loan EMI',
   h1: 'Personal loan EMI calculator',
-  lede: 'The EMI of a personal loan, what reaches your account after the fee, and what the loan really costs a year.',
+  lede: 'The EMI, what reaches your account after the fee, and what the loan really costs a year.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 10000000, 10000, [100000, 200000, 300000, 500000, 1000000]),
     percent('rate', 'Interest rate a year', D.rate, 5, 40, 0.05, [10.5, 12, 13, 15, 18]),
@@ -80,13 +83,13 @@ const spec: Spec = {
   capsule: (r, v) => `A personal loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value} and costs ${r.figures[1]!.value} in interest. ${v.fee! > 0 ? `A processing fee of ${pct(v.fee!)} is taken out first, so ${r.figures[0]!.value} reaches your account. Counting that fee, the loan costs ${r.figures[2]!.value} a year.` : `With no processing fee, the whole ${r.figures[0]!.value} reaches your account, and the loan costs ${r.figures[2]!.value} a year.`}`,
   quick(v) {
     return {
-      caption: `Personal loan EMI by amount, at ${pct(v.rate!)} over ${yrs(v.years!)} with ${v.fee! > 0 ? `a ${pct(v.fee!)} fee` : 'no fee'}`,
-      head: ['Loan', 'EMI a month (₹)', 'Reaches your account (₹)', 'Total interest (₹)'],
-      rows: [100000, 200000, 300000, 500000, 750000, 1000000].flatMap((amount) => {
-        const f = feeLoan({ amount, ratePct: v.rate!, months: v.years! * 12, feePct: v.fee! });
-        return f ? [{ cells: [short(amount), rs(f.schedule.first).slice(1), rs(f.inHand).slice(1), rs(f.schedule.interest).slice(1)], set: { amount } }] : [];
-      }),
-      note: 'Tap a loan amount to set the loan to it. The rate, the tenure and the fee stay as you set them.',
+      caption: `Personal loan EMI by amount and tenure, at ${pct(v.rate!)}`,
+      head: ['Loan', ...TENURES.map((y) => `${yrs(y)} (₹)`)],
+      rows: AMOUNTS.map((amount) => ({
+        cells: [short(amount), ...TENURES.map((y) => rs(emiLoan({ amount, ratePct: v.rate!, months: y * 12 })!.first).slice(1))],
+        sets: TENURES.map((years) => ({ amount, years })),
+      })),
+      note: `The EMI is on the whole loan, before any fee. A tap sets the loan and the tenure; the rate and the fee stay as you set them.`,
     };
   },
   sections: [

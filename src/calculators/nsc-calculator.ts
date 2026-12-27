@@ -11,7 +11,7 @@ const spec: Spec = {
   group: 'save',
   rank: 3,
   name: 'NSC',
-  h1: 'NSC calculator',
+  h1: 'NSC calculator (National Savings Certificate)',
   lede: 'What a National Savings Certificate pays after five years.',
   fields: [
     rupees('amount', 'Deposit', 100000, S.min, 1000000000, 1000, [10000, 50000, 100000, 150000, 500000]),
@@ -40,8 +40,8 @@ const spec: Spec = {
       years: growthYears(p.years, 'Deposit', 'Interest'),
     };
   },
-  title: (r) => `NSC Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `An NSC of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[0]!.value} of it interest. Interest for each of the five years shown.`,
+  title: () => `NSC Calculator 2026: 5-Year Maturity at ${pct(S.ratePct)} Interest`,
+  description: (r) => `NSC calculator at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} after 5 years, ${r.figures[0]!.value} of it interest. The section 80C deduction compared in the old and new tax regimes.`,
   capsule: (r, v) => `A National Savings Certificate is one deposit at a post office, locked for ${TERM}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} at the end: ${r.figures[0]!.value} of interest. The interest is added to the certificate once a year and paid only at maturity, and the rate on the day of buying holds for the whole term.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.

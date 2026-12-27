@@ -26,18 +26,24 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
+| `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/` |
+| `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer |
+| `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
+| `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `src/styles/global.css` | The look of every page but the home page, on top of `frame.css` |
+| `src/styles/reference.css` | The look of what stands under a calculator: the strip, the short answer, the comparison, the cards, the formula, the drawings, the questions |
 | `src/components/Head.astro` | The head of every page, the home page's too: canonical, country tags, shared-link tags, data for search engines, theme |
 | `src/kit/schema.ts` | Everything a search engine reads as data (JSON-LD), made in one place. It says only what the page shows |
 | `src/kit/hreflang.ts` | Which page of one country answers for another. A `/us/` page is paired by one line in `US_PAIRS`; both sides then name each other |
 | `src/kit/sources.ts` | Every official document the calculators cite, for "How we check". A new source on a calculator needs its line here; the test says so |
 | `src/kit/build.ts`, `src/ads.json` | What the build is told: live or not, advertisements on or not, the ad units' numbers |
 | `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
-| `src/kit/balance.ts` | Where "In short", the working and the words stand on a desk, chosen when the page is built |
+| `src/kit/balance.ts` | Whether the working stands beside the boxes on a desk, and where the words part into two columns, chosen when the page is built |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
+| `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 | `src/home/` | The home page's own stylesheet (on top of `frame.css`), script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
@@ -73,8 +79,9 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm run dev`: the site at localhost:4321.
 - `npm test`: the maths.
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
-- `npm run verify`: tests, build, then the page check. Run it before every push. GitHub runs the same three on every pull
-  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build and the page check in another.
+- `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
+- `npm run verify`: tests, build, the audit, then the page check. Run it before every push. GitHub runs the same four on every pull
+  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in another.
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 
 ## Adding a calculator
@@ -82,19 +89,22 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 1. Write the sum in `engine/` with its test: a second working, and a public figure with source and date.
 2. Add `src/calculators/<slug>.ts` (copy the nearest one); the registry finds it. Give it its other names in `src/kit/search-words.ts`: only names the page truly answers.
 3. Title, description and the opening capsule take their figures from the engine, never typed by hand.
-4. `npm run verify`.
+4. Add its words to `src/words/` (formula, rule, four or five questions) and its three next steps to `src/data/next-steps.ts`.
+5. `npm run verify`.
 
 ## The page, in order
 
-On a phone, and in the HTML: the answer card, then "Your figures" (extra inputs under one closed "More options"), the short answer in
-words, the working as a paper sum, the year-by-year chart and table, the table of common cases, the
-explanation, how it is worked and who reviewed it, related tools. On a phone the answer and the first box
-are on the first screen; the check enforces it.
+On a phone, and in the HTML: the answer card with "Copy link with my numbers", "Your figures" (extra inputs under one closed "More
+options"), the chart; then the strip "On this page", and five parts it leads to and a crawler reads without script: the short answer
+(`#summary`), the comparison (`#comparison-table`), the formula with its working, its drawn rule and its sources (`#formula`), and the
+questions (`#faq`), with "Continue with these figures" after the comparison and the year table, "How this is worked" and the explanation
+before the questions. Related tools end the page. On a phone the answer and the first box are on the first screen; the check enforces it.
 
-On a desk the boxes stand at the left and the answer at the right, with the chart under it as one dark sheet. The rest is
-placed by `plan` in `src/kit/balance.ts`: it reckons each block's height from what is in it, tries every arrangement and
-keeps the one whose columns end nearest to level. A page's words may be any length; nothing is placed by hand. The check
-fails where the first view's two columns end more than 2 px apart, or the two under it more than 320.
+On a desk the boxes stand at the left and the answer at the right, with the chart under it as one dark sheet. What is under it runs the full width, part by part, and
+the explanation parts into two columns where `plan` in `src/kit/balance.ts` finds them nearest to level. A page with no chart has its
+working in the chart's place where the boxes are tall enough; a page with a chart and two short boxes (NSC, KVP) has it under the boxes, so
+that no box stretches hollow. The check fails where the first view's two columns end more than 2 px
+apart, or the two columns of words more than 320.
 
 ## The shared frame
 
@@ -165,26 +175,28 @@ from `src/kit/render.ts` and `src/styles/global.css`.
 
 Off until AdSense approves the site, and then a page holds no trace of them. `PUBLIC_ADSENSE_PUB_ID` alone writes `ads.txt` and the
 tag that proves the site is ours; `PUBLIC_ADSENSE_ENABLED=true` puts three boxes (`src/components/AdSlot.astro`) on calculator pages
-and nowhere else: `result-anchor` under the whole calculator and above the working (straight under the answer it would part a
-phone's reader from the first box), `mid-content` under the sums, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
+and nowhere else: `result-anchor` under the whole calculator and above the short answer (straight under the answer card it would part a
+phone's reader from the first box), `mid-content` after the formula and its sources, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
 under the calculator runs in one column. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
 A live build with a number missing stops. `npm run check:ads` builds the site with the boxes (to `dist-ads/`) and checks every page.
 
 ## Questions, and what search engines are told
 
-A part of a calculator's words whose heading ends in "?" is a question, and its words are the answer: `schema.ts` puts exactly those in
-the page's `FAQPage`. Every calculator has at least one. Write the heading as a question only where the first sentence or two answers it.
-Nothing is ever said to a search engine that the page does not show; `scripts/check.mjs` compares the two in a browser.
+The questions are the `faqs` of a page's words (`src/words/`), printed under "Questions people ask", and `schema.ts` puts exactly those in
+the page's `FAQPage`. Every page has four or more, each answered in its first sentence and whole in 30 to 58 words, and no two
+calculators ask the same one (`tests/words.test.ts`). A heading of the explanation is never in that data. Nothing is ever said to a search engine that the page does not show; `scripts/check.mjs` compares the two in a browser.
 
 ## One state, and sums that add up as printed
 
 - **One state.** The boxes are the only state. One `compute(v)` gives one `Result`, and every part that shows a figure is
   drawn from it by the same code at build time and in the browser: the answer card, the thin bar, "In short"
-  (`capsule(r, v)`), the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
+  (`capsule(r, v)`), the copied link, the three cards, the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
   into it, or drawn from a second sum, will fall out of step.
 - **Ready cases.** `quick(v)` is worked from the reader's own boxes. A row's `set` holds only the figure the table
   varies, so a tap changes that one box, and the row's figures are the answer the tap gives. A table of links to worked
   pages uses `href` and no `set`.
+- **Two figures crossed.** A loan's table is amount by tenure: `sets` gives each figure cell the two boxes it stands for, and the figure
+  is the answer the tap gives. A rail under a figure is its size beside the largest in the table.
 - **A ledger adds up to the rupee.** A year table with a balance says how it adds up (`years.ledger`). The balance is the
   true balance to the rupee; money in and out each year is the rounded running total less last year's rounded running
   total; growth is what makes the row add up. So opening + growth − withdrawals = closing, exactly, and the foot is the
@@ -208,7 +220,7 @@ names live only in sample figures.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
 - Section 19 of the Income-tax Act, 2025 (professional tax as a deduction from salary) could not be read from a primary source on 22-12-2026, so the salary page does not take professional tax off taxable income; it says so.
 - The page check needs Playwright, pinned in `package.json` to one exact version so that this machine, GitHub and the
-  Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about four minutes on four cores, as it reads every page in both themes).
+  Chromium build each keeps all agree; change the pin and the browser together. It opens six pages at a time (about five and a half minutes on four cores, as it reads every page in both themes and measures the contrast of its words).
   It runs Chromium with font hinting off (`--font-render-hinting=none`), as a phone draws: with the hinting of GitHub's
   Linux runner, words came out wider and three layouts that fit a phone with 1 to 2.5 px to spare wrapped there (the first
   CI run, 23-12-2026). `CHECK_HINTING=full` brings that drawing back and `CHECK_WIDER=4` draws every word 4% wider.
@@ -223,11 +235,15 @@ names live only in sample figures.
   price of a first visit in the device's own letters.
 - A slow machine draws a page before it has read all of it, and the two sides of a calculator, which end on one line, then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
-- The heaviest page loads 78 KB of script before compression (home loan eligibility, measured 26-12-2026). The check's budget is 80 KB.
+- The heaviest page loads 79 KB of script before compression (measured 27-12-2026). The check's budget is 80 KB.
   The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `hra.words.json`, `capital-gains.words.json`),
-  which only the tests read, so no page sends them to its reader. A new data file does the same.
+  which only the tests read, so no page sends them to its reader. A new data file does the same. What a page prints and its script never
+  reads (`sections`, `conventions`, `sources`, `related`) is taken out of the script when the site is built (`astro.config.mjs`).
 - The Cost Inflation Index (`engine/data/cost-inflation-index.json`, 384 for 2026-27) is the owner's table: on 23-12-2026 neither the
   notification nor the department's table could be opened from here. The file and the capital gains page say so. Confirm it at the source.
+- The provident fund's 8.25% is the rate recommended for 2025-26 on 2 March 2026; none for 2026-27 had been found on 27-12-2026. How the interest on
+  NSC and KVP is taxed, and which line of the TDS table covers SCSS, POMIS and post office deposits, could not be read at a primary source;
+  the pages say nothing of either. Home loan eligibility opens at half of in-hand pay (the owner's brief, 27-12-2026); no rule fixes that share.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).
   A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.

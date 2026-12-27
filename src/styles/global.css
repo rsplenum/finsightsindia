@@ -54,12 +54,12 @@ main .finder { max-width: 34rem; }
 /* ── The calculator page ──
    Phone first: the answer comes first, the boxes right under it, and the first box is on the first screen. From 56.25rem
    (900 px, where the home page's hero parts too) the boxes stand at the left and the answer at the right. */
-.crumbs { font-size: 0.8125rem; color: var(--ink-3); padding-top: 0.55rem; } .crumbs a { color: inherit; }
+.crumbs { font-size: 0.8125rem; color: var(--ink-3); padding-top: 0.35rem; } .crumbs a { color: inherit; }
 .page-head { padding-block: 0.3rem 0.7rem; }
 .page-head h1 { font-size: clamp(1.4375rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 680; line-height: 1.08; letter-spacing: -0.035em; }
-.page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.3rem; max-width: var(--measure); text-wrap: pretty; }
+.page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.3rem; max-width: var(--measure); text-wrap: balance; }
 /* The calculator's picture stands beside its name. */
-.page-head.pic { --ico: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; padding-top: 0.5rem; }
+.page-head.pic { --ico: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; padding-top: 0.25rem; }
 @media (max-width: 56.24rem) { .page-head.pic p { grid-column: 1 / -1; } }
 @media (min-width: 56.25rem) {
   .crumbs { padding-top: 1.75rem; }
@@ -69,40 +69,34 @@ main .finder { max-width: 34rem; }
 }
 
 .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+/* The boxes' own column on a desk. On a phone it is no box at all, and a working that stands in it comes after the chart. */
+.calc > .left { display: contents; } .left > .work { order: 1; }
 .sheet { background: var(--card); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
 /* A dark sheet in the family's surface (src/styles/frame.css): the answer, and the chart that goes with it. */
 .dark { color: var(--c-ink); --good: #7fe9c3; --bad: #ffb3a4; --focus: #fff; }
-.answer { position: relative; container-type: inline-size; padding: 0.875rem 1.125rem 1rem; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
+.answer { position: relative; container-type: inline-size; padding: 0.75rem 1.125rem 1rem; border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
 .years-sheet { padding: 1.125rem; border-radius: 24px; background: linear-gradient(180deg, var(--s1), var(--s2)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); }
 .years-sheet h2 { font-size: 1rem; font-weight: 620; letter-spacing: -0.015em; }
 .years-sheet:has([data-out='chart']:empty) { display: none; }
-.short { padding: 1.125rem 1.25rem 1.25rem; }
-.short h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.015em; margin-bottom: 0.35rem; }
 @media (max-width: 23.49rem) { .answer, .years-sheet { padding-inline: 1rem; } }
 
 /* The working stands in the first view only on a desk; on a phone it is a part of the page like any other, with no sheet of its own. */
-@media (max-width: 56.24rem) { .calc > .work { margin-top: 1.75rem; background: none; box-shadow: none; } .calc > .work h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; } }
+@media (max-width: 56.24rem) { .calc .work { margin-top: 1.75rem; background: none; box-shadow: none; } .calc .work h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; } }
 @media (min-width: 56.25rem) {
   /* The boxes at the left; the answer, with its chart under it as one sheet, at the right. Both columns end on one line:
-     the chart takes up what the boxes leave. A page with no chart has "In short" in the chart's place, and a page of one
-     or two boxes has it under the boxes, so neither column runs out before the other. */
-  .calc { grid-template-columns: var(--desk); grid-template-rows: auto auto 1fr; gap: 0 1.25rem; }
-  .calc > .boxes { grid-area: 1 / 1 / 5 / 2; }
+     the chart takes up what the boxes leave. A page with no chart may have its working in the chart's place (src/kit/balance.ts). */
+  .calc { grid-template-columns: var(--desk); grid-template-rows: auto 1fr; gap: 0 1.25rem; }
+  .calc > .left { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; } .left > .boxes { flex: 1; } .left > .boxes:not(:last-child) { flex: none; }
+  .left > .work { order: 0; flex: 1; padding: 1.25rem; border-radius: 30px; } .left > .work h2 { margin-bottom: 0.75rem; } .left > .work .sums { grid-template-columns: minmax(0, 1fr); flex: 1; }
   .calc > .answer { grid-area: 1 / 2; padding: 1.75rem 2rem 1.75rem; border-radius: 30px; }
-  .calc > .years-sheet { grid-area: 2 / 2 / 5 / 3; padding: 1.5rem 2rem 1.75rem; border-radius: 30px; }
+  .calc > .years-sheet { grid-area: 2 / 2; padding: 1.5rem 2rem 1.75rem; border-radius: 30px; }
   .calc:has(> .years-sheet:not([hidden]) .chart) > .answer { border-radius: 30px 30px 0 0; box-shadow: inset 0 0 0 1px var(--c-edge); }
   .calc:has(> .years-sheet:not([hidden]) .chart) > .years-sheet { border-radius: 0 0 30px 30px; box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); margin-top: -1px; }
-  .calc > .sheet:not(.boxes) { padding: 1.75rem 2rem; border-radius: 30px; margin-top: 1.25rem; }
-  .calc > .short.top-right { grid-area: 2 / 2 / 5 / 3; } .calc > .work { grid-area: 3 / 2 / 5 / 3; }
-  .calc > .short.top-left { grid-area: 4 / 1; padding: 1.5rem 1.75rem; }
-  .calc:has(> .short.top-left) { grid-template-rows: auto auto 1fr auto; } .calc:has(> .short.top-left) > .boxes { grid-row: 1 / 4; }
-  .calc:has(> .work) > .short.top-right { grid-area: 2 / 2; } .calc:not(:has(> .short.top-right)) > .work { grid-row: 2 / 5; }
-  .calc.drawn:has(> .short.top-right) { grid-template-rows: auto 1fr auto; } .calc.drawn:has(> .short.top-right) > .boxes { grid-row: 1 / 4; }
-  .calc.drawn:has(> .short.top-right) > .years-sheet { grid-area: 2 / 2; } .calc.drawn > .short.top-right { grid-area: 3 / 2; }
-  /* The answer alone beside the boxes ends where they end; "In short" alone under it is the lead paragraph. */
-  .calc:not(:has(> .years-sheet, > .top-right)) > .answer { grid-row: 1 / 5; } .calc:not(:has(> .work)) > .short.top-right .capsule { font-size: 1.1875rem; line-height: 1.6; }
-  .calc > .work { display: flex; flex-direction: column; } .calc > .work > .sums { flex: 1; }
-  .short h2, .work h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; } .calc > .work h2 { margin-bottom: 0.75rem; }
+  .calc > .work { grid-area: 2 / 2; padding: 1.75rem 2rem; border-radius: 30px; margin-top: 1.25rem; }
+  /* The answer alone beside the boxes ends where they end. */
+  .calc:not(:has(> .years-sheet, > .work)) > .answer { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; }
+  .calc .work { display: flex; flex-direction: column; } .calc > .work > .sums { flex: 1; }
+  .work h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; } .calc > .work h2 { margin-bottom: 0.75rem; }
 }
 
 /* The two columns of a desk, one pair of widths for the calculator and what is under it. On a narrower desk the boxes give
@@ -112,7 +106,7 @@ main .finder { max-width: 34rem; }
 @media (min-width: 56.25rem) and (max-width: 74.99rem) { .calc > .work.sheet:not(.boxes) { padding: 1.5rem 1.25rem; } }
 
 /* The answer. The card measures itself, so its headline can be as large as one line of the card allows. */
-.case { color: var(--c-ink-2); font-size: 0.875rem; line-height: 1.4; padding-right: 2.25rem; }
+.case { color: var(--c-ink-2); font-size: 0.875rem; line-height: 1.4; }
 .headline { margin-top: 0.4rem; }
 .headline-label { display: block; font-weight: 500; font-size: 0.9375rem; }
 /* The figure and its unit are one piece on one line: the figure is set as large as the card allows once the unit's own
@@ -156,13 +150,24 @@ main .finder { max-width: 34rem; }
 .insight button::after { content: ''; position: absolute; inset: -0.75rem -0.5rem; }
 .insight.open button { position: static; }
 @media (max-width: 56.24rem) { .js .insight:not(.open):not(.whole) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } }
-.problem { color: var(--bad); font-weight: 600; padding-right: 2.25rem; }
-/* Copy the link to these figures: one small button in the card's corner; what it did is said beside it for a moment. */
-.share { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; display: flex; align-items: center; gap: 0.25rem; }
-@media (min-width: 56.25rem) { .share { top: 1rem; right: 1.1rem; } }
-.share button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2); cursor: pointer; transition: background-color .2s, color .2s; }
-.share button:hover { background: var(--c-wash); color: var(--c-ink); }
-.share [data-copied] { font-size: 0.8125rem; font-weight: 620; color: var(--solid); background: var(--c-ink); padding: 0.3rem 0.75rem; border-radius: 999px; max-width: 16rem; } .share [data-copied]:empty { display: none; }
+.problem { color: var(--bad); font-weight: 600; }
+/* Copy the link to these figures: one button under the answer. Its chain turns into a tick and its words say what it did. */
+.share { position: relative; margin-top: 0.7rem; }
+.share button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.875rem 1.125rem; border: 0; border-radius: 999px; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); color: var(--c-ink); font: inherit; font-size: 0.875rem; font-weight: 580; letter-spacing: -0.006em; cursor: pointer; transition: background-color .3s var(--ease), color .3s; }
+.share button:hover { background: rgba(255, 255, 255, .17); } .share button:active { transform: scale(.985); }
+.share button[data-done] { background: var(--c-ink); color: var(--solid); }
+.share path { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .share .tick { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s var(--ease); } .share .link { transition: opacity .2s; }
+.share [data-done] .link { opacity: 0; } .share [data-done] .tick { stroke-dashoffset: 0; }
+@media (min-width: 56.25rem) { .share { margin-top: 1.25rem; } }
+/* On a phone the button hangs on the card's lower edge, at the right, clear of "Your figures" at the left: a row of its own would
+   push the first box off the first screen. */
+@media (max-width: 56.24rem) {
+  .calc > .answer { padding-bottom: 1.75rem; }
+  .share { position: absolute; z-index: 2; right: 1rem; bottom: -1.375rem; margin: 0; }
+  .share button { background: color-mix(in srgb, var(--s0) 82%, #fff); box-shadow: inset 0 0 0 1px var(--c-edge), 0 8px 20px -8px rgba(0, 0, 0, .5); }
+  .share button:hover { background: color-mix(in srgb, var(--s0) 74%, #fff); } .share button[data-done] { background: var(--c-ink); }
+}
+html:not(.js) .share { display: none; }
 
 /* The chart: a scale at the left (nothing, half, the top), the bars, and under them one year's figures in words. The year
    read out stands on a lit column; a tap, a pointer or the arrow keys move it. The bars take up whatever height is left. */
@@ -253,15 +258,11 @@ details.more > div { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
    at the left in a line's reading width, the sums and tables at the right on their sheets. */
 .below { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
 .below h2 { font-size: 1.375rem; font-weight: 670; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-.sums-col, .words-col, .lead-col, .words-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-content: start; }
-.below .short { padding: 0; } .below .short h2 { font-size: 1.375rem; letter-spacing: -0.03em; margin-bottom: 0.6rem; }
+.words-col, .words-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-content: start; }
 @media (min-width: 56.25rem) {
-  .below { margin-top: 3.5rem; } .below h2, .below .short h2 { font-size: 1.5rem; }
-  .below.two { grid-template-columns: var(--desk); grid-template-rows: auto 1fr; column-gap: var(--desk-gap); }
-  .two > * { grid-column: 1; } .two > .sums-col { grid-area: 1 / 2 / 3 / 3; } .two:not(:has(> .lead-col)) > .words-col { grid-row: 1 / 3; }
-  .words-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--desk-gap); align-items: start; }
+  .below { margin-top: 3.5rem; } .below h2 { font-size: 1.5rem; }
+  .words-row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--desk-gap); align-items: start; }
   .words-row.one .words-col { grid-column: 1 / -1; } .words-row.one .prose { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .words-row.one .prose p + p { margin-top: 0.85rem; }
-  .below > .worked .list { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .below > .worked li { break-inside: avoid; padding-bottom: 0.5rem; }
 }
 .prose { max-width: var(--measure); display: grid; gap: 0.85rem; color: var(--ink-2); } .prose b, .prose strong { color: var(--ink); }
 .capsule { font-size: 1.0625rem; line-height: 1.55; max-width: var(--measure); text-wrap: pretty; }
@@ -369,7 +370,6 @@ html:not(.js) .rows { display: none; }
 @media (min-width: 56.25rem) { .ad-box { height: 280px; } .ad-result-anchor { margin-top: 3.5rem; } }
 @media (min-width: 75rem) {
   .railed { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 2.5rem; }
-  .railed .below.two { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .railed .two > *, .railed .two > .sums-col, .railed .two > .words-col { grid-area: auto; }
   .ad-desktop-rail { display: block; margin-top: 3.5rem; } .ad-desktop-rail .ad-box { width: 300px; height: 600px; }
   .ad-stick { position: static; } .ad-desktop-rail .ad-stick { position: sticky; top: calc(var(--bar-h) + 16px); }
 }
@@ -379,7 +379,7 @@ html:not(.js) .rows { display: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Grid children may shrink below their content, so a wide table scrolls inside its own box and never widens the page. */
-.under > *, .below > *, .calc > *, .below > section > *, .sums-col > *, .words-col > *, .lead-col > *, .sums > * { min-width: 0; }
+.under > *, .below > *, .calc > *, .below > section > *, .words-col > *, .sums > * { min-width: 0; }
 
 /* "How we check": the official documents, by who issued them. */
 .source-group { margin-top: 1.5rem; } .source-group h3 { font-size: 1rem; font-weight: 650; margin-bottom: 0.5rem; } .source-group a { overflow-wrap: anywhere; } .source-group .read { color: var(--ink-3); }

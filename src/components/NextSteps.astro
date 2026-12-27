@@ -1,0 +1,34 @@
+---
+// "Continue with these figures": three calculators the reader's own numbers lead to, each with its answer already worked. The three
+// never change on a page; what they ask, their links and their answers follow the boxes (src/kit/next.ts).
+import Icon from './Icon.astro';
+import { bySlug, fileOf } from '../kit/registry';
+import { toneOf } from '../kit/icons';
+import { answerOf, hrefOf, stepsFor } from '../data/next-steps';
+import { figureHtml } from '../kit/next';
+import type { Result, Spec, Values } from '../kit/types';
+interface Props { of: Spec; v: Values; r: Result }
+const { of, v, r } = Astro.props;
+const steps = stepsFor(of.under ?? of.slug, v, r).map((s) => {
+  const to = bySlug(s.to);
+  if (!to) throw new Error(`${of.slug} leads to ${s.to}, which is not a calculator`);
+  const a = answerOf(s, to);
+  if (!a) throw new Error(`${of.slug}: its opening figures make no answer at ${s.to}`);
+  return { ...s, spec: to, a };
+});
+---
+<section id="next" data-part="next">
+  <h2>Continue with these figures</h2>
+  <ul class="steps-on">
+    {steps.map((s, i) => (
+      <li>
+        <a class="dark step-on" href={hrefOf(s)} data-next={i} data-to={s.to} data-file={fileOf(s.to)} data-tone={toneOf(s.spec)}>
+          <Icon of={s.spec} />
+          <span class="ask" data-ask>{s.ask}</span>
+          <span class="gives" data-gives set:html={figureHtml(s.a)} />
+          <span class="to">{s.spec.name} calculator <i aria-hidden="true">→</i></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

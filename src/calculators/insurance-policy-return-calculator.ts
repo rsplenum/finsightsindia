@@ -90,8 +90,8 @@ const spec: Spec = {
       },
     };
   },
-  title: () => 'Life insurance policy return calculator: the real yearly return (IRR) of an endowment or income plan',
-  description: (r) => `A policy taking ${r.caseLine.replace(', ', ' and paying ')} returns ${r.headline.value} a year. The same premiums as a term plan with the rest invested end at ${r.figures[2]!.value}. Any policy, year by year.`,
+  title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} a year (IRR)`,
+  description: (r) => `${r.caseLine.replace(', ', ' and ')}: a return of ${r.headline.value} a year. A term plan with the rest invested ends at ${r.figures[2]!.value}. Worked year by year.`,
   capsule: (r, v) => {
     const x = input(v), o = policyReturn(x).other;
     return `A policy that takes ${said(x).replace(', ', ' and pays ')} returns ${r.headline.value} a year on its premiums. The same premiums, with ${rs(x.termPremium)} a year buying a term plan for the same cover and the rest invested at ${pct(x.elsewherePct)} after tax, would end at ${short(o.ends)}: ${short(Math.abs(o.ahead))} ${o.ahead >= 0 ? 'more' : 'less'} than the policy's lump sum.`;

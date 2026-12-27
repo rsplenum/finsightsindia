@@ -156,8 +156,8 @@ function caseSpec(salary: number): Spec {
     lede: `What a salary of ${short(salary)} a year pays in the new regime and in the old, for the tax year 2026-27.`,
     fields: spec.fields.map((f) => (f.id === 'salary' ? { ...f, value: salary } : f.id === 'deductions' ? { ...f, value: 0 } : f)),
     compute: spec.compute,
-    title: () => `Income tax on ${short(salary)} salary: ${t.tax === 0 ? 'nil' : rs(t.tax)} in FY 2026-27 (new regime)`,
-    description: () => `A salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime in FY 2026-27 (AY 2027-28), and ${rs(o.tax)} in the old before deductions. Every slab worked, with the deductions that would tip it.`,
+    title: () => `Income tax on ${short(salary)} salary: ${t.tax === 0 ? 'nil' : rs(t.tax)}, FY 2026-27`,
+    description: () => `A salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime in FY 2026-27 (AY 2027-28), and ${rs(o.tax)} in the old before deductions.`,
     // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
     capsule: (r, v) => !isOpening(v) ? spec.capsule(r, v) : `In the tax year 2026-27 a salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the same salary pays ${rs(o.tax)} before any deductions.${verdict}`,
     quick: () => ({

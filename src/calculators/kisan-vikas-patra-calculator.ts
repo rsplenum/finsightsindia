@@ -14,7 +14,7 @@ const spec: Spec = {
   slug: 'kisan-vikas-patra-calculator',
   group: 'save',
   name: 'Kisan Vikas Patra',
-  h1: 'Kisan Vikas Patra calculator',
+  h1: 'Kisan Vikas Patra (KVP) calculator',
   lede: 'When a KVP deposit doubles, and what it is worth on the way.',
   fields: [
     rupees('amount', 'Deposit', 50000, S.min, 1000000000, 1000, [10000, 50000, 100000, 500000]),
@@ -50,17 +50,17 @@ const spec: Spec = {
       years: growthYears(k.years, 'Deposit', 'Interest'),
     };
   },
-  title: (r) => `Kisan Vikas Patra Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `KVP of ${r.caseLine} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Year-by-year value, the early-closure rule and the working shown.`,
+  title: () => 'Kisan Vikas Patra (KVP) Calculator 2026 — Doubling & Maturity',
+  description: (r) => `KVP calculator at the official ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Deposits from ₹50,000 to ₹25 lakh, early closure and the proof.`,
   capsule: (r, v) => `Kisan Vikas Patra is a post office certificate with one promise: the deposit doubles. At ${pct(v.rate!)} a year that takes ${span(monthsFor(v.rate!))}, so ${short(v.amount!)} becomes ${r.headline.value}. Nothing is paid before then. The number of months is fixed on the day of buying and does not change if the rate is revised later.`,
   quick(v) {
     const months = monthsFor(v.rate!);
     return {
       caption: `Kisan Vikas Patra by deposit, at ${pct(v.rate!)}, doubling in ${span(months)}`,
       head: ['Deposit', 'Interest earned (₹)', `You get after ${months} months (₹)`],
-      rows: [1000, 10000, 50000, 100000, 500000, 1000000].map((amount) => {
+      rows: [50000, 100000, 250000, 500000, 1000000, 2500000].map((amount) => {
         const k = kisanVikasPatra(amount, v.rate!, months);
-        return { cells: [rs(amount), rs(k.interest).slice(1), rs(k.maturity).slice(1)], set: { amount } };
+        return { cells: [short(amount), rs(k.interest).slice(1), rs(k.maturity).slice(1)], set: { amount } };
       }),
       note: `${isNotified(v.rate!) ? notified(S.ratePct) : `At ${pct(v.rate!)} the months are worked from the rate.`} Tap a row to set the deposit to it. The rate stays as you set it.`,
     };

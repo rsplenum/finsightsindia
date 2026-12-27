@@ -115,8 +115,9 @@ function quickFaults(s: Spec, v: Values): string[] {
     return out;
   }
   if (!q.rows.length) out.push('its ready cases are empty');
-  for (const row of q.rows) {
-    if (!row.set) continue;
+  // A table of two figures crossed (loan by tenure) sets both from the figure that is tapped, so every figure is a case of its own.
+  const ways = q.rows.flatMap((row) => [...(row.set ? [{ name: row.cells[0]!, set: row.set, cell: '' }] : []), ...(row.sets ?? []).flatMap((set, j) => (set ? [{ name: `${row.cells[0]}, ${q.head[j + 1]}`, set, cell: row.cells[j + 1]! }] : []))]);
+  for (const row of ways) {
     const keys = Object.keys(row.set);
     for (const k of keys) {
       const f = ids.get(k);
@@ -126,8 +127,10 @@ function quickFaults(s: Spec, v: Values): string[] {
     }
     if (s.fields.length > 2 && keys.length >= s.fields.length) out.push('a ready case sets every box, so it overwrites the reader\'s figures');
     const after = { ...v, ...row.set };
-    if (s.compute(after).problem) out.push(`the ready case "${row.cells[0]}" leads to no answer`);
-    else if (table(s.quick(after)) !== t) out.push(`the ready cases change when "${row.cells[0]}" is tapped, so a row does not change only its own figure`);
+    const then = s.compute(after);
+    if (then.problem) out.push(`the ready case "${row.name}" leads to no answer`);
+    else if (row.cell && cell(then.headline.value.slice(1)) !== cell(row.cell)) out.push(`the ready case "${row.name}" shows ${row.cell}, but a tap on it gives ${then.headline.value}`);
+    else if (table(s.quick(after)) !== t) out.push(`the ready cases change when "${row.name}" is tapped, so a row does not change only its own figure`);
   }
   return out;
 }

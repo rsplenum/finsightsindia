@@ -119,12 +119,12 @@ const spec: Spec = {
   slug: 'salary-calculator',
   group: 'tax',
   name: 'In-hand salary',
-  h1: 'In-hand salary calculator, FY 2026-27',
-  lede: 'From the CTC in an offer letter to the amount credited each month, after provident fund, gratuity and income tax.',
+  h1: 'CTC to in-hand salary calculator, FY 2026-27',
+  lede: 'What an offer letter\'s CTC pays each month, after provident fund, gratuity and tax.',
   fields: fields(1200000),
   compute,
-  title: () => 'In-hand salary calculator FY 2026-27: CTC to take-home pay',
-  description: (r) => `${r.caseLine.split(',')[0]} pays ${r.headline.value} a month in hand in FY 2026-27, after provident fund, gratuity, professional tax and income tax. Every line worked; change basic pay, PF or regime.`,
+  title: () => 'CTC to In-Hand Salary Calculator (FY 2026–27)',
+  description: (r) => `CTC calculator: ${r.caseLine.split(',')[0]} pays ${r.headline.value} a month in hand in FY 2026-27, after employer PF, gratuity and income tax. New and old regime side by side.`,
   capsule: (r, v) => {
     const s = inHand(input(v))!;
     // Only the parts this pay really has are named, so the words stay true when PF, gratuity or professional tax is switched off.
@@ -133,7 +133,24 @@ const spec: Spec = {
     const list = taken.length > 1 ? `${taken.slice(0, -1).join(', ')} and ${taken.at(-1)}` : `${taken[0]} is taken`;
     return `A CTC of ${short(v.ctc!)} a year pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27${v.regime ? ', in the old regime' : ''}. ${never ? `${never[0]!.toUpperCase()}${never.slice(1)} never reach${never.includes(' and ') ? '' : 'es'} a payslip. From the remaining` : 'From the'} ${rs(s.fixedGross / 12)} a month${s.variable > 0 ? ' of fixed pay' : ''}, ${list}.`;
   },
-  quick: () => ({ caption: 'In-hand salary by CTC, tax year 2026-27', head: HEAD, rows: [3, 4, 5, 6, 7, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50].map((n) => row(n * 1e5)), note: `${NOTE} Each salary opens its own worked page.` }),
+  quick(v) {
+    // Both regimes on the reader's own split of pay. The old one is worked on the deductions in the box; while that says none and the
+    // page is in the new regime, on the most section 80C allows, and the note says so.
+    const usual80C = 150000, deductions = v.regime ? v.deductions! : v.deductions! || usual80C;
+    const rows = (all: number[]) => all.flatMap((ctc) => {
+      const a = inHand({ ...input(v), ctc, regime: 'new', deductions: 0 }), b = inHand({ ...input(v), ctc, regime: 'old', deductions });
+      return a && b ? [{ cells: [lpa(ctc), rs(a.inHandMonth).slice(1), rs(a.tax.tax).slice(1), rs(b.inHandMonth).slice(1), rs(b.tax.tax).slice(1)], set: { ctc } }] : [];
+    });
+    const usual = rows([6, 10, 12, 15, 20, 30].map((n) => n * 1e5));
+    return {
+      caption: 'Monthly take-home and income tax by CTC, tax year 2026-27',
+      head: ['CTC a year', 'New regime, in hand a month (₹)', 'New regime, tax a year (₹)', 'Old regime, in hand a month (₹)', 'Old regime, tax a year (₹)'],
+      // A variable part larger than every one of these packages leaves only the reader's own to compare.
+      rows: usual.length ? usual : rows([v.ctc!]),
+      bar: 0,
+      note: `The old regime with ${deductions ? `${short(deductions)} of deductions` : 'no deductions'}. The split of pay, provident fund and gratuity are those under More options. A tap sets the CTC.`,
+    };
+  },
   sections: [
     { h: 'Why is in-hand pay less than the CTC divided by 12?', body: [
       'CTC, cost to company, is what the employer spends on an employee in a year. Two parts of it never appear in a monthly payslip: the employer\'s own share of provident fund, and the amount it sets aside for gratuity. What is left is the salary before tax.',
@@ -192,10 +209,10 @@ function caseSpec(ctc: number): Spec {
   return {
     slug: slugOf(ctc), under: 'salary-calculator', group: 'tax', name: n,
     h1: `${n} in-hand salary a month, FY 2026-27`,
-    lede: `What a CTC of ${short(ctc)} a year leaves each month after provident fund, gratuity, professional tax and income tax.`,
+    lede: `What a CTC of ${short(ctc)} pays each month, after provident fund, gratuity and tax.`,
     fields: opens, compute,
     title: (r) => `${n} in-hand salary: ${r.headline.value} a month in FY 2026-27`,
-    description: (r) => `A CTC of ${short(ctc)} (${n}) pays ${r.headline.value} a month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax in the new regime' : `${rs(t.tax)} of income tax in the new regime`}, ${rs(s.employeePfMonth)} a month to your provident fund. Worked line by line.`,
+    description: (r) => `A CTC of ${short(ctc)} (${n}) pays ${r.headline.value} a month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime and ${rs(s.employeePfMonth)} a month to your PF.`,
     // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
     capsule: (r, v) => !opens.every((f) => v[f.id] === f.value) ? spec.capsule(r, v) : `A CTC of ${short(ctc)} a year (${n}) pays ${rs(s.inHandMonth)} a month in hand in the tax year 2026-27, in the new regime. Of the ${rs(ctc / 12)} a month the employer spends, ${rs(s.employerPf / 12)} is its provident fund share and ${rs(s.gratuity / 12)} is set aside for gratuity. Your own provident fund takes ${rs(s.employeePfMonth)}, professional tax ${rs(s.profTax / 12)}, and ${t.tax === 0 ? 'income tax is nil' : `income tax ${rs(t.tax / 12)}`}.`,
     quick: () => ({ caption: `In-hand salary near ${n}`, head: HEAD, rows: near.map((c) => row(c, c !== ctc)), note: NOTE }),

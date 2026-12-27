@@ -34,6 +34,8 @@ export interface Field {
   when?: (v: Values) => boolean;
   /** How a figure that is not an amount is read back beside the box's name and on its ready values: 2015 as "2015-16". */
   read?: (v: number) => string;
+  /** `choice` only: words a link may carry in place of the number, in small letters ("pune" for the eight cities). */
+  words?: Record<string, number>;
 }
 
 export interface Line { op?: '+' | '−' | '×' | '÷' | '='; label: string; value: string; note?: string }
@@ -65,8 +67,13 @@ export interface Result {
 
 /** A table of ready cases, worked from the reader's own figures: each row changes one of them (`set` holds only what the
  * row changes) and leaves the rest as they stand, so the row and the answer it leads to always agree. With `href` a row's
- * first cell is a link to that case's own page instead, and the row is a fixed case that the reader's figures do not move. */
-export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set?: Values; href?: string }[]; note?: string }
+ * first cell is a link to that case's own page instead, and the row is a fixed case that the reader's figures do not move.
+ * `sets` is for a table that is two figures crossed (loan by tenure): what a tap on each figure cell sets, first figure first.
+ * `bar` is the figure column drawn as a rail under its amounts, counted from 0 (the last where it is left out, none at -1). */
+export interface QuickTable { caption: string; head: string[]; rows: { cells: string[]; set?: Values; sets?: (Values | undefined)[]; href?: string }[]; note?: string; bar?: number }
+
+/** A document a page rests on, and the day it was last read. */
+export interface Source { label: string; href: string; date: string }
 
 export interface Spec {
   slug: string;
@@ -90,7 +97,7 @@ export interface Spec {
   /** How the sum is worked, each choice stated. */
   conventions: string[];
   /** Law or rules this page leans on; empty when it is arithmetic alone. */
-  sources?: { label: string; href: string; date: string }[];
+  sources?: Source[];
   related: string[];
   /** The line on the home page's board and the family page, from the default case. It reads "case: answer" ("₹50 lakh at
    * 8.5% over 20 years: ₹43,392 a month"): the board parts it at the colon into two columns, so each half must stand alone

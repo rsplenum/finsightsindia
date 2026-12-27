@@ -47,11 +47,12 @@ const spec: Spec = {
     return {
       caption: `What ${short(v.amount!)} becomes at ${pct(v.rate!)} a year`,
       head: ['Left for', 'Growth (₹)', 'Value (₹)', 'Times your money'],
-      rows: [3, 5, 10, 15, 20, 25].map((y) => {
+      rows: [5, 10, 15, 20, 25].map((y) => {
         const g = grow({ start: v.amount!, annualPct: v.rate!, years: y });
         return { cells: [yrs(y), rs(g.gain).slice(1), rs(g.value).slice(1), (g.value / g.invested).toFixed(2)], set: { years: y } };
       }),
-      note: 'Tap a period to set the years to it. The amount and the return stay as you set them.',
+      bar: 1,
+      note: 'A tap sets the years. The amount and the return stay as you set them.',
     };
   },
   sections: [

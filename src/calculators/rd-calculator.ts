@@ -41,7 +41,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `RD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `A recurring deposit of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[1]!.value} of it interest. Quarterly compounding, with the working shown.`,
+  description: (r) => `A recurring deposit of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[1]!.value} of it interest, compounded every quarter.`,
   capsule: (r, v) => `A recurring deposit takes the same amount every month and pays it back with interest at the end. ${rs(v.monthly!)} a month for ${span(v.months!)} at ${pct(v.rate!)} a year pays ${r.headline.value}. You deposit ${r.figures[0]!.value}; the interest is ${r.figures[1]!.value}, compounded every quarter.`,
   quick(v) {
     return {

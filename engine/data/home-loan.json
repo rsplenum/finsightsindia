@@ -21,10 +21,11 @@
   },
   "foir": {
     "sure": "illustrative",
-    "value": 60,
+    "value": 50,
     "min": 30,
     "max": 80,
-    "source": "The stated assumption of the owner's home loan calculator at arthaganit.com (its tables are worked at 60%, its range runs 30% to 80%); read in that tool's data on 22-12-2026. Unverified against any lender."
+    "read": "2026-12-27",
+    "source": "The stated assumption of the owner for this site, set at 50% on 27-12-2026 (it was 60%). Not a rule, and unverified against any lender: the box runs from 30% to 80%."
   },
   "retireAge": {
     "sure": "illustrative",

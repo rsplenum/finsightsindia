@@ -54,7 +54,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Compound Interest Calculator: ${r.caseLine.split(',')[0]!.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `${r.caseLine.split(',')[0]} grows to ${r.headline.value} with compound interest, against ${r.figures[1]!.value} of simple interest. See the interest earned on interest, year by year.`,
+  description: (r) => `${r.caseLine.split(',')[0]} grows to ${r.headline.value} with compound interest, against ${r.figures[1]!.value} of simple interest. See what interest on interest adds.`,
   capsule: (r, v) => `Compound interest adds each period's interest to the amount, so the next period's interest is worked on a larger sum. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, with interest added ${HOW[v.per!]}, becomes ${r.headline.value}. Simple interest on the same figures would pay ${r.figures[1]!.value}; ${r.figures[2]!.value === rs(0) ? 'one year with interest added once pays the same, so nothing has yet been earned on interest' : `the extra ${r.figures[2]!.value} is interest earned on interest`}.`,
   quick(v: Values) {
     return {

@@ -11,7 +11,7 @@ const spec: Spec = {
   slug: 'post-office-monthly-income-scheme-calculator',
   group: 'save',
   name: 'Post office MIS',
-  h1: 'Post office Monthly Income Scheme calculator',
+  h1: 'POMIS calculator: Post Office Monthly Income Scheme',
   lede: 'What a post office MIS deposit pays every month.',
   fields: [
     rupees('amount', 'Deposit', S.maxSingle, S.min, 100000000, S.multipleOf * 10, [100000, 450000, 900000, 1500000], { slide: [50000, S.maxJoint] }),
@@ -50,9 +50,9 @@ const spec: Spec = {
       ],
     };
   },
-  title: (r) => `Post Office MIS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a month`,
-  description: (r) => `Post office Monthly Income Scheme on ${r.caseLine}: ${r.headline.value} every month, ${r.figures[0]!.value} a year. Single and joint limits, early-closure cost.`,
-  capsule: (r, v) => `The post office Monthly Income Scheme takes one deposit and pays its interest out every month for ${TERM}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} a month, ${r.figures[0]!.value} in a year, and the deposit comes back at the end. One person can put in up to ${short(S.maxSingle)}; a joint account takes up to ${short(S.maxJoint)}.`,
+  title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2026',
+  description: (r) => `POMIS calculator at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} every month for 5 years. Limits of ${short(S.maxSingle)} single and ${short(S.maxJoint)} joint, and the payout for each deposit.`,
+  capsule: (r, v) => `The Post Office Monthly Income Scheme (POMIS) takes one deposit and pays its interest out every month for ${TERM}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} a month, ${r.figures[0]!.value} in a year, and the deposit comes back at the end. One person can put in up to ${short(S.maxSingle)}; a joint account takes up to ${short(S.maxJoint)}.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;

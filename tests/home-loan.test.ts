@@ -43,7 +43,7 @@ describe('the data', () => {
   it('holds RBI\'s three bands as read, and the stated assumptions', () => {
     expect(LTV.bands).toEqual([{ upTo: 3000000, pct: 90 }, { upTo: 7500000, pct: 80 }, { pct: 75 }]);
     expect(LTV.url).toMatch(/^https:\/\/www\.rbi\.org\.in\//);
-    expect([FOIR.value, FOIR.min, FOIR.max, RETIRE_AGE, MAX_YEARS, OPENING_RATE.value]).toEqual([60, 30, 80, 60, 30, 8.45]);
+    expect([FOIR.value, FOIR.min, FOIR.max, RETIRE_AGE, MAX_YEARS, OPENING_RATE.value]).toEqual([50, 30, 80, 60, 30, 8.45]);
   });
 });
 

@@ -8,6 +8,9 @@ const D = { price: 1200000, down: 200000, rate: 9, years: 5 };
 const loanAt = (y: number) => emiLoan({ amount: D.price - D.down, ratePct: D.rate, months: y * 12 })!;
 const five = loanAt(5), seven = loanAt(7);
 
+/** The table: these loans, crossed with these years. */
+const AMOUNTS = [500000, 750000, 1000000, 1250000, 1500000, 2000000], TENURES = [3, 4, 5, 7];
+
 const spec: Spec = {
   slug: 'car-loan-emi-calculator',
   group: 'loans',
@@ -76,15 +79,14 @@ const spec: Spec = {
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value} and the interest ${r.figures[1]!.value}. EMI by tenure, the balance year by year and the working.`,
   capsule: (r, v) => `A car loan is the on-road price less the down payment, repaid in equal monthly instalments. For a car of ${short(v.price!)} with ${v.down! > 0 ? short(v.down!) : 'nothing'} paid down, the loan is ${r.figures[0]!.value}; at ${pct(v.rate!)} a year over ${yrs(v.years!)} the EMI is ${r.headline.value}. Interest adds ${r.figures[1]!.value}, so the car costs ${r.figures[2]!.value} in all.`,
   quick(v) {
-    const amount = v.price! - v.down!;
     return {
-      caption: `EMI on a ${short(amount)} car loan by tenure, at ${pct(v.rate!)}`,
-      head: ['Tenure', 'EMI a month (₹)', 'Total interest (₹)', 'Owed after 3 years (₹)'],
-      rows: [3, 4, 5, 6, 7].flatMap((y) => {
-        const s = emiLoan({ amount, ratePct: v.rate!, months: y * 12 });
-        return s ? [{ cells: [yrs(y), rs(s.first).slice(1), rs(s.interest).slice(1), rs(s.years[2]!.closing).slice(1)], set: { years: y } }] : [];
-      }),
-      note: `For a ${short(v.price!)} car with ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}. Tap a tenure to set the loan to it. The other figures stay as you set them.`,
+      caption: `Car loan EMI by amount and tenure, at ${pct(v.rate!)}`,
+      head: ['Loan', ...TENURES.map((y) => `${yrs(y)} (₹)`)],
+      rows: AMOUNTS.map((amount) => ({
+        cells: [short(amount), ...TENURES.map((y) => rs(emiLoan({ amount, ratePct: v.rate!, months: y * 12 })!.first).slice(1))],
+        sets: TENURES.map((years) => ({ price: amount + v.down!, years })),
+      })),
+      note: `${v.down! > 0 ? `A tap sets the tenure, and the car's price to the loan and your ${short(v.down!)} down payment together.` : 'A tap sets the tenure, and the car\'s price to the loan.'} The rate stays as you set it.`,
     };
   },
   sections: [

@@ -1,5 +1,5 @@
 # Every pull request to main, and main itself: the maths, the build, and every built page opened in Chromium at 360, 390
-# and 1440 px (scripts/check.mjs). The jobs run side by side, and the page check opens six pages at a time, so a run
+# and 1440 px (scripts/check.mjs), after what a crawler reads of each calculator (scripts/audit-aio.mjs). The jobs run side by side, and the page check opens six pages at a time, so a run
 # takes two to three minutes. npm's downloads and the Chromium build are kept between runs.
 name: CI
 
@@ -66,6 +66,8 @@ jobs:
         run: npm run build
         env:
           PUBLIC_ADSENSE_ENABLED: ${{ matrix.ads }}
+      - name: What a crawler reads on every calculator, with no script run
+        run: npm run audit
       - name: Page check, every page at 360, 390 and 1440 px, light and dark
         run: npm run check
         env:

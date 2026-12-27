@@ -211,7 +211,7 @@ describe('a table in its frame', () => {
     expect(swp.heads.at(-1)).toMatch(/^Left after \d+ years \(₹\)$/);
     // A figure stays with its unit when a cell wraps: "44 years" and "1 month", never "44 years 1" and "month".
     expect(tables.find(([name]) => name === 'swp-calculator quick')![1]).toContain('>44&nbsp;years 1&nbsp;month<');
-    expect(tables.find(([name]) => name === 'car-loan-emi-calculator quick')![1]).toContain('<button type="button">3&nbsp;years</button>');
+    expect(tables.find(([name]) => name === 'sip-calculator quick')![1]).toContain('<button type="button">5&nbsp;years</button>');
     expect(out).toEqual([]);
   });
   it('names every ready case whole in its first column: the figure with its unit, as the box it sets would say it', () => {

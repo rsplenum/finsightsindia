@@ -135,8 +135,8 @@ const spec: Spec = {
       working,
     };
   },
-  title: () => `Capital gains tax calculator FY 2026-27: LTCG and STCG on shares, property, gold and debt funds`,
-  description: (r) => `${r.caseLine}: ${r.headline.value} of tax in FY 2026-27. Long and short term worked for shares, property, gold and debt funds, with ${LONG} against ${INDEXED} indexed for property bought before 23 July 2024.`,
+  title: () => 'Capital Gains Tax Calculator FY 2026-27: LTCG and STCG',
+  description: (r) => `${r.caseLine}: ${r.headline.value} of tax in FY 2026-27. Shares, property, gold and debt funds, with ${LONG} against ${INDEXED} indexed.`,
   capsule: (r, v) => {
     const x = capitalGain(input(v));
     const how = x.basis === 'loss' ? 'There is no gain, so no tax is due on this sale'

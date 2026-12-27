@@ -24,6 +24,10 @@
 // site map lists every page meant for search and no other. Nothing moves as a page loads (layout shift is nought), in light and
 // in dark at each size. Advertisements, when a build has them, stand in their three places at their fixed heights, never over
 // the answer or among the boxes; when it has none, no page holds a trace of one. CHECK_DIST=dist-ads checks such a build.
+// It follows a reader onward: a tap on a case in the comparison, a row or one figure of a crossed table, sets exactly the boxes it
+// stands for; the copied link and the three cards under "Continue with these figures" follow the boxes, and the page a card
+// opens says the figure the card promised, under a canonical address with no figures in it. And it measures the contrast of
+// the words as drawn, in light and in dark, from the pixels behind them (4.5 to 1; 3 to 1 for large letters).
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
@@ -410,7 +414,7 @@ async function visit(ctx, name, viewport, path) {
       const deskView = innerWidth >= 900 && !!document.querySelector('.calc');
       // With the advertisement rail at the right, what is under the calculator runs in one column: there are no two to compare.
       const oneColumn = !!document.querySelector('.railed') && innerWidth >= 1200;
-      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), foot('.calc > .top-left')) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .top-right'))), under: Math.round(Math.max(foot('.two > .lead-col > *'), foot('.two > .words-col > *')) - foot('.two > .sums-col > *')) * (oneColumn ? 0 : 1) } : null;
+      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .left > *'), 0) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'), foot('.calc > .work'))), under: Math.round(foot('.words-row > .words-col:first-child > *') - foot('.words-row > .words-col:last-child > *')) * (oneColumn ? 0 : 1) } : null;
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
       const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
       const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
@@ -422,12 +426,13 @@ async function visit(ctx, name, viewport, path) {
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
     for (const m of await page.evaluate(asShown)) fault(m);
+    if (name !== 'small phone') for (const m of await faint(page)) fault(`is hard to read in ${name === 'desktop' ? 'dark' : 'light'}: ${m}`);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
     if (seen.plain) fault(`${seen.plain} calculator(s) stand without their picture`);
     if (seen.ends && Math.abs(seen.ends.first) > 2) fault(`the two columns of the first view end ${seen.ends.first}px apart`);
-    if (seen.ends && Math.abs(seen.ends.under) > UNEVEN) fault(`the words and the sums under the calculator end ${seen.ends.under}px apart, more than ${UNEVEN}`);
+    if (seen.ends && Math.abs(seen.ends.under) > UNEVEN) fault(`the two columns of words end ${seen.ends.under}px apart, more than ${UNEVEN}`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
@@ -477,11 +482,12 @@ async function visit(ctx, name, viewport, path) {
       sameFigure(built, 'as built'); sameFigure(moved, 'after a figure was raised');
       if (!page.url().includes('?')) fault('the changed figure is not kept in the link');
       if (name === 'phone') {
-        // The copied link is the clean address of the case: this host, this page, the changed figures, nothing else.
+        // The copied link is the clean address of the case: this host, this page, every main figure, nothing else.
         await page.locator('[data-copy]').click();
         const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
-        const want = new URL(page.url());
-        if (copied !== want.origin + want.pathname + want.search || !/^\?[a-z][A-Za-z0-9]*=[0-9.]+$/.test(want.search)) fault(`the copied link is "${copied}"`);
+        const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
+        if (copied !== `${now.origin}${now.pathname}?${want}`) fault(`the copied link is "${copied}", not the figures in the boxes: ${want}`);
+        if (!copied.includes(now.search.slice(1))) fault(`the copied link "${copied}" leaves out the figure that was changed`);
       }
       await firstBox.locator('button[data-step="-1"]').click();
       const back = await slots();
@@ -539,20 +545,25 @@ async function visit(ctx, name, viewport, path) {
         sameFigure(all, 'after every figure was raised');
         for (const part of ['short', 'working', 'quick']) if (await page.locator(`[data-part="${part}"][hidden]`).count()) fault(`"${part}" is hidden while the page has an answer`);
       }
-      // A ready case changes only the figure it names, becomes the marked row, and leaves the table as it was.
-      const tap = page.locator('[data-out="quick"] tr[data-set]:not([aria-current]) button').first();
+      // A ready case changes only the figures it names and leaves them in the boxes to the letter, becomes the marked one, and leaves
+      // the table as it was. A tap anywhere on the row does it, and on a table of two figures crossed, a tap on any figure.
+      const tap = page.locator('[data-out="quick"] [data-set]:not([aria-current])').first();
       if (await tap.count()) {
         const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-out="quick"] tbody tr')].map((tr) => tr.innerText).join('|'));
-        const boxes = () => Object.fromEntries(new URL(page.url()).searchParams);
-        const was = await rows(), before = boxes(), set = JSON.parse(await tap.locator('xpath=ancestor::tr').getAttribute('data-set'));
-        await tap.click();
-        const after = boxes();
-        const strays = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => !(k in set) && before[k] !== after[k]);
+        const boxes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-boxes] .field')].map((f) => [f.dataset.field, Number(f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''))])));
+        const was = await rows(), before = await boxes(), set = JSON.parse(await tap.getAttribute('data-set')), cell = await tap.evaluate((el) => (el.tagName === 'TD' ? el.innerText.trim() : ''));
+        await (cell ? tap : tap.locator('td').first()).click();
+        const after = await boxes();
+        for (const [k, x] of Object.entries(set)) if (after[k] !== x) fault(`a ready case sets ${k} to ${x}, but its box says ${after[k]}`);
+        const strays = Object.keys(before).filter((k) => !(k in set) && before[k] !== after[k]);
         if (strays.length) fault(`a ready case also changed ${strays.join(', ')}`);
-        sameFigure(await slots(), 'after a ready case was tapped');
+        const got = await slots();
+        sameFigure(got, 'after a ready case was tapped');
+        if (cell && !got.cardSays.includes(cell)) fault(`the figure tapped is ${cell} and the answer card says ${got.cardSays}`);
         if (was !== await rows()) fault('the ready cases changed when one of them was tapped');
-        if (!(await page.locator('[data-out="quick"] tr[aria-current]').count())) fault('the ready case that was tapped is not marked as the case in the boxes');
+        if (!(await page.locator('[data-out="quick"] [aria-current]').count())) fault('the ready case that was tapped is not marked as the case in the boxes');
         if ((await page.locator('[data-out="answer"] .problem').count()) > 0) fault('a ready case led to no answer');
+        if (await page.evaluate(() => document.activeElement?.closest('.answer') === null)) fault('a tapped ready case does not hand the focus to the answer');
       }
       // A figure typed with units is read: "75 L" in the first rupee box.
       const amount = page.locator('[data-boxes] .field[data-kind="rupees"] input').first();
@@ -613,6 +624,7 @@ async function visit(ctx, name, viewport, path) {
       }
       const txt = await page.evaluate(() => document.body.innerText);
       for (const bad of ['NaN', 'undefined', 'Infinity']) if (txt.includes(bad)) fault(`shows "${bad}" after a change`);
+      if (name !== 'small phone') { await open(); await onward(page, fault); }
     }
     if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
     heaviest = Math.max(heaviest, loaded);
@@ -620,11 +632,95 @@ async function visit(ctx, name, viewport, path) {
   }
 }
 
+/** "Continue with these figures": the three cards follow the boxes, each in its address and its answer, the copied link follows with
+ * them, and the first card's page opens on the figures it was sent, with the answer the card promised and a canonical address that
+ * carries none of them. */
+async function onward(page, fault) {
+  const cards = () => page.evaluate(() => [...document.querySelectorAll('[data-next]')].map((a) => ({ href: a.getAttribute('href'), gives: a.querySelector('[data-gives] b').textContent, ask: a.querySelector('[data-ask]').textContent })));
+  const link = () => page.locator('[data-copy]').getAttribute('data-link');
+  const settled = () => page.waitForFunction(() => { const a = [...document.querySelectorAll('[data-gives] b')]; return a.length === 3 && a.every((b) => b.textContent !== '…'); }, null, { timeout: 5000 }).catch(() => fault('a card under "Continue with these figures" never says its answer'));
+  const moved = new Set(), at = await cards(), was = await link();
+  if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
+  // Each box is moved, to its last ready value and then its first where it has them and by three steps where it has not, until every card
+  // has followed. (A card may stand still for one figure: a scheme takes no more than its limit.) Their script comes in at the first touch.
+  const boxes = page.locator('[data-boxes] > .field:not([hidden])');
+  for (let i = 0, n = await boxes.count(); i < n && moved.size < 3; i++) {
+    const box = boxes.nth(i), ready = box.locator('button.chip:not([aria-pressed="true"]), label.chip:not(:has(input:checked))');
+    for (const way of (await ready.count()) ? ['last', 'first'] : ['steps']) {
+      if (way !== 'steps') await ready[way]().click();
+      else for (let k = 0; k < 3; k++) await box.locator('button[data-step="1"]').click();
+      if (!moved.size) await page.waitForFunction((was) => [...document.querySelectorAll('[data-next]')].some((a, j) => a.getAttribute('href') !== was[j]), at.map((c) => c.href), { timeout: 3000 }).catch(() => {});
+      if (!(await page.locator('[data-out="answer"] .problem').count())) (await cards()).forEach((c, j) => { if (c.href !== at[j].href) moved.add(j); });
+      if (moved.size === 3) break;
+    }
+  }
+  if (await page.locator('[data-out="answer"] .problem').count()) return;
+  if ((await link()) === was) fault('the copied link does not follow the boxes');
+  if (moved.size < 3) fault(`only ${moved.size} of the three cards follow the boxes: ${at.map((c) => c.href).join(' ')}`);
+  await settled();
+  const card = (await cards()).find((c) => /\d/.test(c.gives)), there = await page.context().newPage();
+  await there.goto(ORIGIN + card.href, { waitUntil: 'load' });
+  await there.waitForSelector('[data-calc][data-ready]', { state: 'attached', timeout: 15000 });
+  const got = await there.evaluate(() => ({ says: document.querySelector('.answer').innerText + ' ' + [...document.querySelectorAll('[data-boxes] .box input')].map((i) => i.value).join(' '), canonical: document.querySelector('link[rel="canonical"]').href, bad: !!document.querySelector('.answer .problem') }));
+  const flat = (s) => s.replace(/[\s₹]+/g, ' ').trim();
+  if (got.bad || !flat(got.says).includes(flat(card.gives))) fault(`the card "${card.ask}" promises ${card.gives}, and ${card.href} opens without it`);
+  if (got.canonical !== SITE_URL + card.href.split('?')[0]) fault(`${card.href} has the canonical address ${got.canonical}`);
+  await there.close();
+}
+
+/** Every word in sight against what it stands on: 4.5 to 1, or 3 to 1 where the letters are large (WCAG 2.2, 1.4.3). The page is drawn
+ * once without its letters, and the colours under each line of words are read from that picture, so a surface that shades from
+ * one colour to another counts as it is where the words are. */
+async function faint(page, tries = 3) {
+  // From the top, where the bar that stays over a page lies on nothing but its own row.
+  await page.evaluate(() => new Promise((ok) => { scrollTo({ top: 0, behavior: 'instant' }); setTimeout(ok, 120); }));
+  const marked = () => page.evaluate(() => [...document.querySelectorAll('[aria-current]')].map((e) => e.textContent).join('|')), first = await marked();
+  const bare = await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; } svg text { fill: transparent !important; } .here { position: static !important; }' });
+  const picture = (await page.screenshot({ fullPage: true, animations: 'disabled', scale: 'css' })).toString('base64');
+  await bare.evaluate((el) => { el.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; } .here { position: static !important; }'; });
+  const out = await page.evaluate(async (picture) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + picture; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, cv.width, cv.height).data, dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), known = new Map();
+    const rgba = (c) => { if (!known.has(c)) { dot.clearRect(0, 0, 1, 1); dot.fillStyle = c; dot.fillRect(0, 0, 1, 1); const d = dot.getImageData(0, 0, 1, 1).data; known.set(c, [d[0], d[1], d[2], d[3] / 255]); } return known.get(c); };
+    const line = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }, lum = (c) => 0.2126 * line(c[0]) + 0.7152 * line(c[1]) + 0.0722 * line(c[2]);
+    const out = new Map(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), r = document.createRange();
+    for (let n; (n = walk.nextNode()); ) {
+      const el = n.parentElement;
+      if (!n.data.trim() || !el.getClientRects().length || el.closest('script, style, .sr, [hidden], [aria-hidden="true"], :disabled, dialog:not([open]), details:not([open]) > :not(summary)')) continue;
+      const s = getComputedStyle(el), svg = el.closest('svg'), size = parseFloat(s.fontSize), want = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700) ? 3 : 4.5;
+      if (s.visibility === 'hidden') continue;
+      let fade = 1; for (let e = el; e; e = e.parentElement) fade *= +getComputedStyle(e).opacity;
+      if (fade < 0.05) continue;
+      const ink = rgba(svg ? s.fill : s.color), frame = el.closest('.scroller, nav div, nav, .insight p')?.getBoundingClientRect(), got = [];
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) {
+        if (frame && (q.left < frame.left - 1 || q.right > frame.right + 1 || q.bottom > frame.bottom + 4)) continue; // out of its frame: not in sight
+        for (let i = 0; i < 12; i++) for (const up of [0.3, 0.5, 0.7]) {
+          const x = Math.round(q.left + scrollX + (q.width * (i + 0.5)) / 12), y = Math.round(q.top + scrollY + q.height * up), at = (y * cv.width + x) * 4;
+          if (x < 0 || y < 0 || x >= cv.width || y >= cv.height) continue;
+          const under = [px[at], px[at + 1], px[at + 2]], k = ink[3] * fade, [hi, lo] = [lum(under.map((c, j) => ink[j] * k + c * (1 - k))), lum(under)].sort((p, q) => q - p);
+          got.push((hi + 0.05) / (lo + 0.05));
+        }
+      }
+      if (!got.length) continue;
+      got.sort((p, q) => p - q);
+      const worst = got[Math.floor(got.length * 0.08)], k = `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className ? '.' + el.className : ''}`;
+      if (worst < want - 0.03 && !out.has(k)) out.set(k, `"${n.data.trim().slice(0, 40)}" (${k}) at ${worst.toFixed(2)} to 1`);
+    }
+    return [...out.values()].slice(0, 8);
+  }, picture);
+  await bare.evaluate((el) => el.remove());
+  // The strip marks the part in view: were its mark to move between the picture and the reading, the two would not be of one page.
+  return (await marked()) !== first && tries > 1 ? faint(page, tries - 1) : out;
+}
+
 /** Run in the page. The questions given to search engines stand on the page, in sight, with their answers word for word;
  * and any advertisement is where one may be, at the height kept for it. */
 const asShown = () => {
   const out = [], flat = (s) => s.replace(/\s+/g, ' ').trim(), seen = (el) => !!el && el.getClientRects().length > 0;
-  const heads = [...document.querySelectorAll('main h2')].filter((h) => seen(h) && !h.closest('details'));
+  const heads = [...document.querySelectorAll('main #faq h3')].filter((h) => seen(h) && !h.closest('details'));
   const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat());
   const asked = nodes.filter((n) => n['@type'] === 'FAQPage').flatMap((n) => n.mainEntity);
   for (const q of asked) {
@@ -679,6 +775,7 @@ async function look(ctx, name, viewport, path) {
   if (got.dark !== dark) fault(`is ${got.dark ? 'dark' : 'light'}, not the theme that was chosen`);
   if (Math.abs(got.ink - got.page) < 150) fault('the mark does not stand out from the page');
   await still(page, fault, 0.0005);
+  if (!name.startsWith('small phone')) for (const m of await faint(page)) fault(`is hard to read in ${dark ? 'dark' : 'light'}: ${m}`);
   await page.close();
 }
 
@@ -743,7 +840,7 @@ async function tables(page, name, fault, when) {
 }
 
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
-// How far apart, in px, the two columns under a calculator may end on a desk before one of them reads as a hole. Most end within 150.
+// How far apart, in px, the two columns of words under a calculator may end on a desk.
 const UNEVEN = 320;
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });

@@ -16,7 +16,7 @@ const spec: Spec = {
   group: 'save',
   rank: 1,
   name: 'EPF',
-  h1: 'EPF calculator',
+  h1: 'EPF calculator (provident fund)',
   lede: 'What a provident fund (PF) account holds when you stop working.',
   fields: [
     rupees('wage', 'Monthly basic pay and DA', 40000, 1000, 10000000, 1000, [15000, 25000, 40000, 60000, 100000]),
@@ -72,8 +72,8 @@ const spec: Spec = {
       years: growthYears(e.years, 'Put in', 'Interest', e.opening),
     };
   },
-  title: (r) => `PF Calculator (EPF): ${r.caseLine.split(' basic')[0]} basic pay, ${r.headline.value}`,
-  description: (r) => `EPF on ${r.caseLine.split(' basic')[0]} of basic pay: ${r.figures[0]!.value} a month goes in and the balance reaches ${r.headline.value}. Pension share, year-by-year table and working shown.`,
+  title: () => `EPF Calculator: Provident Fund Balance at ${pct(D.interestPct.value)} Interest`,
+  description: (r) => `EPF calculator: ${r.caseLine.split(' basic')[0]} of basic pay builds ${r.headline.value} at ${pct(D.interestPct.value)}. The pension share, section 80C by regime and tax on own PF over ₹2.5 lakh.`,
   capsule: (r, v) => `Each month a share of basic pay goes into the Employees' Provident Fund from the member and from the employer, and the balance earns interest. On ${rs(v.wage!)} of basic pay, ${r.figures[0]!.value} goes in each month now. ${v.opening ? `Starting from ${short(v.opening)} today, with` : 'With'} ${v.rise ? `pay rising ${pct(v.rise)} a year` : 'pay staying the same'} and interest at ${pct(v.rate!)}, the balance after ${yrs(v.years!)} is ${r.headline.value}, of which ${r.figures[2]!.value} is interest.`,
   quick(v) {
     return {

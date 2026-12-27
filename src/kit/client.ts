@@ -6,8 +6,10 @@
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import { cutSentence } from './insight';
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, barHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, barHtml, capsuleHtml, chartHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
+import { readParams, writeParams } from './params';
+import { place } from './place';
 
 const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('../calculators/*.ts');
 
@@ -32,11 +34,22 @@ async function boot() {
   const bar = document.querySelector<HTMLElement>('[data-bar]');
   const card = out('answer')!.closest<HTMLElement>('section')!;
 
-  /** The figures in the boxes that differ from the page's opening case, as the link carries them. */
-  function query(): string {
-    const q = new URLSearchParams();
-    for (const f of spec.fields) if (values[f.id] !== f.value) q.set(f.id, String(values[f.id]));
-    return q.toString();
+  /** The figures in the boxes that differ from the page's opening case, as the address bar carries them. */
+  const query = () => writeParams(spec, values);
+  /** The address the copy button hands over: this page with every main figure in it, no tracking words, no place on the page. */
+  const link = () => `${location.origin}${location.pathname}?${writeParams(spec, values, true)}`;
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+
+  /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
+   * only reads the page never fetches them. */
+  let next: typeof import('./next') | undefined, asked = false;
+  const file = async (name: string) => (await specs[`../calculators/${name}.ts`]?.())?.default;
+  function follow() {
+    if (now?.problem) return;
+    if (next) { next.follow(spec.under ?? spec.slug, values, result(), file); return; }
+    if (asked) return;
+    asked = true;
+    import('./next').then((m) => { next = m; follow(); }, () => { asked = false; });
   }
 
   /** The answer now on the page, and whether the reader has opened the long table in full: both outlive a redraw. */
@@ -73,14 +86,22 @@ async function boot() {
     put('chart', chartHtml(r, L));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
-    const cap = out('capsule'); if (cap && !r.problem) cap.textContent = spec.capsule(r, values);
+    const cap = out('capsule'); if (cap && !r.problem) cap.innerHTML = capsuleHtml(spec.capsule(r, values), L);
     if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years); });
     if (bar) { bar.innerHTML = barHtml(r); bar.toggleAttribute('data-empty', !!r.problem); bar.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); }
+    const s = query(), state = document.querySelector<HTMLElement>('[data-state]');
+    if (state) { state.dataset.state = s ? 'yours' : 'opening'; state.querySelector('span')!.textContent = s ? 'Your figures' : 'The opening case'; }
+    // Where the reader's own figure falls on a drawn scale.
+    document.querySelectorAll<HTMLElement>('[data-you]').forEach((el) => {
+      const from = el.dataset.you!, x = from.startsWith('split:') ? r.split?.[+from.slice(6)]?.value : values[from], you = el.querySelector<HTMLElement>('.v-you');
+      if (you && x !== undefined && !r.problem) { you.style.setProperty('--at', `${place(x, JSON.parse(el.dataset.stops!) as number[]).toFixed(1)}%`); you.querySelector('span')!.textContent = L.compact(x); }
+    });
     drawn();
-    const s = query();
     history.replaceState(null, '', s ? `?${s}` : location.pathname);
+    copyBtn.dataset.link = link();
+    follow();
   }
 
   function paint(f: Field, typing = false, sliding = false) {
@@ -114,9 +135,9 @@ async function boot() {
     paint(f, typing, sliding);
   }
 
-  // Figures carried in the link (a shared case, or a row tapped on another page).
-  const q = new URLSearchParams(location.search);
-  for (const f of spec.fields) if (q.has(f.id) && q.get(f.id)!.trim() !== '') set(f.id, Number(q.get(f.id)));
+  // Figures carried in the link: a shared case, or the reader's own from another calculator (src/kit/params.ts).
+  copyBtn.dataset.link = link();
+  for (const [id, x] of Object.entries(readParams(location.search, spec))) set(id, x);
   if (query()) {
     show();
     // A figure the link changed inside "More options" is shown, not left working unseen.
@@ -172,8 +193,6 @@ async function boot() {
     show();
   });
 
-  /** The address of this page with the figures in the boxes and nothing else: no tracking words, no place on the page. */
-  const link = () => { const s = query(); return location.origin + location.pathname + (s ? `?${s}` : ''); };
   async function copy(text: string): Promise<boolean> {
     try { await navigator.clipboard.writeText(text); return true; } catch { /* an older browser, or a page not on https */ }
     const box = document.createElement('textarea');
@@ -187,17 +206,25 @@ async function boot() {
 
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    // A row of the ready cases sets the one figure it changes; the rest stay as the reader left them.
-    const row = t.closest<HTMLElement>('tr[data-set]');
-    if (row && t.closest('button')) {
+    // A ready case, tapped anywhere on its row (or on its figure, where two are crossed), sets the figures it is a case of; the rest
+    // stay as the reader left them. The page goes back up to the answer, which is lit for a moment and takes the focus: the button
+    // that was pressed is redrawn with the table.
+    const row = t.closest<HTMLElement>('[data-set]');
+    if (row && !t.closest('a') && !getSelection()?.toString()) {
       for (const [k, v] of Object.entries(JSON.parse(row.dataset.set!) as Values)) set(k, v);
       show();
-      root.scrollIntoView({ behavior: calm() });
+      card.focus({ preventScroll: true });
+      card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
+      (matchMedia('(min-width: 56.25rem)').matches ? root : card).scrollIntoView({ behavior: calm(), block: 'start' });
     }
     const btn = t.closest<HTMLButtonElement>('[data-copy]');
     if (btn) {
-      const says = btn.parentElement!.querySelector<HTMLElement>('[data-copied]')!;
-      copy(link()).then((ok) => { says.textContent = ok ? 'Link copied' : 'Could not copy. The link is in the address bar.'; setTimeout(() => (says.textContent = ''), 2500); });
+      const says = btn.parentElement!.querySelector<HTMLElement>('[data-copied]')!, name = btn.querySelector('span')!;
+      copy(link()).then((ok) => {
+        says.textContent = ok ? 'Link copied' : 'Could not copy. The link is in the address bar.';
+        name.textContent = ok ? 'Link copied' : 'Copy it from the address bar'; btn.toggleAttribute('data-done', ok);
+        setTimeout(() => { says.textContent = ''; name.textContent = 'Copy link with my numbers'; btn.removeAttribute('data-done'); }, 2200);
+      });
     }
     if (t.closest('[data-insight]')) { allInsight = !allInsight; insight(); }
     // The long table opens in full and closes again.
@@ -237,6 +264,25 @@ async function boot() {
   addEventListener('resize', () => insight());
   document.fonts?.ready.then(() => insight(true));
   document.fonts?.addEventListener?.('loadingdone', () => insight(true));
+  // The strip "On this page" marks the part being read: the last one whose top has passed under the strip.
+  const here = document.querySelector<HTMLElement>('[data-here]'), jumps = [...(here?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+  if (here && 'IntersectionObserver' in window) {
+    const parts = jumps.map((a) => document.querySelector<HTMLElement>(a.hash));
+    let at = -1;
+    const mark = () => {
+      const edge = here.getBoundingClientRect().bottom + 80, i = Math.max(0, parts.reduce((k, el, n) => (el && !el.hidden && el.getBoundingClientRect().top <= edge ? n : k), 0));
+      if (i === at) return;
+      at = i;
+      jumps.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+      const a = jumps[i]!, row = a.parentElement!;
+      row.scrollTo({ left: a.offsetLeft - row.offsetLeft - 24, behavior: calm() });
+    };
+    let due = 0;
+    addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true });
+    mark();
+  }
+  // A first touch of the boxes fetches what the three cards need, so they are ready by the time a figure changes.
+  root.addEventListener('pointerdown', follow, { once: true, passive: true });
   // The page now answers to its boxes; the page check waits for this before it touches one.
   root.setAttribute('data-ready', '');
 

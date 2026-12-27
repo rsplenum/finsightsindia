@@ -51,7 +51,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Inflation Calculator: ${r.caseLine.split(' today')[0]} today costs ${r.headline.value} later`,
-  description: (r) => `${r.caseLine}: the same thing costs ${r.headline.value}, and the same money buys only ${r.figures[1]!.value} worth. Year-by-year table with the working.`,
+  description: (r) => `${r.caseLine}: the same thing costs ${r.headline.value}, and the same money buys only ${r.figures[1]!.value} worth. Year by year.`,
   capsule: (r, v) => `Inflation is the yearly rise in prices. Something that costs ${short(v.amount!)} today will cost ${r.headline.value} in ${yrs(v.years!)} if prices rise ${pct(v.rate!)} a year. Seen the other way, ${short(v.amount!)} kept as cash for that long will buy only what ${r.figures[1]!.value} buys now.`,
   quick(v: Values) {
     return {

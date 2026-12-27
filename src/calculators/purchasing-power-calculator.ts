@@ -75,7 +75,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Purchasing power calculator: what ${r.caseLine.split(/ in cash| earning/)[0]} buys in ${r.caseLine.split(', ').at(-1)}`,
-  description: (r) => `${r.caseLine}: it will buy what ${r.headline.value} buys today, and ${r.figures[1]!.value} will be needed to buy the same. Year by year, with the working.`,
+  description: (r) => `${r.caseLine}: it will buy what ${r.headline.value} buys today, and ${r.figures[1]!.value} will be needed to buy the same.`,
   capsule: (r, v) => {
     const x = run(v), n = v.years!, holds = v.earn === 0 ? `kept for ${yrs(n)} still says ${short(x.value)}` : `earning ${pct(v.earn!)} a year becomes ${short(x.value)} in ${yrs(n)}`;
     const verdict = x.lost > 0 ? `but buys only what ${r.headline.value} buys today: ${moved(x.keptPct)} of its buying power is gone`

@@ -62,7 +62,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `CAGR Calculator: ${r.caseLine} is ${r.headline.value} a year`,
-  description: (r) => `${r.caseLine} is a compound annual growth rate of ${r.headline.value}, not the ${r.figures[1]!.value} that dividing by the years suggests. The working is shown step by step.`,
+  description: (r) => `${r.caseLine} is a compound annual growth rate of ${r.headline.value}, not the ${r.figures[1]!.value} that dividing by the years suggests. Worked in steps.`,
   capsule: (r, v) => {
     const open = `CAGR is the one steady yearly rate that would take a start value to an end value. ${short(v.from!)} becoming ${short(v.to!)} in ${yrs(v.years!)} is a CAGR of ${r.headline.value}.`;
     const total = ((v.to! - v.from!) / v.from!) * 100, average = total / v.years!;
@@ -76,7 +76,7 @@ const spec: Spec = {
     // The years in the box take their place among the fixed ones, so the row tapped and the answer it leads to can be read together.
     const spans = [...new Set([...SPANS, v.years!])].sort((a, b) => a - b), most = spec.fields.find((f) => f.id === 'to')!.max;
     // A row sets only the end value, to that many times the start value in the box; one the box cannot hold is shown but not tapped.
-    const rows = [2, 3, 5, 10].map((x) => ({ cells: [`${x} times`, ...spans.map((y) => pct(cagr(1, x, y)))], ...(v.from! * x <= most ? { set: { to: v.from! * x } } : {}) }));
+    const rows = [1.5, 2, 3, 5, 10].map((x) => ({ cells: [`${x} times`, ...spans.map((y) => pct(cagr(1, x, y)))], ...(v.from! * x <= most ? { set: { to: v.from! * x } } : {}) }));
     return {
       caption: 'The yearly rate needed to multiply money',
       head: ['Money becomes', ...spans.map((y) => `In ${yrs(y)}`)],

@@ -119,11 +119,11 @@ export function rupeesSaid(head: string[], rows: string[][], L: LocaleConfig = I
 /** A table in its frame, with its rupees said as `rupeesSaid` rules. A table still wider than its frame scrolls sideways
  * inside it: its first column stays in place, its right edge fades while more lies beyond it, and the line over it says
  * so (src/kit/shell.ts sets the three). A heading's "(₹)" never parts from the word before it. */
-function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = ''): string {
+function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = '', caption = ''): string {
   const RUPEES = moneyHead(L), said = rupeesSaid(head, rows, L), over = said === 'over';
   const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : `&nbsp;(${L.currency.symbol})`) : esc(h));
   return `<div class="tbl" data-tbl><p class="tbl-note">${over ? `<span>${L.tableCaption}</span>` : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
-    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? `, ${L.tableSaid}` : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
+    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? `, ${L.tableSaid}` : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}">${caption ? `<caption>${esc(caption)}</caption>` : ''}<thead><tr>` +
     head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${th(h)}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
 }
 
@@ -157,12 +157,28 @@ export function barHtml(r: Result): string {
 export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
   const cell = (c: string) => esc(c).replace(joined(L), '$1&nbsp;');
+  // How large each figure stands beside the largest, drawn as a rail under it: in one column, or in every cell of a table
+  // whose cells are cases of their own. A column holding anything but plain amounts has none.
+  const crossed = q.rows.some((row) => row.sets), n = q.head.length - 1, col = q.bar ?? n - 1;
+  const size = (c: string) => (/^\d[\d,]*(\.\d+)?$/.test(c) ? Number(c.replace(/,/g, '')) : NaN);
+  const drawn = q.rows.flatMap((row) => (crossed ? row.cells.slice(1) : col < 0 ? [] : [row.cells[col + 1] ?? '']).map(size));
+  const most = drawn.length && drawn.every((x) => !Number.isNaN(x)) ? Math.max(...drawn) : 0;
+  const long = (c: string, j: number) => (most > 0 && (crossed || j === col) ? ` style="--w:${((size(c) / most) * 100).toFixed(1)}%"` : '');
+  const figure = (row: QuickTable['rows'][number], c: string, j: number) => {
+    const set = row.sets?.[j];
+    return `<td class="num${most > 0 && (crossed || j === col) ? ' sized' : ''}"${long(c, j)}${set ? ` data-set="${esc(JSON.stringify(set))}"${on(set) ? ' aria-current="true"' : ''}` : ''}>${set ? `<button type="button">${cell(c)}</button>` : cell(c)}</td>`;
+  };
+  const taps = q.rows.some((row) => (row.set && !row.href) || row.sets);
   const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${cell(row.cells[0]!)}</a>` : row.set ? `<button type="button">${cell(row.cells[0]!)}</button>` : cell(row.cells[0]!);
-  return `<h2>${esc(q.caption)}</h2>` + tableHtml(L, q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
+  return `<h2>${esc(q.caption)}</h2>` + (taps ? `<p class="tap">${crossed ? 'Tap any figure' : 'Tap any row'} to load it into the calculator <i aria-hidden="true">↑</i></p>` : '') + tableHtml(L, 'Ready cases', `grid quick${crossed ? ' crossed' : ''}`, q.head, q.rows.map((row) => row.cells),
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
-      row.cells.slice(1).map((c) => `<td class="num">${cell(c)}</td>`).join('') + `</tr>`).join('')) +
+      row.cells.slice(1).map((c, j) => figure(row, c, j)).join('') + `</tr>`).join(''), '', q.caption) +
     (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
+
+/** "In short" as the page prints it: the same words, with each amount and rate set a shade stronger so the eye finds them. */
+export const capsuleHtml = (text: string, L: LocaleConfig = IN_LOCALE) =>
+  esc(text).replace(new RegExp(`\\${L.currency.symbol}\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?: (?:${L.magnitudes.join('|')}))?|\\d+(?:\\.\\d+)?%`, 'g'), (m) => `<b>${m.replace(' ', '&nbsp;')}</b>`);
 
 const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
 /** A box of kind 'rupees' holds money, whatever the country's currency; the page's locale says how it is written. */

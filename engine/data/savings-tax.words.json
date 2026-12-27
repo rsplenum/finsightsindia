@@ -1,0 +1,34 @@
+{
+  "title": "The words read at each source of savings-tax.json",
+  "read": "2026-12-27",
+  "words": [
+    {
+      "at": "deduction",
+      "words": "An individual or a Hindu undivided family, shall be allowed a deduction of the whole of the amount paid or deposited in the tax year, being the aggregate of the sums enumerated in Schedule XV, as does not exceed ₹ 150000, while computing the total income for that year, subject to the conditions specified in that Schedule."
+    },
+    {
+      "at": "pfInterest",
+      "words": "The income by way of interest accrued during the tax year shall not be eligible for exclusion from total income where,–– (i) it is attributable to contribution (including aggregate thereof) made by that person on or after the 1st April, 2021; and (ii) such contribution exceeds–– (A) ₹ 5,00,000 in a financial year in such fund where no contribution is made by the employer of such person; or (B) ₹ 2,50,000 in other cases"
+    },
+    {
+      "at": "nps",
+      "words": "Any payment from the National Pension System Trust. (a) Such payment is on closure of account of the assessee or on his opting out of the pension scheme referred to in section 124; and (b) the said payment does not exceed 60% of the total amount payable at the time of such closure or his opting out of the scheme."
+    },
+    {
+      "at": "sukanya",
+      "words": "Any payment from any account opened as per the Sukanya Samriddhi Account Scheme, 2019 made under the Government Savings Promotion Act, 1873 (5 of 1873). Nil."
+    },
+    {
+      "at": "homeLoanInterest",
+      "words": "In case of property or properties referred to in section 21(6), the aggregate amount of deduction under sub-section (1)(b) shall not exceed— (a) ₹ 200000, subject to the following conditions"
+    },
+    {
+      "at": "educationLoan",
+      "words": "The deduction referred to in sub-section (1) shall be allowed in computing the total income in respect of the initial tax year and seven tax years immediately succeeding the initial tax year, or until the interest referred to in sub-section (1) is fully paid by the assessee, whichever is earlier."
+    },
+    {
+      "at": "tds",
+      "words": "Any income by way of interest other than interest on securities. [...] Threshold limit: (a) ₹ 1,00,000 in the case of a senior citizen; (b) ₹ 50,000 in case of person other than senior citizen."
+    }
+  ]
+}
