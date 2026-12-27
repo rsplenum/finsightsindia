@@ -388,7 +388,7 @@ async function visit(ctx, name, viewport, path) {
         const all = [...box.children], tops = all.map((c) => Math.round(c.getBoundingClientRect().top)), rows = [...new Set(tops)];
         const alone = rows.length > 1 && tops.filter((t) => t === rows.at(-1)).length === 1 && tops.filter((t) => t === rows[0]).length > 1;
         const cut = all.some((c) => c.scrollWidth > c.clientWidth + 1 || (innerWidth < 768 && c.getBoundingClientRect().height < 43));
-        return alone ? 'one ready value alone on a row' : innerWidth >= 900 && rows.length > 1 && !(all.length === 4 && rows.length === 2 && box.closest('[data-half]')) ? 'ready values run to a second row on a desk' : cut ? 'a ready value is cut or under 44 px tall' : '';
+        return alone ? 'one ready value alone on a row' : innerWidth >= 900 && rows.length > 1 && !(rows.length === 2 && (all.length === 4 ? box.closest('[data-half]') : all.length === 2 && box.closest('fieldset[data-half]'))) ? 'ready values run to a second row on a desk' : cut ? 'a ready value is cut or under 44 px tall' : '';
       }).filter(Boolean);
       const firstBox = document.querySelector('[data-boxes] .box, [data-boxes] .chips')?.getBoundingClientRect().bottom;
       // A row of ready values fills its width: no empty place is left at the end of a row.
@@ -593,7 +593,7 @@ async function visit(ctx, name, viewport, path) {
           await box.blur();
         }
       }
-      const slide = page.locator('[data-boxes] .field:not([hidden]):not(:has([aria-invalid])) .slide').last();
+      const slide = page.locator('[data-boxes] .field:not([hidden]):not(:has([aria-invalid])) .slide:visible').last();
       if (await slide.count()) {
         const field = slide.locator('xpath=ancestor::*[@data-field][1]'), id = await field.getAttribute('data-field'), step = Number(await field.getAttribute('data-step'));
         const box = field.locator('.box input'), num = async () => Number((await box.inputValue()).replace(/,/g, ''));
