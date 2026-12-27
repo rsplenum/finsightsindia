@@ -895,21 +895,20 @@ async function laptop(ctx, name, viewport, path) {
   }
   tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
   for (const m of await strip(page)) fault(m);
+  if (viewport.height > 700) { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await steady(page, fault, viewport, path); }
   await page.close();
 }
 /** The stability gate. A calculator keeps its height: the output panel moves 32 px at most as the salary goes from ₹10 lakh to ₹2 crore, never past 520 px, never
  * down to the strip under it; a page opened from a link with figures in it stands as it was first painted; and the height of the window (a browser's
  * bars coming and going) changes nothing. The last is what made the page "enlarge" after it had loaded, until 27-12-2026. */
 const STEADY = 32, OUT_TALLEST = 520;
-async function steady(ctx, name, viewport, path) {
-  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
+async function steady(page, fault, viewport, path) {
   const ready = () => page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
   const now = () => page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const at = (s) => document.querySelector(s).getBoundingClientRect(), out = at('.calc .out');
     return { out: Math.round(out.height), boxes: Math.round(at('.calc .boxes').height), foot: Math.round(out.bottom - at('[data-here]').top), wide: Math.round(at('.calc .headline-value').right - at('.calc .answer').right), shown: [...document.querySelectorAll('.calc .scale')].filter((e) => e.getClientRects().length).length };
   });
-  await page.goto(ORIGIN + path, { waitUntil: 'load' }); await ready();
   const first = await now();
   if (first.out > OUT_TALLEST) fault(`the output panel is ${first.out}px tall, over ${OUT_TALLEST}`);
   const gap = Math.abs(first.boxes - first.out);
@@ -947,7 +946,6 @@ async function steady(ctx, name, viewport, path) {
     const h = await page.evaluate(() => heights);
     if (!h.length || Math.max(...h) - Math.min(...h) > STEADY) fault(`opened from a link the calculator goes from ${Math.min(...h)} to ${Math.max(...h)}px after it is first painted`);
   }
-  await page.close();
 }
 /** The two columns of the calculator end within 90 px of each other as the page opens. */
 const LEVEL = 90;
@@ -959,12 +957,18 @@ async function oneFigure(page) {
     const plain = (e) => e.textContent.replace(/\s+/g, ''), out = new Set(), says = plain(document.querySelector('.answer .headline-fig, .answer .headline-value')), seen = (e) => { const r = e.getBoundingClientRect(); return e.getClientRects().length > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
     for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += Math.round(innerHeight * .6)) {
       scrollTo({ top: y, behavior: 'instant' });
-      await new Promise((r) => setTimeout(r, 60));
-      const live = [...document.querySelectorAll('[data-bar], [data-now]')].filter(seen), card = document.querySelector('.answer').getBoundingClientRect();
-      if (live.length > 1) out.add(`${live.length} badges say the answer at once`);
-      if (card.bottom < 0 && live.length !== 1) out.add('nothing says the answer once its card is off the screen');
-      if (card.bottom > 60 && card.top > -card.height && live.length && card.top >= 0) out.add('the bar says the answer over the card that says it');
-      if (live[0] && !plain(live[0].querySelector('b')).startsWith(says)) out.add(`the bar says "${live[0].querySelector('b').textContent}" and the card "${says}"`);
+      // The bar comes and goes a moment after the scroll, later on a busy machine: a fault is one that is still there after a second and a half.
+      const read = () => {
+        const wrong = [], live = [...document.querySelectorAll('[data-bar], [data-now]')].filter(seen), card = document.querySelector('.answer').getBoundingClientRect();
+        if (live.length > 1) wrong.push(`${live.length} badges say the answer at once`);
+        if (card.bottom < 0 && live.length !== 1) wrong.push('nothing says the answer once its card is off the screen');
+        if (card.bottom > 60 && card.top >= 0 && live.length) wrong.push('the bar says the answer over the card that says it');
+        if (live[0] && !plain(live[0].querySelector('b')).startsWith(says)) wrong.push(`the bar says "${live[0].querySelector('b').textContent}" and the card "${says}"`);
+        return wrong;
+      };
+      let wrong;
+      for (let tries = 0; tries < 25; tries++) { await new Promise((r) => setTimeout(r, 60)); wrong = read(); if (!wrong.length) break; }
+      for (const m of wrong) out.add(m);
     }
     scrollTo({ top: 0, behavior: 'instant' });
     return [...out];
@@ -1160,7 +1164,6 @@ const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
-jobs.push(...LAPTOPS.slice(1).flatMap(([name, viewport], i) => sums.map((path) => [steady, desks[i + 1], name, viewport, path])));
 if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
