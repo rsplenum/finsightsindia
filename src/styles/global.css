@@ -63,7 +63,7 @@ main .finder { max-width: 34rem; }
 .page-head p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin-top: 0.3rem; --measure: 41.57227em; max-width: var(--measure); text-wrap: balance; }
 /* The calculator's picture stands beside its name. */
 .page-head.pic { --ico: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: center; padding-top: 0.25rem; }
-@media (max-width: 63.99rem) { .page-head.pic p { grid-column: 1 / -1; } }
+@media (max-width: 63.99rem) { .page-head.pic p { grid-column: 1 / -1; } .title .crumbs { padding-top: 0.625rem; } .title .page-head.pic { padding-block: 0.5rem 0.875rem; } }
 @media (min-width: 56.25rem) { main > .crumbs { padding-top: 1.75rem; } main > .page-head { padding-block: 0.5rem 1.75rem; } main > .page-head p { font-size: 1.0625rem; --measure: 41.44335em; } }
 
 .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
@@ -385,50 +385,53 @@ html:not(.js) .rows { display: none; }
    as the taller of the two whichever is shown, and nothing under it moves when they change places. The bars take what height is left. */
 .views, .at, .brief { display: none; }
 @media (max-width: 63.99rem) {
-  .out { position: relative; display: grid; grid-template: auto auto minmax(min-content, 1fr) auto auto auto / minmax(0, 1fr) auto; padding: 0.75rem 1.125rem; border-radius: 24px; container-type: inline-size; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); scroll-margin-top: 0.5rem; outline: 0; }
+  .out { position: relative; display: grid; grid-template: auto auto minmax(min-content, 1fr) auto auto auto / minmax(0, 1fr) auto; padding: 1.25rem; border-radius: 24px; container-type: inline-size; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); scroll-margin-top: 0.5rem; outline: 0; }
   .out > .answer, .answer > [data-out], .ans-row { display: contents; }
   /* What the boxes under it already say is left to a reader who listens. */
   .answer .case { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .answer .headline { grid-area: 1 / 1; margin: 0; min-width: 0; } .headline-label { font-size: 0.875rem; line-height: 1.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .answer .headline { grid-area: 1 / 1; margin: 0; min-width: 0; } .headline-label { font-size: 0.9375rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brief { display: inline; } .whole { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .headline-fig { display: flex; flex-wrap: nowrap; --fit: calc((100cqi - 9rem - var(--u, 0) * 0.45rem) / (var(--n, 11) * 0.58)); } .headline-value { font-size: clamp(1.3125rem, var(--fit), 2rem); line-height: 2.125rem; white-space: nowrap; }
+  .headline-fig { display: flex; flex-wrap: nowrap; --fit: calc((100cqi - 9rem - var(--u, 0) * 0.45rem) / (var(--n, 11) * 0.58)); } .headline-value { font-size: clamp(1.375rem, var(--fit), 2.5rem); line-height: 2.75rem; white-space: nowrap; }
   .share-card { grid-area: 1 / 2; align-self: start; margin: 0 -0.25rem 0 0.5rem; }
-  .share-card button { position: relative; min-height: 2rem; padding-inline: 0.625rem 0.75rem; gap: 0.375rem; font-size: 0.8125rem; line-height: 1.1; } .share-card svg { flex: none; width: 16px; height: 16px; } .share-card .share-rest { display: none; } .share-card button > span { max-width: 6.5rem; }
-  .share-card button::after, .views button::after { content: ''; position: absolute; inset: -0.5rem 0; }
+  .share-card button { position: relative; min-height: 2.25rem; padding-inline: 0.75rem 0.875rem; gap: 0.375rem; font-size: 0.8125rem; line-height: 1.1; } .share-card svg { flex: none; width: 16px; height: 16px; } .share-card .share-rest { display: none; } .share-card button > span { max-width: 6.5rem; }
+  .share-card button::after, .views button::after { content: ''; position: absolute; inset: -0.25rem 0; }
   .out:has(.headline[data-long]) .share-card button { padding-inline: 0.5rem; } .out:has(.headline[data-long]) .share-card button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   /* The two buttons: one track, and a lit pill that slides to the one pressed. */
-  .views { grid-area: 2 / 1 / 3 / 3; position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 0.375rem; padding: 2px; border-radius: 11px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px var(--c-edge); }
-  .views::before { content: ''; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: 9px; background: var(--c-ink); transition: transform .28s var(--ease); } .out[data-view='chart'] .views::before { transform: translateX(100%); }
-  .views button { position: relative; min-height: 1.75rem; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--c-ink-2); font: inherit; font-size: 0.8125rem; font-weight: 600; line-height: 1.75rem; letter-spacing: -0.006em; cursor: pointer; transition: color .2s; } .views button[aria-pressed='true'] { color: var(--solid); }
+  .views { grid-area: 2 / 1 / 3 / 3; position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 0.875rem; padding: 3px; border-radius: 14px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px var(--c-edge); }
+  .views::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 11px; background: var(--c-ink); transition: transform .28s var(--ease); } .out[data-view='chart'] .views::before { transform: translateX(100%); }
+  .views button { position: relative; min-height: 2.375rem; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--c-ink-2); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 2.375rem; letter-spacing: -0.006em; cursor: pointer; transition: color .2s; } .views button[aria-pressed='true'] { color: var(--solid); }
 
   /* The breakdown: the figures as lines, one bar with its key, one sentence. Middles, not baselines: a row is then as tall in the device's letters as
      in ours, so nothing moves if ours come late. */
-  .answer .figures { grid-area: 3 / 1 / 4 / 3; display: flex; flex-direction: column; margin: 0.25rem 0 0; gap: 0; }
-  .figures > div { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; } .figures > div + div { border-top: 1px solid var(--c-edge); }
-  .figures dt { font-size: 0.8125rem; line-height: 1.25rem; } .figures dd { font-size: 0.90625rem; line-height: 1.25rem; white-space: nowrap; }
-  .answer .split { grid-area: 4 / 1 / 5 / 3; height: 0.5rem; margin-top: 0.3125rem; } .answer .split-key { grid-area: 5 / 1 / 6 / 3; flex-wrap: nowrap; gap: 0.625rem; letter-spacing: -0.01em; margin-top: 0.1875rem; font-size: 0.75rem; line-height: 1rem; white-space: nowrap; } .answer .split-key i { margin-right: 0.3125rem; } .answer .split-key b { display: none; }
-  .answer .insight { grid-area: 6 / 1 / 7 / 3; margin-top: 0.375rem; padding-top: 0.375rem; font-size: 0.8125rem; line-height: 1.0625rem; letter-spacing: -0.004em; }
-  /* Room for its two lines is kept when it needs one, so the figures over it stand still as it changes under a moving slider; and a card whose figures have no
+  .answer .figures { grid-area: 3 / 1 / 4 / 3; display: flex; flex-direction: column; margin: 0.375rem 0 0; gap: 0; }
+  .figures > div { flex: 1 1 auto; min-height: 2.375rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; } .figures > div + div { border-top: 1px solid var(--c-edge); }
+  .figures dt { font-size: 0.9375rem; line-height: 1.25rem; } .figures dd { font-size: 1.0625rem; line-height: 1.375rem; white-space: nowrap; }
+  .answer .split { grid-area: 4 / 1 / 5 / 3; height: 0.75rem; margin-top: 0.625rem; } .answer .split-key { grid-area: 5 / 1 / 6 / 3; flex-wrap: nowrap; gap: 0.875rem; letter-spacing: -0.01em; margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.125rem; white-space: nowrap; } .answer .split-key i { margin-right: 0.3125rem; } .answer .split-key b { display: none; }
+  .answer .split-key:has(> :nth-child(3)) { gap: 0.625rem; font-size: 0.75rem; }
+  .answer .insight { grid-area: 6 / 1 / 7 / 3; margin-top: 0.875rem; padding-top: 0.875rem; font-size: 0.875rem; line-height: 1.3125rem; letter-spacing: -0.006em; }
+  /* Room for the most lines it takes on this page (--say, from src/kit/balance.ts) is kept when it needs fewer, so the figures over it stand still as it changes under a moving slider; and a card whose figures have no
      answer keeps its height, so the boxes stay under the finger that moved them. */
-  .answer .insight p { min-height: 2.125rem; } .out:has(.problem) { min-height: 16.875rem; } .answer .problem { grid-area: 3 / 1 / 4 / 3; }
+  .answer .insight p { min-height: calc(var(--say, 2) * 1.3125rem); } .out:has(.problem) { min-height: 26rem; } .answer .problem { grid-area: 3 / 1 / 4 / 3; }
 
   /* The chart, in the same place: one year in a line, its bars, the years they run from and to. */
-  .out > .years-sheet { grid-area: 3 / 1 / 7 / 3; min-height: 9.75rem; padding: 0.375rem 0 0; border-radius: 0; background: none; box-shadow: none; }
+  .out > .years-sheet { grid-area: 3 / 1 / 7 / 3; min-height: 15rem; padding: 0.875rem 0 0; border-radius: 0; background: none; box-shadow: none; }
   [data-part='years'] > h2, .years-sheet .readout > :is(b, dl) { display: none; } .years-sheet > h2 { font-size: 0.875rem; line-height: 1.25rem; }
-  .chart { margin: 0; } .readout { order: -2; margin: 0 0 0.375rem; padding: 0; border: 0; } .mark { order: -1; margin: 0 0 0.375rem; font-size: 0.75rem; line-height: 1rem; }
-  .at { display: flex; align-items: center; gap: 0.75rem; font-size: 0.8125rem; line-height: 1.125rem; white-space: nowrap; } .at strong { margin-right: auto; font-weight: 640; } .at i { display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.3125rem; border-radius: 3px; vertical-align: 0.05em; } .at span { font-weight: 600; }
-  .at:has(> :nth-child(4)) { gap: 0.5rem; font-size: 0.75rem; letter-spacing: -0.01em; }
-  .plot { margin-top: 0.25rem; grid-template-rows: minmax(4.5rem, 1fr) auto; } .chart svg { height: 0; min-height: 100%; } .axis { font-size: 0.6875rem; } /* the bars ask for no height of their own, and take what is left */
-  .ends { gap: 0.5rem; margin-top: 0.3125rem; font-size: 0.75rem; line-height: 1rem; } .ends .split-key { gap: 0 0.5rem; font-size: 0.75rem; letter-spacing: -0.01em; } .ends .split-key i { margin-right: 0.25rem; }
-  .rows-chart { flex: 1; grid-template-columns: fit-content(48%) minmax(0, 1fr) auto; align-content: space-evenly; gap: 0.25rem 0.75rem; margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.125rem; } .rows-chart i { height: 0.75rem; } .rows-chart:not(:has(> :nth-child(4)), :has(+ .scale > p)) i { height: 1.25rem; }
+  .chart { margin: 0; } .readout { order: -2; margin: 0 0 0.5rem; padding: 0; border: 0; } .mark { order: -1; margin: 0 0 0.5rem; font-size: 0.8125rem; line-height: 1.125rem; }
+  .at { display: flex; align-items: center; gap: 0.875rem; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; } .at strong { margin-right: auto; font-weight: 640; } .at i { display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.3125rem; border-radius: 3px; vertical-align: 0.05em; } .at span { font-weight: 600; }
+  .at:has(> :nth-child(4)) { gap: 0.625rem; font-size: 0.8125rem; letter-spacing: -0.01em; }
+  .plot { margin-top: 0.25rem; grid-template-rows: minmax(9rem, 1fr) auto; } .chart svg { height: 0; min-height: 100%; } .axis { font-size: 0.75rem; } /* the bars ask for no height of their own, and take what is left */
+  .ends { gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; line-height: 1rem; } .ends .split-key { gap: 0 0.5rem; font-size: 0.75rem; letter-spacing: -0.01em; } .ends .split-key i { margin-right: 0.25rem; }
+  /* A bar has the whole width, its name and its figure over it, and takes what height there is. */
+  .rows-chart { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; align-items: stretch; gap: 0.75rem; margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.25rem; }
+  .rows-chart > div { display: grid; grid-template: auto minmax(0.75rem, 1fr) / minmax(0, 1fr) auto; gap: 0.3125rem 0.75rem; align-items: center; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; align-self: stretch; } .rows-chart .fig { grid-area: 1 / 2; } .rows-chart i { height: 100%; max-height: 2rem; border-radius: 6px; } .rows-chart:not(:has(> :nth-child(3)), :has(+ .scale > p)) i { max-height: 2.75rem; border-radius: 8px; }
   /* Under two or three bars there is room for the scale, a name over each of its two figures. A ledger is left to a desk: its lines stand in the working below. */
-  .scale:not(:has(> p)), .rows-chart:has(> :nth-child(4)) ~ .scale { display: none; } .scale { margin-top: 0.375rem; padding-top: 0.375rem; } .scale h3 { font-size: 0.8125rem; line-height: 1.125rem; } .scale p { height: 0.375rem; margin: 0.375rem 1px 0.25rem; }
-  .slip { display: flex; justify-content: space-between; margin: 0; } .slip > div { display: block; padding: 0; font-size: 0.75rem; line-height: 1rem; } .slip > div + div { text-align: right; } .slip dd { font-size: 0.8125rem; }
+  .scale:not(:has(> p)), .rows-chart:has(> :nth-child(4)) ~ .scale { display: none; } .scale { margin-top: 0.875rem; padding-top: 0.75rem; } .scale h3 { font-size: 0.875rem; line-height: 1.25rem; } .scale p { height: 0.5rem; margin: 0.5rem 1px 0.375rem; }
+  .slip { display: flex; justify-content: space-between; margin: 0; } .slip > div { display: block; padding: 0; font-size: 0.8125rem; line-height: 1.125rem; } .slip > div + div { text-align: right; } .slip dd { font-size: 0.9375rem; line-height: 1.25rem; }
 
   .js .out[data-view='breakdown'] > .years-sheet, .js .out[data-view='chart']:has(> .views:not([hidden])) > .answer :is(.figures, .split, .split-key, .insight) { visibility: hidden; }
-  @media (min-width: 40rem) { .out > .years-sheet { min-height: 13rem; } .answer .insight p { min-height: 1.0625rem; } .out:has(.problem) { min-height: 20.125rem; } }
-  @media (max-width: 23.49rem) { .out { padding-inline: 1rem; } .at:has(> :nth-child(4)) { font-size: 0.6875rem; } }
+  @media (min-width: 40rem) { .out { padding: 1.5rem; } .out > .years-sheet { min-height: 17rem; } .answer .insight p { min-height: 1.3125rem; } }
+  @media (max-width: 23.49rem) { .out { padding-inline: 1rem; } .headline-label { font-size: 0.875rem; } .answer .split-key { gap: 0.625rem; font-size: 0.75rem; } .at:has(> :nth-child(4)) { font-size: 0.6875rem; } }
   html:not(.js) .views { display: none; } html:not(.js) .out > .years-sheet { grid-area: 7 / 1 / 8 / 3; margin-top: 0.75rem; }
 }
 

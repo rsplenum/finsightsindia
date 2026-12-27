@@ -65,13 +65,13 @@ export const DESK_LEAST = 504, DESK_MOST = 580;
 const MORE = 44; // the line "More options", at the foot of the boxes' card
 /** `tight`: more boxes than fit with their full room lie a little closer together; `roomy`: two rows or fewer, whose answer is set larger. `out`: the least height of both cards, which is what the
  * taller of them needs over all its cases, so neither moves while a slider does and the two end level. `most`: how far a taller screen may open them, which is as far as
- * the boxes, and an answer with no bar under its figures, can fill. `assumed`: there is room to say what "More options" stands at. */
-export function deskOf(spec: Spec): { tight: boolean; roomy: boolean; out: number; most: number; assumed: boolean } {
+ * the boxes, and an answer with no bar under its figures, can fill. `say`: the most lines its sentence takes on a phone. `assumed`: there is room to say what "More options" stands at. */
+export function deskOf(spec: Spec): { tight: boolean; roomy: boolean; out: number; most: number; assumed: boolean; say: number } {
   const v = Object.fromEntries(spec.fields.map((f) => [f.id, f.value])), shown = (f: Field) => !f.when || f.when(v), main = spec.fields.filter((f) => !f.more && shown(f)), more = spec.fields.filter((f) => f.more && shown(f)).length;
-  let tall = 0, split = false;
+  let tall = 0, split = false, said = 0;
   for (const c of cases(spec)) {
     const r = spec.compute(c);
-    if (!r.problem) split ||= !!r.split;
+    if (!r.problem) { split ||= !!r.split; said = Math.max(said, r.insight?.length ?? 0); }
     if (!r.problem) tall = Math.max(tall, answerTall(r), r.bars ? barsTall(r.bars) : 0, r.years ? chartTall(r.years) : 0);
   }
   const hints = hintsShow(main, v), facts = spec.compute(v).facts, foot = more ? MORE : 0, strip = 40 + 41 * Math.ceil(Math.min(4, more) / 2);
@@ -79,7 +79,7 @@ export function deskOf(spec: Spec): { tight: boolean; roomy: boolean; out: numbe
   const assumed = more > 0 && !facts && boxesTall(main, kind, hints) + strip + foot <= DESK_LEAST, roomy = !tight && rowsOf(main, v) <= 2;
   const left = boxesTall(main, kind, hints) + held + (assumed ? strip : 0) + foot;
   const out = Math.max(DESK_LEAST, Math.min(DESK_MOST, Math.ceil(tall)), left), most = Math.max(out, Math.min(split ? DESK_MOST : 522, left + boxesGrow(main) + (assumed || facts ? 8 : 0)));
-  return { tight, roomy, out, most, assumed };
+  return { tight, roomy, out, most, assumed, say: Math.max(1, lines('x'.repeat(said), 47)) };
 }
 
 const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => m[1] ?? '');

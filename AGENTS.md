@@ -99,7 +99,7 @@ Below 1024 px: one card with the answer and its chart (see "The answer card"), "
 options"); then the strip "On this page", with the answer at its right end from 1024 px, and the parts it leads to, which a crawler reads without script: the summary
 (`#summary`), the comparison (`#comparison-table`), the formula with its step-by-step calculation, its drawn rule and its sources (`#formula`), and the
 questions (`#faq`), with "Continue with these figures" after the comparison, and the year-by-year schedule and "Key assumptions"
-before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer and the first box are on the first screen; the check enforces it.
+before the questions. Related tools end the page. There is no prose between: a point is made once, in the summary, an assumption or a question (the owner, 27-12-2026). On a phone the answer, its breakdown and the name of the first box are on the first screen of 390 by 844; the check enforces it.
 
 On a desk the calculator has room before it has a limit (the owner, 28-12-2026, who lifted the old caps: 72 px for the title, 625 px for the whole, one row of
 ready values). The owner's Safari leaves a page 1440 by about 690, so look there as well as at 800:
@@ -191,7 +191,8 @@ from `src/kit/render.ts` and `src/styles/global.css`.
 - **The answer card, below 1024 px.** One card over the boxes holds the answer and its chart, and nothing coloured stands under the boxes (the owner, 27-12-2026).
   At its head, always: the headline's name, its figure and "Copy link" (the picture alone where the name is long). Under them two buttons, "Breakdown | Chart": the figures as lines, one bar with its
   key and the sentence; or the chart, with the year read out in one line over it. The two are laid in the same cells and one is hidden (`data-view` on `.out`), so **the card is as tall as the taller of
-  them whichever is shown and nothing moves when they change places**: 270 to 285 px on a phone, 290 at most. The bars take the height that is left. The case line is there for a reader who listens; the boxes say it to
+  them whichever is shown and nothing moves when they change places**: about 400 to 450 px on a phone. It was once held to 290, so that the whole first box stood on the first screen too; that squashed it, and the owner had it lifted (28-12-2026).
+  A line is 38 px, the figure up to 40 px, the chart 125 px and more, and the bars take the height that is left. A bar of a comparison has the card's whole width, its name and figure over it. The sentence keeps room for the most lines it takes on that page (`say` in `deskOf`). The case line is there for a reader who listens; the boxes say it to
   the eye. A page with neither chart nor bars has no buttons. A page's ledger under its bars, and its scale where there are four bars or more, are on a desk only. `oneCard` in `scripts/check.mjs` holds
   all of it on every calculator at 360, 390, 820 and 1023 px. The sentence is 98 characters at most at every figure a page allows (`tests/copy.test.ts`), so nothing is ever cut.
 - **One live figure on a phone.** The bar at the head of the screen, from the moment the figure at the head of the answer card has gone up off it, so that the figure and the card's chart are both in sight over the lower boxes; the strip has none below 1024 px.

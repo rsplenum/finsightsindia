@@ -7,8 +7,8 @@
 // clean address of the case. Every page's canonical address must be on the real domain, whatever host serves the build.
 // It holds the shared frame of every page too: the header's search and light-or-dark switch are on the screen and never in
 // a row that scrolls; a first visit is light even on a device set to dark; the search finds a calculator by its short
-// form; ready values never leave one alone on a row or cut a label; on a 390 by 844 phone the first box is on the first
-// screen with 24 px to spare; a slider, its box and the answer move together; the chart reads out the year tapped; a long
+// form; ready values never leave one alone on a row or cut a label; on a 390 by 844 phone the first box's name is on the
+// first screen, so a reader sees there are figures to set; a slider, its box and the answer move together; the chart reads out the year tapped; a long
 // table opens short.
 // And it holds what a phone must never cut: a table of four columns or fewer fits a 360 and a 390 px screen whole; a wider
 // table scrolls inside its frame with its first column in place, its right edge faded and a line that says to swipe, and
@@ -390,7 +390,7 @@ async function visit(ctx, name, viewport, path) {
         const cut = all.some((c) => c.scrollWidth > c.clientWidth + 1 || (innerWidth < 768 && c.getBoundingClientRect().height < 43));
         return alone ? 'one ready value alone on a row' : innerWidth >= 900 && rows.length > 1 && !(rows.length === 2 && (all.length === 4 ? box.closest('[data-half]') : all.length === 2 && box.closest('fieldset[data-half]'))) ? 'ready values run to a second row on a desk' : cut ? 'a ready value is cut or under 44 px tall' : '';
       }).filter(Boolean);
-      const firstBox = document.querySelector('[data-boxes] .box, [data-boxes] .chips')?.getBoundingClientRect().bottom;
+      const firstBox = document.querySelector('[data-boxes] :is(label, legend)')?.getBoundingClientRect().bottom;
       // A row of ready values fills its width: no empty place is left at the end of a row.
       const holes = [...document.querySelectorAll('.chips')].filter((box) => box.getClientRects().length).filter((box) => {
         const edge = box.getBoundingClientRect().right, ends = {};
@@ -444,7 +444,7 @@ async function visit(ctx, name, viewport, path) {
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
       else if (name !== 'desktop' && seen.answerBottom > seen.vh) fault(`answer ends at ${seen.answerBottom}px, below the first screen (${seen.vh}px)`);
-      if (name === 'phone' && seen.firstBox > seen.vh - FOLD_ROOM) fault(`the first box ends at ${seen.firstBox}px, less than ${FOLD_ROOM}px clear of the foot of the first screen (${seen.vh}px)`);
+      if (name === 'phone' && seen.firstBox > seen.vh - FOLD_ROOM) fault(`the first box's name ends at ${seen.firstBox}px, less than ${FOLD_ROOM}px clear of the foot of the first screen (${seen.vh}px)`);
       // One state for the whole page. What the build wrote into every slot is kept; the first figure is raised, and every
       // part that says the case must move with it; the figure is lowered again, and every slot must be, to the letter, what
       // the build wrote. So no part is left behind, and the browser and the build cannot differ.
@@ -1069,7 +1069,9 @@ const strip = (page) => page.evaluate(async () => {
 /** Below 1024 px the answer and its chart are one card over the boxes (the owner, 27-12-2026): one coloured sheet, with nothing coloured under the boxes. "Chart" puts the
  * drawing in the breakdown's place with the figure still over it, and neither the card nor a box under it moves by a pixel; the drawing follows a slider, and a redraw
  * keeps it on show. Without a chart there are no buttons. Read by its place on the screen, since a shift that follows a tap is not counted by the browser. */
-const CARD_TALLEST = 290;
+// The card was held to 290 px, and to leaving the whole first box on the first screen. That squashed its lines to 20 px and its chart to 100 (the owner, 28-12-2026).
+// What is held now is the other way about: room for each line and for the drawing, and an end before the card outgrows the screen.
+const CARD_LEAST = 380, CARD_TALLEST = 480, LINE_LEAST = 36, DRAWN_LEAST = 120;
 async function oneCard(page, fault) {
   const read = () => page.evaluate(() => {
     const at = (e) => e.getBoundingClientRect(), calc = document.querySelector('.calc'), out = calc.querySelector('.out'), o = at(out), boxes = at(calc.querySelector('.boxes')), seen = (e) => !!e && e.getClientRects().length > 0 && at(e).width > 1 && getComputedStyle(e).visibility === 'visible';
@@ -1091,8 +1093,6 @@ async function oneCard(page, fault) {
   if (!plain.has || plain.swap !== 2) return;
   if (plain.drawn || plain.pressed !== 'breakdown') fault('the card does not open on its breakdown');
   if (!plain.reach) fault('"Breakdown" and "Chart" are under 44 px to a finger');
-  const phone = page.viewportSize();
-  if (phone.width === 390 && phone.height === 844 && plain.slide !== null && plain.slide > phone.height && !(await page.evaluate(() => document.querySelector('.boxes .field').dataset.kind === 'choice'))) fault(`the first slider ends at ${plain.slide}px, under the first screen`);
   await page.locator('[data-show="chart"]').click();
   const chart = await read();
   if (!chart.drawn || !chart.figure || chart.lines || chart.pressed !== 'chart') fault(`"Chart" does not put the chart in the breakdown's place under the answer: ${JSON.stringify({ ...chart, art: undefined, all: undefined })}`);
@@ -1149,11 +1149,14 @@ async function phone(page, fault) {
     const words = [...document.querySelectorAll('[data-out="answer"] *')].filter((e) => !e.children.length && e.textContent.trim() && !e.closest('.case')).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
     const near = Math.min(...words.map((w) => Math.max(w.left - copy.right, copy.left - w.right, w.top - copy.bottom, copy.top - w.bottom)));
     const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
-    return { clear: Math.round(near), tall: Math.round(card.height), edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
+    const art = document.querySelector('.calc .out :is(.chart svg, .rows-chart)');
+    return { clear: Math.round(near), tall: Math.round(card.height), line: Math.round(Math.min(...[...document.querySelectorAll('.figures > div')].map((e) => e.getBoundingClientRect().height))), drawn: art ? Math.round(art.getBoundingClientRect().height) : null, edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
       moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
   });
   if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);
-  if (got.tall > CARD_TALLEST) fault(`the answer card is ${got.tall}px tall on a phone, over ${CARD_TALLEST}`);
+  if (got.tall > CARD_TALLEST || got.tall < CARD_LEAST) fault(`the answer card is ${got.tall}px tall on a phone, not ${CARD_LEAST} to ${CARD_TALLEST}`);
+  if (got.line < LINE_LEAST) fault(`a line of the breakdown is ${got.line}px tall on a phone, under ${LINE_LEAST}`);
+  if (got.drawn !== null && got.drawn < DRAWN_LEAST) fault(`the chart is ${got.drawn}px tall on a phone, under ${DRAWN_LEAST}`);
   if (got.moved !== 0 || got.left < 8) fault(`the strip opens ${got.moved}px along with "Calculator" at ${got.left}px`);
   if (got.under > 1) fault(`${got.under}px of empty page lie under the footer`);
   if (!/, 0\)$/.test(got.wash)) fault(`the footer has a ground of its own (${got.wash}), which parts it from the page`);
@@ -1240,7 +1243,7 @@ async function tables(page, name, fault, when) {
 }
 
 const tallest = {}; // where the lowest calculator ends on each laptop: said, never a fault (the owner, 28-12-2026)
-const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
+const FOLD_ROOM = 24; // px between the foot of the first box's name and the foot of a 390 by 844 screen
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
   return ctx;
