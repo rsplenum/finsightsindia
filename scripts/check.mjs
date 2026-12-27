@@ -411,17 +411,15 @@ async function visit(ctx, name, viewport, path) {
         say.classList.toggle('whole', whole);
         insight = { offered, shown, count, tail: Math.round(tail * 100) };
       }
-      // The calculator on a desk: both columns end on one line. The chart keeps clear of the words under it.
-      const box = (sel) => document.querySelector(sel)?.getBoundingClientRect(), foot = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom));
-      const deskView = innerWidth >= 900 && !!document.querySelector('.calc');
-      const ends = deskView ? { first: Math.round(Math.max(foot('.calc > .boxes'), 0) - Math.max(foot('.calc > .answer'), foot('.calc > .years-sheet'))) } : null;
+      const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+      // The chart keeps clear of the words under it.
       const bars = box('.chart svg'), scale = box('.plot .ends'), year = box('.readout'), sheet = box('.years-sheet');
       const chartOver = bars && scale && year ? Math.round(Math.max(bars.bottom - scale.top, scale.bottom - year.top, year.bottom - sheet.bottom)) : 0;
       const plain = [...document.querySelectorAll('.tool, .roll > li, .page-head.pic')].filter((e) => !e.querySelector('.ico svg')).length;
       // The crumbs a reader sees and the list a search engine reads name each step alike and lead to the same page.
       const steps = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat()).find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
       const crumbs = [...document.querySelectorAll('nav.crumbs a')].filter((a, i) => a.textContent !== steps[i]?.name || a.pathname !== new URL(steps[i].item).pathname).map((a) => a.textContent);
-      return { ends, chartOver, plain, crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
+      return { chartOver, plain, crumbs, holes, parted, figOver, twoLine, uneven, insight, acts, chips: [...new Set(chips)], firstBox: firstBox === undefined ? null : Math.round(firstBox), activeOff: current ? current.left < -1 || current.right > innerWidth + 1 : false, dark: document.documentElement.classList.contains('dark'), tables, over: document.documentElement.scrollWidth - innerWidth, wide, text: document.body.innerText, h1: document.querySelectorAll('h1').length,
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
@@ -430,7 +428,6 @@ async function visit(ctx, name, viewport, path) {
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
     if (seen.plain) fault(`${seen.plain} calculator(s) stand without their picture`);
-    if (seen.ends && Math.abs(seen.ends.first) > 2) fault(`the two columns of the first view end ${seen.ends.first}px apart`);
     if (seen.holes) fault(`${seen.holes} row(s) of ready values leave an empty place at the end`);
     if (name !== 'desktop' && seen.parted) fault('the unit of the headline has dropped under its figure');
     if (seen.figOver > 0) fault(`the headline runs ${seen.figOver}px past the answer card`);
@@ -450,6 +447,7 @@ async function visit(ctx, name, viewport, path) {
     if (seen.dark !== (name === 'desktop')) fault(seen.dark ? 'is dark though the reader never chose dark' : 'is light though the reader chose dark');
     for (const c of seen.chips) fault(c);
     for (const bad of ['NaN', 'undefined', 'Infinity', '₹-', '[object', '−₹0']) if (seen.text.includes(bad)) fault(`shows "${bad}"`);
+    if (seen.calc) for (const m of await page.evaluate(quality)) fault(m);
     if (seen.calc && name !== 'desktop') { await phone(page, fault); for (const m of await strip(page)) fault(m); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); }
     if (seen.calc) {
       if (seen.answerBottom === null) fault('has no answer');
@@ -482,7 +480,7 @@ async function visit(ctx, name, viewport, path) {
       if (!page.url().includes('?')) fault('the changed figure is not kept in the link');
       if (name === 'phone') {
         // The copied link is the clean address of the case: this host, this page, every main figure, nothing else.
-        await page.locator('[data-copy]').click();
+        await page.locator('[data-copy]:visible').click();
         const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
         const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .trays > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
         if (copied !== `${now.origin}${now.pathname}?${want}`) fault(`the copied link is "${copied}", not the figures in the boxes: ${want}`);
@@ -639,7 +637,7 @@ async function visit(ctx, name, viewport, path) {
  * carries none of them. */
 async function onward(page, fault) {
   const cards = () => page.evaluate(() => [...document.querySelectorAll('[data-next]')].map((a) => ({ href: a.getAttribute('href'), gives: a.querySelector('[data-gives] b').textContent, ask: a.querySelector('[data-ask]').textContent })));
-  const link = () => page.locator('[data-copy]').getAttribute('data-link');
+  const link = () => page.locator('[data-copy]').first().getAttribute('data-link');
   const settled = () => page.waitForFunction(() => { const a = [...document.querySelectorAll('[data-gives] b')]; return a.length === 3 && a.every((b) => b.textContent !== '…'); }, null, { timeout: 5000 }).catch(() => fault('a card under "Continue with these figures" never says its answer'));
   const moved = new Set(), at = await cards(), was = await link();
   if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
@@ -777,23 +775,99 @@ async function homeLaptop(ctx, name, viewport) {
   const sizes = await page.evaluate(() => [...document.querySelectorAll('.bento .card')].map((c) => [c.offsetWidth, c.offsetHeight]));
   if (sizes.some(([w, h]) => Math.abs(w - sizes[0][0]) > 1 || Math.abs(h - sizes[0][1]) > 1 || h < w * 1.2)) fault(`the six cards are not upright and of one size: ${sizes.map((x) => x.join(' by ')).join(', ')}`);
   for (const b of await page.locator('.bento [data-seg] button').all()) { await b.click(); await page.waitForTimeout(60); await tall(); }
+  // Each card as a reader first meets it leads to its calculator with "More options" shut and the whole of it on the screen.
+  const cards = await page.locator('.bento .card').count();
+  for (let i = 0; i < cards; i++) {
+    await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+    const card = page.locator('.bento .card').nth(i), title = await card.locator('h3').innerText();
+    await card.scrollIntoViewIfNeeded(); await card.locator('[data-go]').click();
+    await page.waitForFunction(() => document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
+    const got = await page.evaluate(() => { const f = (e) => Math.ceil(e.getBoundingClientRect().bottom); return { open: !!document.querySelector('.calc details[open]'), foot: Math.max(f(document.querySelector('.calc')), f(document.querySelector('.calc .out'))), top: Math.round(scrollY) }; });
+    if (got.open) fault(`"${title}" opens its calculator with "More options" open: ${page.url().slice(ORIGIN.length)}`);
+    if (got.top !== 0 || got.foot > viewport.height) fault(`"${title}" opens a calculator that ends at ${got.foot}px, off a screen of ${viewport.height}px`);
+  }
+  // An address opens "More options" only for a box in it that is not at its opening figure.
+  for (const [query, want] of [['rise=0.5', false], ['amount=5000000&after=2', false], ['rise=0', true], ['rise=1', true]]) {
+    await page.goto(`${ORIGIN}/home-loan-emi-calculator/?${query}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
+    if ((await page.locator('.calc details[open]').count()) > 0 !== want) fault(`/home-loan-emi-calculator/?${query} opens with "More options" ${want ? 'shut' : 'open'}`);
+  }
   await page.close();
 }
 
+/** What a reader sees wrong at a glance, held on every calculator at every size (the owner, 27-12-2026):
+ * 1. no figure in a box is cut, as the page opens and with one crore typed in every rupee box that takes it;
+ * 2. the title over the chart is one line, clear of every button and of its neighbours;
+ * 3. no hollow: in the answer and in each card of the formula, at most 48 px between one thing seen and the next one down. */
+const quality = () => {
+  const out = [], VOID = 48, seenBox = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && +s.opacity > 0 && !e.closest('.sr') && r.width > 1; };
+  // 1. The boxes, "More options" opened to read those in it and shut again.
+  const more = document.querySelector('.calc details.more'), was = more?.open;
+  if (more) more.open = true;
+  const boxes = [...document.querySelectorAll('[data-boxes] .box input')].filter((e) => e.getClientRects().length);
+  if (!boxes.length) out.push('has no figure box to read');
+  const cut = (when) => { for (const i of boxes) if (i.scrollWidth > i.clientWidth + 1) out.push(`cuts "${i.value}" in "${i.closest('.field').dataset.field}" by ${i.scrollWidth - i.clientWidth}px ${when}`); };
+  cut('as it opens');
+  const kept = boxes.map((i) => i.value);
+  // Only the drawing of the box is in question here: the value is set without an event, so nothing is worked from it.
+  for (const i of boxes) if (i.closest('.field').dataset.kind === 'rupees' && Number(i.closest('.field').dataset.max) >= 1e7) i.value = '1,00,00,000';
+  cut('with one crore typed');
+  boxes.forEach((i, n) => { i.value = kept[n]; });
+  if (more) more.open = was;
+  // 2. The titles in the output panel.
+  for (const h of document.querySelectorAll('.years-sheet h2')) {
+    if (!h.getClientRects().length) continue;
+    const g = document.createRange(); g.selectNodeContents(h);
+    const lines = new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size, b = h.getBoundingClientRect(), words = g.getBoundingClientRect();
+    if (b.height > 28 || lines > 1) out.push(`the chart title "${h.textContent}" takes ${lines} line(s), ${Math.round(b.height)}px`);
+    for (const o of [...document.querySelectorAll('.calc button, .title button'), ...h.parentElement.children]) {
+      if (o === h || !o.getClientRects().length) continue;
+      const r = o.getBoundingClientRect();
+      if (r.right > words.left + 1 && r.left < words.right - 1 && r.bottom > words.top + 1 && r.top < words.bottom - 1) out.push(`the chart title "${h.textContent}" and ${o.className || o.tagName} lie over each other`);
+    }
+  }
+  // 3. Everything drawn in a card, down the page: words, and the parts that are a picture (a bar, a rule, a drawing).
+  const hollow = (card, name) => {
+    if (!card) return;
+    const spots = [];
+    for (const e of card.querySelectorAll('*')) {
+      if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue;
+      if (!seenBox(e)) continue;
+      const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()), s = getComputedStyle(e), r = e.getBoundingClientRect();
+      const picture = e.tagName.toLowerCase() === 'svg' || ((!e.children.length || e.closest('.draw')) && (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none')) || e.tagName === 'BUTTON';
+      if (own || picture) spots.push([r.top, r.bottom, e]);
+    }
+    spots.sort((a, b) => a[0] - b[0]);
+    let foot = spots[0]?.[1] ?? 0, last = spots[0]?.[2];
+    for (const [top, bottom, e] of spots) {
+      if (top - foot > VOID) out.push(`${Math.round(top - foot)}px of nothing in ${name}, between "${last.textContent.trim().slice(0, 24) || last.className}" and "${e.textContent.trim().slice(0, 24) || e.className}"`);
+      if (bottom > foot) { foot = bottom; last = e; }
+    }
+    if (!spots.length) out.push(`nothing to be seen in ${name}`);
+  };
+  hollow(document.querySelector('.answer'), 'the answer');
+  hollow(document.querySelector('#formula .plate'), 'the formula card');
+  hollow(document.querySelector('#formula .rule-card'), 'the card of the drawn rule');
+  return out;
+};
+
 /** One calculator on a real laptop: opened with nothing in its address, the whole of it (every main box, the answer, the chart) ends above
- * the foot of the screen with "More options" shut, both columns end on one line, and nothing that stays on the screen while a reader
- * scrolls lies over the strip "On this page". */
+ * the foot of the screen with "More options" shut, and nothing that stays on the screen while a reader scrolls lies over the strip "On this
+ * page". The output panel is as tall as what it holds, whatever the boxes beside it do, and stays in view as they are worked. */
 async function laptop(ctx, name, viewport, path) {
   const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
   await page.goto(ORIGIN + path, { waitUntil: 'load' });
   await page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
   const got = await page.evaluate(() => {
     const at = (el) => el.getBoundingClientRect(), foot = (els) => Math.ceil(Math.max(0, ...[...els].filter((e) => e.getClientRects().length).map((e) => at(e).bottom)));
-    const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top');
-    return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), sheets: sheets.length, open: !!calc.querySelector('details[open]'),
-      bar: Math.round(at(top).height), band: Math.round(at(document.querySelector('.title')).height), ends: Math.round(at(calc.querySelector('.boxes')).bottom - foot([calc.querySelector('.answer'), ...sheets])), copy: at(calc.querySelector('[data-copy]')).bottom <= at(calc.querySelector('.headline-value')).bottom,
-      over: sheets.some((e) => { const h = e.querySelector('h2'), g = document.createRange(), b = at(calc.querySelector('[data-copy]')); if (!h) return false; g.selectNodeContents(h); return [...g.getClientRects()].some((r) => r.right > b.left - 4 && r.bottom > b.top && r.top < b.bottom) || at(h).height > 42; }),
-      halves: [calc.querySelector('.answer'), ...sheets].filter((e) => e.getClientRects().length).map((e) => [Math.round(at(e).width), Math.round(at(e).height)]), svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1 };
+    const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top'), band = at(document.querySelector('.title')), copy = document.querySelector('.title [data-copy]'), out = calc.querySelector('.out'), boxes = calc.querySelector('.boxes');
+    const halves = [calc.querySelector('.answer'), ...sheets].filter((e) => e.getClientRects().length).map(at);
+    return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), open: !!calc.querySelector('details[open]'),
+      bar: Math.round(at(top).height), band: Math.round(band.height), copy: !!copy && copy.getClientRects().length > 0 && at(copy).bottom <= band.bottom + 1 && at(copy).top >= band.top - 1 && Math.abs(at(copy).right - at(calc).right) <= 1 && at(copy).left > at(document.querySelector('h1')).left, copies: [...document.querySelectorAll('[data-copy]')].filter((e) => e.getClientRects().length).length,
+      input: Math.round(at(boxes).width), share: at(boxes).width / at(calc).width, level: Math.round(at(out).top - at(boxes).top), slack: Math.round(at(out).bottom - Math.max(...halves.map((h) => h.bottom))),
+      narrow: [...calc.querySelectorAll('.field[data-kind="rupees"]')].filter((f) => f.getClientRects().length && at(f).width < at(boxes).width * .8).map((f) => f.dataset.field),
+      loose: (() => { const f = [...calc.querySelectorAll('.trays > .field')].filter((e) => e.getClientRects().length); return f.filter((e) => at(e).width < at(boxes).width * .8 && !f.some((o) => o !== e && Math.abs(at(o).top - at(e).top) < 2)).map((e) => e.dataset.field); })(),
+      svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1 };
   });
   const most = LAPTOP_FOOT[viewport.height];
   if (got.open) fault('opens with "More options" open');
@@ -801,13 +875,31 @@ async function laptop(ctx, name, viewport, path) {
   if (!got.answer || !got.boxes) fault('has no answer or no main box');
   if (got.bar > 52) fault(`the header is ${got.bar}px tall, over 52`);
   if (got.band > 72) fault(`the title and its line take ${got.band}px, over 72`);
-  if (Math.abs(got.ends) > 2) fault(`the two columns end ${got.ends}px apart`);
-  // Proportion, not only height: the answer and its chart are two equal upright halves, and no chart is a flat strip.
-  const [one, two] = got.halves;
-  if (two && (Math.abs(one[0] - two[0]) > 1 || Math.abs(one[1] - two[1]) > 1 || one[1] < one[0])) fault(`the answer (${one.join(' by ')}px) and its chart (${two.join(' by ')}px) are not two equal upright halves`);
-  if (got.svg > 2) fault(`the chart is ${got.svg.toFixed(1)} times as wide as it is tall, over 2`);
-  if (got.over) fault('the chart\'s title runs under the button that copies the link, or past two lines');
-  if (!got.copy) fault('the button that copies the link is not in the head of the answer card');
+  // The boxes have a column wide enough for a figure of eleven characters, a rupee box has all of it, and no half stands alone.
+  if (got.input < 400 || got.share < .39 || got.share > .43) fault(`the boxes have ${got.input}px, ${Math.round(got.share * 100)}% of the calculator, not 40 to 42% and 400px or more`);
+  if (got.narrow.length) fault(`rupee box(es) in half a column: ${got.narrow.join(', ')}`);
+  if (got.loose.length) fault(`half a row stands alone: ${got.loose.join(', ')}`);
+  if (got.level !== 0) fault(`the output panel starts ${got.level}px off the boxes`);
+  if (got.slack > 1) fault(`the output panel is ${got.slack}px taller than what it holds`);
+  if (got.svg > 3) fault(`the chart is ${got.svg.toFixed(1)} times as wide as it is tall, over 3`);
+  if (!got.copy || got.copies !== 1) fault('the one button that copies the link is not at the right of the title\'s row');
+  for (const m of await page.evaluate(quality)) fault(m);
+  if (await page.locator('.calc details.more').count()) {
+    const tall = () => page.evaluate(() => document.querySelector('.calc .out').getBoundingClientRect().height), before = await tall();
+    await page.locator('.calc details.more > summary').click();
+    const after = await tall();
+    if (Math.abs(after - before) > 20) fault(`opening "More options" makes the output panel ${Math.round(after - before)}px taller`);
+    const stay = await page.evaluate(async () => {
+      const out = document.querySelector('.calc .out'), boxes = document.querySelector('.calc .boxes'), want = parseFloat(getComputedStyle(out).top), over = boxes.getBoundingClientRect().height - out.getBoundingClientRect().height;
+      if (over < 24) return null;
+      scrollTo({ top: out.getBoundingClientRect().top + scrollY - want + Math.min(over - 4, 200), behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const top = out.getBoundingClientRect().top; scrollTo({ top: 0, behavior: 'instant' });
+      return { top, want };
+    });
+    if (stay && Math.abs(stay.top - stay.want) > 1.5) fault(`the output panel does not stay in view while "More options" is worked: it stands at ${Math.round(stay.top)}px, not ${stay.want}px`);
+    await page.locator('.calc details.more > summary').click();
+  }
   tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
   for (const m of await strip(page)) fault(m);
   await page.close();
@@ -842,9 +934,9 @@ const strip = (page) => page.evaluate(async () => {
  * the strip opens at its start with "Calculator" whole, and the page ends where its foot does, on one colour. */
 async function phone(page, fault) {
   const got = await page.evaluate(() => {
-    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('[data-copy]'), card = at('.answer'), over = Math.max(...[...document.querySelectorAll('[data-out="answer"] *')].map((e) => e.getBoundingClientRect().bottom));
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.answer'), over = Math.max(...[...document.querySelectorAll('[data-out="answer"] *')].map((e) => e.getBoundingClientRect().bottom));
     const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
-    return { clear: Math.round(copy.top - over), edge: Math.round(card.bottom - copy.bottom), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('[data-copy]')).position + getComputedStyle(document.querySelector('.share')).position,
+    return { clear: Math.round(copy.top - over), edge: Math.round(card.bottom - copy.bottom), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
       moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
   });
   if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);

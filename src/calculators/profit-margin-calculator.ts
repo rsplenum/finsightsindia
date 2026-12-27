@@ -56,7 +56,8 @@ const spec: Spec = {
           { op: '=', label: gain ? 'Profit margin' : 'Loss margin', value: pct(Math.abs(m.marginPct)) },
         ] },
       ],
-      bars: { title: 'Cost, price and profit', rows: [{ name: 'Cost price', value: m.cost, shown: money(m.cost) }, { name: 'Selling price', value: m.price, shown: money(m.price) }, { name: gain ? 'Profit' : 'Loss', value: Math.abs(m.profit), shown: money(Math.abs(m.profit)), lit: true }, { name: forTarget.label, value: want, shown: forTarget.value }] },
+      bars: { title: 'Cost, price and profit', rows: [{ name: 'Cost price', value: m.cost, shown: money(m.cost) }, { name: 'Selling price', value: m.price, shown: money(m.price) }, { name: gain ? 'Profit' : 'Loss', value: Math.abs(m.profit), shown: money(Math.abs(m.profit)), lit: true }, { name: forTarget.label, value: want, shown: forTarget.value }],
+        ledger: { title: 'Price for other margins', rows: [10, 20, 40, 50].filter((x) => x !== v.target).map((x) => ({ name: `${pct(x)} margin`, shown: money(round2(priceForMargin(v.cost!, x)!)) })) } },
     };
   },
   title: (r) => `Profit Margin Calculator: ${r.headline.value} margin, ${r.figures[1]!.value} markup`,

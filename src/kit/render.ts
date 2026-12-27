@@ -66,7 +66,7 @@ export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): s
   const unit = moneyHead(L);
   return `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
     const h = y.head[k + 1] ?? '';
-    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${unit.test(h) ? L.currency.symbol : ''}${esc(c)}</dd></div>`;
+    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${esc(unit.test(h) ? c.replace(/^(−?)/, `$1${L.currency.symbol}`) : c)}</dd></div>`;
   }).join('') + `</dl>`;
 }
 
@@ -101,11 +101,16 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
 
-/** The chart of a page with no years: one row for each figure, the longest filling the width. */
+/** The chart of a page with no years: one row for each figure, the longest filling the width; then, where the page has them, the reader's
+ * figure on the way to the one that would change the answer, and a short ledger. */
 export function barsHtml(r: Result): string {
   if (r.problem || !r.bars) return '';
-  const top = Math.max(...r.bars.rows.map((x) => x.value), 1);
-  return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>';
+  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? Math.max(s.at.value, s.to.value, 1) : 1;
+  const place = (x: number) => ((x / end) * 100).toFixed(1);
+  const pair = (x: { name: string; shown: string; total?: boolean }) => `<div${x.total ? ' class="total"' : ''}><dt>${esc(held(x.name))}</dt><dd>${esc(x.shown)}</dd></div>`;
+  return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>' +
+    (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${place(s.at.value)}%"></i><b style="left:${place(s.to.value)}%"></b></p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
+    (l ? `<div class="scale"><h3>${esc(l.title)}</h3><dl class="slip">${l.rows.map(pair).join('')}</dl></div>` : '');
 }
 /** The short facts under the boxes. */
 export const factsHtml = (r: Result) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');

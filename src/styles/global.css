@@ -65,6 +65,8 @@ main .finder { max-width: 34rem; }
 @media (min-width: 56.25rem) { main > .crumbs { padding-top: 1.75rem; } main > .page-head { padding-block: 0.5rem 1.75rem; } main > .page-head p { font-size: 1.0625rem; } }
 
 .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+/* On a phone the sheet that holds the answer and its chart is not drawn: the answer comes first, then the boxes, then the chart. */
+.out { display: contents; } .calc .boxes { order: 1; } .out > .years-sheet { order: 2; }
 .sheet { background: var(--card); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
 /* A dark sheet in the family's surface (src/styles/frame.css): the answer, and the chart that goes with it. */
 .dark { color: var(--c-ink); --good: #7fe9c3; --bad: #ffb3a4; --focus: #fff; }
@@ -122,7 +124,7 @@ main .finder { max-width: 34rem; }
 .insight.open button { position: static; }
 @media (max-width: 56.24rem) { .js .insight:not(.open):not(.whole) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } }
 .problem { color: var(--bad); font-weight: 600; }
-/* Copy the link to these figures: one button under the answer. Its chain turns into a tick and its words say what it did. */
+/* Copy the link to these figures: one button, under the answer on a phone and in the title's line on a desk (src/components/CopyLink.astro). Its chain turns into a tick and its words say what it did. */
 .share { position: relative; margin-top: 0.7rem; }
 .share button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.875rem 1.125rem; border: 0; border-radius: 999px; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); color: var(--c-ink); font: inherit; font-size: 0.875rem; font-weight: 580; letter-spacing: -0.006em; cursor: pointer; transition: background-color .3s var(--ease), color .3s; }
 .share button:hover { background: rgba(255, 255, 255, .17); } .share button:active { transform: scale(.985); }
@@ -336,7 +338,7 @@ html:not(.js) .rows { display: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Grid children may shrink below their content, so a wide table scrolls inside its own box and never widens the page. */
-.under > *, .below > *, .calc > *, .below > section > *, .sums > * { min-width: 0; }
+.under > *, .below > *, .calc > *, .out > *, .below > section > *, .sums > * { min-width: 0; }
 
 /* "How we check": the official documents, by who issued them. */
 .source-group { margin-top: 1.5rem; } .source-group h3 { font-size: 1rem; font-weight: 650; margin-bottom: 0.5rem; } .source-group a { overflow-wrap: anywhere; } .source-group .read { color: var(--ink-3); }
@@ -373,117 +375,124 @@ html:not(.js) .rows { display: none; }
 .rows-chart i { display: block; height: 0.875rem; border-radius: 5px; background: var(--part-0); transition: width .4s var(--ease); } .rows-chart .lit i { background: var(--hue); } .rows-chart .lit dt { color: var(--c-ink); font-weight: 600; }
 .dark[data-lit='second'] .rows-chart > div:not(.lit) i { background: rgba(255, 255, 255, .3); }
 
+/* Under the bars: the reader's figure on its way to the one that would change the answer (a filled line, and a mark where it turns), and a
+   short ledger. */
+.scale { margin-top: 1.125rem; padding-top: 0.875rem; border-top: 1px solid var(--c-edge); } .scale h3 { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; letter-spacing: -0.01em; }
+.scale p { position: relative; height: 0.5rem; margin: 0.625rem 1px 0.5rem; border-radius: 4px; background: rgba(255, 255, 255, .16); } .scale p i { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: var(--hue); transition: width .4s var(--ease); }
+.scale p b { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; transition: left .4s var(--ease); }
+.slip { margin: 0.25rem 0 0; } .slip > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-block: 0.1875rem; font-size: 0.8125rem; line-height: 1.25rem; } .slip dt { color: var(--c-ink-2); } .slip dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.slip .total { margin-top: 0.25rem; padding-top: 0.375rem; border-top: 1px solid rgba(255, 255, 255, .34); } .slip .total dt { color: var(--c-ink); font-weight: 600; }
+
 /* Three or four short facts under the boxes: a scheme's fixed terms, or what the page has assumed. */
 .facts { padding: 0.5rem 0.75rem 0.6rem; } .facts h3 { font-size: 0.875rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 0.2rem; }
 .facts dl > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem; font-size: 0.8125rem; line-height: 1.35; } .facts dl > div + div { border-top: 1px solid var(--edge); }
 .facts dt { flex: none; color: var(--ink-3); } .facts dd { margin: 0; text-align: right; font-weight: 550; }
 
-/* ── The desk ── From 900 px the whole calculator, its boxes, the answer and the chart, stands on one laptop screen (720 px tall at 1280,
-   800 at 1440) with nothing to scroll: a short title, tight trays, one row of ready values, a chart of about 190 px. Both columns end on one
-   line. A pointer is assumed: what takes a click is 28 px tall or more, and on any touch screen this wide it is let out again. */
+/* ── The desk ── From 900 px the boxes stand at the left and one dark sheet, the answer and its chart, at the right. Three rules hold it
+   (the owner, 27-12-2026):
+   1. Nothing is stretched. Each side is as tall as what is on it, so no room is ever left empty to make two sides end on one line, and
+      opening "More options" makes the left side longer and nothing else. The sheet stays in sight beside it (sticky).
+   2. An amount in rupees has the whole width of its column. Only short figures (a rate, a time, an age) stand two in a row.
+   3. What acts on the page (copy the link) stands in the title's line, so a chart's name has its line to itself.
+   All of it is on one laptop screen (720 px tall at 1280, 800 at 1440). A pointer is assumed: what takes a click is 24 px tall or more, and on
+   a touch screen this wide it is let out again. --box-h and its sisters are the one place a row of boxes is given its height. */
 @media (min-width: 56.25rem) {
-  .title { --ico: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.875rem; align-items: center; padding-block: 0.375rem 0.4375rem; }
+  :root { --row-top: 0.5625rem; --row-foot: 0.625rem; --head-gap: 0.25rem; --box-h: 2.4375rem; --slide-h: 1.375rem; --chip-gap: 0.25rem; --chip-h: 1.75rem; }
+  .title { --ico: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.875rem; align-items: center; padding-block: 0.375rem 0.4375rem; }
   .title .crumbs { grid-area: 1 / 2; padding: 0; font-size: 0.75rem; line-height: 1rem; }
   .title .page-head { display: contents; } .title .ico { grid-area: 1 / 1 / 4 / 2; }
   .title h1 { grid-area: 2 / 2; font-size: 1.375rem; line-height: 1.5625rem; letter-spacing: -0.03em; }
   .title .page-head p { grid-area: 3 / 2; margin: 0; max-width: none; font-size: 0.875rem; line-height: 1.125rem; }
 
-  .calc { grid-template-columns: minmax(20rem, 38%) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 1rem; }
-  .calc > .boxes { grid-area: 1 / 1 / 3 / 2; }
-  .calc > .answer { grid-area: 1 / 2; padding: 0.875rem 1.375rem 1rem; }
-  .calc > .years-sheet { grid-area: 2 / 2; padding: 0.875rem 1.375rem 1rem; }
-  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .answer { border-radius: 24px 24px 0 0; box-shadow: inset 0 0 0 1px var(--c-edge); }
-  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .years-sheet { border-radius: 0 0 24px 24px; box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); margin-top: -1px; }
-  .calc:not(:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart))) > .answer { grid-row: 1 / 3; }
+  .calc { grid-template-columns: minmax(20rem, 41%) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .calc > .boxes { order: 1; }
+  .calc > .out { order: 2; display: grid; position: -webkit-sticky; position: sticky; top: calc(var(--bar-h) + 0.75rem); border-radius: 24px; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-2); }
+  .out > .answer, .out > .years-sheet { order: 0; padding: 1rem 1.375rem 1.125rem; border-radius: 0; background: none; box-shadow: none; }
+  .out > .answer { border-radius: 24px; }
+  .out > .years-sheet { border-top: 1px solid var(--c-edge); }
 
-  /* The answer: its case and the copy button on one row, the figure with the others beside it, one bar, one sentence. */
-  .case { min-height: 2rem; display: flex; align-items: center; padding-right: 13.5rem; font-size: 0.8125rem; line-height: 1rem; }
-  .share { position: absolute; top: 0.875rem; right: 1.375rem; margin: 0; } .share button { min-height: 2rem; padding-inline: 0.625rem 0.875rem; font-size: 0.8125rem; } .share svg { width: 16px; height: 16px; }
-  .ans-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.625rem 2rem; margin-top: 0.375rem; }
+  /* The answer: its case, the figure with the others beside it, one bar, one sentence, each a short step under the last. */
+  .case { font-size: 0.8125rem; line-height: 1.125rem; text-wrap: balance; }
+  .ans-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.625rem 2rem; margin-top: 0.75rem; }
   .headline { margin: 0; flex: none; max-width: 100%; } .headline-label { font-size: 0.875rem; line-height: 1.25rem; } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.75rem); line-height: 1.1; }
-  .figures { display: flex; flex-wrap: wrap; gap: 0.375rem 1.5rem; margin: 0; padding-bottom: 0.25rem; } .figures > div { display: block; } .figures dt { font-size: 0.78125rem; white-space: nowrap; } .figures dd { font-size: 1rem; }
-  .split { height: 0.625rem; margin-top: 0.75rem; } .split-key { margin-top: 0.375rem; }
-  .insight { margin-top: 0.625rem; padding-top: 0.625rem; font-size: 0.875rem; line-height: 1.4; } .insight p { max-width: none; }
+  .figures { display: flex; flex-wrap: wrap; gap: 0.375rem 1.5rem; margin: 0; padding-bottom: 0.25rem; } .figures > div { display: block; } .figures dt { font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; } .figures dd { font-size: 1rem; line-height: 1.25rem; white-space: nowrap; }
+  .split { height: 0.625rem; margin-top: 0.875rem; } .split-key { margin-top: 0.5rem; }
+  .insight { margin-top: 0.875rem; padding-top: 0.875rem; font-size: 0.875rem; line-height: 1.45; } .insight p { max-width: none; }
+  .share-card { margin-top: 0.875rem; } .share button { min-height: 2.25rem; padding-inline: 0.75rem 1rem; font-size: 0.8125rem; } .share svg { width: 16px; height: 16px; }
 
-  /* The chart: its name and its legend, the bars, and one year read out on one line. */
+  /* The chart: its name, the bars, and one year read out. The bars take the height the answer beside them leaves. */
   .years-sheet h2 { font-size: 0.9375rem; line-height: 1.25rem; }
-  .chart { position: relative; margin-top: 0.625rem; } .plot { contain: size; min-height: 11.5rem; grid-template-rows: minmax(0, 1fr) auto; } .chart svg { height: 100%; min-height: 0; }
-  .mark { position: absolute; top: -1.875rem; right: 0; margin: 0; font-size: 0.8125rem; line-height: 1.25rem; }
-  .readout { display: flex; align-items: baseline; gap: 0.25rem 1.25rem; margin-top: 0.625rem; padding-top: 0.5rem; font-size: 0.8125rem; } .readout > b { font-size: 0.8125rem; white-space: nowrap; }
-  .readout dl { flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.125rem 1.25rem; margin: 0; } .readout dl > div { display: flex; align-items: baseline; gap: 0.375rem; } .readout dt { font-size: 0.78125rem; } .readout dd { font-size: 0.8125rem; }
-  .years-sheet:has(> .rows-chart) { justify-content: center; } .rows-chart { flex: 1; align-content: space-evenly; row-gap: 0.625rem; }
+  .chart { margin-top: 0.875rem; } .plot { --bars-h: 9rem; grid-template-rows: minmax(var(--bars-h), 1fr) auto; } .chart svg { height: 100%; min-height: 0; }
+  .mark { order: -1; margin: 0 0 0.75rem; font-size: 0.8125rem; line-height: 1.125rem; }
+  .readout { margin-top: 0.75rem; padding: 0; border: 0; } .readout > b { font-size: 0.8125rem; line-height: 1.25rem; }
+  .readout dt { font-size: 0.8125rem; line-height: 1.25rem; } .readout dd { font-size: 0.9375rem; line-height: 1.25rem; white-space: nowrap; }
+  .rows-chart { margin-top: 0.875rem; }
 
-  /* The boxes: a row holds one box, or two halves. */
-  .trays { flex: 1; flex-flow: row wrap; align-content: stretch; }
-  .boxes > h2 { font-size: 0.9375rem; line-height: 1.25rem; padding: 0.25rem 0.75rem 0; }
-  .trays > .field { flex: 1 0 100%; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0.5rem 0.75rem 0.5625rem; border-radius: 14px; }
-  .trays > [data-half] { flex: 1 0 calc(50% - 0.25rem); }
-  .field { position: relative; } .field-head { flex-wrap: nowrap; margin-bottom: 0.25rem; line-height: 1.25rem; }
-  .field label:not(.chip), .field legend { font-size: 0.84375rem; line-height: 1.25rem; } .field legend { margin-bottom: 0.3rem; } .said { font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* The boxes: a row holds one box, or two short ones. */
+  .trays { flex-flow: row wrap; gap: 0.4375rem; } .boxes { gap: 0.375rem; }
+  .boxes > h2 { font-size: 0.9375rem; line-height: 1.25rem; padding: 0.125rem 0.75rem 0; }
+  .trays > .field { flex: 1 0 100%; min-width: 0; } .trays > [data-half] { flex: 1 0 calc(50% - 0.21875rem); }
+  .field { position: relative; padding: var(--row-top) 0.75rem var(--row-foot); border-radius: 14px; container-type: inline-size; } .field-head { flex-wrap: nowrap; margin-bottom: var(--head-gap); line-height: 1.25rem; }
+  .field label:not(.chip), .field legend { font-size: 0.84375rem; line-height: 1.25rem; } .field label:not(.chip) { white-space: nowrap; } .field legend { margin-bottom: 0.3rem; } .said { min-width: 0; font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .said.bad { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.375rem; z-index: 2; background: var(--card); white-space: normal; padding: 0.25rem 0.5rem; border-radius: 8px; box-shadow: var(--lift-1); }
-  .box { border-radius: 11px; } .box input { font-size: 1.0625rem; padding-block: 0.25rem; min-height: 2.375rem; } .box button { width: 2.25rem; min-height: 2.375rem; font-size: 1.125rem; }
-  .slide { height: 1.375rem; } .slide::-webkit-slider-thumb { width: 1.125rem; height: 1.125rem; margin-top: -7px; } .slide::-moz-range-thumb { width: 1.125rem; height: 1.125rem; }
-  .chips { flex-wrap: nowrap; gap: 0.3125rem; } .box + .chips { margin-top: 0.375rem; }
-  .chip { flex: 1 1 auto; min-height: 1.75rem; padding: 0.125rem 0.375rem; border-radius: 9px; font-size: 0.78125rem; white-space: nowrap; }
+  .box { border-radius: 11px; } .box input { font-size: 1.0625rem; padding-block: 0.125rem; min-height: var(--box-h); } .box button { width: 2.25rem; min-height: var(--box-h); font-size: 1.125rem; }
+  .slide { height: var(--slide-h); } .slide::-webkit-slider-thumb { width: 1.125rem; height: 1.125rem; margin-top: -7px; } .slide::-moz-range-thumb { width: 1.125rem; height: 1.125rem; }
+  .chips { flex-wrap: nowrap; gap: 0.375rem; } .box + .chips { margin-top: 0.375rem; } .slide + .chips { margin-top: var(--chip-gap); }
+  .chip { flex: 1 1 auto; min-height: var(--chip-h); padding: 0.125rem 0.25rem; border-radius: 9px; font-size: 0.78125rem; white-space: nowrap; }
   .trays > [data-half] { padding-inline: 0.625rem; } [data-half] .said:not(.bad) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  [data-half] .box input { font-size: 1rem; padding-left: 0.625rem; } [data-half] .box .unit { padding-left: 0.625rem; } [data-half] .box .unit + input { padding-left: 0.25rem; } [data-half] .box input + .unit { padding-inline: 0 0.375rem; } [data-half] .box button { width: 1.75rem; }
-  [data-half] .chips { gap: 0.25rem; } [data-half] .chip { padding-inline: 0.125rem; font-size: 0.75rem; }
+  [data-half] .box input { padding-left: 0.625rem; } [data-half] .box input + .unit { padding-inline: 0 0.375rem; font-size: 0.875rem; } [data-half] .box button { width: 1.75rem; }
+  [data-half] .chips { gap: 0.25rem; } [data-half] .chip { padding-inline: 0.0625rem; font-size: 0.75rem; }
+  /* Four ready values in a narrow half would touch: three stand there, and the one now set always shows. */
+  @container (max-width: 11rem) { [data-chip]:nth-child(3):nth-last-child(2):not([aria-pressed='true']) { display: none; } }
   .hint { font-size: 0.78125rem; margin-top: 0.375rem; }
-  /* Two halves stand level: one with no ready values keeps their room, for its hint or for nothing. */
-  .hints-show [data-half]:not(:has(.chips)) > .hint { height: 1.75rem; line-height: 1.3; } .boxes:not(.hints-show) [data-half]:not(:has(.chips))::after { content: ''; height: 1.75rem; margin-top: 0.375rem; }
-  .facts { padding: 0.375rem 0.75rem; }
-  details.more > summary { min-height: 2.25rem; padding-block: 0; font-size: 0.875rem; } details.more .field { padding: 0.5rem 0.75rem; }
+  .facts { padding: 0.25rem 0.75rem; } .facts dl > div { padding-block: 0.3125rem; }
+  details.more > summary { min-height: 2.25rem; padding-block: 0; font-size: 0.875rem; } details.more > div { gap: 0.4375rem; }
   /* With three rows of boxes a hint waits behind the "i" beside the box's name: under the pointer, or with the keyboard's focus. */
-  .boxes:not(.hints-show) > .trays > .field > .tip { order: -1; align-self: flex-end; position: relative; z-index: 1; margin: -0.125rem -0.25rem -1.375rem 0; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; color: var(--ink-2); font: italic 600 0.75rem/1 Georgia, 'Times New Roman', serif; cursor: help; }
+  .boxes:not(.hints-show) > .trays > .field > .tip { position: absolute; z-index: 1; top: calc(var(--row-top) - 0.125rem); right: 0.5rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; color: var(--ink-2); font: italic 600 0.75rem/1 Georgia, 'Times New Roman', serif; cursor: help; }
   .tip::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ink-3); }
   .boxes:not(.hints-show) > .trays > .field:has(> .tip) .field-head, .boxes:not(.hints-show) > .trays > .field:has(> .tip) > legend { padding-right: 1.5rem; }
-  .boxes:not(.hints-show) > .trays > .field > .hint { position: absolute; z-index: 5; top: calc(50% - 1.75rem); right: 0; width: 100%; margin: 0; padding: 0.625rem 0.75rem; border-radius: 12px; background: var(--ink); color: var(--canvas); box-shadow: var(--lift-2); visibility: hidden; transition: visibility 0s .15s; }
+  .boxes:not(.hints-show) > .trays > .field > .hint { position: absolute; z-index: 5; top: calc(var(--row-top) + 1.5rem); left: 0; right: 0; margin: 0; padding: 0.625rem 0.75rem; border-radius: 12px; background: var(--ink); color: var(--canvas); box-shadow: var(--lift-2); visibility: hidden; transition: visibility 0s .15s; }
   .boxes:not(.hints-show) > .trays > .field > :is(.tip:is(:hover, :focus) + .hint, .hint:hover) { visibility: visible; transition-delay: 0s; }
 }
-/* A short laptop (1366 by 768, or 1920 by 1080 drawn at 150%) leaves a page about 625 px: the same calculator, whole on that too. The line
-   under the title moves beside it, the edges draw in and the chart gives up the rest. */
-@media (min-width: 56.25rem) and (max-height: 43.75rem) {
-  .title { --ico: 36px; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 0.75rem; padding-block: 0.1875rem 0.3125rem; }
-  .title .crumbs { grid-area: 1 / 2 / 2 / 4; line-height: 0.9375rem; } .title .ico { grid-area: 1 / 1 / 3 / 2; } .title h1 { font-size: 1.25rem; line-height: 1.4375rem; }
-  .title .page-head p { grid-area: 2 / 3; align-self: end; font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .calc > .answer { padding-block: 0.625rem 0.75rem; } .calc > .years-sheet { padding-block: 0.625rem 0.75rem; } .share { top: 0.625rem; }
-  .ans-row { margin-top: 0.125rem; } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.375rem); } .split { margin-top: 0.5rem; } .insight { margin-top: 0.4375rem; padding-top: 0.4375rem; line-height: 1.35; }
-  .chart { margin-top: 0.75rem; } .plot { min-height: 9.25rem; } .readout { margin-top: 0.4375rem; padding-top: 0.375rem; }
-  .trays > .field { padding-block: 0.25rem 0.3125rem; } .field-head { margin-bottom: 0.125rem; } .box input, .box button { min-height: 2.125rem; } .slide { height: 1.125rem; } .box + .chips { margin-top: 0.3125rem; } .hint { margin-top: 0.25rem; }
+/* The link to these figures is an action of the page: from 1024 px it stands at the right of the title's line, on the page's own ground. */
+.share-head { display: none; }
+@media (min-width: 64rem) {
+  .js .share-head { display: block; grid-area: 1 / 3 / 4 / 4; margin: 0; } .share-card, html:not(.js) .share-card { display: none; }
+  .share-head button { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); } .share-head button:hover { background: var(--card); box-shadow: inset 0 0 0 1px var(--ink-3), var(--lift-1); }
+  .share-head button[data-done] { background: var(--ink); color: var(--canvas); }
 }
-/* The proportions of a desk (the owner, 27-12-2026): the page's width is used for what was stacked. The boxes stand at the left of a golden
-   section; the dark sheet at its right is two equal upright halves, the answer and its chart, each closed by a short ledger of its own. So the
-   whole is one screen tall with nothing pressed flat: the bars are tall, the figures stand one to a line. */
+/* From 1160 px the dark sheet is two upright halves, side by side: the answer, and its chart. */
 @media (min-width: 72.5rem) {
-  .calc { grid-template-columns: minmax(0, 1fr) 22.5rem 22.5rem; grid-template-rows: minmax(clamp(30rem, 100vh - 12rem, 35rem), auto); gap: 0; }
-  .calc > .boxes { grid-area: 1 / 1; margin-right: 1rem; }
-  .calc > .answer { grid-area: 1 / 2; z-index: 1; padding: 1.125rem 1.25rem; display: flex; flex-direction: column; }
-  .calc > .years-sheet { grid-area: 1 / 3; padding: 1.125rem 1.25rem; }
-  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .answer { border-radius: 24px 0 0 24px; box-shadow: none; }
-  .calc:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) > .years-sheet { margin: 0; border-radius: 0 24px 24px 0; box-shadow: inset 1px 0 0 var(--c-edge); }
-  .calc:not(:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart))) > .answer { grid-area: 1 / 2 / 2 / 4; }
-
-  .answer > [data-out] { flex: 1; display: flex; flex-direction: column; }
-  .case { display: block; min-height: 0; padding: 0; line-height: 1.125rem; text-wrap: balance; }
-  .share { top: 0.875rem; right: calc(-100% + 1.25rem); }
-  .ans-row { display: block; margin-top: 0.875rem; } .headline-label { line-height: 1.25rem; } .headline-value { font-size: clamp(1.75rem, var(--fit), 3rem); line-height: 1.1; }
-  .figures { display: block; margin-top: 0.875rem; padding: 0; } .figures > div, .readout dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-block: 0.375rem; border-top: 1px solid var(--c-edge); }
-  .figures dt, .readout dt { font-size: 0.8125rem; line-height: 1.25rem; } .figures dd, .readout dd { font-size: 0.9375rem; line-height: 1.25rem; white-space: nowrap; }
-  .split { flex: none; margin-top: auto; } .answer .split-key { display: grid; gap: 0.125rem; margin-top: 0.5rem; } .answer .split-key li { display: flex; align-items: baseline; line-height: 1.25rem; } .answer .split-key b { margin-left: auto; }
-  .insight { margin-top: auto; padding-top: 0.75rem; border-top: 0; font-size: 0.875rem; line-height: 1.45; }
-
-  .years-sheet h2 { display: flex; align-items: center; min-height: 1.5rem; padding-right: 14rem; line-height: 1.2; }
-  .chart { margin-top: 0.875rem; } .plot { min-height: 9rem; }
-  .mark { position: static; order: -1; margin: 0 0 0.625rem; line-height: 1.125rem; }
-  .readout { display: block; margin-top: 0.625rem; padding: 0; border: 0; } .readout > b { display: block; padding-bottom: 0.25rem; line-height: 1.25rem; } .readout dl { display: block; }
+  .calc { grid-template-columns: minmax(25rem, 41%) minmax(0, 1fr); }
+  .calc > .out:has(> .years-sheet:not([hidden]) :is(.chart, .rows-chart)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .out > .answer, .out > .years-sheet { padding: 1.125rem 1.25rem 1.25rem; }
+  .out > .years-sheet { border-top: 0; border-left: 1px solid var(--c-edge); }
+  .ans-row { display: block; } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.875rem); }
+  .figures { display: block; margin-top: 0.75rem; padding: 0; } .figures > div, .readout dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding-block: 0.3125rem; border-top: 1px solid var(--c-edge); } .figures dd { font-size: 0.9375rem; }
+  .answer .split-key { display: grid; gap: 0.125rem; } .answer .split-key li { display: flex; align-items: baseline; line-height: 1.25rem; } .answer .split-key b { margin-left: auto; }
+  .plot { --bars-h: 7rem; }
+  .readout > b { display: block; padding-bottom: 0.25rem; } .readout dl { display: block; margin: 0; }
   .ends { flex-wrap: wrap; row-gap: 0.125rem; } .ends .split-key { order: 3; flex: 1 0 100%; justify-content: flex-start; }
-  .rows-chart { display: flex; flex-direction: column; align-items: stretch; justify-content: space-evenly; gap: 0.75rem; margin-top: 0.75rem; }
-  .rows-chart > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; align-items: baseline; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; } .rows-chart .fig { grid-area: 1 / 2; font-size: 0.9375rem; } .rows-chart i { height: 1.25rem; border-radius: 7px; } .rows-chart:not(:has(> :nth-child(4))) i { height: 2.25rem; border-radius: 10px; }
+  .rows-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-content: start; }
+  .rows-chart > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3125rem 0.75rem; align-items: baseline; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; } .rows-chart .fig { grid-area: 1 / 2; font-size: 0.9375rem; } .rows-chart i { height: 1.125rem; border-radius: 6px; }
 }
-@media (min-width: 72.5rem) and (max-height: 43.75rem) {
-  .calc > .answer, .calc > .years-sheet { padding-block: 0.875rem; } .share { top: 0.625rem; } .ans-row, .figures { margin-top: 0.625rem; } .headline-value { font-size: clamp(1.75rem, var(--fit), 2.75rem); }
-  .figures > div, .readout dl > div { padding-block: 0.25rem; } .insight { padding-top: 0.5rem; } .chart { margin-top: 0.75rem; }
+/* A screen 720 px tall: the rows of boxes draw in a little, so four of them and "More options" end on it. */
+@media (min-width: 56.25rem) and (max-height: 48.5rem) {
+  :root { --row-top: 0.4375rem; --row-foot: 0.5rem; --head-gap: 0.125rem; --box-h: 2.25rem; --slide-h: 1.25rem; --chip-gap: 0.125rem; --chip-h: 1.625rem; }
 }
+/* A short laptop (1366 by 768, or 1920 by 1080 drawn at 150%) leaves a page about 625 px: the same calculator, whole on that too. The line
+   under the title moves beside it and the edges draw in. */
+@media (min-width: 56.25rem) and (max-height: 43.75rem) {
+  :root { --row-top: 0.3125rem; --row-foot: 0.375rem; --head-gap: 0; --box-h: 2rem; --slide-h: 1.0625rem; --chip-h: 1.5rem; }
+  .title { --ico: 36px; grid-template-columns: auto auto minmax(0, 1fr) auto; column-gap: 0.75rem; padding-block: 0.1875rem 0.3125rem; }
+  .title .crumbs { grid-area: 1 / 2 / 2 / 4; line-height: 0.9375rem; } .title .ico { grid-area: 1 / 1 / 3 / 2; } .title h1 { font-size: 1.25rem; line-height: 1.4375rem; }
+  .title .page-head p { grid-area: 2 / 3; align-self: end; font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .js .title .share-head { grid-area: 1 / 4 / 3 / 5; }
+  .trays { gap: 0.3125rem; } .boxes { padding: 0.375rem; gap: 0.1875rem; } details.more > summary { min-height: 2rem; } .hint { margin-top: 0.25rem; }
+  /* A tax with seven slabs or more keeps its slabs here and leaves out the break-even scale, which the sentence beside it says in words. */
+  .years-sheet:has(.slip > :nth-child(7)) .scale:not(:last-child) { display: none; }
+  .out > .answer, .out > .years-sheet { padding-block: 0.875rem; } .ans-row, .figures, .split, .insight, .chart, .rows-chart { margin-top: 0.625rem; } .insight { padding-top: 0.625rem; line-height: 1.4; }
+}
+@media (min-width: 72.5rem) and (max-height: 43.75rem) { .figures > div, .readout dl > div { padding-block: 0.1875rem; } .plot { --bars-h: 5.5rem; } }
 /* A touch screen as wide as a desk (a tablet on its side) keeps ready values and buttons a finger can hit. */
 @media (min-width: 56.25rem) and (pointer: coarse) { .chip, .box button, .box input, .share button, details.more > summary { min-height: 2.75rem; } .slide { height: 2rem; } }
 

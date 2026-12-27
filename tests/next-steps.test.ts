@@ -28,6 +28,8 @@ describe('"Continue with these figures"', () => {
       const v: Values = k ? Object.fromEntries(s.fields.map((f) => [f.id, next() < 0.4 ? f.value : pick(f)])) : defaults(s);
       const r = s.compute(v);
       if (r.problem) continue;
+      const to = stepsFor(s.slug, v, r).map((x) => x.to).join(), first = stepsFor(s.slug, defaults(s), s.compute(defaults(s))).map((x) => x.to).join();
+      if (to !== first) out.push(`${s.slug} leads to ${to} on ${JSON.stringify(v)}, and to ${first} as it opens: a card's file is set when the page is built`);
       for (const step of stepsFor(s.slug, v, r)) {
         const at = `${s.slug} to ${step.to} ${JSON.stringify(v)}`, spec = bySlug(step.to)!;
         for (const id of Object.keys(step.set)) if (!spec.fields.some((f) => f.id === id)) out.push(`${at}: no box "${id}"`);
@@ -40,6 +42,12 @@ describe('"Continue with these figures"', () => {
     }
     expect(out.slice(0, 8)).toEqual([]);
   }, 30_000); // three pages' sums for every one of some 3,000 cases
+  it('names the gap a withdrawal plan leaves, and what fills it, and says neither where the money lasts', () => {
+    const s = bySlug('swp-calculator')!, v = defaults(s), asks = (x: Values) => stepsFor(s.slug, x, s.compute(x)).map((q) => q.ask);
+    expect(asks(v)).toEqual(['Bridge the 3 yr 8 mo shortfall with a SIP', 'Build a larger retirement corpus', 'Purchasing power of ₹50,000 in 25 years']);
+    expect(asks({ ...v, monthly: 30000 }).join()).not.toMatch(/shortfall|larger/);
+    for (const t of TOOLS) { const d = defaults(t); for (const q of stepsFor(t.slug, d, t.compute(d))) expect(q.ask, t.slug).not.toMatch(/what's left|\ba 8%|\bvs your/); }
+  });
   it('sends the cheap families to the pages the owner named', () => {
     const leads = (slug: string) => { const s = bySlug(slug)!, v = defaults(s); return stepsFor(slug, v, s.compute(v)).map((x) => x.to); };
     for (const slug of ['income-tax-calculator', 'hra-calculator']) expect(leads(slug)).toEqual(['salary-calculator', 'home-loan-eligibility-calculator', 'retirement-calculator']);

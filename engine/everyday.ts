@@ -232,3 +232,19 @@ export function withdraw(corpus: number, monthly: number, annualPct: number, yea
   return { rows, totalWithdrawn: takenBefore, totalGrowth: closeBefore - rupee(corpus) + takenBefore, left: closeBefore, lastsMonths: lasts, firstMonthly: rupee(monthly),
     lastMonthly: rows[rows.length - 1]!.monthly };
 }
+
+/**
+ * What a withdrawal plan that runs out still lacks: the money that must be in hand on the day the corpus can no longer pay the month
+ * in full (month `lastsMonths`), for every withdrawal left in the plan, the balance still invested at the same return. Nothing where the
+ * plan lasts. Same convention as `withdraw`: a month's amount is taken on its first day.
+ */
+export function shortfall(corpus: number, monthly: number, annualPct: number, years: number, risePct = 0): { month: number; needed: number } | undefined {
+  const month = withdraw(corpus, monthly, annualPct, years, risePct).lastsMonths;
+  if (month === undefined) return undefined;
+  const g = 1 + annualPct / 1200, take = (m: number) => monthly * Math.pow(1 + risePct / 100, Math.floor((m - 1) / 12));
+  let left = corpus;
+  for (let m = 1; m < month; m++) left = (left - take(m)) * g;
+  let need = 0;
+  for (let m = years * 12; m >= month; m--) need = need / g + take(m);
+  return { month, needed: Math.max(0, Math.ceil(need - left - 1e-6)) };
+}

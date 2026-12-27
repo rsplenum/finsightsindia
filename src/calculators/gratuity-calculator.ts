@@ -46,7 +46,8 @@ const spec: Spec = {
         { label: 'Years counted', value: count(g.countedYears) },
         g.capped ? { label: 'Above the maximum', value: rs(g.worked - g.payable), tone: 'bad' as const } : { label: 'Below maximum by', value: short(CEILING - g.payable) },
       ],
-      bars: { title: 'Gratuity by service', rows: (fixed ? [1, 2, 3, 5] : [5, 10, 20, 30]).concat(v.years!).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => a - b).map((y) => ({ y, g: worked({ ...v, years: y }) })).filter((x) => x.g.eligible).map(({ y, g: x }) => ({ name: yrs(y), value: x.payable, shown: short(x.payable), lit: y === v.years })) },
+      bars: { title: 'Gratuity by service', rows: (fixed ? [1, 2, 3, 5] : [5, 10, 20, 30]).concat(v.years!).filter((y, i, a) => a.indexOf(y) === i).sort((a, b) => a - b).map((y) => ({ y, g: worked({ ...v, years: y }) })).filter((x) => x.g.eligible).map(({ y, g: x }) => ({ name: yrs(y), value: x.payable, shown: short(x.payable), lit: y === v.years })),
+        scale: { title: 'Against the statutory maximum', at: { name: 'Gratuity by formula', value: g.worked, shown: rs(g.worked) }, to: { name: 'Maximum', value: CEILING, shown: rs(CEILING) } } },
       insight,
       working: [
         { title: 'Gratuity per year of service', lines: [

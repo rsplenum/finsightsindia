@@ -7,6 +7,7 @@ import type { Spec } from '../kit/types';
 import { answerHtml, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
 import { INSIGHT_BOOT } from '../kit/insight';
+import CopyLink from '../components/CopyLink.astro';
 import Icon from '../components/Icon.astro';
 import NextSteps from '../components/NextSteps.astro';
 import Rules from '../components/Rules.astro';
@@ -37,6 +38,7 @@ const parent = spec.under ? bySlug(spec.under) : undefined;
 const cases = under(spec.slug), first = words.sources[0];
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
+const link = `/${spec.slug}/?${writeParams(spec, v, true)}`;
 const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['comparison-table', 'Compare'], ['formula', 'Formula'], ['faq', 'Questions']];
 ---
 <Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, words.faqs, parent)} lang={L.tag} waitFor="after">
@@ -47,18 +49,28 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <h1>{spec.h1}</h1>
     <p>{spec.lede}</p>
   </header>
+  <CopyLink link={link} place="head" />
   </div>
 
   {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
   <button type="button" class="bar" data-bar data-tone={tone} aria-label={back} set:html={barHtml(r)} />
   <div id="calculator" class="calc" data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
+    {/* The answer and its chart are one sheet on a desk, as tall as what is on it, which stays in sight while the boxes beside it are used. On a
+        phone the wrapper is not drawn: the answer, the boxes, then the chart. */}
+    <div class="dark out" data-tone={tone}>
     <section class="dark answer" data-tone={tone} data-lit={lit} aria-label="The answer" tabindex="-1">
       <div data-out="answer" aria-live="polite" set:html={answer} />
       <script is:inline set:html={INSIGHT_BOOT} />
-      <p class="share"><button type="button" data-copy data-link={`/${spec.slug}/?${writeParams(spec, v, true)}`}>
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="link" d="M8.5 11.5a3.25 3.25 0 0 0 4.6 0l2.65-2.65a3.25 3.25 0 0 0-4.6-4.6l-.9.9M11.5 8.5a3.25 3.25 0 0 0-4.6 0L4.25 11.15a3.25 3.25 0 0 0 4.6 4.6l.9-.9"/><path class="tick" d="M4.5 10.5l3.75 3.75L15.5 6.5" pathLength="1"/></svg>
-        <span>Copy link with my numbers</span></button><span class="sr" data-copied role="status"></span></p>
+      <CopyLink link={link} place="card" />
     </section>
+    {r.years && (
+      <section class="dark years-sheet" data-part="years" data-tone={tone} data-lit={lit}>
+        <h2>Year by year</h2>
+        <div data-out="chart" set:html={chartHtml(r, L)} />
+      </section>
+    )}
+    {r.bars && <section class="dark years-sheet" data-part="bars" data-out="bars" data-tone={tone} data-lit={lit} set:html={barsHtml(r)} />}
+    </div>
     <section class:list={['sheet', 'boxes', { 'hints-show': hintsShow(main, v) }]} data-boxes aria-label="Your figures">
       <h2>Your figures</h2>
       <div class="trays">{main.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
@@ -70,13 +82,6 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
         </details>
       )}
     </section>
-    {r.years && (
-      <section class="dark years-sheet" data-part="years" data-tone={tone} data-lit={lit}>
-        <h2>Year by year</h2>
-        <div data-out="chart" set:html={chartHtml(r, L)} />
-      </section>
-    )}
-    {r.bars && <section class="dark years-sheet" data-part="bars" data-out="bars" data-tone={tone} data-lit={lit} set:html={barsHtml(r)} />}
   </div>
   {spec.gap && <section class="bridge" data-out="gap" set:html={gap} />}
 

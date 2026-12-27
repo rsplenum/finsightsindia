@@ -19,7 +19,7 @@ interface Data {
   home: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; shock: string[]; turn: number; foot: string; rest: string[]; href: string; years: { hRepaid: number; hInterest: number; hot: boolean; cells: string[] }[] }[] };
   swp: { names: string[]; restNames: string[]; states: { lasts: boolean; caseLine: string; head: string; value: string; note: string; rest: string[]; href: string; line: string; area: string; ys: number[]; end: [number, number]; peak?: { at: [number, number]; text: string }; steps: Step[] }[] };
   sip: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; value: string; href: string; rest: string[]; put: string; grew: string; putYs: number[]; grewYs: number[]; cross?: { year: number; at: [number, number] }; steps: Step[] }[] };
-  tax: { caseLine: string; head: string; value: string; rows: Limb[]; href: string }[];
+  tax: { caseLine: string; head: string; value: string; rows: Limb[]; dot: [number, number]; href: string }[];
   gates: { caseLine: string; head: string; value: string; href: string; on: number; cap: number; capText: string; all: { shown: string; height: number; why: string }[] }[];
   hra: { exempt: string; taxed: string; href: string; badge: string; limbs: (Limb & { name: string })[] }[];
   cards: Record<string, [string, string]>;
@@ -450,10 +450,11 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
 
 // ── 3. Old regime or new, at three amounts of deductions: the two taxes and the gap between them change in one turn ──
 (() => {
-  const card = one('[data-tax]'), limbs = all('[data-limb]', card);
+  const card = one('[data-tax]'), limbs = all('[data-limb]', card), you = one('[data-you-pay]', card);
   seg('tax', (k) => {
     const s = D.tax[k]!;
     limbs.forEach((li, i) => { const l = s.rows[i]!; li.classList.toggle('low', l.low); write(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
+    place(you, s.dot);
     write(one('[data-case]', card), s.caseLine); write(one('[data-head]', card), s.head); write(one('[data-value]', card), s.value);
     go(card, s.href);
   });

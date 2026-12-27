@@ -8,6 +8,8 @@ import { choice, number } from '../kit/parts';
 const num = (n: number) => inr(n, 2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
 
+const shares = (y: number) => ({ title: `Other shares of ${num(y)}`, rows: [5, 10, 25, 50, 75].map((k) => ({ name: pct(k), shown: num(percentOf(k, y)) })) });
+
 function work(v: Values): Result {
   const x = v.x!, y = v.y!;
   if (v.ask === 2) {
@@ -25,7 +27,7 @@ function work(v: Values): Result {
       insight: x <= y
         ? `The remaining ${num(y - x)} is ${pct(100 - w)} of ${num(y)}.`
         : `${num(x)} is larger than ${num(y)}, so the answer is above 100%.`,
-      bars: { title: 'Compared', rows: [{ name: `X, ${num(x)}`, value: x, shown: pct(w), lit: true }, { name: `Y, ${num(y)}`, value: y, shown: '100%' }] },
+      bars: { title: 'Compared', rows: [{ name: `X, ${num(x)}`, value: x, shown: pct(w), lit: true }, { name: `Y, ${num(y)}`, value: y, shown: '100%' }], ledger: shares(y) },
       working: [{ title: 'X as a percentage of Y', lines: [
         { label: 'X', value: num(x) },
         { op: '÷', label: 'Y', value: num(y) },
@@ -55,7 +57,7 @@ function work(v: Values): Result {
           : up
             ? `A ${pct(-c.backPct)} decrease reverses this increase, because it applies to the larger value of ${num(y)}.`
             : `You need a ${pct(c.backPct)} increase to recover, because it applies to the smaller value of ${num(y)}.`,
-      bars: { title: 'Compared', rows: [{ name: 'X, initial value', value: x, shown: num(x) }, { name: 'Y, final value', value: y, shown: num(y), lit: true }] },
+      bars: { title: 'Compared', rows: [{ name: 'X, initial value', value: x, shown: num(x) }, { name: 'Y, final value', value: y, shown: num(y), lit: true }], ledger: { title: `Other changes from ${num(x)}`, rows: [10, 25, 50, -10, -25].map((k) => ({ name: `${pct(Math.abs(k))} ${k > 0 ? 'increase' : 'decrease'}`, shown: num(afterChange(x, k)) })) } },
       working: [{ title: 'Percentage change', lines: [
         { label: up || c.by === 0 ? 'Y, final value' : 'X, initial value', value: num(Math.max(x, y)) },
         { op: '−', label: up || c.by === 0 ? 'X, initial value' : 'Y, final value', value: num(Math.min(x, y)) },
@@ -76,7 +78,7 @@ function work(v: Values): Result {
       { label: `1% of ${num(y)}`, value: num(percentOf(1, y)) },
     ],
     insight: `Shortcut: ${num(y)}% of ${num(x)} gives the same answer.`,
-    bars: { title: 'Compared', rows: [{ name: `${num(x)}% of ${num(y)}`, value: p, shown: num(p), lit: true }, { name: `${num(y)}, or 100%`, value: y, shown: num(y) }] },
+    bars: { title: 'Compared', rows: [{ name: `${num(x)}% of ${num(y)}`, value: p, shown: num(p), lit: true }, { name: `${num(y)}, or 100%`, value: y, shown: num(y) }], ledger: shares(y) },
     working: [{ title: 'X% of Y', lines: [
       { label: 'Y', value: num(y) },
       { op: '÷', label: 'Convert to 1%', value: '100' },

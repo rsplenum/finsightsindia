@@ -38,8 +38,8 @@ const spec: Spec = {
   lede: 'Loan by income, RBI limit and down payment.',
   fields: [
     rupees('salary', 'In-hand salary a month', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000]),
-    rupees('value', 'Home price', 6000000, 500000, 500000000, 100000, [5000000, 6000000, 7500000], { half: true, hint: 'Excluding stamp duty and registration.' }),
-    rupees('down', 'Down payment', 1200000, 0, 500000000, 50000, [1000000, 1200000, 1500000], { half: true, hint: 'The cash you have ready for the home, apart from stamp duty and registration.' }),
+    rupees('value', 'Home price', 6000000, 500000, 500000000, 100000, [5000000, 6000000, 7500000], { hint: 'Excluding stamp duty and registration.' }),
+    rupees('down', 'Down payment', 1200000, 0, 500000000, 50000, [1000000, 1200000, 1500000], { hint: 'The cash you have ready for the home, apart from stamp duty and registration.' }),
     rupees('other', 'Existing EMIs a month', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000] }),
     percent('rate', 'Interest rate a year', BASE.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { more: true, hint: 'Opens at the average rate on new bank loans in October 2026. Enter the rate you are offered.' }),
     years('years', 'Loan tenure', BASE.years, 1, MAX_YEARS, [15, 20, 25, 30], { more: true }),

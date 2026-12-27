@@ -260,8 +260,10 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .c-swp.lasts { --hue: #6fe3b9; --end: #c9f7e5; --c-glow: radial-gradient(85% 70% at 100% 100%, rgba(52, 211, 153, .26), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
 .pin-peak i { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--c-ink); box-shadow: none; }
 .pin-peak em { left: 0; bottom: 10px; transform: translateX(-28%); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; color: var(--c-ink-2); }
-/* Where the money runs out, the note sits on the ground to the left of the point, under the line and clear of it. Where
-   it lasts, the note is under the point, inside the lit ground. Neither covers the line. */
+/* Where the money runs out, the note stands in the clear above the point, on the empty side of the line, and a fine stem ties the two; the
+   axis under it is left alone. Where it lasts, the note is under the point, inside the lit ground. Neither covers the line. */
+.c-swp:not(.lasts) .pin-end em { left: 0; right: auto; bottom: 76px; width: max-content; max-width: 6.5rem; white-space: normal; transform: translateX(-22%); }
+.c-swp:not(.lasts) .pin-end em::after { content: ''; position: absolute; left: 22%; top: calc(100% + 6px); width: 1px; height: 54px; background: linear-gradient(to bottom, color-mix(in srgb, var(--end) 20%, transparent), var(--end)); }
 .pin-end em { right: 30px; bottom: 7px; color: var(--end); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; font-weight: 620; }
 .c-swp.lasts .pin-end em { right: 0; bottom: auto; top: 14px; }
 .pin-end i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--hue); animation: ring 2.6s var(--ease) infinite; }
@@ -278,7 +280,16 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 /* 3. Old regime or new: the two taxes side by side, and one line that says where the old one wins. The card is a dark
    surface in light and in dark, as the other five are. */
 .c-tax { --c-spec: rgba(190, 175, 255, .8); }
-.c-tax .limb-bar { height: 22px; border-radius: 11px; }
+.c-tax .limb-bar { height: 16px; border-radius: 8px; }
+/* Its two bars stand close under the answer; the picture under them takes the room that is left: the old regime's tax falling as deductions
+   rise, the new regime's level, and the point where they meet. */
+.c-tax .limbs { flex: none; align-content: start; gap: 12px; }
+.line-flat { stroke: var(--c-ink); stroke-width: 1.75; stroke-dasharray: 5 4; opacity: .8; }
+.on-line { position: absolute; left: 0; padding-top: 5px; color: var(--c-ink); font-size: .75rem; font-weight: 550; line-height: 1.35; white-space: nowrap; }
+.pin-turn i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2); }
+.on-fall { padding: 0 0 2px 10px; transform: translateY(-100%); }
+.pin-turn em { left: -8px; bottom: 14px; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--c-ink); } .pin-turn em b { color: var(--hue); font-weight: 650; }
+.pin-you i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 24%, transparent), inset 0 0 0 2.5px var(--c-solid); }
 .c-tax .card-foot .even { flex-basis: 100%; color: var(--c-ink); font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 
 /* 5. Home loan eligibility: three bars on one scale, each as tall as the loan its limit allows, and a dashed line at the

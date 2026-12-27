@@ -103,7 +103,8 @@ export const home = (() => {
       label: rise ? `+${pct(rise)} hike` : pct(v.rate!), caseLine: held(caseLine), head, shock, turn,
       foot: foot || (turn ? `From year ${turn}, more of a year's EMIs repays the loan than pays interest.` : ''),
       rest: [short(v.amount!), short(interest), short(v.amount! + interest)],
-      href: link(s, { ...v, rise }),
+      // With no hike picked the link names none: the calculator then opens as it always does, its "More options" shut.
+      href: link(s, rise ? { ...v, rise } : v),
       years: years.map((y) => ({ hRepaid: round2((y.repaid / top) * 100), hInterest: round2((y.interest / top) * 100), hot: y.hot, cells: [short(y.repaid), short(y.interest), short(y.owed)] })),
     };
   });
@@ -148,14 +149,21 @@ export const tax = (() => {
   const even = runs[0]!.c.breakEven;
   if (even === undefined) throw new Error('preview: the tax card needs a salary on which deductions can make the old regime lower');
   const most = Math.max(...runs.flatMap((x) => [x.c.new.tax, x.c.old.tax]));
+  // The picture: the old regime's tax falls as deductions rise, the new regime's never moves, and where the two meet the answer turns.
+  const REACH = 800000, oldAt = (deductions: number) => compare({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions }).old.tax, first = oldAt(0);
+  const at = (deductions: number, t: number): [number, number] => [round2((deductions / REACH) * 100), round2(100 - (t / first) * 92)];
+  must(even < REACH, 'the break-even of the tax card is off its picture');
+  const falls = Array.from({ length: 41 }, (_, i) => at((i * REACH) / 40, oldAt((i * REACH) / 40))), flat = at(0, runs[0]!.c.new.tax)[1];
   const states = runs.map(({ deductions, c }) => ({
     label: IN_LOCALE.chip(deductions), caseLine: held(`${short(v.salary!)} salary, ${short(deductions)} old regime deductions`),
     head: c.lower === 'same' ? 'Same tax in both regimes' : `You save in the ${c.lower} regime`, value: rs(c.lower === 'same' ? c.new.tax : c.saving),
     rows: [{ shown: rs(c.new.tax), width: round2((c.new.tax / most) * 100), low: c.lower === 'new' }, { shown: rs(c.old.tax), width: round2((c.old.tax / most) * 100), low: c.lower === 'old' }],
+    dot: at(deductions, c.old.tax),
     href: link(s, { ...v, deductions }),
   }));
   // The engine's break-even is the least deductions at which the old regime's tax is the lower one: it wins from that figure.
-  return { name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'], even: `Old regime is better from ${rs(even)} of deductions` };
+  return { name: 'Old or new tax regime', year: `FY ${TAX.taxYear}`, on: 0, states, rowNames: ['New regime', 'Old regime'], falls: `M${falls.map((p) => p.join(' ')).join('L')}`, flat, named: falls[10]!,
+    turn: at(even, runs[0]!.c.new.tax), turnText: rs(even), marks: [0, 2, 4, 6, 8].map((n) => ({ at: (n * 1e7) / REACH, text: n ? short(n * 1e5) : '₹0' })), even: `Old regime is better from ${rs(even)} of deductions` };
 })();
 
 // ── 4. Step-up SIP: what was put in against what it grew by, at three yearly rises. ──

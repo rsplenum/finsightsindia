@@ -1,10 +1,11 @@
 /** "Continue with these figures": the three calculators each page leads to, and the reader's own figures each is opened with.
  *
  * The same file runs when a page is built and in the browser, so a card's address, its question and its answer all follow
- * the boxes. Nothing is worked here. A step names a page and the boxes it sets there; the figure on the card is that page's
+ * the boxes. Nothing is worked here but what a page's sum leaves unsaid, and that by the engine (`shortfall`). A step names a page and the boxes it sets there; the figure on the card is that page's
  * own answer to them, from its own `compute`. Where a step has to take something as given (a home's price, a share of
  * pay), the case is said in full on the card, in the other page's own words, and every figure can be changed there. */
 import type { Result, Spec, Values } from '../kit/types';
+import { shortfall } from '../../engine/everyday';
 import { rs, short } from '../kit/format';
 
 export interface Step {
@@ -15,6 +16,7 @@ export interface Step {
   /** The figure the card shows where it is not the page's headline. */
   show?: (r: Result, v: Values) => { label: string; value: string; unit?: string };
 }
+/** A route's three pages never change with the figures, only their questions and boxes: a card on the page is tied to its page's file. */
 type Route = (v: Values, r: Result) => Step[];
 
 /** Exact rupees from a figure as printed ("₹43,392"). One shortened to lakh or crore is not exact and gives nothing. */
@@ -50,10 +52,14 @@ const homeEmi = (amount: number, rate: number, years: number, ask = `EMI on a ${
 const DRAW = 0.06; // the share of a corpus drawn in the first year: the SWP page's own opening case
 const income = (corpus: number, ask = `Monthly income from ${short(corpus)} via SWP`): Step => { const c = Math.max(100000, corpus); return { to: 'swp-calculator', ask, set: { corpus: c, monthly: Math.max(500, Math.round((c * DRAW) / 12 / 100) * 100) } }; };
 const enough = (corpus: number, years: number, rate?: number): Step => ({
-  to: 'retirement-calculator', ask: `${short(corpus)} vs your retirement corpus in ${years} year${years === 1 ? '' : 's'}`,
+  to: 'retirement-calculator', ask: `Is ${short(corpus)} enough to retire in ${years} year${years === 1 ? '' : 's'}?`,
   set: { yearsTo: Math.min(45, Math.max(1, years)), ...(rate === undefined ? {} : { before: Math.min(20, rate) }) },
   show: (r) => ({ label: r.figures[0]!.label, value: r.figures[0]!.value }),
 });
+/** The corpus a withdrawal asks for at retirement, not the SIP that builds it: the card's title is about the corpus. */
+const corpusFor = (v: Values, ask: string): Step => ({ to: 'retirement-calculator', ask, set: { spend: within(v.monthly!, 5000, 1e7), after: Math.min(15, v.rate!), yearsIn: Math.min(45, v.years!) }, show: (r) => ({ label: r.figures[0]!.label, value: r.figures[0]!.value }) });
+/** A span kept short enough for a card's title: "3 yr 8 mo". */
+const brief = (months: number) => [months >= 12 && `${Math.floor(months / 12)} yr`, months % 12 && `${months % 12} mo`].filter(Boolean).join(' ');
 const setAside = (sum: number, ask = `Start retirement savings with ${short(sum)}`): Step => ({ to: 'retirement-calculator', ask, set: { saved: sum } });
 const halfPay = (month: number, ask = `Retire on half your pay (${rs(Math.max(5000, up(month / 2, 1000)))}/mo)`): Step => ({ to: 'retirement-calculator', ask, set: { spend: Math.max(5000, up(month / 2, 1000)) } });
 const buys = (amount: number, years: number, rate?: number): Step => ({ to: 'purchasing-power-calculator', ask: `Purchasing power of ${short(amount)} in ${years} year${years === 1 ? '' : 's'}`, set: { amount, years: Math.min(60, Math.max(1, years)), ...(rate ? { rate } : {}) } });
@@ -91,11 +97,17 @@ export const ROUTES: Record<string, Route> = {
   'sip-goal-calculator': (v) => [enough(v.target!, v.years!, v.rate!), income(v.target!), buys(v.target!, v.years!)],
   'sip-delay-calculator': (v) => [{ to: 'step-up-sip-calculator', ask: `Step up your ${rs(v.monthly!)} SIP every year`, set: { monthly: v.monthly!, rate: v.rate!, years: v.years! } }, { to: 'retirement-calculator', ask: `SIP needed to retire in ${v.years} year${v.years === 1 ? '' : 's'}`, set: { yearsTo: v.years!, before: Math.min(20, v.rate!) } }, goal(1e7, v.years!, `SIP for ₹1 crore in ${v.years} year${v.years === 1 ? '' : 's'}`)],
   'sip-vs-lumpsum-calculator': (v) => [{ to: 'retirement-calculator', ask: `Start retirement savings with ${short(v.total!)}`, set: { saved: v.total!, yearsTo: v.years! } }, income(v.total!, `Monthly income from ${short(v.total!)} via SWP`), buys(v.total!, v.years!)],
-  'swp-calculator': (v) => [{ to: 'retirement-calculator', ask: `Corpus needed for ${rs(v.monthly!)}/mo in retirement`, set: { spend: within(v.monthly!, 5000, 1e7), after: Math.min(15, v.rate!), yearsIn: Math.min(45, v.years!) } }, buys(v.monthly!, v.years!), goal(v.corpus!, 15, `SIP to build ${short(v.corpus!)} in 15 years`)],
+  'swp-calculator': (v) => {
+    const gap = shortfall(v.corpus!, v.monthly!, v.rate!, v.years!, v.rise!), whole = gap ? Math.floor((gap.month - 1) / 12) : 0;
+    // The SIP has the whole years before the money runs out to build what the rest of the plan needs.
+    const bridge = gap && whole >= 1 && gap.needed >= 10000 && gap.needed <= 1e9 ? goal(gap.needed, whole, `Bridge the ${brief(v.years! * 12 - gap.month)} shortfall with a SIP`) : undefined;
+    const larger = corpusFor(v, gap ? 'Build a larger retirement corpus' : `Corpus needed for ${rs(v.monthly!)}/mo in retirement`);
+    return [bridge ?? goal(v.corpus!, 15, `SIP to build ${short(v.corpus!)} in 15 years`), larger, buys(v.monthly!, v.years!)];
+  },
   'retirement-calculator': (v, r) => { const need = v.spend!, m = Math.max(100, exact(r.headline.value) ?? 100); return [{ to: 'step-up-sip-calculator', ask: `Step up your ${rs(m)} SIP every year`, set: { monthly: m, years: Math.min(40, v.yearsTo!), rate: Math.min(30, Math.max(1, v.before!)) } }, { to: 'nps-calculator', ask: `Invest ${rs(Math.max(500, m))}/mo in NPS`, set: { monthly: Math.max(500, m), age: Math.min(59, Math.max(18, 60 - v.yearsTo!)) } }, { to: 'swp-calculator', ask: `Withdraw ${rs(need)}/mo with an SWP`, set: { monthly: need, corpus: within(need * 200, 100000, 5e9), years: v.yearsIn!, rate: v.after!, rise: v.inflation! } }]; },
   'rent-vs-buy-calculator': (v, r) => { const loan = Math.max(100000, Math.round(v.price! * (1 - v.down! / 100))); return [salaryFor(loan, of(r, 'EMI') || loan / 100, v.loanRate!, v.tenure!), homeEmi(loan, v.loanRate!, v.tenure!), prepay(loan, v.loanRate!, v.tenure!)]; },
   'insurance-policy-return-calculator': (v) => [{ ...sip(v.premium! / 12, v.payYears!, `Invest the premium in a SIP (${rs(v.premium! / 12)}/mo)`) }, enough(Math.max(0, v.maturity!), Math.min(45, v.term!)), { to: 'ppf-calculator', ask: `${short(Math.min(150000, v.premium!))} a year in PPF instead`, set: { yearly: Math.min(150000, v.premium!) } }],
-  'real-return-calculator': (v) => [{ to: 'retirement-calculator', ask: `Retirement corpus at ${v.inflation}% inflation`, set: { inflation: Math.min(15, v.inflation!), before: Math.min(20, v.rate!) } }, buys(v.amount!, v.years!, v.inflation), fd(v.amount!, undefined, v.rate)],
+  'real-return-calculator': (v) => [{ to: 'retirement-calculator', ask: `SIP to retire at ${v.inflation}% inflation`, set: { inflation: Math.min(15, v.inflation!), before: Math.min(20, v.rate!) } }, buys(v.amount!, v.years!, v.inflation), fd(v.amount!, undefined, v.rate)],
   // Deposits and schemes
   'epf-calculator': (v, r) => [enough(ends(r), v.years!), income(ends(r)), buys(ends(r), v.years!)],
   'ppf-calculator': (v, r) => [enough(ends(r), v.years!), income(ends(r)), buys(ends(r), v.years!)],
@@ -115,12 +127,12 @@ export const ROUTES: Record<string, Route> = {
   'hra-calculator': (v) => { const m = Math.round(v.salary! / 12); return [inHand(v.salary! * 2, `In-hand pay on a ${short(v.salary! * 2)} CTC`), loanOn(m, `Home loan on ${rs(m)}/mo basic pay`), halfPay(m)]; },
   'capital-gains-tax-calculator': (v, r) => { const kept = Math.max(0, Math.round(v.sale! - v.expenses! - (exact(r.headline.value) ?? 0))); return [{ to: 'home-loan-eligibility-calculator', ask: `Use ${short(kept)} as a home down payment`, set: { down: kept, value: within(up(kept * 5, 100000), 500000, 5e8), salary: within(up(kept / 25, 1000), 10000, 1e7) } }, setAside(kept, `Start retirement savings with ${short(kept)}`), income(kept)]; },
   // Money basics
-  'purchasing-power-calculator': (v) => [{ to: 'retirement-calculator', ask: `Retirement corpus at ${v.rate}% inflation`, set: { inflation: Math.min(15, v.rate!), yearsTo: Math.min(45, v.years!) } }, goal(v.amount! * Math.pow(1 + v.rate! / 100, v.years!), v.years!, `SIP to protect the value of ${short(v.amount!)}`), { to: 'real-return-calculator', ask: 'Real return on a deposit after tax', set: { amount: Math.max(1000, v.amount!), inflation: Math.min(20, v.rate!), years: Math.min(40, v.years!) } }],
-  'inflation-calculator': (v, r) => [goal(ends(r), v.years!), { to: 'retirement-calculator', ask: `Retirement corpus at ${v.rate}% inflation`, set: { inflation: Math.min(15, v.rate!), yearsTo: Math.min(45, v.years!) } }, { to: 'real-return-calculator', ask: 'Real return on a deposit after tax', set: { amount: Math.max(1000, v.amount!), inflation: Math.min(20, v.rate!), years: Math.min(40, v.years!) } }],
+  'purchasing-power-calculator': (v) => [{ to: 'retirement-calculator', ask: `SIP to retire at ${v.rate}% inflation`, set: { inflation: Math.min(15, v.rate!), yearsTo: Math.min(45, v.years!) } }, goal(v.amount! * Math.pow(1 + v.rate! / 100, v.years!), v.years!, `SIP to protect the value of ${short(v.amount!)}`), { to: 'real-return-calculator', ask: 'Real return on a deposit after tax', set: { amount: Math.max(1000, v.amount!), inflation: Math.min(20, v.rate!), years: Math.min(40, v.years!) } }],
+  'inflation-calculator': (v, r) => [goal(ends(r), v.years!), { to: 'retirement-calculator', ask: `SIP to retire at ${v.rate}% inflation`, set: { inflation: Math.min(15, v.rate!), yearsTo: Math.min(45, v.years!) } }, { to: 'real-return-calculator', ask: 'Real return on a deposit after tax', set: { amount: Math.max(1000, v.amount!), inflation: Math.min(20, v.rate!), years: Math.min(40, v.years!) } }],
   'compound-interest-calculator': (v, r) => [setAside(ends(r)), { to: 'lumpsum-calculator', ask: `Invest ${short(v.amount!)} as a lump sum instead`, set: { amount: Math.max(1000, v.amount!), years: Math.min(40, v.years!) } }, fd(v.amount!, undefined, v.rate)],
   'simple-interest-calculator': (v) => [{ to: 'flat-vs-reducing-rate-calculator', ask: `${v.rate}% flat rate vs reducing rate on a loan`, set: { amount: within(v.amount!, 10000, 1e8), flat: Math.min(30, Math.max(0.5, v.rate!)), years: Math.min(10, v.years!) } }, asPersonal(v.amount!, `${short(v.amount!)} as a personal loan`, v.years!), fd(v.amount!, undefined, v.rate)],
   'cagr-calculator': (v, r) => [{ to: 'lumpsum-calculator', ask: `Grow ${short(v.to!)} further at the same rate`, set: { amount: Math.max(1000, v.to!), rate: Math.min(30, Math.max(1, parseFloat(r.headline.value) || 1)), years: 10 } }, setAside(v.to!), buys(v.to!, 10)],
-  'doubling-time-calculator': (v) => [{ to: 'lumpsum-calculator', ask: `${short(v.amount!)} at ${v.rate}% as a lump sum`, set: { amount: Math.max(1000, v.amount!), rate: Math.min(30, v.rate!) } }, kvp(v.amount!), { to: 'retirement-calculator', ask: `Retirement plan at a ${Math.min(20, v.rate!)}% return`, set: { before: Math.min(20, v.rate!) } }],
+  'doubling-time-calculator': (v) => [{ to: 'lumpsum-calculator', ask: `${short(v.amount!)} at ${v.rate}% as a lump sum`, set: { amount: Math.max(1000, v.amount!), rate: Math.min(30, v.rate!) } }, kvp(v.amount!), { to: 'retirement-calculator', ask: `SIP to retire at ${Math.min(20, v.rate!)}% return`, set: { before: Math.min(20, v.rate!) } }],
   'effective-annual-rate-calculator': (v) => [{ to: 'credit-card-interest-calculator', ask: 'Credit card interest at the same rate', set: { rate: Math.min(5, Math.max(0.5, +(v.rate! / 12).toFixed(2))), balance: Math.max(1000, v.amount!), pay: Math.max(100, up(v.amount! / 20, 100)) } }, asPersonal(v.amount!, `${short(v.amount!)} as a personal loan`), fd(v.amount!)],
   'present-value-calculator': (v) => [goal(v.amount!, v.years!), enough(v.amount!, Math.min(45, v.years!)), buys(v.amount!, v.years!)],
   'percentage-calculator': (v) => [{ to: 'salary-hike-calculator', ask: 'Salary hike in % and rupees', set: v.ask === 3 && v.x! >= 1000 && v.y! >= 1000 ? { old: v.x!, next: v.y! } : { hike: Math.min(200, Math.max(0, v.x!)) } }, { to: 'gst-calculator', ask: 'Add this percentage as GST', set: v.ask === 1 && v.y! >= 1 ? { amount: v.y!, rate: Math.min(100, v.x!) } : { amount: Math.max(1, v.y!) } }, { to: 'cagr-calculator', ask: 'Yearly growth rate (CAGR) of this change', set: v.ask === 3 && v.x! >= 1 && v.y! >= 1 ? { from: v.x!, to: v.y! } : { from: Math.max(1, v.y!), to: Math.max(1, Math.round(v.y! * (1 + (v.ask === 1 ? v.x! : 0) / 100))) } }],

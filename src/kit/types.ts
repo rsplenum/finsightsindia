@@ -64,12 +64,18 @@ export interface Result {
      * rises and then falls has its highest year pointed out. `row` counts from 0. */
     mark?: { row: number; note: string; tone?: 'bad' } };
   /** The chart of a page with no years in it: lengths side by side, in the chart's place. */
-  bars?: { title: string; rows: { name: string; value: number; shown: string; lit?: boolean }[] };
+  bars?: { title: string; rows: { name: string; value: number; shown: string; lit?: boolean }[]; scale?: Scale;
+    /** A short ledger under the bars, so a page with two or three of them still says something of use in the room beside its answer. */
+    ledger?: { title: string; rows: { name: string; shown: string; total?: boolean }[] } };
   /** Three or four short facts under the boxes: a scheme's fixed terms, or what the page has assumed for the reader. */
   facts?: { title: string; rows: [string, string][] };
   /** Said in place of an answer when the figures cannot make one. */
   problem?: string;
 }
+
+/** The reader's figure on a line up to the figure that would change the answer: deductions entered, and the deductions at which the old regime
+ * becomes cheaper. */
+export interface Scale { title: string; at: { name: string; value: number; shown: string }; to: { name: string; value: number; shown: string } }
 
 /** A table of ready cases, worked from the reader's own figures: each row changes one of them (`set` holds only what the
  * row changes) and leaves the rest as they stand, so the row and the answer it leads to always agree. With `href` a row's

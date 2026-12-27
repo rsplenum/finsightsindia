@@ -18,8 +18,8 @@ const spec: Spec = {
   h1: 'SWP calculator',
   lede: 'How long your corpus lasts with monthly withdrawals.',
   fields: [
-    rupees('corpus', 'Total investment', 10000000, 100000, 5000000000, 500000, [5000000, 10000000, 20000000], { half: true }),
-    rupees('monthly', 'Monthly withdrawal', 50000, 500, 50000000, 5000, [25000, 50000, 100000], { half: true }),
+    rupees('corpus', 'Total investment', 10000000, 100000, 5000000000, 500000, [5000000, 10000000, 20000000]),
+    rupees('monthly', 'Monthly withdrawal', 50000, 500, 50000000, 5000, [25000, 50000, 100000]),
     percent('rate', 'Expected return a year', 8, 0, 20, 0.5, [6, 7, 8, 10], { half: true }),
     years('years', 'Withdrawal period', 25, 1, 50, [15, 20, 25, 30], { half: true }),
     percent('rise', 'Yearly increase in withdrawal', 6, 0, 15, 0.5, [0, 4, 6, 8], { hint: 'Helps your income keep up with inflation. Set 0 for a fixed withdrawal.' }),

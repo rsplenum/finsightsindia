@@ -154,6 +154,19 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
             </li>)}
           </ul>
+          <div class="plot curve meet" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <defs><linearGradient id="tax-old" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hue)" stop-opacity=".34"/><stop offset="1" stop-color="var(--hue)" stop-opacity="0"/></linearGradient></defs>
+              <path class="area" d={`${tax.falls}L100 100L0 100Z`} fill="url(#tax-old)"/>
+              <path class="line line-flat" d={`M0 ${tax.flat}L100 ${tax.flat}`} vector-effect="non-scaling-stroke"/>
+              <path class="line" d={tax.falls} vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="on-line on-fall" style={`left:${tax.named[0]}%;top:${tax.named[1]}%`}>Old regime tax</span>
+            <span class="on-line on-flat" style={`top:${tax.flat}%`}>New regime tax</span>
+            <span class="pin pin-turn" style={`left:${tax.turn[0]}%;top:${tax.turn[1]}%`}><i></i><em>Break-even <b>{tax.turnText}</b></em></span>
+            <span class="pin pin-you" data-you-pay style={`left:${taxOn.dot[0]}%;top:${taxOn.dot[1]}%`}><i></i></span>
+          </div>
+          <div class="axis" aria-hidden="true" style="--n:100;--from:0">{tax.marks.map((m) => <span style={`--at:${m.at}`}>{m.text}</span>)}</div>
           <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 

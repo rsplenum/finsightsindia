@@ -65,7 +65,8 @@ const spec: Spec = {
           { op: '=' as const, label: 'Final price', value: money(d.price) },
         ] }] : []),
       ],
-      bars: { title: 'Price after discount', rows: [{ name: 'Marked price', value: d.marked, shown: money(d.marked) }, ...(two ? [{ name: 'Price after first discount', value: d.afterFirst, shown: money(d.afterFirst) }] : []), { name: 'Final price', value: d.price, shown: money(d.price), lit: true }, { name: 'You save', value: d.saved, shown: money(d.saved) }] },
+      bars: { title: 'Price after discount', rows: [{ name: 'Marked price', value: d.marked, shown: money(d.marked) }, ...(two ? [{ name: 'Price after first discount', value: d.afterFirst, shown: money(d.afterFirst) }] : []), { name: 'Final price', value: d.price, shown: money(d.price), lit: true }, { name: 'You save', value: d.saved, shown: money(d.saved) }],
+        ledger: { title: two ? 'Final price at other additional discounts' : 'Final price with an additional discount', rows: [5, 10, 15, 20].filter((x) => x !== v.extra).map((x) => ({ name: `Additional ${pct(x)} off`, shown: money(discount(v.price!, v.off!, x).price) })) } },
     };
   },
   title: (r) => `Discount Calculator: ${r.caseLine} is ${r.headline.value}`,

@@ -38,7 +38,7 @@ async function boot() {
   const query = () => writeParams(spec, values);
   /** The address the copy button hands over: this page with every main figure in it, no tracking words, no place on the page. */
   const link = () => `${location.origin}${location.pathname}?${writeParams(spec, values, true)}`;
-  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const relink = () => document.querySelectorAll<HTMLElement>('[data-copy]').forEach((b) => { b.dataset.link = link(); });
 
   /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
    * only reads the page never fetches them. */
@@ -103,7 +103,7 @@ async function boot() {
     });
     drawn();
     history.replaceState(null, '', s ? `?${s}` : location.pathname);
-    copyBtn.dataset.link = link();
+    relink();
     follow();
   }
 
@@ -139,7 +139,7 @@ async function boot() {
   }
 
   // Figures carried in the link: a shared case, or the reader's own from another calculator (src/kit/params.ts).
-  copyBtn.dataset.link = link();
+  relink();
   for (const [id, x] of Object.entries(readParams(location.search, spec))) set(id, x);
   if (query()) {
     show();

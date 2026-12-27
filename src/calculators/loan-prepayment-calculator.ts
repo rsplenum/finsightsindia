@@ -23,10 +23,10 @@ const spec: Spec = {
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
     percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
     years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30], { half: true }),
-    rupees('lump', 'Prepayment amount', 500000, 1000, 500000000, 50000, [100000, 500000, 1000000], { half: true }),
+    rupees('lump', 'Prepayment amount', 500000, 1000, 500000000, 50000, [100000, 500000, 1000000]),
     months('at', 'Paid along with EMI no.', 24, 1, 359, [12, 24, 60, 120], { half: true, hint: 'EMI 24 is the last EMI of year 2.' }),
-    { id: 'then', label: 'After the prepayment', kind: 'choice', value: 1, min: 0, max: 1, step: 1,
-      options: [{ value: 1, label: 'Same EMI, shorter tenure' }, { value: 0, label: 'Same tenure, lower EMI' }] },
+    { id: 'then', label: 'After the prepayment', kind: 'choice', value: 1, min: 0, max: 1, step: 1, half: true,
+      options: [{ value: 1, label: 'Shorter tenure' }, { value: 0, label: 'Lower EMI' }] },
   ],
   compute(v) {
     const caseLine = `${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`;
@@ -96,7 +96,7 @@ const spec: Spec = {
   },
   conventions: [
     'The prepayment is made along with the EMI you choose and reduces the principal after it.',
-    'With "Same tenure, lower EMI", the EMI is recalculated on the reduced balance over the months left.',
+    'With "Lower EMI", the EMI is recalculated on the reduced balance over the months left.',
     'EMIs are rounded up to the next rupee, and the rate stays the same throughout.',
     'Prepayment charges, if any, are not deducted.',
   ],

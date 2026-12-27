@@ -30,7 +30,8 @@ function work(v: Values): Result {
       : add
         ? `GST is ${pct(rate)} of the price before tax, or ${pct(whatPercent(g.tax, g.total)!)} of the final bill.`
         : `Do not subtract ${pct(rate)} from the bill. That gives ${money(wrong)}, which is ${money(g.base - wrong)} too low.`,
-    bars: { title: 'Price and GST', rows: [{ name: 'Price before GST', value: g.base, shown: money(g.base), lit: !add }, { name: `GST at ${pct(rate)}`, value: g.tax, shown: money(g.tax) }, { name: 'Price with GST', value: g.total, shown: money(g.total), lit: add }] },
+    bars: { title: 'Price and GST', rows: [{ name: 'Price before GST', value: g.base, shown: money(g.base), lit: !add }, { name: `GST at ${pct(rate)}`, value: g.tax, shown: money(g.tax) }, { name: 'Price with GST', value: g.total, shown: money(g.total), lit: add }],
+      ledger: { title: add ? 'Price with GST at other rates' : 'Price before GST at other rates', rows: RATES.filter((x) => x !== rate).map((x) => ({ name: pct(x), shown: money(add ? gstAdd(v.amount!, x).total : gstRemove(v.amount!, x).base) })) } },
     working: add
       ? [
         { title: 'CGST and SGST', lines: [

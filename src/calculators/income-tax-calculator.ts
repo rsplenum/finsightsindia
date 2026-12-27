@@ -1,4 +1,4 @@
-import type { Line, Spec } from '../kit/types';
+import type { Line, Result, Spec } from '../kit/types';
 import DATA from '../../engine/data/income-tax.json';
 import { compare, nilUpTo, type Age, type RegimeTax, type TaxIn } from '../../engine/income-tax';
 import { pct, rs, short } from '../kit/format';
@@ -21,6 +21,12 @@ function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
     })(), t.taxable, 'Taxable income').lines },
     { title: `${Name}: income tax`, lines: taxLines(t) },
   ];
+}
+
+/** The sum of the tax said short, for the room under the two bars: what each slab adds, then the rebate or cess, down to the tax. */
+function slip(t: RegimeTax): NonNullable<NonNullable<Result['bars']>['ledger']> {
+  const lines = taxLines(t).filter((l) => l.label !== 'Tax as per slabs' && !l.label.startsWith('Nil on') && l.label !== 'No taxable income');
+  return { title: t.regime === 'new' ? 'New regime tax by slab' : 'Old regime tax by slab', rows: lines.map((l) => ({ name: l.label, shown: `${l.op === '−' ? '−' : ''}${l.value}`, total: l.op === '=' })) };
 }
 
 const plain = (salary: number, deductions = 0): TaxIn => ({ salary, other: 0, age: 0, deductions });
@@ -62,7 +68,9 @@ const spec: Spec = {
         { label: 'Effective tax rate', value: pct(gross > 0 ? (low.tax / gross) * 100 : 0) },
       ],
       split: gross > 0 ? [{ label: 'Income after tax', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
-      bars: { title: 'Tax by regime', rows: [{ name: 'New regime', value: c.new.tax, shown: rs(c.new.tax), lit: c.lower !== 'old' }, { name: 'Old regime', value: c.old.tax, shown: rs(c.old.tax), lit: c.lower !== 'new' }] },
+      bars: { title: 'Tax by regime', rows: [{ name: 'New regime', value: c.new.tax, shown: rs(c.new.tax), lit: c.lower !== 'old' }, { name: 'Old regime', value: c.old.tax, shown: rs(c.old.tax), lit: c.lower !== 'new' }],
+        ...(c.breakEven ? { scale: { title: 'When the old regime becomes cheaper', at: { name: 'Deductions entered', value: x.deductions, shown: rs(x.deductions) }, to: { name: 'Deductions needed', value: c.breakEven, shown: rs(c.breakEven) } } } : {}),
+        ledger: slip(low) },
       insight,
       working: [...blocks(c.new, x), ...blocks(c.old, x)],
     };

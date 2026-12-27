@@ -92,6 +92,7 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if (total < 450) say(`has ${total} words under the calculator, fewer than 450`);
   if (total < least[0]) least = [total, path];
 }
+const labels = {};
 (function walk(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
     const at = join(dir, f.name);
@@ -100,10 +101,17 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
     const raw = readFileSync(at, 'utf8'), page = at.slice(DIST.length), low = read(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
     for (const p of BANNED) if (low.includes(p)) faults.push(`${page} says "${p}"`);
     if (raw.includes(MAKER) !== (page === `/${ABOUT}/index.html`)) faults.push(`${page} ${raw.includes(MAKER) ? 'names' : 'does not name'} ${MAKER}: About alone does`);
-    if (raw.includes('data-calc=') && !/<a href="\/how-we-check\/[^"]*">Verified against primary sources<\/a> · Checked \d/.test(raw)) faults.push(`${page} does not say "Verified against primary sources" with its date`);
+    if (raw.includes('data-calc=')) {
+      // Two labels: a page that cites a law, a scheme or a regulator was verified against those documents; the rest is arithmetic.
+      const label = raw.match(/<a href="\/how-we-check\/[^"]*">(Verified against primary sources|Formula verified)<\/a> · Checked \d/)?.[1], cites = !raw.includes('This is arithmetic on your own figures.');
+      if (!label) faults.push(`${page} says neither "Verified against primary sources" nor "Formula verified" with its date`);
+      else if ((label[0] === 'V') !== cites) faults.push(`${page} says "${label}" and ${cites ? 'cites' : 'does not cite'} a primary source`);
+      if (label && page === `/${one(raw, /data-calc="([^"]+)"/)}/index.html`) labels[label] = (labels[label] ?? 0) + 1;
+    }
   }
 })(DIST);
 if (main < 53) faults.push(`only ${main} calculators were read: the site has 53`);
+console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
 console.log('No faults.');

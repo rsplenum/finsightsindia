@@ -28,8 +28,8 @@ const spec: Spec = {
   lede: 'Exempt and taxable HRA in the old tax regime.',
   fields: [
     rupees('salary', 'Yearly basic + DA', D.salary, 0, 1000000000, 50000, [600000, 1000000, 1500000],
-      { half: true, slide: [0, 10000000], hint: 'Include dearness allowance only if it forms part of your retirement benefits.' }),
-    rupees('hra', 'Yearly HRA received', D.hra, 0, 1000000000, 10000, [240000, 400000, 600000], { half: true, slide: [0, 5000000] }),
+      { slide: [0, 10000000], hint: 'Include dearness allowance only if it forms part of your retirement benefits.' }),
+    rupees('hra', 'Yearly HRA received', D.hra, 0, 1000000000, 10000, [240000, 400000, 600000], { slide: [0, 5000000] }),
     rupees('rent', 'Yearly rent paid', D.rent, 0, 1000000000, 12000, [180000, 240000, 360000, 600000],
       { slide: [0, 5000000], hint: `${rs(D.rent / 12)} a month is ${rs(D.rent)} a year.` }),
     choice('city', 'Work location', D.city, [{ value: 1, label: `Metro, 8 cities (${DATA.namedCitiesPct}%)` }, { value: 0, label: `Non-metro (${DATA.otherPlacesPct}%)` }],
@@ -62,7 +62,9 @@ const spec: Spec = {
         ...(savedTax ? [{ label: `Tax saved at ${rate}%`, value: savedTax, tone: 'good' as const }] : []),
       ],
       split: x.received > 0 ? [{ label: 'Exempt', value: x.exempt, shown: rs(x.exempt) }, { label: 'Taxable', value: x.taxable, shown: rs(x.taxable) }] : undefined,
-      bars: { title: 'The three HRA limits', rows: [{ name: 'HRA received', value: x.received, shown: rs(x.received), lit: x.limit === 'received' }, { name: `Rent − ${TENTH} of salary`, value: x.rentOver, shown: rs(x.rentOver), lit: x.limit === 'rent' }, { name: `${x.cityPct}% of salary`, value: x.cityLimit, shown: rs(x.cityLimit), lit: x.limit === 'city' }] },
+      bars: { title: 'The three HRA limits', rows: [{ name: 'HRA received', value: x.received, shown: rs(x.received), lit: x.limit === 'received' }, { name: `Rent − ${TENTH} of salary`, value: x.rentOver, shown: rs(x.rentOver), lit: x.limit === 'rent' }, { name: `${x.cityPct}% of salary`, value: x.cityLimit, shown: rs(x.cityLimit), lit: x.limit === 'city' }],
+        ...(x.received > 0 ? { scale: { title: 'Rent for the maximum exemption', at: { name: 'Yearly rent paid', value: x.rent, shown: rs(x.rent) }, to: { name: 'Yearly rent needed', value: rentThatFillsIt(input(v)), shown: rs(rentThatFillsIt(input(v))) } } } : {}),
+        ledger: { title: 'In a month', rows: [{ name: 'Exempt HRA', shown: rs(x.exempt / 12) }, { name: 'Taxable HRA', shown: rs(x.taxable / 12) }] } },
       insight: why + ' HRA exemption is available only in the old regime.',
       working: [
         { title: `Rent above ${TENTH} of salary`, lines: rentLines },

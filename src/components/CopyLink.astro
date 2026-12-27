@@ -1,0 +1,8 @@
+---
+/** Copy the link to these figures. On a desk it is an action of the page and stands in the title's line; on a phone it stands under the
+ * answer. The page holds one of each, and the screen shows one (src/styles/global.css). */
+const { link, place } = Astro.props as { link: string; place: 'head' | 'card' };
+---
+<p class:list={['share', `share-${place}`]}><button type="button" data-copy data-link={link}>
+  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path class="link" d="M8.5 11.5a3.25 3.25 0 0 0 4.6 0l2.65-2.65a3.25 3.25 0 0 0-4.6-4.6l-.9.9M11.5 8.5a3.25 3.25 0 0 0-4.6 0L4.25 11.15a3.25 3.25 0 0 0 4.6 4.6l.9-.9"/><path class="tick" d="M4.5 10.5l3.75 3.75L15.5 6.5" pathLength="1"/></svg>
+  <span>Copy link with my numbers</span></button><span class="sr" data-copied role="status"></span></p>
