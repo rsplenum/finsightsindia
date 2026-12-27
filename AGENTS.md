@@ -107,30 +107,30 @@ stretching a part to fit a height:
 - **The boxes have room.** They take 41% of the width, 400 px at least from 1160 px. A rupee box always has the whole of that column, so `₹ 1,00,00,000` reads
   whole with its slider and its buttons. Only short boxes that are not money (a rate, years, an age) stand two in a row (`Field.half`), always in pairs:
   none is left alone on a row, whatever a choice shows or hides (`tests/balance.test.ts`).
-- **The two columns end level, and nothing makes them grow.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and
-  one above the other from 1024 px. It starts level with the boxes and is stretched to their foot, up to 496 px; its own rows share what is left over, so there is no hole in it. Its least
-  height (`--out-h`) is the most its content needs over all its cases, worked when the page is built. Until 27-12-2026 the page "enlarged" after it had loaded: rules on the
+- **The two cards end level, at the height their content needs, and nothing makes them grow.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and
+  one above the other from 1024 px. Both cards are held to one height (`--desk-h`, from `deskOf` in `src/kit/balance.ts`, worked when the page is built): what the taller needs over all its cases, 472 px at least and about 575 at most,
+  500 on a short laptop. A calculator is never pressed smaller so that "On this page" shows as well (the owner, 27-12-2026): pages with few boxes stand further apart (`.roomy`), four rows closer (`.tight`), and the spare goes to the bars and the rows, never to a hole. Until 27-12-2026 the page "enlarged" after it had loaded: rules on the
   *window's height* (`max-height`) redrew the calculator whenever a browser's bars came or went, and a page opened from a link was painted with the opening figures and grew when the script put the
   link's in. So: **no rule of the calculator or the home page may follow the window's height**. It is known once, before the first paint (`WINDOW_BOOT` in `src/kit/theme.ts`: `--wh`, and `html[data-short]` on a short laptop), and "More options" is opened before the first paint when the link sets one.
-- **"More options" is a row of its own under both columns**, so opening it lengthens the page and neither side. While it is open its heading carries the answer (`[data-live]`), so a reader far down it still sees the
-  figure move. A page with room under its boxes lists there what "More options" is set to ("Assumed, change under More options").
+- **"More options" is the foot of the boxes' own card** (`.inputs`), as wide as that card and never under the answer (the owner, 27-12-2026). Opening it lengthens that card alone: the main boxes stay where they are, and the output keeps its height and
+  stays beside the reader (`position: sticky; top: 4rem`). It says no figure of its own. A page with room under its boxes lists there what "More options" is set to ("Assumed, change under More options").
 - **A page keeps its parts.** A figure that no longer applies is said ("Never cheaper", "₹0"), not taken away: the tax page has two bars, the scale and five lines at every income.
 - **A page with bars and no yearly chart fills its half with something of use.** Under the bars (`Result.bars`: the three HRA limits, tax by regime) stand a
   scale (`bars.scale`: where a figure stands on the way to the one that changes the answer, or that there is none), a short ledger (`bars.ledger`: the tax, its highest slab apart, in five lines), or both.
 
 "Copy link with my numbers" (`src/components/CopyLink.astro`) stands at the right of the title's row from 1024 px, and at the head of the answer card below
-that, so nothing shares a line with the chart's title. The whole ends by 740 px on a 1280 by 720 screen and 780 px on 1440 by 800; the header is 52 px and the title
+that, so nothing shares a line with the chart's title. The whole ends by 706 px on a 1280 by 720 screen and on 1440 by 800; the header is 52 px and the title
 with its line 72. "More options" opens shut, unless the address sets a box in it to something other than its opening figure; a link of our own never names one
-that is at its opening figure. A box has one row of ready values, four at most and three in half a column, 28 px tall on a desk and 44 on a phone. A
+that is at its opening figure. A box has one row of ready values, four at most and three in half a column, 26 to 32 px tall on a desk and 44 on a phone. A
 hint shows only where there are two rows of boxes or fewer; elsewhere it is behind the "i". A page with two short boxes says the scheme's rules under them
 (`Result.facts`: NSC, KVP).
-**What the card says, the chart says.** `Result.years.title` names a chart that is not the plain case ("Year by year, with the hike"), and its rows, its foot and its mark are that same case. On a short laptop (up to 700 px of page: a 1366 by 768 screen leaves about 625) the same calculator ends by 620 px, the title's line
+**What the card says, the chart says.** `Result.years.title` names a chart that is not the plain case ("Year by year, with the hike"), and its rows, its foot and its mark are that same case. On a short laptop (up to 700 px of page: a 1366 by 768 screen leaves about 625) the same calculator ends by 610 px, the title's line
 standing beside it.
 
 `scripts/check.mjs` holds all of this on every calculator. `quality` runs at 360, 390, 1280, 1366 and 1440 px: no figure cut in its box, as the page opens and with
 one crore typed; a chart title on one line, clear of all else; and no more than 48 px of nothing between two things in the answer or in a card of the formula.
-`laptop` holds the proportions, that "More options" leaves the output's height alone, and that the answer stays in view; `steady` that the output keeps its height
-(32 px at most as a salary goes from ₹10 lakh to ₹2 crore, nothing at all as the window's height changes, and as first painted when opened from a link) and that the two columns end within 90 px; `oneFigure` that a phone never shows two live answers; `curves` that the home page's lines are drawn whole; `homeLaptop` that each card of the home
+`laptop` holds the proportions, that "More options" is inside the boxes' card shut and open and changes the output by 10 px at most, that the whole output stays in view as it is worked, and that no chart is squashed; `steady` that the output keeps its height
+(32 px at most as a salary goes from ₹10 lakh to ₹2 crore, nothing at all as the window's height changes, and as first painted when opened from a link) and that the two cards end within 4 px; `oneFigure` that a phone never shows two live answers; `curves` that the home page's lines are drawn whole; `homeLaptop` that each card of the home
 page opens its calculator whole, "More options" shut.
 
 Where a case falls short, `Spec.gap` prints a block straight under the calculator, empty when there is no gap: home loan eligibility says the loan required, the

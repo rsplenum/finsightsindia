@@ -30,7 +30,7 @@ async function boot() {
   const values: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
   // The slots are looked for on the whole page: the working, the years and the ready cases sit below the calculator's own box.
   const out = (name: string) => document.querySelector<HTMLElement>(`[data-out="${name}"]`);
-  const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now], [data-live]');
+  const bar = document.querySelector<HTMLElement>('[data-bar]'), said = document.querySelectorAll<HTMLElement>('[data-bar], [data-now]');
   // On a desk the calculator is seen whole; below that the card over the boxes is the place a reader is brought back to.
   const desk = () => matchMedia('(min-width: 64rem)').matches, panel = root.querySelector<HTMLElement>('[data-out-card]')!, answer = out('answer')!.closest<HTMLElement>('section')!;
   const card = () => (desk() ? answer : panel), home = () => (desk() ? root : panel).scrollIntoView({ behavior: calm(), block: 'start' });

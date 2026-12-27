@@ -847,7 +847,7 @@ const quality = () => {
 
 /** One calculator on a real laptop: opened with nothing in its address, the whole of it (every main box, the answer, the chart) ends above
  * the foot of the screen with "More options" shut, and nothing that stays on the screen while a reader scrolls lies over the strip "On this
- * page". The output panel is as tall as what it holds, whatever the boxes beside it do, and the answer stays in view as "More options" is worked. */
+ * page". "More options" is the foot of the boxes' card; the output panel keeps its height and stays in view, whole, as they are worked. */
 async function laptop(ctx, name, viewport, path) {
   const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
   await page.goto(ORIGIN + path, { waitUntil: 'load' });
@@ -861,7 +861,7 @@ async function laptop(ctx, name, viewport, path) {
       input: Math.round(at(boxes).width), share: at(boxes).width / at(calc).width, level: Math.round(at(out).top - at(boxes).top), slack: Math.round(at(out).bottom - Math.max(...halves.map((h) => h.bottom))),
       narrow: [...calc.querySelectorAll('.field[data-kind="rupees"]')].filter((f) => f.getClientRects().length && at(f).width < at(boxes).width * .8).map((f) => f.dataset.field),
       loose: (() => { const f = [...calc.querySelectorAll('.trays > .field')].filter((e) => e.getClientRects().length); return f.filter((e) => at(e).width < at(boxes).width * .8 && !f.some((o) => o !== e && Math.abs(at(o).top - at(e).top) < 2)).map((e) => e.dataset.field); })(),
-      svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1 };
+      svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1, bars: Math.round([...calc.querySelectorAll('.chart svg')].map((e) => at(e).height)[0] ?? 999), out: Math.round(at(out).height) };
   });
   const most = LAPTOP_FOOT[viewport.height];
   if (got.open) fault('opens with "More options" open');
@@ -876,26 +876,32 @@ async function laptop(ctx, name, viewport, path) {
   if (got.level !== 0) fault(`the output panel starts ${got.level}px off the boxes`);
   if (got.slack > 1) fault(`the output panel is ${got.slack}px taller than what it holds`);
   if (got.svg > 3) fault(`the chart is ${got.svg.toFixed(1)} times as wide as it is tall, over 3`);
+  if (got.bars < BARS_LEAST) fault(`the chart's bars have ${got.bars}px to stand in, under ${BARS_LEAST}`);
+  if (got.out < OUT_LEAST) fault(`the output panel is ${got.out}px tall, under ${OUT_LEAST}`);
   if (!got.copy || got.copies !== 1) fault('the one button that copies the link is not at the right of the title\'s row');
   for (const m of await page.evaluate(quality)) fault(m);
   if (await page.locator('.calc details.more').count()) {
-    const tall = () => page.evaluate(() => document.querySelector('.calc .out').getBoundingClientRect().height), before = await tall();
+    // "More options" is the foot of the boxes' own card, shut and open: never a drawer under the answer. Opening it lengthens that card alone.
+    const read = () => page.evaluate(() => {
+      const at = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY, width: r.width, height: r.height }; };
+      return { more: at('.calc details.more'), card: at('.calc .inputs'), out: at('.calc .out'), boxes: at('.calc .boxes'), wide: [...document.querySelectorAll('.calc details.more .field')].filter((f) => f.getClientRects().length).map((f) => f.getBoundingClientRect().width) };
+    });
+    const inside = (g, when) => { if (g.more.width > g.card.width + 1 || g.more.left < g.card.left - 1 || g.more.right > g.card.right + 1 || g.more.bottom > g.card.bottom + 1 || g.more.right > g.out.left) fault(`"More options" (${Math.round(g.more.width)}px wide) is not inside the card of the boxes (${Math.round(g.card.width)}px) ${when}`); };
+    const shut = await read(); inside(shut, 'shut');
     await page.locator('.calc details.more > summary').click();
-    const after = await tall();
-    if (Math.abs(after - before) > 20) fault(`opening "More options" makes the output panel ${Math.round(after - before)}px taller`);
-    // With "More options" open and its last box brought to the foot of the screen, the answer is still on the screen: on its card, whole and clear of the
-    // header, or in the line of the section's name, saying what the card says.
+    const open = await read(); inside(open, 'open');
+    if (Math.abs(open.out.height - shut.out.height) > 10) fault(`opening "More options" changes the output panel by ${Math.round(open.out.height - shut.out.height)}px, over 10`);
+    if (Math.abs(open.boxes.height - shut.boxes.height) > 1) fault(`opening "More options" moves the main boxes by ${Math.round(open.boxes.height - shut.boxes.height)}px`);
+    if (open.card.height <= shut.card.height || !open.wide.length || Math.max(...open.wide) > open.card.width) fault('opening "More options" does not lengthen the card of the boxes, or a box in it is wider than the card');
+    // With its last box brought to the foot of the screen the whole answer is still beside it, whole and clear of the header.
     const stay = await page.evaluate(async () => {
-      const more = document.querySelector('.calc details.more'), head = document.querySelector('.calc .headline-value'), out = document.querySelector('.calc .out'), bar = document.querySelector('.top').getBoundingClientRect().height;
-      const y = Math.max(0, more.getBoundingClientRect().bottom + scrollY - innerHeight + 8);
-      scrollTo({ top: y, behavior: 'instant' });
+      const more = document.querySelector('.calc details.more'), out = document.querySelector('.calc .out'), bar = document.querySelector('.top').getBoundingClientRect().height;
+      scrollTo({ top: Math.max(0, more.getBoundingClientRect().bottom + scrollY - innerHeight + 8), behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const live = more.querySelector('[data-live]'), l = live.getBoundingClientRect(), plain = (e) => e.textContent.replace(/\s+/g, ' ').trim();
-      const got = { top: Math.round(head.getBoundingClientRect().top), live: live.getClientRects().length > 0 && l.top >= bar && l.bottom <= innerHeight && plain(live).includes(plain(head).split(' ')[0]), bar, under: Math.round(out.getBoundingClientRect().bottom - more.getBoundingClientRect().top) }; scrollTo({ top: 0, behavior: 'instant' });
+      const r = out.getBoundingClientRect(), got = { top: Math.round(r.top), foot: Math.round(r.bottom), bar, tall: innerHeight }; scrollTo({ top: 0, behavior: 'instant' });
       return got;
     });
-    if (stay.top < stay.bar && !stay.live) fault(`the answer is out of sight (${stay.top}px, under a header of ${stay.bar}px) when the last of "More options" is worked`);
-    if (stay.under > 0) fault(`the output panel hangs ${stay.under}px over "More options"`);
+    if (stay.top < stay.bar || stay.foot > stay.tall) fault(`the answer and its chart run from ${stay.top} to ${stay.foot}px of a screen of ${stay.tall}px, under a header of ${stay.bar}px, when the last of "More options" is worked`);
     await page.locator('.calc details.more > summary').click();
   }
   tallest[viewport.height] = Math.max(tallest[viewport.height] ?? 0, got.calc);
@@ -903,16 +909,16 @@ async function laptop(ctx, name, viewport, path) {
   if (viewport.height > 700) { await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await steady(page, fault, viewport, path); }
   await page.close();
 }
-/** The stability gate. A calculator keeps its height: the output panel moves 32 px at most as the salary goes from ₹10 lakh to ₹2 crore, never past 520 px, never
+/** The stability gate. A calculator keeps its height: the output panel moves 32 px at most as the salary goes from ₹10 lakh to ₹2 crore, never past 580 px, never
  * down to the strip under it; a page opened from a link with figures in it stands as it was first painted; and the height of the window (a browser's
  * bars coming and going) changes nothing. The last is what made the page "enlarge" after it had loaded, until 27-12-2026. */
-const STEADY = 32, OUT_TALLEST = 520;
+const STEADY = 32, OUT_TALLEST = 580;
 async function steady(page, fault, viewport, path) {
   const ready = () => page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
   const now = () => page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const at = (s) => document.querySelector(s).getBoundingClientRect(), out = at('.calc .out');
-    return { out: Math.round(out.height), boxes: Math.round(at('.calc .boxes').height), foot: Math.round(out.bottom - at('[data-here]').top), wide: Math.round(at('.calc .headline-value').right - at('.calc .answer').right), shown: [...document.querySelectorAll('.calc .scale')].filter((e) => e.getClientRects().length).length };
+    return { out: Math.round(out.height), boxes: Math.round(at('.calc .inputs').height), foot: Math.round(out.bottom - at('[data-here]').top), wide: Math.round(at('.calc .headline-value').right - at('.calc .answer').right), shown: [...document.querySelectorAll('.calc .scale')].filter((e) => e.getClientRects().length).length };
   });
   const first = await now();
   if (first.out > OUT_TALLEST) fault(`the output panel is ${first.out}px tall, over ${OUT_TALLEST}`);
@@ -956,8 +962,10 @@ async function steady(page, fault, viewport, path) {
     if (!h.length || Math.max(...h) - Math.min(...h) > STEADY) fault(`opened from a link the calculator goes from ${Math.min(...h)} to ${Math.max(...h)}px after it is first painted`);
   }
 }
-/** The two columns of the calculator end within 90 px of each other as the page opens. */
-const LEVEL = 90;
+/** The boxes' card and the output end within 4 px of each other as the page opens. */
+const LEVEL = 4;
+/** What a laptop has room for is used: the output is never pressed under 470 px, nor a chart's bars under 130. */
+const OUT_LEAST = 470, BARS_LEAST = 130;
 let apart = 0;
 /** A row of one name and one figure is as tall in the device's letters as in the site's, so nothing moves if the site's come late: GitHub's run of
  * 27-12-2026 saw a card grow by 4 px that way, a pixel a row.
@@ -1222,7 +1230,7 @@ async function tables(page, name, fault, when) {
 }
 
 // The lowest a calculator may end, in px, on a laptop whose browser leaves it a screen of this height.
-const LAPTOP_FOOT = { 625: 620, 720: 740, 800: 780 }, tallest = {};
+const LAPTOP_FOOT = { 625: 610, 720: 706, 800: 706 }, tallest = {};
 const FOLD_ROOM = 24; // px between the foot of the first box and the foot of a 390 by 844 screen
 const context = async ([name, viewport]) => {
   const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
