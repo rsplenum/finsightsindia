@@ -955,11 +955,12 @@ async function steady(page, fault, viewport, path) {
 const LEVEL = 90;
 let apart = 0;
 /** A row of one name and one figure is as tall in the device's letters as in the site's, so nothing moves if the site's come late: GitHub's run of
- * 27-12-2026 saw a card grow by 4 px that way, a pixel a row. */
+ * 27-12-2026 saw a card grow by 4 px that way, a pixel a row.
+ * Fixed-width letters are far wider than any device's own, so with them a name is held to its line: they stand for odd heights, not for width. */
 async function anyLetters(page, rows) {
   return page.evaluate((rows) => {
     const tall = () => [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect().height), ours = tall(), style = document.head.appendChild(document.createElement('style')), out = [];
-    for (const name of ['serif', 'sans-serif', 'monospace']) { style.textContent = `body, button, input { font-family: ${name} !important; }`; const n = tall().filter((h, i) => Math.abs(h - ours[i]) > .05).length; if (n) out.push(`${n} row(s) (${rows}) change height when drawn in ${name}`); }
+    for (const name of ['serif', 'sans-serif', 'monospace']) { style.textContent = `body, button, input { font-family: ${name} !important; }${name === 'monospace' ? ` :is(${rows}) * { white-space: nowrap !important; }` : ''}`; const n = tall().filter((h, i) => Math.abs(h - ours[i]) > .05).length; if (n) out.push(`${n} row(s) (${rows}) change height when drawn in ${name}`); }
     style.remove();
     return out;
   }, rows);
