@@ -1052,8 +1052,8 @@ const strip = (page) => page.evaluate(async () => {
     for (const el of stays) {
       const r = el.getBoundingClientRect();
       if (!el.getClientRects().length || el.closest('.scroller, dialog') || r.bottom <= s.top + 0.5 || r.top >= s.bottom - 0.5 || r.right <= s.left || r.left >= s.right) continue;
-      // At the foot of its part the strip leaves with the page, up under the header: that is no collision.
-      if (el.matches('.top') && s.top < parseFloat(getComputedStyle(here).top) - 1.5) continue;
+      // At the foot of its part the strip leaves with the page, up under the header: that is no collision, from the first half pixel that would else be read as one.
+      if (el.matches('.top') && s.top < parseFloat(getComputedStyle(here).top) - 0.5) continue;
       if (getComputedStyle(el).position === 'fixed' || el.matches('.top, .bar')) out.add(`${el.className || el.tagName} lies over the strip "On this page"`);
     }
   }
