@@ -131,9 +131,11 @@ html.dark .menu-sheet { background: #1a1b1f; box-shadow: 0 0 0 1px var(--edge), 
   .menu > button svg { width: 8px; }
 }
 /* Narrower still, the names keep their size and give up their arrows. */
-@media (min-width: 900px) and (max-width: 1003.98px) { .menu > button svg { display: none; } }
+@media (min-width: 900px) and (max-width: 1059.98px) { .menu > button svg { display: none; } }
 /* From 1240 px the search is a box to be seen: its own ground and edge, what it finds in words, and the keys that open it. */
 @media (min-width: 1240px) {
+  /* The seven names stand a little closer, so they stay whole where a device draws its letters wider. */
+  .menu > button { padding: 0 6px; } .cats-desk .cats-row > a { padding: 0 7px; }
   .find { width: 10rem; height: 40px; padding: 0 7px 0 13px; justify-content: flex-start; border-radius: 999px; background: var(--card); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hold-2), 0 1px 2px rgba(15, 23, 42, .06); }
   .find svg { color: var(--ink); }
   .find:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3), 0 2px 8px -2px rgba(15, 23, 42, .16); }
