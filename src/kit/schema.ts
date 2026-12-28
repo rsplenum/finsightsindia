@@ -3,6 +3,7 @@
 import { SITE } from './site';
 import { GROUPS, type Group, type Spec } from './types';
 import { IN_LOCALE } from './locale';
+import type { Guide } from '../guides/types';
 
 type Node = Record<string, unknown>;
 const at = (path: string) => SITE.url + path;
@@ -40,6 +41,27 @@ export function hubPage(group: Group, tools: Spec[]): Node[] {
     node('CollectionPage', { '@id': url, name: g.h1, url, description: g.blurb, inLanguage: IN_LOCALE.tag, isPartOf: { '@id': WEBSITE }, mainEntity: { '@id': `${url}#list` } }),
     node('ItemList', { '@id': `${url}#list`, name: g.h1, numberOfItems: tools.length, itemListElement: tools.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.h1, url: at(`/${s.slug}/`) })) }),
     breadcrumbs([{ name: 'Home', path: '/' }, { name: g.h1, path: `/${g.hub}/` }]),
+  ];
+}
+
+/** The steps above a guide. */
+export const aboveGuide: Step[] = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides/' }];
+/** A guide: an article by the site itself, with the documents it cites, as its page lists them. */
+export function guidePage(g: Guide): Node[] {
+  const url = at(`/guides/${g.slug}/`), site = { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: at('/apple-touch-icon.png'), width: 180, height: 180 } };
+  return [
+    node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: g.checked, inLanguage: IN_LOCALE.tag,
+      author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
+    breadcrumbs([...aboveGuide, { name: g.h1, path: `/guides/${g.slug}/` }]),
+    ...faq(g.faqs),
+  ];
+}
+export function guidesHub(name: string, description: string, guides: Guide[]): Node[] {
+  const url = at('/guides/');
+  return [
+    node('CollectionPage', { '@id': url, name, url, description, inLanguage: IN_LOCALE.tag, isPartOf: { '@id': WEBSITE }, mainEntity: { '@id': `${url}#list` } }),
+    node('ItemList', { '@id': `${url}#list`, name, numberOfItems: guides.length, itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.h1, url: at(`/guides/${g.slug}/`) })) }),
+    breadcrumbs(aboveGuide),
   ];
 }
 

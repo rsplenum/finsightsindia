@@ -9,14 +9,14 @@ import { GROUPS } from '../kit/types';
 import { ORDER, inGroup } from '../kit/registry';
 import { IN_LOCALE } from '../kit/locale';
 
-interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string; /** The id of the part the first paint waits for (Head.astro). */ waitFor?: string }
-const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag, waitFor } = Astro.props;
+interface Props { title: string; description: string; group?: string; jsonLd?: object[]; index?: boolean; /** The page's language tag; India's English unless a page of another country says its own. */ lang?: string; /** The id of the part the first paint waits for (Head.astro). */ waitFor?: string; ogType?: 'website' | 'article' }
+const { title, description, group, jsonLd = [], index = true, lang = IN_LOCALE.tag, waitFor, ogType } = Astro.props;
 const groups = ORDER.filter((g) => inGroup(g).length);
 ---
 <!doctype html>
 <html lang={lang}>
 <head>
-  <Head title={title} description={description} jsonLd={jsonLd} index={index} waitFor={waitFor} />
+  <Head title={title} description={description} jsonLd={jsonLd} index={index} waitFor={waitFor} ogType={ogType} />
 </head>
 <body data-group={group}>
   <a class="skip" href="#main">Skip to the answer</a>
@@ -35,6 +35,7 @@ const groups = ORDER.filter((g) => inGroup(g).length);
       <ul class="find-hubs">
         {groups.map((g) => <li><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].h1}</a></li>)}
         <li><a href="/all-calculators/">All calculators</a></li>
+        <li><a href="/guides/">Guides</a></li>
       </ul>
     </div>
   </dialog>

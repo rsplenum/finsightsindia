@@ -1,0 +1,27 @@
+/* A guide's page and the hub that lists them, on top of reference.css: words, rules in tables, a quotation. Nothing here reaches a calculator. */
+.guide-body { min-width: 0; display: grid; gap: 1rem; }
+.guide-body > p:not(.fine) { max-width: var(--measure); color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
+/* One-width digits widen the hyphen too ("tax - free"), so they are for columns of figures alone. */
+[data-guide] { font-variant-numeric: lining-nums; font-feature-settings: 'lnum', 'cv11'; } [data-guide] td.num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum', 'lnum', 'cv11'; }
+.guide-body b { color: var(--ink); }
+.guide-body > p a, .guide-body .list a { color: var(--ink); font-weight: 550; text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .guide-body > p a:hover { text-decoration-color: currentColor; }
+.guide-body .list { line-height: 1.55; } .guide-body .tbl { min-width: 0; margin-block: 0.25rem; } .guide-body .tbl + .fine { margin-top: -0.4rem; line-height: 1.45; }
+/* The name of a table stands over its columns, inside the sheet, and stays in sight while a wide one moves. */
+.guide-body caption { padding: 0.8rem 1.1rem 0.7rem; text-align: left; font-size: 0.9375rem; font-weight: 640; line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); }
+.guide-body .grid td { color: var(--ink-2); vertical-align: top; line-height: 1.4; } .guide-body .grid td.num { color: var(--ink); } .guide-body .grid tbody th { vertical-align: top; line-height: 1.4; }
+.guide-body .grid.many { min-width: 42rem; }
+@media (max-width: 39.99rem) { .guide-body caption { padding: 0.7rem 0.75rem 0.6rem; font-size: 0.875rem; } .guide-body .grid.many caption { max-width: calc(100vw - 2 * var(--gutter)); } .guide-body .grid.many tbody th { width: 7.5rem; } }
+.guide-body blockquote { margin: 0; padding: 0.25rem 0 0.25rem 1rem; border-left: 3px solid var(--tone); max-width: var(--measure); }
+.guide-body blockquote p { font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.008em; color: var(--ink); text-wrap: pretty; }
+.guide-body blockquote footer { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.45; color: var(--ink-3); } .guide-body blockquote a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.guide-by { margin-top: 0.9rem; }
+/* On a desk a part's name stands at the left of its words, as the questions' does. */
+@media (min-width: 64rem) {
+  .guide-part { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); }
+  .guide-part > h2 { position: sticky; top: calc(var(--bar-h) + 5rem); align-self: start; font-size: 1.5rem; line-height: 1.18; text-wrap: balance; }
+}
+@media (min-width: 75rem) { .railed .guide-part { grid-template-columns: minmax(0, 1fr); } .railed .guide-part > h2 { position: static; font-size: 1.875rem; } }
+/* The head of a guide has the room the head of a hub has. */
+@media (min-width: 56.25rem) { [data-guide] > .crumbs { padding-top: 1.75rem; } [data-guide] > .page-head { padding-block: 0.5rem 1.75rem; } [data-guide] > .page-head p { font-size: 1.0625rem; } }
+.under .guide-sources { margin-top: 3.25rem; } .guide-sources h2 { margin-bottom: 0; }
+@media (min-width: 56.25rem) { .under .guide-sources { margin-top: 5rem; } }

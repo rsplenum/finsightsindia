@@ -9,6 +9,7 @@ import { SLIDE, answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, 
 import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
+import { markStrip } from './strip';
 
 type File = { default: Spec; variants?: Spec[] };
 const listed = async (name: string): Promise<File | undefined> => (await import('./specs')).specs[`./${name}.ts`]?.();
@@ -269,26 +270,7 @@ async function boot() {
     pick(to);
   });
 
-  // The strip "On this page" marks the part being read: the last one whose top has passed under the strip.
-  const here = document.querySelector<HTMLElement>('[data-here]'), jumps = [...(here?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
-  if (here && 'IntersectionObserver' in window) {
-    const parts = jumps.map((a) => document.querySelector<HTMLElement>(a.hash));
-    let at = -1;
-    const mark = () => {
-      // Until the strip has reached its place under the header the reader is still at the calculator, whatever stands close under the strip.
-      const at0 = here.getBoundingClientRect(), edge = at0.bottom + 80, stuck = at0.top <= parseFloat(getComputedStyle(here).top) + 1;
-      const i = !stuck ? 0 : Math.max(0, parts.reduce((k, el, n) => (el && !el.hidden && el.getBoundingClientRect().top <= edge ? n : k), 0));
-      if (i === at) return;
-      at = i;
-      jumps.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
-      const a = jumps[i]!, row = a.parentElement!;
-      here.toggleAttribute('data-moved', i > 0);
-      row.scrollTo({ left: i ? a.offsetLeft - row.offsetLeft - 24 : 0, behavior: calm() });
-    };
-    let due = 0;
-    addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true });
-    mark();
-  }
+  markStrip(calm);
   // A first touch of the boxes fetches what the three cards need, so they are ready by the time a figure changes.
   root.addEventListener('pointerdown', follow, { once: true, passive: true });
   // The page now answers to its boxes; the page check waits for this before it touches one.

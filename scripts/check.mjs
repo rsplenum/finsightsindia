@@ -114,6 +114,9 @@ function readData(path, html, listed = true) {
     const app = one('WebApplication'); own(app, 'WebApplication');
     if (app?.applicationCategory !== 'FinanceApplication' || app?.operatingSystem !== 'Any' || app?.isAccessibleForFree !== true || app?.offers?.price !== '0' || !app?.offers?.priceCurrency) say('is not described as a free finance application');
     one('FAQPage'); one('BreadcrumbList');
+  } else if (html.includes('data-guide=')) {
+    own(one('Article'), 'Article'); one('FAQPage'); one('BreadcrumbList');
+    if (meta('og:type') !== 'article') say(`says it is a "${meta('og:type')}" to a shared link`);
   } else if (hub) { own(one('CollectionPage'), 'CollectionPage'); one('ItemList'); one('BreadcrumbList'); }
   else if (!nodes.length) say('has no data for search engines');
   for (const n of nodes.filter((n) => n['@type'] === 'BreadcrumbList' || n['@type'] === 'ItemList')) for (const [i, s] of n.itemListElement.entries()) {
@@ -732,11 +735,12 @@ const asShown = () => {
   }
   const calc = document.querySelector('.calc'), ads = [...document.querySelectorAll('[data-ad]')], before = (a, b) => !!(a.compareDocumentPosition(b) & 4);
   if (!ads.length && /adsbygoogle/.test(document.documentElement.outerHTML)) out.push('asks for advertisements with no box to put them in');
-  if (!calc && ads.length) out.push('has an advertisement though it is no calculator');
-  if (!calc || !ads.length) return out;
+  const guide = document.querySelector('[data-guide]');
+  if (!calc && !guide && ads.length) out.push('has an advertisement though it is no calculator and no guide');
+  if ((!calc && !guide) || !ads.length) return out;
   const names = ads.map((a) => a.dataset.ad).sort().join();
   if (names !== 'desktop-rail,mid-content,result-anchor') out.push(`has these advertisement boxes: ${names}`);
-  const slot = (n) => document.querySelector(`[data-ad="${n}"]`), working = document.querySelector('[data-part="working"]'), foot = calc.getBoundingClientRect().bottom;
+  const slot = (n) => document.querySelector(`[data-ad="${n}"]`), working = document.querySelector('[data-part="working"]'), foot = (calc ?? document.querySelector('#summary')).getBoundingClientRect().bottom;
   for (const a of ads) {
     const box = a.querySelector('.ad-box').getBoundingClientRect(), n = a.dataset.ad;
     if (a.closest('.calc, [data-boxes], .answer, header') || !before(document.querySelector('h1'), a)) out.push(`puts the ${n} advertisement in the calculator or over the heading`);
@@ -745,6 +749,13 @@ const asShown = () => {
     const want = n === 'desktop-rail' ? 600 : innerWidth >= 900 ? 280 : 250;
     if (Math.round(box.height) !== want || (n === 'desktop-rail' && Math.round(box.width) !== 300)) out.push(`keeps ${Math.round(box.width)} by ${Math.round(box.height)} px for the ${n} advertisement`);
     if (box.top < foot) out.push(`the ${n} advertisement starts above the foot of the calculator`);
+  }
+  // A guide: the first box under its summary, the second after a part of it, and none inside a part.
+  if (guide) {
+    const parts = [...document.querySelectorAll('.guide-part')];
+    if (ads.some((a) => a.closest('.guide-part, #summary, #faq'))) out.push('puts an advertisement inside a part of the guide');
+    if (!before(slot('result-anchor'), parts[0]) || !before(parts[1], slot('mid-content')) || !before(slot('mid-content'), document.querySelector('#faq'))) out.push('does not keep the advertisements under the summary and between two parts');
+    return out;
   }
   if (!before(slot('result-anchor'), working)) out.push('puts the first advertisement after the working');
   if (!before(working, slot('mid-content')) || !before(slot('mid-content'), document.querySelector('.worked'))) out.push('does not put the middle advertisement between the working and the rules');
@@ -1170,7 +1181,7 @@ async function phone(page, fault) {
 /** Every page again in the other theme (dark on the phones, light on the desk), read to its foot: the same width, the same
  * stillness, the theme that was chosen. */
 async function look(ctx, name, viewport, path) {
-  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`), dark = name !== 'desktop, light';
+  const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`), dark = !name.endsWith(', light');
   page.on('pageerror', (e) => fault(`page error: ${String(e).slice(0, 160)}`));
   await page.goto(ORIGIN + path, { waitUntil: 'load' });
   await page.waitForFunction(() => document.fonts.status === 'loaded' && (document.documentElement.hasAttribute('data-shell') || location.pathname === '/'), null, { timeout: 15000 });
@@ -1178,9 +1189,11 @@ async function look(ctx, name, viewport, path) {
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await frame(); }
     const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m[0] * .3 + m[1] * .59 + m[2] * .11; }, fill = (s) => getComputedStyle(document.querySelector(s)).fill;
-    return { over: document.documentElement.scrollWidth - innerWidth, dark: document.documentElement.classList.contains('dark'), ink: lum(fill('.brand .logo-ink')), page: lum(getComputedStyle(document.body).backgroundColor) };
+    const names = document.querySelector('.cats-desk .cats-row');
+    return { over: document.documentElement.scrollWidth - innerWidth, names: names?.clientWidth ? names.scrollWidth - names.clientWidth : 0, dark: document.documentElement.classList.contains('dark'), ink: lum(fill('.brand .logo-ink')), page: lum(getComputedStyle(document.body).backgroundColor) };
   });
   if (got.over > 0) fault(`page is ${got.over}px wider than the screen`);
+  if (got.names > 1) fault(`the names in the header run ${got.names}px past their room`);
   if (got.dark !== dark) fault(`is ${got.dark ? 'dark' : 'light'}, not the theme that was chosen`);
   if (Math.abs(got.ink - got.page) < 150) fault('the mark does not stand out from the page');
   await still(page, fault, `${path} [${name}]`);
@@ -1280,6 +1293,10 @@ const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
+// The guides on two of those laptops in both themes: nothing past the edge, nothing moving, the words dark enough, the header's names whole.
+const GUIDES = pages.filter((p) => p.startsWith('/guides/')), READ = LAPTOPS.slice(1).flatMap(([name, viewport]) => ['light', 'dark'].map((theme) => [`${name}, ${theme}`, viewport, theme]));
+const readers = await Promise.all(READ.map(async ([, viewport, theme]) => { const ctx = await browser.newContext({ viewport }); await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme); await ctx.addInitScript(countShift); return ctx; }));
+jobs.push(...READ.flatMap(([name, viewport], i) => GUIDES.map((path) => [look, readers[i], name, viewport, path])));
 const TABLETS = [['tablet', { width: 820, height: 1180 }], ['narrow window', { width: 1023, height: 700 }]];
 const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await browser.newContext({ viewport, hasTouch: true }); await ctx.addInitScript(countShift); return ctx; }));
 jobs.push(...TABLETS.flatMap(([name, viewport], i) => sums.map((path) => [tablet, slates[i], name, viewport, path])));
@@ -1287,7 +1304,7 @@ if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curv
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
 await Promise.all(frames);
-await Promise.all([...ctxs, ...others, ...desks, ...slates].map((ctx) => ctx.close()));
+await Promise.all([...ctxs, ...others, ...desks, ...readers, ...slates].map((ctx) => ctx.close()));
 await browser.close(); server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);

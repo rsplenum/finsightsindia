@@ -7,7 +7,10 @@ import './menus';
 let list: Promise<Entry[]> | undefined;
 const load = () => (list ??= fetch('/search.json').then((r) => r.json() as Promise<Entry[]>).catch(() => { list = undefined; return [] as Entry[]; }));
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const count = (n: number) => `${n} calculator${n === 1 ? '' : 's'}`;
+const some = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`, count = (n: number) => some(n, 'calculator');
+/** A guide is found by the search over any page; the lists a filter narrows hold calculators alone. */
+const isGuide = (e: Entry) => e.s.startsWith('guides/');
+const found = (hits: Entry[]) => { const g = hits.filter(isGuide).length, c = hits.length - g; return [c && count(c), g && some(g, 'guide')].filter(Boolean).join(' and '); };
 
 /** One search box and what it drives. `results` boxes list the pages that fit; `filter` boxes hide what does not fit in a
  * list the page already holds (every element with `data-slug`, inside sections marked `data-family`). */
@@ -22,7 +25,7 @@ function finder(root: HTMLElement) {
 
   async function run() {
     const typed = input.value.trim(), mine = ++turn;
-    const hits = typed ? find(await load(), typed) : [];
+    const all = typed ? find(await load(), typed) : [], hits = scope ? all.filter((e) => !isGuide(e)) : all;
     if (mine !== turn) return; // a later keystroke has already asked again
     const none = typed && !hits.length ? `No calculator for “${typed}” yet.` : '';
     if (scope) {
@@ -37,7 +40,7 @@ function finder(root: HTMLElement) {
     } else if (out) {
       out.innerHTML = hits.slice(0, most).map((e) => `<li><a href="/${esc(e.s)}/"><b>${esc(e.t)}</b><span>${esc(e.g)}</span></a></li>`).join('');
       out.hidden = !hits.length;
-      status.textContent = none || (typed ? count(hits.length) + (hits.length > most ? `, the first ${most} shown` : '') : idle);
+      status.textContent = none || (typed ? found(hits) + (hits.length > most ? `, the first ${most} shown` : '') : idle);
     }
     root.toggleAttribute('data-none', !!none);
   }

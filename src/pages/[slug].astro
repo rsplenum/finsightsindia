@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/reference.css';
 import AdSlot from '../components/AdSlot.astro';
+import AdTags from '../components/AdTags.astro';
 import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
 import { answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
@@ -17,13 +18,14 @@ import { showDate } from '../kit/site';
 import { above as stepsTo, calculatorPage } from '../kit/schema';
 import { writeParams } from '../kit/params';
 import { wordsOf } from '../words';
+import { guidesFor } from '../guides';
 
 export const getStaticPaths = () => SPECS.map((s) => ({ params: { slug: s.slug } }));
 const spec = bySlug(Astro.params.slug!) as Spec;
 const L = spec.locale ?? IN_LOCALE;
 const v = defaults(spec);
 const r = spec.compute(v);
-const quick = spec.quick?.(v);
+const quick = spec.quick?.(v), guides = guidesFor(spec.under ?? spec.slug);
 const words = wordsOf(spec);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
 const drawn = !!r.years, answer = answerHtml(r), working = workingHtml(r, L), gap = spec.gap?.(v);
@@ -107,6 +109,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <div>
       <p class="capsule" data-out="capsule" set:html={capsuleHtml(spec.capsule(r, v), L)} />
       <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment>Calculated with the <a href="#formula">formula below</a>, to the rupee</Fragment>}</p>
+      {guides.length > 0 && <p class="basis guides">{guides.length > 1 ? 'Guides' : 'Guide'}: {guides.map((g, i) => <Fragment>{i > 0 && ', '}<a href={`/guides/${g.slug}/`}>{g.name}</a></Fragment>)}</p>}
     </div>
   </section>
 
@@ -169,11 +172,5 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
   <AdSlot slot="desktop-rail" />
   </div>
   <script>import '../kit/client.ts';</script>
-  {ADS.enabled && ADS.publisher && (
-    <Fragment>
-      <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADS.publisher}`} crossorigin="anonymous"></script>
-      {/* A box this screen does not show (the rail on a phone) is taken out before Google fills the rest in order. */}
-      <script is:inline set:html={`document.querySelectorAll('ins.adsbygoogle').forEach(function(i){if(i.offsetWidth)(window.adsbygoogle=window.adsbygoogle||[]).push({});else i.remove()})`} />
-    </Fragment>
-  )}
+  <AdTags />
 </Base>

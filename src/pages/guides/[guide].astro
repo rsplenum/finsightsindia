@@ -1,0 +1,70 @@
+---
+// One guide: its answer first, then its rules in tables with the words of the source, the questions, and the calculators it leads to.
+// It has no figure of its own: every one was asked of `engine/` when the site was built (src/guides/).
+import Base from '../../layouts/Base.astro';
+import '../../styles/reference.css';
+import '../../styles/guides.css';
+import AdSlot from '../../components/AdSlot.astro';
+import AdTags from '../../components/AdTags.astro';
+import Icon from '../../components/Icon.astro';
+import { GUIDES, type Guide } from '../../guides';
+import { blockHtml, kept } from '../../guides/kit';
+import { ADS } from '../../kit/build';
+import { toneOf } from '../../kit/icons';
+import { bySlug } from '../../kit/registry';
+import { aboveGuide, guidePage } from '../../kit/schema';
+import { showDate } from '../../kit/site';
+
+export const getStaticPaths = () => GUIDES.map((g) => ({ params: { guide: g.slug }, props: { g } }));
+const { g } = Astro.props as { g: Guide };
+const tools = g.related.map((slug) => bySlug(slug)!), tone = toneOf(tools[0]!);
+// The middle advertisement stands after the second part, once the reader has the rule they came for.
+const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]), ['faq', 'Questions']];
+---
+<Base title={g.title} description={g.description} jsonLd={guidePage(g)} ogType="article">
+  <article data-guide={g.slug}>
+  <nav class="crumbs" aria-label="You are here">{aboveGuide.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
+  <header class="page-head"><h1>{g.h1}</h1><p>{g.lede}</p></header>
+  <div class:list={['under', { railed: ADS.enabled }]} data-tone={tone}>
+  <div class="under-main">
+  <section id="summary" class="block lead" style="margin-top:0.5rem">
+    <div class="lead-head"><h2>Summary</h2></div>
+    <div>
+      <p class="capsule" set:html={kept(g.summary)} />
+      <p class="by guide-by"><a href="/how-we-check/">Verified against primary sources</a> · Checked {showDate(g.checked)}</p>
+    </div>
+  </section>
+  <AdSlot slot="result-anchor" />
+  <nav class="here" aria-label="On this page" data-here><span>On this page</span><div>{jumps.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div></nav>
+
+  {g.sections.map((s, i) => (
+    <Fragment>
+      <section id={s.id} class="block guide-part"><h2>{s.h2}</h2><div class="guide-body" set:html={s.blocks.map(blockHtml).join('')} /></section>
+      {i === 1 && <AdSlot slot="mid-content" />}
+    </Fragment>
+  ))}
+
+  <section id="faq" class="block faq">
+    <h2>Questions people ask</h2>
+    <div>{g.faqs.map((x) => <div class="qa"><h3>{x.q}</h3><p set:html={kept(x.a)} /></div>)}</div>
+  </section>
+
+  <section class="block related">
+    <h2>Related calculators</h2>
+    <ul class="tools">{tools.map((s) => <li><a class="tool" href={`/${s.slug}/`}><Icon of={s} /><b>{s.h1}</b><span>{s.lede}</span></a></li>)}</ul>
+  </section>
+
+  <section id="sources" class="block stamp guide-sources">
+    <h2>Sources</h2>
+    <ul>{g.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a><span>Read {showDate(s.date)}</span></li>)}</ul>
+  </section>
+  </div>
+  <AdSlot slot="desktop-rail" />
+  </div>
+  </article>
+  <script>
+    import { markStrip } from '../../kit/strip';
+    markStrip(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'));
+  </script>
+  <AdTags />
+</Base>

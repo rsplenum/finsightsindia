@@ -1,0 +1,22 @@
+---
+// The hub of the guides: each with what it answers, its picture that of the first calculator it leads to.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { GUIDES } from '../../guides';
+import { bySlug, ORDER, inGroup } from '../../kit/registry';
+import { guidesHub } from '../../kit/schema';
+import { showDate } from '../../kit/site';
+import { GROUPS } from '../../kit/types';
+const H1 = 'Money guides for India', about = `${GUIDES.length} guides to Indian tax, loan and savings rules, with the limits in tables, worked figures and the official source of each rule.`;
+const groups = ORDER.filter((g) => inGroup(g).length);
+---
+<Base title="Money Guides for India: Tax, Loan and Savings Rules" description={about} jsonLd={guidesHub(H1, about, GUIDES)}>
+  <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / Guides</nav>
+  <header class="page-head"><h1>{H1}</h1><p>Tax, loan and savings rules in plain words, read at their official sources and worked in figures.</p></header>
+  <ul class="tools">
+    {GUIDES.map((g) => <li><a class="tool" href={`/guides/${g.slug}/`}><Icon of={bySlug(g.related[0]!)!} /><b>{g.h1}</b><span>{g.lede}</span><span class="eg">Checked {showDate(g.checked)}</span></a></li>)}
+  </ul>
+  <section class="family"><h2>Calculators</h2>
+    <ul class="list">{groups.map((o) => <li><a href={`/${GROUPS[o].hub}/`}>{GROUPS[o].h1}</a>: {GROUPS[o].blurb}</li>)}</ul>
+  </section>
+</Base>
