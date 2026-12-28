@@ -1,11 +1,11 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { aprOf } from '../../engine/apr';
+import { FEE_GST_PCT as GST } from '../../engine/lender-loans';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, percent, rupees, years } from '../kit/parts';
 import { none } from '../kit/lending';
 
-const GST = 18;
 const at = (v: Values, set: Values = {}) => { const x = { ...v, ...set }; return aprOf({ amount: x.amount!, ratePct: x.rate!, months: x.years! * 12, flat: x.kind === 1, feePct: x.fee!, fee: x.feeRs!, gstPct: GST, other: x.other! }); };
 const feeSaid = (v: Values) => (v.feeRs! > 0 ? `${rs(v.feeRs!)} fee` : v.fee! > 0 ? `${pct(v.fee!)} fee` : 'no fee');
 

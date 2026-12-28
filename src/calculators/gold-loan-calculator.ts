@@ -8,7 +8,7 @@ import { showDate } from '../kit/site';
 
 const WAYS: GoldRepay[] = ['emi', 'interest', 'bullet'], CAP = GOLD.weight, ON = showDate(GOLD.price.on);
 /** A lender's own limits by loan size, and the lender's own weights for the table (src/lenders/gold-loan-lenders.ts); RBI's alone and the usual weights without them. */
-export interface Own { bands?: { upTo?: number; pct: number }[]; weights?: number[] }
+export interface Own { bands?: { upTo?: number; pct: number }[]; weights?: number[]; /** What the lender takes for the loan, its GST apart; `gstIn` where the fee is published with the tax in it. */ charge?: (loan: number, feePct: number) => { fee: number; gst: number; total: number; gstPct: number; gstIn?: boolean } }
 export const at = (v: Values, grams = v.grams!, own?: Own) => goldLoan({ ownBands: own?.bands, grams, karat: v.karat!, pricePerGram: v.price!, ratePct: v.rate!, months: v.months!, repay: WAYS[v.repay!]!, coins: v.kind === 1, ownLtvPct: v.ltv!, feePct: v.fee! });
 const weight = (g: number) => (g >= 1000 && g % 100 === 0 ? `${g / 1000} kg` : `${g} g`);
 /** The loans an RBI limit covers, in words, from the data file. */
@@ -38,7 +38,7 @@ export const goldSpec = (own?: Own): Spec => ({
   compute(v): Result {
     const caseLine = `${weight(v.grams!)} of ${v.karat}K gold at ${rs(v.price!)} a gram (24K), ${pct(v.rate!)} for ${term(v.months!)}`, g = at(v, v.grams, own);
     if (!g) return none(caseLine, 'These figures do not make a loan. Check the weight, the gold price and the LTV limit.');
-    const paid = pays(g, v.repay!), owed = v.repay === 2 ? g.atEnd : g.loan, line = GOLD.assessment.above, coins = v.kind === 1;
+    const c = own?.charge?.(g.loan, v.fee!), fee = c?.total ?? g.fee, paid = pays(g, v.repay!), owed = v.repay === 2 ? g.atEnd : g.loan, line = GOLD.assessment.above, coins = v.kind === 1;
     const says = g.weightCap ? `RBI allows ${weight(g.weightCap)} of ${coins ? 'coins' : 'ornaments'} per borrower, so only ${weight(g.weightCap)} is counted.`
       : g.cut ? `RBI limits a loan repaid at maturity to ${GOLD.bullet.months} months, so ${GOLD.bullet.months} months are used.`
       : g.held ? `Held at ${short(g.held)}: a larger loan would fall under ${g.byLender ? 'the lender' : 'RBI'}'s lower LTV limit.`
@@ -75,15 +75,16 @@ export const goldSpec = (own?: Own): Spec => ({
         { title: 'Repayment', lines: [
           { label: 'Loan', value: rs(g.loan) },
           { op: '+', label: 'Interest', note: v.repay === 0 ? `${term(g.months)} of EMIs at ${rs(g.monthly)}` : v.repay === 1 ? `${rs(g.monthly)} a month for ${term(g.months)}` : `${pct(v.rate!)} for ${term(g.months)}`, value: rs(g.interest) },
-          ...(g.fee ? [{ op: '+' as const, label: 'Processing fee', value: rs(g.fee) }] : []),
-          { op: '=', label: 'Total paid', value: rs(g.paid + g.fee) },
+          ...(c || fee ? [{ op: '+' as const, label: 'Processing fee', note: c?.gstIn ? 'GST included' : undefined, value: rs(c?.fee ?? fee) }] : []),
+          ...(c && !c.gstIn ? [{ op: '+' as const, label: 'GST on the fee', note: `${c.gstPct}%`, value: rs(c.gst) }] : []),
+          { op: '=', label: 'Total paid', value: rs(g.paid + fee) },
         ] },
       ],
       bars: {
         title: 'Gold value, limit and loan',
         rows: [{ name: 'Gold value', value: g.value, shown: short(g.value) }, { name: 'LTV limit', value: g.limit, shown: short(g.limit) }, { name: 'Maximum loan', value: g.loan, shown: short(g.loan), lit: true }],
         scale: { title: 'Detailed credit assessment', at: { name: v.repay === 2 ? 'Payable at maturity' : 'Your loan', value: owed, shown: short(owed) }, to: { name: 'Required above', value: line, shown: short(line) } },
-        ledger: { title: 'Total repayment', rows: [{ name: 'Loan', shown: rs(g.loan) }, { name: g.fee ? 'Interest and fee' : 'Interest', shown: rs(g.interest + g.fee) }, { name: 'Total paid', shown: rs(g.paid + g.fee), total: true }] },
+        ledger: { title: 'Total repayment', rows: [{ name: 'Loan', shown: rs(g.loan) }, ...(c ? [{ name: 'Interest', shown: rs(g.interest) }, { name: c.gstIn ? 'Fee (incl. GST)' : `Fee (incl. ${c.gstPct}% GST)`, shown: rs(fee) }] : [{ name: fee ? 'Interest and fee' : 'Interest', shown: rs(g.interest + fee) }]), { name: 'Total paid', shown: rs(g.paid + fee), total: true }] },
       },
     };
   },

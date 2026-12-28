@@ -632,6 +632,7 @@ async function visit(ctx, name, viewport, path) {
       if (name !== 'desktop') { await open(); await oneCard(page, fault); }
       if (name !== 'small phone') { await open(); await onward(page, fault); }
     }
+    if (LENDER_PAGE.test(path)) for (const m of await page.evaluate(notAffiliated)) fault(m);
     const budget = LENDER_PAGE.test(path) ? LENDER_BUDGET_KB : NEW_PAGES.has(path) ? NEW_BUDGET_KB : SCRIPT_BUDGET_KB;
     if (loaded / 1024 > budget) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${budget} KB budget`);
     heaviest = Math.max(heaviest, loaded);
@@ -725,6 +726,18 @@ async function faint(page, tries = 3) {
   // The strip marks the part in view: were its mark to move between the picture and the reading, the two would not be of one page.
   return (await marked()) !== first && tries > 1 ? faint(page, tries - 1) : out;
 }
+
+/** Run in the page. On a lender's page the line that says whose site it is not is in sight straight under the summary, over everything else, in letters of 14 px or
+ * more and no fainter than the rest; the words themselves are held by scripts/audit-aio.mjs. */
+const notAffiliated = () => {
+  const p = document.querySelector('[data-notice]'), out = [];
+  if (!p) return ['has no notice that the site is not the lender\'s'];
+  const box = p.getBoundingClientRect(), over = document.querySelector('#summary').getBoundingClientRect(), next = document.querySelector('#comparison-table').getBoundingClientRect(), s = getComputedStyle(p);
+  if (!box.height || s.visibility !== 'visible' || +s.opacity < 1 || parseFloat(s.fontSize) < 14) out.push(`does not show its notice plainly: ${Math.round(box.height)} px tall, letters of ${s.fontSize}`);
+  if (box.top < over.bottom - 1 || box.top > over.bottom + 32 || box.bottom > next.top) out.push(`has its notice ${Math.round(box.top - over.bottom)} px from the foot of the summary`);
+  if (box.left < 0 || box.right > innerWidth + 0.5) out.push('runs its notice off the screen');
+  return out;
+};
 
 /** Run in the page. The questions given to search engines stand on the page, in sight, with their answers word for word;
  * and any advertisement is where one may be, at the height kept for it. */

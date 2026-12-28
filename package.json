@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "rates": "node scripts/stale-rates.ts",
     "audit": "node scripts/audit-aio.mjs",
     "check": "node scripts/check.mjs",
     "check:ads": "PUBLIC_ADSENSE_ENABLED=true astro build --outDir dist-ads && AUDIT_DIST=dist-ads node scripts/audit-aio.mjs && PUBLIC_ADSENSE_ENABLED=true CHECK_DIST=dist-ads CHECK_PORT=4390 node scripts/check.mjs",

@@ -1,14 +1,14 @@
 // The lender pages: the registry holds whole and dated figures from each lender's own site, every sum on a page and in its table of lenders is worked a second time
 // here, and no page is another with the name changed.
 import { describe, expect, it } from 'vitest';
-import { HELD_LENDERS, LENDERS, PAGED, peersOf } from '../src/data/indian-lenders';
+import { HELD_LENDERS, LENDERS, PAGED, peersOf, staleOn } from '../src/data/indian-lenders';
 import { FILES, HELD_PAGES, LENDER_PAGES, disclaimer } from '../src/lenders/pages';
 import { emiAt, rangeOf, peerRows, peersHtml } from '../src/kit/peers';
 import { bySlug, defaults, fileOf, under } from '../src/kit/registry';
 import { find } from '../src/kit/search';
 import { searchIndex } from '../src/kit/search-index';
 import { wordsOf } from '../src/words';
-import { incomeFor, lenderFee } from '../engine/lender-loans';
+import { FEE_GST_PCT, incomeFor, lenderFee } from '../engine/lender-loans';
 import { goldLoan, GOLD } from '../engine/gold-loan';
 import type { Values } from '../src/kit/types';
 
@@ -59,6 +59,20 @@ describe('the registry of lenders', () => {
   });
 });
 
+describe('figures with a last day', () => {
+  it('names each once its day has passed, and not on the day', () => {
+    const on = (day: string) => staleOn(day).map((l) => `${l.product}/${l.slug}`);
+    expect(on('2026-12-31')).toEqual([]); expect(on('2027-01-01')).toEqual(['home-loan/icici', 'education-loan/sbi']); expect(on('2027-04-01')).toEqual(['gold-loan/sbi', 'home-loan/icici', 'education-loan/sbi']);
+    for (const l of LENDERS) if (l.validThrough) { expect(l.validThrough).toMatch(/^20\d\d-\d\d-\d\d$/); expect(l.validThrough > l.lastVerified, l.slug).toBe(true); expect(l.expires, l.slug).toBeTruthy(); } else expect(l.expires).toBeUndefined();
+  });
+  it('gives a last day to every lender whose words name one', () => {
+    for (const l of LENDERS) {
+      const said = /(?:until|to) (\d{1,2} [A-Z][a-z]+ 20\d\d)/.exec([l.rateNote, l.processingFeeNote, l.emiNote ?? ''].join(' '))?.[1];
+      expect(l.validThrough, `${l.product}/${l.slug}`).toBe(said && new Date(`${said} UTC`).toISOString().slice(0, 10));
+    }
+  });
+});
+
 describe('what each lender page works', () => {
   it('opens at the rate the registry gives, with a box for it that reaches there', () => {
     for (const p of LENDER_PAGES) { const f = p.fields.find((x) => x.id === 'rate')!; expect(f.value, p.slug).toBe(p.lender.defaultRate); expect(p.fields.every((x) => (x.options ? x.options.some((o) => o.value === x.value) : x.value >= x.min && x.value <= x.max)), p.slug).toBe(true); expect(fileOf(p.slug)).toBe(FILES[p.lender.product]); expect(under(p.under).map((s) => s.slug)).toContain(p.slug); }
@@ -68,7 +82,7 @@ describe('what each lender page works', () => {
       const v = defaults(p), r = p.compute(v), said = num(r.headline.value);
       if (p.lender.product === 'home-loan' || p.lender.product === 'personal-loan') {
         near(said, emi(v.amount!, v.rate!, v.years! * 12), 1, p.slug);
-        near(num(r.figures.find((f) => f.label === 'Income needed')!.value), (said * 100) / v.foir!, 3, `${p.slug} income`);
+        near(num(r.figures.find((f) => f.label === `Income needed at ${v.foir}% FOIR`)!.value), (said * 100) / v.foir!, 3, `${p.slug} income`);
       }
       // Simple interest on yearly parts, added once when EMIs start.
       if (p.lender.product === 'education-loan') { const n = v.course!, due = v.amount! + Array.from({ length: n }, (_, i) => (v.amount! / n) * (v.rate! / 1200) * (n * 12 + v.grace! - i * 12)).reduce((a, b) => a + b, 0); near(said, emi(due, v.rate!, v.repay! * 12), 2, p.slug); }
@@ -90,8 +104,41 @@ describe('what each lender page works', () => {
   });
   it('a fee the reader sets is used as it is; the lender\'s own follows its slab and cap', () => {
     const own = open('personal-loan-emi-calculator/hdfc', { amount: 1500000 }), mine = open('personal-loan-emi-calculator/hdfc', { amount: 1500000, fee: 2 });
-    expect(num(own.fig('Amount credited'))).toBe(1500000 - 6500); expect(num(mine.fig('Amount credited'))).toBe(1500000 - 30000);
-    expect(num(open('personal-loan-emi-calculator/sbi', { amount: 2000000 }).fig('Amount credited'))).toBe(2000000 - 15000);
+    // With 18% on each by hand: 6,500 + 1,170; 30,000 + 5,400; 15,000 + 2,700.
+    expect(num(own.fig('Amount credited'))).toBe(1500000 - 7670); expect(num(mine.fig('Amount credited'))).toBe(1500000 - 35400);
+    expect(num(open('personal-loan-emi-calculator/sbi', { amount: 2000000 }).fig('Amount credited'))).toBe(2000000 - 17700);
+  });
+  it('personal loans: the fee with 18% GST comes off the loan, and the APR is the one a second working and the APR calculator give', () => {
+    // The owner's case (28-12-2026): ICICI Bank, ₹5 lakh at 11.6% over 3 years, 2% fee: ₹11,800 with GST, ₹4,88,200 credited, 13.27%.
+    const icici = open('personal-loan-emi-calculator/icici');
+    expect(['Processing fee', 'Amount credited', 'APR with fee'].map((l) => icici.fig(l))).toEqual(['₹11,800', '₹4,88,200', '13.27%']);
+    expect(icici.r.figures[0]!.label).toBe('Processing fee (incl. 18% GST)');
+    const apr = bySlug('apr-calculator')!, box: Record<string, (v: Values) => Values> = { icici: (v) => ({ fee: v.fee! }), 'axis-bank': (v) => ({ fee: v.fee! }), hdfc: () => ({ feeRs: 6500 }), sbi: (v) => ({ feeRs: Math.min(15000, Math.max(1000, v.amount! * 0.015)) }) };
+    for (const p of LENDER_PAGES.filter((x) => x.lender.product === 'personal-loan')) for (const amount of [50000, 500000, 1500000, 4000000]) for (const years of [1, 3, 7]) {
+      const { v, r, fig } = open(p.slug, { amount, years }), own = box[p.lender.slug]!(v), there = apr.compute({ ...defaults(apr), amount, years, rate: v.rate!, fee: 0, ...own }), at = `${p.slug} ${amount} over ${years}`;
+      const before = own.feeRs ?? (amount * own.fee!) / 100, fee = before + Math.round(before * 0.18);
+      expect(num(fig('Processing fee')), at).toBe(fee); expect(num(fig('Amount credited')), at).toBe(amount - fee);
+      expect(num(fig('APR with fee')).toFixed(2), at).toBe(num(there.headline.value).toFixed(2));
+      expect(fig('Amount credited'), at).toBe(there.figures.find((f) => f.label === 'Net amount credited')!.value);
+      // The rate at which the EMIs, before rounding, are worth what was credited: found by halving.
+      const pay = emi(amount, v.rate!, years * 12); let lo = 0, hi = 200;
+      for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; let worth = 0, now = 1; for (let k = 0; k < years * 12; k++) { now /= 1 + mid / 1200; worth += pay * now; } if (worth > amount - fee) lo = mid; else hi = mid; }
+      near(num(fig('APR with fee')), lo, 0.0051, `${at} APR`);
+      const sum = r.working.find((w) => w.title === 'Amount credited')!.lines; expect(sum.map((l) => l.label), at).toEqual(['Loan amount', 'Processing fee', 'GST on the fee', 'Amount credited']);
+    }
+  });
+  it('gold loans: the fee has a line of its own, with GST where the lender adds it and none where the fee has it in it', () => {
+    const own: Record<string, (loan: number) => number> = { sbi: (l) => Math.max(500, l * 0.0015), hdfc: (l) => (l < 250000 ? 0 : l * 0.01), icici: (l) => l * 0.02, muthoot: (l) => Math.min(1500, Math.max(150, l * 0.003)), iob: (l) => l * (l <= 300000 ? 0.003 : 0.005), 'bank-of-baroda': (l) => (l <= 300000 ? 0 : Math.min(3500, l * 0.005)), 'bajaj-finserv': (l) => Math.min(5000, Math.max(150, l * 0.0025)), manappuram: () => 30 };
+    const inIt = ['bajaj-finserv', 'manappuram'];
+    for (const p of LENDER_PAGES.filter((x) => x.lender.product === 'gold-loan')) for (const grams of [28, 50, 100]) {
+      const { r } = open(p.slug, { grams }), loan = r.split![0]!.value, fee = Math.round(own[p.lender.slug]!(loan)), gst = inIt.includes(p.lender.slug) ? 0 : Math.round(fee * 0.18), rows = r.bars!.ledger!.rows, at = `${p.slug} ${grams} g`;
+      expect(rows.map((x) => x.name), at).toEqual(['Loan', 'Interest', inIt.includes(p.lender.slug) ? 'Fee (incl. GST)' : 'Fee (incl. 18% GST)', 'Total paid']);
+      expect(rows.map((x) => num(x.shown)), at).toEqual([loan, num(r.figures.find((f) => f.label === 'Total interest')!.value), fee + gst, loan + num(rows[1]!.shown) + fee + gst]);
+    }
+    // SBI as it opens: 0.15% of the loan is ₹621, and 18% of that ₹112.
+    expect(num(open('gold-loan-calculator/sbi').r.bars!.ledger!.rows[2]!.shown)).toBe(733);
+    // The APR calculator adds GST itself, so a fee published with tax goes there without it: 0.25 ÷ 1.18.
+    expect(open('gold-loan-calculator/bajaj-finserv').r.feePct).toBe(0.21); expect(open('gold-loan-calculator/sbi').r.feePct).toBeUndefined(); expect(FEE_GST_PCT).toBe(18);
   });
   it('Bank of Baroda: more gold never gives a smaller loan', () => {
     let last = 0;
@@ -134,7 +181,23 @@ describe('no page is another with the name changed', () => {
   });
   it('each summary is its own with the name taken out, and each page says whose site it is not', () => {
     expect(new Set(read.map((x) => x.summary)).size).toBe(read.length);
-    for (const p of LENDER_PAGES) expect(disclaimer(p.lender)).toContain(`ArthaMetic is not affiliated with ${p.lender.name.split(' (')[0]}; verify`);
+    const said = Object.fromEntries(LENDER_PAGES.map((p) => [p.slug, disclaimer(p.lender)]));
+    expect(said['home-loan-emi-calculator/hdfc']).toBe('Independent reference calculator by ArthaMetic — not affiliated with or endorsed by HDFC Bank. Confirm final rates and fees directly on HDFC Bank\'s official website.');
+    expect(said['education-loan-emi-calculator/hdfc-credila']).toContain('directly on Credila Financial Services\' official website.');
+  });
+  it('says whose rate it is under the heading, and nothing that sounds like the lender speaking', () => {
+    for (const p of LENDER_PAGES) {
+      const v = defaults(p), r = p.compute(v), w = wordsOf(p);
+      expect(p.lede, p.slug).toMatch(/published|indicative/);
+      expect([p.h1, p.title(r), p.lede, p.description(r), p.capsule(r, v), ...p.conventions, ...w.faqs.flatMap((f) => [f.q, f.a])].join(' '), p.slug).not.toMatch(/official|authori[sz]ed|partner|apply (now|online)/i);
+    }
+  });
+  it('states the share of income behind every "Income needed", and what GST does to every fee it counts', () => {
+    for (const p of LENDER_PAGES) {
+      const notes = p.conventions.join(' '), product = p.lender.product;
+      if (product === 'home-loan' || product === 'personal-loan') expect(notes, p.slug).toContain(`at ${defaults(p).foir}% FOIR (indicative)`);
+      if (product === 'personal-loan' || product === 'gold-loan') expect(notes, p.slug).toMatch(p.lender.feeGst === 'included' ? /with tax included, so no GST is added/ : /18%.*(on top of it|as an assumption)/);
+    }
   });
 });
 

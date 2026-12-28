@@ -113,10 +113,10 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <div>
       <p class="capsule" data-out="capsule" set:html={capsuleHtml(spec.capsule(r, v), L)} />
       <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment>Calculated with the <a href="#formula">formula below</a>, to the rupee</Fragment>}</p>
-      {at && <p class="basis">{disclaimer(at.lender)}</p>}
       {guides.length > 0 && <p class="basis guides">{guides.length > 1 ? 'Guides' : 'Guide'}: {guides.map((g, i) => <Fragment>{i > 0 && ', '}<a href={`/guides/${g.slug}/`}>{g.name}</a></Fragment>)}</p>}
     </div>
   </section>
+  {at && <p class="notice" data-notice>{disclaimer(at.lender)}</p>}
 
   {quick && (
     <section id="comparison-table" class="block">

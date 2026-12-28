@@ -59,6 +59,8 @@ export interface Result {
   split?: { label: string; value: number; shown: string }[];
   /** One plain sentence on what the figures mean for the decision: 98 characters at most, whatever the figures, so a phone shows it whole. */
   insight?: string;
+  /** The fee before GST, per cent of the loan, where the page's own box has the tax in it: what the APR calculator is to open with. */
+  feePct?: number;
   /** The sum laid out as on paper: each block ends in the line it works out. */
   working: { title: string; lines: Line[] }[];
   /** Year by year, for the chart and the table. `parts` are stacked; their order matches `split` where both exist. */

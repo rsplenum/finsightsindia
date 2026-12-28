@@ -71,7 +71,7 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | `engine/capital-gains.ts` | Tax on one capital gain: the term, the rate, the two ways for property bought before 23 July 2024; from `data/capital-gains.json` and `data/cost-inflation-index.json` | Capital gains |
 | `engine/loan-transfer.ts`, `pay-down.ts`, `loan-rate.ts` | A loan moved to another lender and the month its cost comes back; a balance paid down by a fixed amount; the rate behind an instalment. Apart from `loan-cases.ts` so that a page carries only the one it asks | Balance transfer; credit card; APR |
 | `engine/gold-loan.ts` | A loan on gold under RBI's three LTV bands, worked so that more gold never means a smaller loan; the bullet loan's limit is on what is paid at maturity. From `data/gold-loan.json` | Gold loan |
-| `engine/lender-loans.ts` | A lender's fee by loan size, held between its least and most; the income an EMI calls for | The lender pages |
+| `engine/lender-loans.ts` | A lender's fee by loan size, held between its least and most; the GST on a fee (`FEE_GST_PCT`, 18%, a stated assumption written there alone); the income an EMI calls for | The lender pages |
 | `engine/borrowing.ts` | How much a lender gives: the income limit (FOIR), the value limit (LTV), the shortfall and what fills it. From `data/lending.json` | Personal loan and car loan eligibility, loan against property |
 | `engine/irr.ts` | The yearly return of any payments in and out, yearly (IRR) or dated (XIRR): Newton's steps held inside a bracket. It says when there is no rate, never NaN | IRR and XIRR |
 | `engine/apr.ts` | A loan's yearly cost with its fees, as RBI's Key Facts Statement works it | APR |
@@ -94,6 +94,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm test`: the maths.
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
+- `npm run rates`: every lender's figure past its last day, and the pages that show it. It warns and never fails; `npm run rates -- --strict` fails, and is run before the lender pages are merged.
 - `npm run verify`: tests, build, the audit, then the page check. Run it before every push. GitHub runs the same four on every pull
   request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in another.
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
@@ -245,9 +246,14 @@ held: `hold` in the registry says what could not be read. A held lender has no p
 - **One lender's data travels.** The page's script never carries the registry: `data-lender` on the calculator holds that lender's few figures (`Brief`), and `make(brief)` builds the page from them. 60 KB of script at most (`LENDER_BUDGET_KB` in `scripts/check.mjs`).
 - **The table of lenders** (`src/kit/peers.ts`) is HTML; only its EMIs are worked again as the boxes change (`Spec.peers`, `data-peer`), each at that lender's lowest rate for a loan repaid by EMI (`emiRate` where the headline rate is for another kind). It is not a ranking and never says "best". A lender with no page here is linked to its own site.
 - **A lender's own limits.** SBI's rate and share of the gold go with the way of repaying (`ways`, set by `follow`; a link that names a rate has the last word). Bank of Baroda's three limits are `bands`. The fee box opens at the lender's charge, which then follows its slabs and cap; a fee the reader sets is used as it is.
+- **GST on a fee.** The fee box is before GST and 18% is added, as on the APR page, so a personal loan's APR is the same on both (`chargeOf` in `src/lenders/shared.ts`). A lender that publishes its fee with tax in it (`feeGst: 'included'`: Bajaj Finserv, Manappuram)
+  has none added; one that does not say (`'unsaid'`: Muthoot's security charge, ICICI Bank's gold loan) has it added and the page says so. The fee has a line of its own wherever the total paid is shown.
+- **Whose name it is.** A lender is named to say whose published rates these are, in plain text, and no more (Trade Marks Act 1999, section 30; the owner, 28-12-2026). No logo, no lender's colour, no "Apply now", no form, no "official", "authorised" or "partner"; the line under the heading says "published"
+  or "indicative". The notice that the site is not the lender's stands straight under the summary, word for word (`disclaimer` in `src/lenders/pages.ts`). `neutral` in `scripts/audit-aio.mjs` and `notAffiliated` in `scripts/check.mjs` hold all of it.
+- **Income needed** names its share of income (FOIR) beside the figure and in "Key assumptions": 50%, indicative, or the lender's own where it publishes one (SBI personal loan, 65%).
 - **No page is another with the name changed.** `tests/lenders.test.ts` takes the lender's name out and fails if two answers are alike, or share half their runs of five words.
 - **Adding one:** its line in the registry, its words in `src/lenders/pages.ts`, five questions in `src/words/lenders.ts`, and the counts in the test and the audit. The search, the sitemap, "How we check" and the parent's "Compare by bank or lender" find it.
-- **What ages.** Read every rate again when RBI moves the repo rate (6.00% since 4 December 2026) and each quarter. ICICI Bank's home loan rates and SBI's 7.50% education offer end on 31 December 2026, and SBI's gold loan fees on 31 March 2027.
+- **What ages.** Read every rate again when RBI moves the repo rate (6.00% since 4 December 2026) and each quarter. A figure whose lender names its last day carries it in `validThrough`, with what ends in `expires`: ICICI Bank's home loan rates and SBI's 7.50% education offer on 31 December 2026, SBI's gold loan fees on 31 March 2027. `npm run rates` names each once it has passed.
 
 ## The guides
 

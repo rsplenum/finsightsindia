@@ -12,7 +12,9 @@ const D = { amount: 500000, rate: 13, years: 3, fee: 2 };
 /** The table: these loans, crossed with these years. */
 const AMOUNTS = [100000, 200000, 300000, 500000, 750000, 1000000], TENURES = [1, 2, 3, 5];
 
-const spec: Spec = {
+/** What a lender takes for the loan, in rupees, where the page is that lender's: its fee held to its own least and most, and the GST on it (src/lenders/shared.ts). */
+export interface Charge { fee: number; gst: number; total: number; gstPct: number }
+export const personalSpec = (charge?: (loan: number, feePct: number) => Charge): Spec => ({
   slug: 'personal-loan-emi-calculator',
   group: 'loans',
   rank: 4,
@@ -26,21 +28,23 @@ const spec: Spec = {
     percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2, 3], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
   ],
   compute(v) {
-    const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}, ${v.fee! > 0 ? `${pct(v.fee!)} fee` : 'no fee'}`;
-    const months = v.years! * 12, f = feeLoan({ amount: v.amount!, ratePct: v.rate!, months, feePct: v.fee! });
+    const own = charge?.(v.amount!, v.fee!), share = own ? (own.fee * 100) / v.amount! : v.fee!;
+    const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} over ${yrs(v.years!)}, ${share > 0 ? `${pct(share)} fee${own?.gst ? ' plus GST' : ''}` : 'no fee'}`;
+    const months = v.years! * 12, f = feeLoan({ amount: v.amount!, ratePct: v.rate!, months, feePct: v.fee!, fee: own?.total });
     if (!f) return none(caseLine, 'These figures do not make a loan. Check the amount and the tenure.');
     const s = f.schedule, first = s.rows[0]!;
     return {
       caseLine,
       headline: { label: 'Monthly EMI', value: rs(s.first) },
       figures: [
+        ...(own ? [{ label: `Processing fee (incl. ${own.gstPct}% GST)`, value: rs(own.total) }] : []),
         { label: 'Amount credited', value: rs(f.inHand) },
         { label: 'Total interest', value: short(s.interest) },
         { label: 'APR with fee', value: pct(f.truePct) },
       ],
       split: [
         { label: 'Credited to you', value: f.inHand, shown: short(f.inHand) },
-        { label: 'Fee', value: f.fee, shown: short(f.fee) },
+        { label: own ? 'Fee with GST' : 'Fee', value: f.fee, shown: short(f.fee) },
         { label: 'Interest', value: s.interest, shown: short(s.interest) },
       ],
       insight: f.fee > 0
@@ -49,7 +53,8 @@ const spec: Spec = {
       working: [
         { title: 'Amount credited', lines: [
           { label: 'Loan amount', value: rs(v.amount!) },
-          { op: '−', label: 'Processing fee', note: `${pct(v.fee!)} of the loan`, value: rs(f.fee) },
+          { op: '−', label: 'Processing fee', note: `${pct(share)} of the loan`, value: rs(own?.fee ?? f.fee) },
+          ...(own ? [{ op: '−' as const, label: 'GST on the fee', note: `${own.gstPct}%`, value: rs(own.gst) }] : []),
           { op: '=', label: 'Amount credited', value: rs(f.inHand) },
         ] },
         { title: 'EMI split in month 1', lines: [
@@ -102,5 +107,5 @@ const spec: Spec = {
   ],
   related: ['flat-vs-reducing-rate-calculator', 'credit-card-interest-calculator', 'loan-amount-calculator', 'emi-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} a month`,
-};
-export default spec;
+});
+export default personalSpec();

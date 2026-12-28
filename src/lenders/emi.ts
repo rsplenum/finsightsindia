@@ -17,13 +17,13 @@ export const grid = (b: Brief, what: string, amounts: [number, string][], tenure
   note,
 });
 
-export const shareBox = (value: number, says: string) => percent('foir', 'Income share for all EMIs', value, 30, 80, 5, [40, 50, 60, 70], { more: true, hint: says });
+export const shareBox = (value: number, says: string) => percent('foir', 'Income share for all EMIs (FOIR)', value, 30, 80, 5, [40, 50, 60, 70], { more: true, hint: says });
 /** The income an EMI calls for, beside the parent's figures and as a sum of its own. */
 export function withIncome(r: Result, v: Values, at?: number): Result {
   if (r.problem) return r;
   const each = emi(v.amount!, v.rate!, v.years! * 12), need = rs(incomeFor(each, v.foir!)), figures = [...r.figures];
-  figures.splice(at ?? figures.length, at === undefined ? 0 : 1, { label: 'Income needed', value: need });
+  figures.splice(at ?? figures.length, at === undefined ? 0 : 1, { label: `Income needed at ${pct(v.foir!)} FOIR`, value: need });
   return { ...r, figures, working: [...r.working, { title: 'Income needed for this EMI', lines: [
-    { label: 'Monthly EMI', value: rs(each) }, { op: '÷', label: 'Income share for all EMIs', value: pct(v.foir!) }, { op: '=', label: 'In-hand income a month', note: 'with no other EMI', value: need },
+    { label: 'Monthly EMI', value: rs(each) }, { op: '÷', label: 'Income share for all EMIs', note: 'FOIR, indicative', value: pct(v.foir!) }, { op: '=', label: 'In-hand income a month', note: 'with no other EMI', value: need },
   ] }] };
 }

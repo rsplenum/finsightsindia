@@ -28,7 +28,11 @@ export interface Lender {
   /** Months. */
   maxTenure: number;
   ltvOrEligibilityNote: string; prepaymentRule: string;
+  /** GST on the fee, where the lender does not say it comes on top: already in the published figure, or not mentioned beside it. */
+  feeGst?: 'included' | 'unsaid';
   sourceUrl: string; sourceLabel: string; lastVerified: string;
+  /** The last day the lender's own paper gives a figure for, and which figure that is. `npm run rates` names every one that has passed. */
+  validThrough?: string; expires?: string;
   /** Other pages of the same lender the entry was read from. */
   also?: { label: string; href: string }[];
   /** Compared with others only: no page of its own here. */
@@ -45,7 +49,8 @@ const GOLD: Lender[] = [
     feeShort: '0.15% to 0.25%', fees: [{ upTo: 200000, pct: 0.25, min: 250 }, { upTo: 2500000, pct: 0.15, min: 500 }, { pct: 0.15, min: 3750, max: 7500 }],
     maxTenure: 36, ltvOrEligibilityNote: 'SBI keeps a margin of 28% on an EMI loan, 26% on an overdraft, 30% on a 6-month and 35% on a 12-month loan repaid at maturity, so it lends 72%, 74%, 70% and 65% of the gold\'s value.',
     prepaymentRule: 'No prepayment penalty and no foreclosure charge.',
-    sourceUrl: 'https://sbi.bank.in/web/personal-banking/loans/gold-loan/personal-gold-loans', sourceLabel: 'State Bank of India, Personal Gold Loans (rates, margins and charges)', lastVerified: ON },
+    sourceUrl: 'https://sbi.bank.in/web/personal-banking/loans/gold-loan/personal-gold-loans', sourceLabel: 'State Bank of India, Personal Gold Loans (rates, margins and charges)', lastVerified: ON,
+    validThrough: '2027-03-31', expires: 'its processing fees' },
   { slug: 'hdfc', name: 'HDFC Bank', shortName: 'HDFC Bank', lenderType: 'Private Bank', product: 'gold-loan',
     minRate: 9.1, maxRate: 24, defaultRate: 11.22, defaultNote: 'the average rate HDFC Bank publishes for its gold loans',
     rateNote: '9.10% to 24.00%, with a published average of 11.22%.',
@@ -59,7 +64,7 @@ const GOLD: Lender[] = [
     minRate: 9, maxRate: 16, defaultRate: 10.96, defaultNote: 'the mean rate ICICI Bank publishes for its gold loans',
     rateNote: '9.00% to 16.00%, with a published mean of 10.96%. The same page advertises rates from 8.75%.',
     processingFeeNote: 'Up to 2% of the loan. Valuation costs ₹500 on loans up to ₹3 lakh, ₹1,000 up to ₹5 lakh and ₹1,500 up to ₹10 lakh, plus GST.',
-    feeShort: 'Up to 2%', fees: [{ pct: 2 }],
+    feeShort: 'Up to 2%', fees: [{ pct: 2 }], feeGst: 'unsaid',
     maxTenure: 36, ltvOrEligibilityNote: 'ICICI Bank\'s rate page states no lower limit of its own, so RBI\'s 85%, 80% and 75% apply here.',
     prepaymentRule: '2% within 30 days, 1% within 90, 0.50% within 180, nothing after. On a 6-month loan the steps are 30, 60 and 120 days.',
     sourceUrl: 'https://www.icici.bank.in/personal-banking/loans/gold-loan/interest-rate-and-charges', sourceLabel: 'ICICI Bank, Gold Loan interest rates and charges', lastVerified: ON },
@@ -67,7 +72,7 @@ const GOLD: Lender[] = [
     minRate: 9, maxRate: 25, emiNote: 'Muthoot Finance\'s 9% is for interest paid monthly; it publishes no rate for EMIs.', defaultRate: 18, defaultNote: 'the rate of its Medium Value scheme (MVI, loans up to ₹5 lakh) when each month\'s interest is paid on time',
     rateNote: 'From 9% when interest is paid every month. Schemes start from a base rate of up to 25%, less a rebate for paying monthly.',
     processingFeeNote: 'A security charge of 0.30%, from ₹150 to ₹1,500, outside South India; 1% plus a token charge in the south.',
-    feeShort: '0.30%, up to ₹1,500', fees: [{ pct: 0.3, min: 150, max: 1500 }],
+    feeShort: '0.30%, up to ₹1,500', fees: [{ pct: 0.3, min: 150, max: 1500 }], feeGst: 'unsaid',
     maxTenure: 36, ltvOrEligibilityNote: 'Its monthly-interest schemes lend 85% up to ₹2.5 lakh, 80% up to ₹5 lakh and 75% above, the full RBI limit.',
     prepaymentRule: 'No foreclosure or prepayment charge.',
     sourceUrl: 'https://www.muthootfinance.com/gold-loan/interest-rate', sourceLabel: 'Muthoot Finance, Gold Loan interest rates and schemes', lastVerified: ON,
@@ -104,7 +109,7 @@ const GOLD: Lender[] = [
     minRate: 9.5, maxRate: 24.75, emiNote: 'Bajaj Finserv collects interest in between and the loan at the end, so its EMI is for comparison only.', defaultRate: 9.5, defaultNote: 'its lowest published rate, as it publishes no average',
     rateNote: '9.50% to 24.75%.',
     processingFeeNote: '0.25% of the loan with taxes included, from ₹150 to ₹5,000, taken out of the loan. Part-release of ornaments costs ₹149.',
-    feeShort: '0.25%, up to ₹5,000', fees: [{ pct: 0.25, min: 150, max: 5000 }],
+    feeShort: '0.25%, up to ₹5,000', fees: [{ pct: 0.25, min: 150, max: 5000 }], feeGst: 'included',
     maxTenure: 12, ltvOrEligibilityNote: 'It lends up to RBI\'s limits: 85% to ₹2.5 lakh, 80% to ₹5 lakh and 75% above, from ₹5,000 to ₹2 crore.',
     prepaymentRule: 'No charge for full or part prepayment.',
     sourceUrl: 'https://www.bajajfinserv.in/gold-loan-interest-rate-and-charges', sourceLabel: 'Bajaj Finserv, Gold Loan interest rate and charges', lastVerified: ON },
@@ -112,7 +117,7 @@ const GOLD: Lender[] = [
     minRate: 9.5, maxRate: 24, emiRate: 11.35, emiNote: 'Manappuram\'s EMI schemes start at 11.35%.', defaultRate: 11.5, defaultNote: 'the rate of its SA+1 scheme (loans of ₹1.95 lakh to ₹20 lakh) when interest is paid every month',
     rateNote: '9.50% to 24% by scheme and by how often interest is paid; 24% is the base rate. It gives an annualised 26.82% for its 12-month scheme.',
     processingFeeNote: 'A flat ₹30 with tax included. Its rates page says insurance, postage and stationery may be charged as well.',
-    feeShort: '₹30', fees: [{ flat: 30 }],
+    feeShort: '₹30', fees: [{ flat: 30 }], feeGst: 'included',
     maxTenure: 12, ltvOrEligibilityNote: 'Loans from ₹10,000; the rate falls as the loan grows. RBI\'s limits of 85%, 80% and 75% apply to it as to every lender.',
     prepaymentRule: 'No prepayment line is published on its rates page, so ask for it in the Key Facts Statement.',
     sourceUrl: 'https://www.manappuram.com/gold-loan/gold-loan-interest-rates', sourceLabel: 'Manappuram Finance, Gold Loan interest rates by scheme', lastVerified: ON,
@@ -150,6 +155,7 @@ const HOME: Lender[] = [
     maxTenure: 360, ltvOrEligibilityNote: 'The top of the range rises with the loan: 10.15% up to ₹35 lakh, 10.30% to ₹75 lakh and 10.40% above, for a salaried borrower.',
     prepaymentRule: 'No charge on a floating-rate loan.',
     sourceUrl: 'https://www.icici.bank.in/personal-banking/loans/home-loan/interest-rates', sourceLabel: 'ICICI Bank, home loan interest rates, December 2026', lastVerified: ON,
+    validThrough: '2026-12-31', expires: 'its home loan rates',
     also: [{ label: 'ICICI Bank, Home Loan (tenure and prepayment)', href: 'https://www.icici.bank.in/personal-banking/loans/home-loan' }] },
   { slug: 'pnb', name: 'PNB and PNB Housing Finance', shortName: 'PNB', lenderType: 'Public Sector Bank', product: 'home-loan',
     rateNote: 'PNB\'s RLLR of 8.85% from 5 December 2026 was read in its exchange filing.', processingFeeNote: 'Not read at an official source.', feeShort: 'Not verified', fees: [],
@@ -219,7 +225,8 @@ const EDUCATION: Lender[] = [
     processingFeeNote: 'None up to ₹10 lakh, ₹5,000 from ₹10 lakh to ₹20 lakh, and 0.50% up to ₹25,000 above that, plus GST.', feeShort: 'Nil to 0.50%', fees: [{ upTo: 1000000, flat: 0 }, { upTo: 2000000, flat: 5000 }, { pct: 0.5, max: 25000 }],
     maxTenure: 180, ltvOrEligibilityNote: 'SBI asks for no margin up to ₹4 lakh. Above that the family pays 5% of the cost for study in India and 15% for study abroad.',
     prepaymentRule: 'RBI bars a bank from charging an individual for prepaying a floating-rate loan that is not for business.',
-    sourceUrl: 'https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/education-loan-scheme', sourceLabel: 'State Bank of India, education loan interest rates from 15 December 2026', lastVerified: ON },
+    sourceUrl: 'https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/education-loan-scheme', sourceLabel: 'State Bank of India, education loan interest rates from 15 December 2026', lastVerified: ON,
+    validThrough: '2026-12-31', expires: 'its 7.50% offer for premier institutes' },
   { slug: 'hdfc-credila', name: 'Credila Financial Services (formerly HDFC Credila)', shortName: 'Credila', lenderType: 'NBFC', product: 'education-loan',
     minRate: 9.5, defaultRate: 9.95, defaultNote: 'the starting rate on its table of rates and charges, for a loan with security',
     rateNote: 'From 9.95% for a loan with security in its table of rates; its home page says from 9.5%. No upper rate is published.',
@@ -247,6 +254,8 @@ export const LENDERS: Lender[] = [...GOLD, ...HOME, ...PERSONAL, ...EDUCATION];
 export type Ready = Lender & { minRate: number };
 export type Paged = Ready & { defaultRate: number; defaultNote: string };
 export const HELD_LENDERS = LENDERS.filter((l) => l.hold);
+/** Every entry with a figure whose last day has passed on `day` (yyyy-mm-dd). */
+export const staleOn = (day: string) => LENDERS.filter((l) => l.validThrough !== undefined && day > l.validThrough);
 export const PAGED = LENDERS.filter((l): l is Paged => !l.hold && !l.peerOnly);
 /** Whom each page is set beside: five at most, in this order. */
 const BESIDE: Record<string, string[]> = {

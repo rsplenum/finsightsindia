@@ -138,6 +138,9 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
 /* A list of slim boxes (`Field.slim: 'list'`): on a desk the amount in words stands under its name, at the left. */
 @media (min-width: 64rem) { [data-slim='list'] .said { text-align: left; } }
 /* A lender beside others: its own row is marked, a name that leads somewhere is underlined as in the table of cases, and what is said of the rates may run to two lines. */
+/* Whose site this is not, straight under the summary and level with its words: ink that is read, not small print. */
+.notice { margin-top: 1.25rem; padding: 0.875rem 1rem; border-radius: 0.75rem; box-shadow: inset 0 0 0 1px var(--edge); background: var(--card); font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 56.25rem) { .notice { margin-top: 1.5rem; margin-left: calc(15rem + var(--desk-gap)); } } @media (min-width: 75rem) { .railed .notice { margin-left: 0; } }
 .peers-part { margin-top: 2rem; }
 .grid.peers caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .grid.peers tr.own > * { background: var(--tint); font-weight: 620; } .grid.peers tr.own > th { box-shadow: inset 3px 0 0 var(--ink); }
