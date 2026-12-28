@@ -1,0 +1,11 @@
+---
+// The scripts that fill the advertisement boxes (AdSlot.astro), at the foot of a page that has them. Nothing at all while they are off.
+import { ADS } from '../kit/build';
+---
+{ADS.enabled && ADS.publisher && (
+  <Fragment>
+    <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADS.publisher}`} crossorigin="anonymous"></script>
+    {/* A box this screen does not show (the rail on a phone) is taken out before Google fills the rest in order. */}
+    <script is:inline set:html={`document.querySelectorAll('ins.adsbygoogle').forEach(function(i){if(i.offsetWidth)(window.adsbygoogle=window.adsbygoogle||[]).push({});else i.remove()})`} />
+  </Fragment>
+)}

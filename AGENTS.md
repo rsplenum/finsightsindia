@@ -27,6 +27,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
 | `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/` |
+| `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
 | `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
@@ -37,7 +38,9 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/components/Head.astro` | The head of every page, the home page's too: canonical, country tags, shared-link tags, data for search engines, theme |
 | `src/kit/schema.ts` | Everything a search engine reads as data (JSON-LD), made in one place. It says only what the page shows |
 | `src/kit/hreflang.ts` | Which page of one country answers for another. A `/us/` page is paired by one line in `US_PAIRS`; both sides then name each other |
-| `src/kit/sources.ts` | Every official document the calculators cite, for "How we check". A new source on a calculator needs its line here; the test says so |
+| `src/kit/strip.ts` | "On this page": which part of the page the strip marks as it is read, for calculators and guides alike |
+| `src/components/AdTags.astro` | The advertisement tags in a page's head, for calculators and guides alike; nothing while advertisements are off |
+| `src/kit/sources.ts` | Every official document the calculators and guides cite, for "How we check". A new source on a calculator needs its line here; the test says so |
 | `src/kit/build.ts`, `src/ads.json` | What the build is told: live or not, advertisements on or not, the ad units' numbers |
 | `src/kit/icons.ts` | The calculators' pictures: one drawing each, and the surface each family stands on |
 | `src/kit/balance.ts` | What a calculator's layout needs to know before it is painted, worked when the page is built: how many rows its main boxes take (so whether hints show and whether the boxes stand closer), the height its output keeps over all its cases (`deskOf`), whether the opening "More options" figures are listed under the boxes, and whether the calculation reads down or across |
@@ -165,10 +168,11 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   over, not a pixel: no two devices draw a line to the same width. The crumbs name a family as the header's row does
   ("Tax and salary"), the list a search engine reads (`BreadcrumbList`) is drawn from the same trail, and on a 360 px phone a card's sides draw in to 12 px. `CHECK_WIDER=4 npm run check` draws every
   word 4% wider; run it when words, type or spacing change.
-- **Header.** On a desk one bar that stays: the name, the families, the search and the light-or-dark switch. Each family opens a menu of its calculators, by mouse, click or keys (`src/data/menus.ts` the lists, `src/kit/menus.ts` the script);
+- **Header.** On a desk one bar that stays: the name, the families, "Guides", "How we check", the search and the light-or-dark switch, all seven names whole from 900 px (`look` in `scripts/check.mjs`). Each family opens a menu of its calculators, by mouse, click or keys (`src/data/menus.ts` the lists, `src/kit/menus.ts` the script);
   a new calculator needs its line there, and `tests/shell.test.ts` says so. On a phone the
   families are a row of their own under it, which scrolls sideways, fades at an end only while more lies beyond it, and goes
   away with the page. The home page has the same header (`src/components/Header.astro`).
+- **Footer.** Three columns on a desk. On a phone the guides are one row that opens, which keeps the footer near 480 px: at 787 px it pushed the strip "On this page" up under the bar that says the answer, on every calculator (28-12-2026).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
@@ -221,11 +225,23 @@ from `src/kit/render.ts` and `src/styles/global.css`.
 ## Advertisements
 
 Off until AdSense approves the site, and then a page holds no trace of them. `PUBLIC_ADSENSE_PUB_ID` alone writes `ads.txt` and the
-tag that proves the site is ours; `PUBLIC_ADSENSE_ENABLED=true` puts three boxes (`src/components/AdSlot.astro`) on calculator pages
-and nowhere else: `result-anchor` under the whole calculator and above the short answer (straight under the answer card it would part a
+tag that proves the site is ours; `PUBLIC_ADSENSE_ENABLED=true` puts three boxes (`src/components/AdSlot.astro`) on calculator pages and guides
+and nowhere else (a guide's stand under its summary, between two parts, and in the rail). On a calculator: `result-anchor` under the whole calculator and above the short answer (straight under the answer card it would part a
 phone's reader from the first box), `mid-content` after the formula and its sources, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
-under the calculator runs in one column. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
+under the calculator runs in one column. Never put an `AdSlot` inside a `Fragment`: Astro reads `slot` there as its own word and prints nothing. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
 A live build with a number missing stops. `npm run check:ads` builds the site with the boxes (to `dist-ads/`) and checks every page.
+
+## The guides
+
+Six reference guides, and `/guides/` which lists them. A calculator answers "how much"; a guide answers "what is the rule", and sends the reader to the calculator for the sum.
+
+- **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
+  document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
+- **Order.** Title; summary of 45 to 65 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,300 words in all.
+- **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
+- **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
+- **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The footer, the sitemap, `llms.txt` and the search find it.
+- **What ages.** The small savings rates are those of October to December 2026: read them again each quarter. The gold price is the gold loan calculator's.
 
 ## Questions, and what search engines are told
 

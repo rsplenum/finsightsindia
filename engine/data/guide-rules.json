@@ -1,0 +1,74 @@
+{
+  "title": "Rules the guides state that no calculator works with, each with the words read at its source",
+  "read": "2026-12-28",
+  "note": "Used only by src/guides, when a page is built. A rule a calculator already works with stays in that calculator's own file. Every `words` entry is a quotation: tests/guides.test.ts holds the ones a page prints to the ones here.",
+  "documents": {
+    "ppfScheme": { "label": "Public Provident Fund Scheme, 2019", "url": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/PublicProvidentFundScheme2019English.pdf", "read": "2026-12-28" },
+    "tdScheme": { "label": "National Savings Time Deposit Scheme, 2019", "url": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsTimeDepositScheme2019English.pdf", "read": "2026-12-28" },
+    "credit": { "label": "RBI, Commercial Banks (Credit Facilities) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156", "read": "2026-12-28" },
+    "conduct": { "label": "RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", "read": "2026-12-28" },
+    "goldAll": { "label": "RBI, Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47), for every regulated lender", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859&Mode=0", "read": "2026-12-28" },
+    "kfs": { "label": "RBI, Key Facts Statement for Loans and Advances (RBI/2024-25/18), 15 April 2024", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", "read": "2026-12-28" },
+    "act": { "label": "Income-tax Act, 2025 (Act No. 30 of 2025)", "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation", "read": "2026-12-28" },
+    "rules": { "label": "Income-tax Rules, 2026 (CBDT Notification No. 22/2026, 20 March 2026)", "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf", "read": "2026-12-28" },
+    "bill": { "label": "Finance Bill, 2026 (Bill No. 3 of 2026): old-regime slabs", "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf", "read": "2026-12-28" },
+    "rates": { "label": "India Post: interest rates on small savings schemes", "url": "https://www.indiapost.gov.in/banking-services/savings", "read": "2026-12-28" },
+    "order": { "label": "Department of Posts, SB Order 12/2026, 30 September 2026", "url": "https://www.indiapost.gov.in/api/documents/file/10377tf2qbr40e49l3bf2b07i860fgug0sj853hgej390ye01gjz3mnt034flt", "read": "2026-12-28" }
+  },
+  "gold": {
+    "releaseWorkingDays": { "value": 7, "doc": "conduct", "where": "paragraph 377", "words": "on the same day but in any case, not exceeding a maximum period of seven working days upon full repayment or settlement of the loan" },
+    "delayADay": { "value": 5000, "doc": "conduct", "where": "paragraph 388", "words": "at the rate of ₹5,000 for each day of delay" },
+    "reservePct": { "value": 90, "afterTwoFailed": 85, "doc": "conduct", "where": "paragraph 382", "words": "which shall not be less than 90 per cent of its current value" },
+    "surplusWorkingDays": { "value": 7, "doc": "conduct", "where": "paragraph 385", "words": "within a maximum period of seven working days from the date of receipt of the full auction proceeds" },
+    "present": { "doc": "conduct", "where": "paragraph 366", "words": "A bank shall ensure presence of the borrower(s) while assaying the collateral at the time of sanctioning the loan." },
+    "certificate": { "doc": "conduct", "where": "paragraph 370", "words": "a certificate or e-certificate in duplicate on its letterhead" },
+    "bullet": { "doc": "credit", "where": "paragraph 44, Explanation", "words": "In case of bullet repayment loans, however, the LTV calculation, and the loan amount, shall take into account the total amount repayable at maturity." },
+    "averageDays": { "value": 30, "doc": "credit", "where": "paragraph 41", "words": "the average closing price for gold or silver, as the case may be, of that specific purity over the preceding 30 days" },
+    "silver": { "ornamentsKg": 10, "coinsGrams": 500, "doc": "credit", "where": "paragraph 40", "words": "The aggregate weight of coin(s) pledged for all loans to a borrower shall not exceed 50 grams in case of gold coins, and 500 grams in case of silver coins." },
+    "unclaimedYears": { "value": 2, "doc": "conduct", "where": "paragraph 390" },
+    "from": { "value": "2026-04-01", "doc": "goldAll", "where": "commencement" }
+  },
+  "home": {
+    "staged": { "doc": "credit", "where": "paragraph 116", "words": "upfront disbursal shall not be made in cases of incomplete / under-construction / green field housing projects" },
+    "charges": { "doc": "credit", "where": "paragraph 113", "words": "bank shall not include stamp duty, registration and other documentation charges in the cost of the housing property it finances" },
+    "transferReplyDays": { "value": 21, "doc": "conduct", "where": "paragraph 344", "words": "shall be conveyed within 21 days from the date of receipt of request" },
+    "noPrepayCharge": { "doc": "conduct", "where": "paragraph 353(1)", "words": "For all floating rate loans granted for purposes other than business to individuals, with or without co-obligant(s), a bank shall not levy pre-payment charges" },
+    "papersDays": { "value": 30, "doc": "conduct", "where": "paragraph 354", "words": "within a period of 30 days after full repayment / settlement of the loan account" },
+    "papersDelayADay": { "value": 5000, "doc": "conduct", "where": "paragraph 358", "words": "it shall compensate the borrower at the rate of ₹5,000 for each day of delay" }
+  },
+  "kfs": {
+    "from": { "value": "2024-10-01", "doc": "kfs", "where": "paragraph 11" },
+    "validWorkingDays": { "value": 3, "doc": "kfs", "where": "paragraph 5", "words": "shall have a validity period of at least three working days for loans having tenor of seven days or more" },
+    "apr": { "doc": "kfs", "where": "paragraph 3(c)", "words": "the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility" },
+    "unlisted": { "doc": "kfs", "where": "paragraph 8", "words": "Any fees, charges, etc. which are not mentioned in the KFS, cannot be charged by the REs to the borrower at any stage during the term of the loan, without explicit consent of the borrower." },
+    "illustration": { "amount": 20000, "ratePct": 15, "months": 24, "charges": 400, "emi": 970, "aprPct": 17.07, "doc": "kfs", "where": "Annex B" }
+  },
+  "tax": {
+    "marginal": { "doc": "act", "where": "section 156(2)(b)", "old": "section 87A", "words": "an amount equal to the amount by which the income-tax payable on such total income is in excess of the amount by which the total income exceeds twelve lakh rupees" },
+    "old": {
+      "savings": { "value": 150000, "where": "section 123", "was": "80C" },
+      "npsMore": { "value": 50000, "where": "section 124(3)", "was": "80CCD(1B)" },
+      "health": { "value": 25000, "senior": 50000, "where": "section 126", "was": "80D" },
+      "homeInterest": { "value": 200000, "where": "section 22(2)", "was": "24(b)" },
+      "studyYears": { "value": 8, "where": "section 129", "was": "80E" },
+      "rentNoHra": { "capAMonth": 5000, "where": "section 134", "was": "80GG" },
+      "deposit": { "value": 10000, "senior": 50000, "where": "section 153", "was": "80TTA and 80TTB" }
+    }
+  },
+  "hra": {
+    "least": { "doc": "rules", "where": "rule 279(1)", "words": "shall be the least of the following" },
+    "employed": { "doc": "rules", "where": "rule 279(1)(c)", "words": "in case of an assessee employed in the location mentioned in column B of the following Table" },
+    "column": { "doc": "rules", "where": "rule 279(1), Table", "words": "Location of residential accommodation" },
+    "salary": { "doc": "rules", "where": "rule 279(2)(b)", "words": "includes dearness allowance, if provided for under the terms of employment, but excludes all other allowances and perquisites" },
+    "landlord": { "doc": "rules", "where": "rule 205", "words": "relationship with the landlord, if any" }
+  },
+  "savings": {
+    "nextReview": "2027-01-01",
+    "ppf": { "loanFromYear": 1, "loanToYear": 5, "loanPct": 25, "withdrawAfterYears": 5, "withdrawPct": 50, "doc": "ppfScheme", "where": "paragraphs 8 and 10", "words": "Any time after the expiry of five years from the end of the year in which the account was opened" },
+    "nsc": { "where": "National Savings Certificates (VIII Issue) Scheme, 2019, paragraph 7", "words": "The account shall not be closed before maturity except in the" },
+    "kvp": { "closeAfterMonths": 30, "where": "Kisan Vikas Patra Scheme, 2019, paragraph 6" },
+    "scss": { "cutPct": 1.5, "cutFromYears": 1, "cutToYears": 2, "laterCutPct": 1, "where": "Senior Citizens' Savings Scheme, 2019, paragraph 6" },
+    "ssa": { "educationAge": 18, "educationPct": 50, "where": "Sukanya Samriddhi Account Scheme, 2019, paragraphs 3, 8 and 9" },
+    "td": { "closeAfterMonths": 6, "doc": "tdScheme", "where": "paragraph 8", "words": "no deposit shall be withdrawn before the expiry of six months from the date of deposit" }
+  }
+}

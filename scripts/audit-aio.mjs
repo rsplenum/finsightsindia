@@ -4,7 +4,7 @@
 // a heading with its answer straight after it, word for word what the page's FAQPage data says; the strip "On this page", whose every
 // link lands on a part that is there; three calculators to go on to, each on an address that carries figures; a title of 65 letters or
 // fewer and a description, both the page's own and no other's; a canonical address with nothing after the path; and 450 words or more
-// to read under the calculator. Usage: npm run build && npm run audit. AUDIT_DIST=dist-ads reads another build.
+// to read under the calculator. The guides (dist/guides/) are read by a rule of their own, at the foot of this file. Usage: npm run build && npm run audit. AUDIT_DIST=dist-ads reads another build.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -92,6 +92,53 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if (total < 450) say(`has ${total} words under the calculator, fewer than 450`);
   if (total < least[0]) least = [total, path];
 }
+/** The guides: the answer first in 45 to 65 words, 1,000 to 1,300 words in all, two tables of rules or more, four or five questions as told to
+ * search engines, an Article by the site and never by a person, its sources on the page, its links on into calculators that are built. */
+let guides = 0;
+const GUIDES = join(DIST, 'guides');
+for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true }) : []) {
+  if (!dir.isDirectory()) continue;
+  const html = readFileSync(join(GUIDES, dir.name, 'index.html'), 'utf8'), path = `/guides/${dir.name}/`, say = (m) => faults.push(`${path} ${m}`), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  guides++;
+  const title = read(one(html, /<title>([^<]*)<\/title>/) ?? ''), description = read(one(html, /<meta name="description" content="([^"]*)"/) ?? '');
+  if (!title || title.length > 65) say(`has a title of ${title.length} letters: "${title}"`);
+  if (description.length < 90 || description.length > 160) say(`has a description of ${description.length} letters`);
+  own(titles, title, path, 'title', say); own(descriptions, description, path, 'description', say);
+  const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  if (canonical.join() !== SITE + path) say(`has the canonical address ${canonical.join(', ')}`);
+  const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1]));
+  if (h1.length !== 1) say('has not one main heading');
+  const capsule = inside(main, /<p\b[^>]*class="capsule"[^>]*>/) ?? '', n = words(capsule);
+  if (n < 45 || n > 65) say(`gives its summary in ${n} words`);
+  if (main.indexOf('class="capsule"') > main.indexOf('class="tbl"')) say('has a table before its summary');
+  own(answers, text(capsule), path, 'short answer', say);
+  const tables = [...main.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/g)].map((m) => m[1]);
+  if (tables.length < 2) say(`has ${tables.length} table(s), fewer than two`);
+  for (const t of tables) {
+    const name = text(inside(t, /<caption\b[^>]*>/) ?? ''), cols = (inside(t, /<thead\b[^>]*>/) ?? '').match(/<th scope="col"/g)?.length ?? 0, body = inside(t, /<tbody\b[^>]*>/) ?? '', rows = (body.match(/<tr\b/g) ?? []).length;
+    if (!name || cols < 2 || rows < 3 || (body.match(/<th scope="row"/g) ?? []).length !== rows || (body.match(/<td\b/g) ?? []).length !== rows * (cols - 1)) say(`has a table without its name, its headings or a cell: "${name}"`);
+  }
+  const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()), node = (t) => nodes.filter((d) => d['@type'] === t);
+  if (nodes.map((d) => d['@type']).sort().join() !== 'Article,BreadcrumbList,FAQPage') say(`tells search engines it is: ${nodes.map((d) => d['@type']).join(', ')}`);
+  const asked = [...(inside(main, /<section\b[^>]*id="faq"[^>]*>/) ?? '').matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [text(m[1]), text(m[2])]);
+  if (asked.length < 4 || asked.length > 5) say(`answers ${asked.length} questions, not four or five`);
+  if (JSON.stringify(asked) !== JSON.stringify(node('FAQPage').flatMap((d) => d.mainEntity).map((q) => [q.name, q.acceptedAnswer.text]))) say('tells search engines other questions, or other answers, than it shows');
+  const a = node('Article')[0] ?? {}, shown = [...(inside(main, /<section\b[^>]*id="sources"[^>]*>/) ?? '').matchAll(/<a href="([^"]*)"/g)].map((m) => read(m[1]));
+  if (a.headline !== h1[0] || a.description !== description || a.mainEntityOfPage?.['@id'] !== SITE + path || !a.datePublished || !a.dateModified) say('is described to search engines in other words than its own');
+  if (a.author?.['@type'] !== 'Organization' || a.publisher?.['@type'] !== 'Organization') say('is not said to be written and published by the site');
+  if (!shown.length || JSON.stringify(shown) !== JSON.stringify((a.citation ?? []).map((c) => c.url))) say('cites other documents than it lists');
+  if (!/<a href="\/how-we-check\/">Verified against primary sources<\/a> · Checked \d/.test(main)) say('does not say it was verified, with its date');
+  const jumps = [...(inside(main, /<nav\b[^>]*data-here[^>]*>/) ?? '').matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  if (jumps.length < 5 || jumps.some((id) => (html.match(new RegExp(`\\sid="${id}"`, 'g')) ?? []).length !== 1)) say(`has these links under "On this page": ${jumps.join(', ')}`);
+  const cards = [...(inside(main, /<section\b[^>]*class="block related"[^>]*>/) ?? '').matchAll(/<a class="tool" href="\/([^"]+)\/"/g)].map((m) => m[1]);
+  if (cards.length < 3 || cards.some((c) => !existsSync(join(DIST, c, 'index.html')))) say(`leads to these calculators: ${cards.join(', ')}`);
+  // The other way: each of those calculators leads back to the guide.
+  for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
+  // All a reader reads: the summary, the parts and the questions, without the strip, the cards, the sources and any advertisement.
+  const total = words(main.slice(main.indexOf('class="capsule"') + 16, main.indexOf('class="block related"')).replace(/<(nav|aside)\b[\s\S]*?<\/\1>/g, ' ').replace(/<p class="by[\s\S]*?<\/p>/g, ' '));
+  if (total < 1000 || total > 1300) say(`has ${total} words, not 1,000 to 1,300`);
+}
+if (guides !== 6) faults.push(`${guides} guides were read: the site has 6`);
 const labels = {};
 (function walk(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
@@ -112,6 +159,7 @@ const labels = {};
 })(DIST);
 if (main < 62) faults.push(`only ${main} calculators were read: the site has 62`);
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
+console.log(`${guides} guides read as built.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
 console.log('No faults.');

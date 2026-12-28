@@ -10,8 +10,10 @@ interface Props { title: string; description: string; jsonLd?: object[]; /** Fal
   /** The id of the part whose start the first paint waits for: the one just after the calculator. The two sides of a calculator end on one
    * line, so a slow machine that drew half of it would move every box when the rest came. A browser that does not know the tag passes
    * it by. (Naming the calculator itself does not do: Chrome lets go when it meets the part, not when it has read it.) */
-  waitFor?: string }
-const { title, description, jsonLd = [], index = true, waitFor } = Astro.props;
+  waitFor?: string;
+  /** What a shared link says the page is: an article for a guide. */
+  ogType?: 'website' | 'article' }
+const { title, description, jsonLd = [], index = true, waitFor, ogType = 'website' } = Astro.props;
 const path = Astro.url.pathname, canonical = SITE.url + path;
 // A prototype under /_preview/ is kept out of search on the live site too.
 const sandbox = path.startsWith('/_preview/'), found = index && !sandbox;
@@ -31,7 +33,7 @@ const sandbox = path.startsWith('/_preview/'), found = index && !sandbox;
   <meta name="theme-color" content={THEME_COLOR.light} />
   <script is:inline set:html={THEME_BOOT} />
   <script is:inline set:html={WINDOW_BOOT} />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={ogType} />
   <meta property="og:site_name" content={SITE.name} />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:title" content={title} />
