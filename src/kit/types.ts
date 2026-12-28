@@ -126,6 +126,9 @@ export interface Spec {
   related: string[];
   /** What else moves when the reader sets a box: a ready case that fills several boxes, and falls to "Own" once one of them is changed. */
   follow?: (v: Values, id: string) => Values | undefined;
+  /** A lender's page alone: the column of EMIs in the table that sets it beside other lenders, worked from the boxes at another lender's rate and longest
+   * tenure in months, and the line that says which loan it is worked on (src/kit/peers.ts). */
+  peers?: { cell(v: Values, ratePct: number, mostMonths: number): string; says(v: Values): string };
   /** One line under "Formula and calculation" for the reader who needs more than this page does, and where that is. */
   aside?: { says: string; does: string; href: string };
   /** The line on the home page's board and the family page, from the default case. It reads "case: answer" ("₹50 lakh at

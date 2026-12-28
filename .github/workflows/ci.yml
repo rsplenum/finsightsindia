@@ -72,3 +72,4 @@ jobs:
         run: npm run check
         env:
           CHECK_WORKERS: 6
+          PUBLIC_ADSENSE_ENABLED: ${{ matrix.ads }}

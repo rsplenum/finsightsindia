@@ -6,7 +6,7 @@
  * pay), the case is said in full on the card, in the other page's own words, and every figure can be changed there. */
 import type { Result, Spec, Values } from '../kit/types';
 import { shortfall } from '../../engine/everyday';
-import { rs, short } from '../kit/format';
+import { an, rs, short } from '../kit/format';
 
 /** A card's figure: its name, the amount and its unit, and, where one figure is half the answer, a line under it. */
 export interface Shown { label: string; value: string; unit?: string; note?: string }
@@ -86,8 +86,8 @@ const fd = (amount: number, ask = `${short(amount)} in a fixed deposit`, rate?: 
 
 const cut = (rate: number, by: number) => Math.max(1, +(rate - by).toFixed(2));
 /** The same loan moved to a lender `by` points cheaper: the card leads with the net saving. */
-const transfer = (owed: number, months: number, old: number, by = 0.75, ask = `Move this loan to a ${cut(old, by)}% lender`): Step => ({ to: 'home-loan-balance-transfer-calculator', ask, set: { owed: Math.max(50000, owed), left: Math.min(360, Math.max(12, months)), old: Math.min(36, Math.max(1.05, old)), next: cut(Math.min(36, old), by) } });
-const aprOn = (amount: number, rate: number, years: number, ask = `APR on ${short(amount)} with a 2% fee`): Step => ({ to: 'apr-calculator', ask, set: { amount: within(amount, 10000, 5e8), rate: Math.min(48, rate), years: Math.min(30, Math.max(1, years)) } });
+const transfer = (owed: number, months: number, old: number, by = 0.75, ask = `Move this loan to ${an(`${cut(old, by)}%`)} lender`): Step => ({ to: 'home-loan-balance-transfer-calculator', ask, set: { owed: Math.max(50000, owed), left: Math.min(360, Math.max(12, months)), old: Math.min(36, Math.max(1.05, old)), next: cut(Math.min(36, old), by) } });
+const aprOn = (amount: number, rate: number, years: number, ask = `APR on ${short(amount)} with a 2% fee`, fee?: number): Step => ({ to: 'apr-calculator', ask, set: { amount: within(amount, 10000, 5e8), rate: Math.min(48, rate), years: Math.min(30, Math.max(1, years)), ...(fee ? { fee } : {}) } });
 const plOn = (salary: number, other: number, ask = `Personal loan on ${rs(salary)} a month`): Step => ({ to: 'personal-loan-eligibility-calculator', ask, set: { salary: within(salary, 10000, 1e7), other: within(other, 0, 5e6) } });
 const perDay = (amount: number, rate: number, ask = `Interest per day on ${short(amount)}`): Step => ({ to: 'daily-interest-calculator', ask, set: { amount: within(amount, 1000, 1e10), rate: Math.min(60, Math.max(0.25, rate)) } });
 const emiOn = (amount: number, rate: number, years: number, ask = `EMI on a ${short(amount)} loan`): Step => ({ to: 'emi-calculator', ask, set: { amount: Math.max(10000, amount), rate, years } });
@@ -108,7 +108,7 @@ export const ROUTES: Record<string, Route> = {
   'home-loan-eligibility-calculator': (v, r) => { const loan = (r.split?.[0]?.value ?? 0) || 100000; return [homeEmi(Math.max(100000, loan), v.rate!, v.years!), prepay(loan, v.rate!, v.years!), { to: 'rent-vs-buy-calculator', ask: `Rent vs buy for a ${short(v.value!)} home`, set: { price: v.value!, rent: within(up(v.value! * 0.0025, 500), 1000, 1e7) } }]; },
   'loan-amount-calculator': (v, r) => { const loan = (r.split?.[0]?.value ?? 0) || 100000; return [salaryFor(loan, v.emi!, v.rate!, v.years!), prepay(Math.max(10000, loan), v.rate!, v.years!), extras(loan)]; },
   'home-loan-balance-transfer-calculator': (v) => { const years = Math.min(30, Math.max(1, Math.round(v.left! / 12))); return [prepay(v.owed!, v.next!, years), homeEmi(Math.max(100000, v.owed!), v.next!, years), { to: 'prepay-or-invest-calculator', ask: 'Prepay this loan or invest the money?', set: { owed: v.owed!, rate: v.next!, left: Math.max(12, v.left!) } }]; },
-  'gold-loan-calculator': (v, r) => { const loan = lent(r); return [perDay(loan, v.rate!), aprOn(loan, v.rate!, Math.max(1, Math.round(v.months! / 12)), `APR on ${short(loan)} with a 2% fee`), plOn(up(loan / 5, 5000), 0, `Or a personal loan on ${rs(within(up(loan / 5, 5000), 10000, 1e7))} a month`)]; },
+  'gold-loan-calculator': (v, r) => { const loan = lent(r); return [perDay(loan, v.rate!), aprOn(loan, v.rate!, Math.max(1, Math.round(v.months! / 12)), `APR on ${short(loan)} with a ${v.fee || 2}% fee`, v.fee), plOn(up(loan / 5, 5000), 0, `Or a personal loan on ${rs(within(up(loan / 5, 5000), 10000, 1e7))} a month`)]; },
   'personal-loan-eligibility-calculator': (v, r) => { const loan = lent(r); return [asPersonal(loan, `EMI on a ${short(Math.min(1e7, loan))} personal loan`, v.years!), aprOn(loan, v.rate!, v.years!), loanOn(v.salary! + v.co!, `Home loan on ${rs(v.salary! + v.co!)} a month`, { other: v.other! })]; },
   'car-loan-eligibility-calculator': (v, r) => { const loan = lent(r); return [{ to: 'car-loan-emi-calculator', ask: `EMI on a ${short(v.price!)} car`, set: { price: v.price!, down: Math.min(v.cash!, v.price! - 10000), rate: v.rate!, years: v.years! } }, plOn(v.salary!, v.other!, `Personal loan on the same ${rs(v.salary!)} a month`), aprOn(loan, v.rate!, v.years!)]; },
   'loan-against-property-calculator': (v, r) => { const loan = lent(r); return [transfer(loan, v.years! * 12, v.rate!, 0.75), aprOn(loan, v.rate!, v.years!, `APR on ${short(loan)} with a 2% fee`), emiOn(loan, v.rate!, v.years!)]; },

@@ -7,7 +7,7 @@
 import type { Field, QuickTable, Result, Values } from './types';
 import { IN_LOCALE, moneyHead, type LocaleConfig } from './locale';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function answerHtml(r: Result): string {
   if (r.problem) return `<p class="problem">${esc(r.problem)}</p>`;
@@ -143,7 +143,7 @@ export function rupeesSaid(head: string[], rows: string[][], L: LocaleConfig = I
 /** A table in its frame, with its rupees said as `rupeesSaid` rules. A table still wider than its frame scrolls sideways
  * inside it: its first column stays in place, its right edge fades while more lies beyond it, and the line over it says
  * so (src/kit/shell.ts sets the three). A heading's "(₹)" never parts from the word before it. */
-function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = '', caption = ''): string {
+export function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = '', caption = ''): string {
   const RUPEES = moneyHead(L), said = rupeesSaid(head, rows, L), over = said === 'over';
   const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : `&nbsp;(${L.currency.symbol})`) : esc(h));
   return `<div class="tbl" data-tbl><p class="tbl-note">${over ? `<span>${L.tableCaption}</span>` : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +

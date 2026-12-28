@@ -1,6 +1,6 @@
 import type { Result, Spec } from '../kit/types';
 import { emiLoan } from '../../engine/loans';
-import { feeLoan } from '../../engine/loan-cases';
+import { feeLoan } from '../../engine/fee-loan';
 import RULES from '../../engine/data/loans.json';
 import { inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';

@@ -1,5 +1,5 @@
 import type { Result, Spec } from '../kit/types';
-import { studyLoan, type StudyLoanIn } from '../../engine/loan-cases';
+import { studyLoan, type StudyLoanIn } from '../../engine/study-loan';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { choice, months, percent, rupees, years } from '../kit/parts';
 

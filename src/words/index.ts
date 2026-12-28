@@ -1,4 +1,4 @@
-import { bySlug, defaults } from '../kit/registry';
+import { bySlug, defaults, lenderPage } from '../kit/registry';
 import type { Source, Spec, Values } from '../kit/types';
 import type { Case, Ctx, QA, Words } from './types';
 import type { Visual } from './visuals';
@@ -8,6 +8,7 @@ import { INVEST } from './invest';
 import { SAVE } from './save';
 import { TAX, variantFaqs } from './tax';
 import { BASICS } from './basics';
+import { lenderFaqs } from './lenders';
 
 const ALL: Record<string, Words> = { ...LOANS, ...BORROW, ...INVEST, ...SAVE, ...TAX, ...BASICS };
 
@@ -44,7 +45,7 @@ export function wordsOf(spec: Spec): Read {
   if (!w) throw new Error(`No words for ${spec.slug} in src/words`);
   const c = ctxOf(spec), cited = new Map<string, Source>();
   for (const s of [...(spec.sources ?? []), ...(w.law ?? [])]) if (!cited.has(s.href)) cited.set(s.href, s);
-  const rule = w.rule(c);
-  return { formula: w.formula, where: w.where, proof: w.proof(c), rule, example: ofExample(spec, w, rule), faqs: spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
+  const rule = w.rule(c), at = lenderPage(spec);
+  return { formula: at ? w.formula.map((l) => l.replace('RBI LTV', 'LTV')) : w.formula, where: w.where, proof: w.proof(c), rule, example: ofExample(spec, w, rule), faqs: at ? lenderFaqs(at, c) : spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
 }
 export const LAWS: Source[] = Object.values(ALL).flatMap((w) => w.law ?? []);

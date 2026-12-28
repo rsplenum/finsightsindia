@@ -31,10 +31,30 @@ function inside(html, open) {
 const one = (html, re) => re.exec(html)?.[1];
 const own = (map, key, path, what, say) => { if (map.has(key)) say(`has the same ${what} as ${map.get(key)}`); else map.set(key, path); };
 
-let count = 0, main = 0, least = [Infinity, ''];
-for (const dir of readdirSync(DIST, { withFileTypes: true })) {
-  const file = join(DIST, dir.name, 'index.html');
-  if (!dir.isDirectory() || !existsSync(file)) continue;
+/** What a lender's page must hold besides: a summary of 45 to 65 words, the line that says whose site it is not, its lender compared with four or five others in
+ * a second table with a way to each that has a page here, its lender's own page first among the sources, and data that calls it software and not the lender's. */
+function lender(html, path, say, n, said) {
+  if (n < 45 || n > 65) say(`gives its summary in ${n} words, not 45 to 65`);
+  if (!/\d%/.test(said ?? '')) say('gives no rate in its summary');
+  const parent = `/${path.split('/')[1]}/`, all = text(html);
+  if (!/Independent reference calculator using indicative published rate ranges\. ArthaMetic is not affiliated with [^;]+; verify your exact sanction rate and fees directly with the lender\./.test(all)) say('does not say that the site is not the lender\'s');
+  const peers = inside(html, /<div\b[^>]*class="peers-part"[^>]*>/), body = peers && inside(peers, /<tbody\b[^>]*>/), rows = (body?.match(/<tr\b/g) ?? []).length;
+  if (rows < 5 || rows > 6) say(`compares its lender with ${rows - 1} others`);
+  if ((body?.match(/data-peer="[\d.]+\|\d+"/g) ?? []).length !== rows) say('has a lender with no EMI');
+  const to = [...(body ?? '').matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+  if (to.length !== rows - 1 || to.some((h) => (h.startsWith('/') ? h === path || !h.startsWith(parent) || !existsSync(join(DIST, h, 'index.html')) : !h.startsWith('https://')))) say(`leads to these lenders: ${to.join(', ')}`);
+  const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()).map((d) => d['@type']);
+  for (const t of ['SoftwareApplication', 'BreadcrumbList', 'FAQPage']) if (types.filter((x) => x === t).length !== 1) say(`has not one ${t} in its data`);
+  if (!readFileSync(join(DIST, parent, 'index.html'), 'utf8').includes(`href="${path}"`)) say(`is not linked from ${parent}`);
+}
+
+let count = 0, main = 0, byLender = 0, least = [Infinity, ''];
+// A lender's page stands one level down, under the calculator whose sum it is (/gold-loan-calculator/sbi/).
+const folders = (at) => readdirSync(join(DIST, at), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => (at ? `${at}/${d.name}` : d.name));
+const top = folders('');
+for (const name of [...top, ...top.filter((d) => d.endsWith('-calculator')).flatMap(folders)]) {
+  const dir = { name }, file = join(DIST, name, 'index.html');
+  if (!existsSync(file)) continue;
   const html = readFileSync(file, 'utf8');
   if (!html.includes('data-calc=')) continue;
   const path = `/${dir.name}/`, say = (m) => faults.push(`${path} ${m}`);
@@ -56,6 +76,8 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   // The words may round a figure the card prints in full, or the other way: what must be there is the figure itself in one of the two.
   const digits = (s) => (s.match(/\d[\d,.]*\d|\d/g) ?? []).map((x) => x.replace(/,/g, ''));
   if (!headline || !(digits(headline).every((d) => digits(said ?? '').includes(d)) || (headline === '₹0' && /\bno (income )?tax\b/.test(said ?? '')))) say(`does not say its answer, ${headline}, in the short answer`);
+
+  if (html.includes('data-lender=')) { byLender++; lender(html, path, say, n, said); }
 
   const compare = inside(html, /<section\b[^>]*id="comparison-table"[^>]*>/), table = compare && inside(compare, /<table\b[^>]*>/);
   if (!table) say('has no table of cases');
@@ -157,9 +179,10 @@ const labels = {};
     }
   }
 })(DIST);
+if (byLender !== 17) faults.push(`${byLender} lender pages were read: the site has 17`);
 if (main < 62) faults.push(`only ${main} calculators were read: the site has 62`);
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
 console.log(`${guides} guides read as built.`);
-console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
+console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main - byLender} worked pages and ${byLender} lender pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
 console.log('No faults.');

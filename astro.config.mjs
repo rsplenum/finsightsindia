@@ -23,7 +23,9 @@ const adsTxt = {
 
 // A calculator's file holds its boxes, its sum and its words. The words are in the page's HTML already and its script never reads
 // them, so they are left out of what a browser is sent: every part named here is written as an empty list in the script.
-const PRINTED = new Set(['conventions', 'sources', 'related', 'aside', 'checked']);
+const PRINTED = new Set(['conventions', 'sources', 'related', 'aside', 'checked', 'hint']);
+// The page's title and description are functions of its answer; the title of a step in a sum, or of a chart, is words, and stays.
+const HEADED = new Set(['title', 'description']);
 /** @type {import('vite').Plugin} */
 const wordsStayHome = {
   name: 'words-stay-home', enforce: 'post', apply: 'build',
@@ -34,7 +36,7 @@ const wordsStayHome = {
     const walk = (/** @type {any} */ n) => {
       if (!n || typeof n !== 'object') return;
       if (Array.isArray(n)) { n.forEach(walk); return; }
-      if (n.type === 'Property' && !n.computed && PRINTED.has(n.key.name)) { cut.push([n.start, n.end]); return; }
+      if (n.type === 'Property' && !n.computed && (PRINTED.has(n.key.name) || (HEADED.has(n.key.name) && n.value.type === 'ArrowFunctionExpression'))) { cut.push([n.start, n.end]); return; }
       for (const k in n) if (k !== 'type') walk(n[k]);
     };
     walk(this.parse(code).body);
@@ -55,7 +57,7 @@ const noteFiles = {
   generateBundle(_, bundle) {
     if (this.environment.name !== 'client') return;
     for (const chunk of Object.values(bundle)) {
-      const name = chunk.type === 'chunk' && /\/src\/calculators\/([a-z0-9-]+)\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1];
+      const name = chunk.type === 'chunk' && /\/src\/(?:calculators|lenders)\/([a-z0-9-]+)\.ts$/.exec(chunk.facadeModuleId ?? '')?.[1];
       if (!name) continue;
       const all = new Set([chunk.fileName]);
       for (const f of all) { const c = bundle[f]; if (c?.type === 'chunk') c.imports.forEach((i) => all.add(i)); }

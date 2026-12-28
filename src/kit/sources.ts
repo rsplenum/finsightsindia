@@ -2,6 +2,7 @@
  * here: it is taken from the calculators that cite it, and a document no calculator cites stops the build. tests/site.test.ts holds
  * the other half: no calculator cites a document this list leaves out. */
 import { SPECS } from './registry';
+import { LENDER_PAGES } from '../lenders/pages';
 import { LAWS } from '../words';
 
 interface Doc { doc: string; sets: string; href: string }
@@ -53,6 +54,8 @@ const LIST: { body: string; docs: Doc[] }[] = [
     { doc: 'GST Council, 56th meeting, 3 September 2025', sets: 'the 5%, 18% and 40% rates', href: PIB + '2163555' },
     { doc: 'GST Council, 57th meeting, 8 October 2026', sets: 'changes since', href: 'https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf' },
   ] },
+  // Each lender's own pages, as its page here cites them.
+  { body: 'Banks and lenders: their own rates and charges', docs: [...new Map(LENDER_PAGES.flatMap((p) => [{ label: p.lender.sourceLabel, href: p.lender.sourceUrl }, ...(p.lender.also ?? [])].map((s) => [s.href, { doc: s.label, sets: `what the ${p.name} page opens at and says`, href: s.href }] as const))).values()] },
 ];
 
 /** The latest day any calculator read each document. */

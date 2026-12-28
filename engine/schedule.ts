@@ -18,7 +18,7 @@
  * monthly while principal falls less often (principal kinds), part-prepayments and rate changes from an instalment.
  */
 import DATA from './data/schedule.json';
-import { fyAfter, monthNameAfter } from './loan';
+import { fyAfter, monthNameAfter } from './calendar';
 import { leastWhole } from './util';
 
 export type Kind = 'emi' | 'equal-principal' | 'step' | 'tiered' | 'staggered' | 'balloon' | 'bullet' | 'negotiated';

@@ -47,6 +47,8 @@ const DIST = process.env.CHECK_DIST || 'dist', PORT = Number(process.env.CHECK_P
 const SCRIPT_BUDGET_KB = 70;
 // The ten pages of 28-12-2026 were asked to stay under 65 KB each (the owner).
 const NEW_BUDGET_KB = 65, NEW_PAGES = new Set(['gold-loan', 'home-loan-balance-transfer', 'personal-loan-eligibility', 'car-loan-eligibility', 'loan-against-property', 'irr', 'apr', 'net-worth', 'daily-interest', 'dscr'].map((s) => `/${s}-calculator/`));
+// A lender's page (/gold-loan-calculator/sbi/) was asked to stay under 60 KB (the owner, 28-12-2026).
+const LENDER_BUDGET_KB = 60, LENDER_PAGE = /^\/(gold-loan|home-loan-emi|personal-loan-emi|education-loan-emi)-calculator\/[a-z-]+\/$/;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -61,10 +63,13 @@ pages.splice(0, pages.length, ...pages.filter((p) => !p.startsWith(SANDBOX)));
 const everyPage = [...pages];
 if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fits = (p) => only.some((o) => (o === '/' ? p === '/' : p.includes(o))); pages.splice(0, pages.length, ...pages.filter(fits)); sandboxes.splice(0, sandboxes.length, ...sandboxes.filter(fits)); }
 
+/** Whether this build has its advertisement boxes: said by the run, or by any one page that has a box. Every calculator, lender page and guide must then have its three. */
+const ADS_ON = process.env.PUBLIC_ADSENSE_ENABLED === 'true' || everyPage.some((p) => readFileSync(join(DIST, p, 'index.html'), 'utf8').includes('data-ad="'));
+
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
-const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap'];
+const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap', 'peers'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
 if (!/https:\/\/:\w+\.:\w+\.workers\.dev\/\*\n\s+X-Robots-Tag: noindex, nofollow/.test(headers)) broken.add('_headers does not keep workers.dev addresses out of search');
 const liveBuild = process.env.PUBLIC_LIVE === '1' && (!process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main');
@@ -111,7 +116,7 @@ function readData(path, html, listed = true) {
     const action = one('WebSite')?.potentialAction;
     if (action?.['@type'] !== 'SearchAction' || !everyPage.includes(new URL(action.target.urlTemplate).pathname)) say('offers a search that leads to no page');
   } else if (calc) {
-    const app = one('WebApplication'); own(app, 'WebApplication');
+    const kind = html.includes('data-lender=') ? 'SoftwareApplication' : 'WebApplication', app = one(kind); own(app, kind);
     if (app?.applicationCategory !== 'FinanceApplication' || app?.operatingSystem !== 'Any' || app?.isAccessibleForFree !== true || app?.offers?.price !== '0' || !app?.offers?.priceCurrency) say('is not described as a free finance application');
     one('FAQPage'); one('BreadcrumbList');
   } else if (html.includes('data-guide=')) {
@@ -424,7 +429,7 @@ async function visit(ctx, name, viewport, path) {
         answerBottom: head ? Math.round(head.getBoundingClientRect().bottom) : null, vh: innerHeight, answer: head?.textContent ?? null, calc: !!document.querySelector('[data-calc]') };
     });
     if (seen.over > 0) fault(`page is ${seen.over}px wider than the screen`);
-    for (const m of await page.evaluate(asShown)) fault(m);
+    for (const m of await page.evaluate(asShown, ADS_ON)) fault(m);
     await tables(page, name, fault, 'as the page opens');
     if (seen.crumbs.length) fault(`the crumbs and the list for search engines differ at: ${seen.crumbs.join('; ')}`);
     if (seen.chartOver > 0) fault(`the chart runs ${seen.chartOver}px over the words under it`);
@@ -627,7 +632,7 @@ async function visit(ctx, name, viewport, path) {
       if (name !== 'desktop') { await open(); await oneCard(page, fault); }
       if (name !== 'small phone') { await open(); await onward(page, fault); }
     }
-    const budget = NEW_PAGES.has(path) ? NEW_BUDGET_KB : SCRIPT_BUDGET_KB;
+    const budget = LENDER_PAGE.test(path) ? LENDER_BUDGET_KB : NEW_PAGES.has(path) ? NEW_BUDGET_KB : SCRIPT_BUDGET_KB;
     if (loaded / 1024 > budget) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${budget} KB budget`);
     heaviest = Math.max(heaviest, loaded);
     // Last, and on the page as it opens: on GitHub's machine a picture of the whole page leaves a touch screen answering as one with a
@@ -723,7 +728,7 @@ async function faint(page, tries = 3) {
 
 /** Run in the page. The questions given to search engines stand on the page, in sight, with their answers word for word;
  * and any advertisement is where one may be, at the height kept for it. */
-const asShown = () => {
+const asShown = (adsOn) => {
   const out = [], flat = (s) => s.replace(/\s+/g, ' ').trim(), seen = (el) => !!el && el.getClientRects().length > 0;
   const heads = [...document.querySelectorAll('main #faq h3')].filter((h) => seen(h) && !h.closest('details'));
   const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => [JSON.parse(s.textContent)].flat());
@@ -737,7 +742,7 @@ const asShown = () => {
   if (!ads.length && /adsbygoogle/.test(document.documentElement.outerHTML)) out.push('asks for advertisements with no box to put them in');
   const guide = document.querySelector('[data-guide]');
   if (!calc && !guide && ads.length) out.push('has an advertisement though it is no calculator and no guide');
-  if ((!calc && !guide) || !ads.length) return out;
+  if ((!calc && !guide) || !ads.length) return adsOn && (calc || guide) ? [...out, 'has no advertisement box in a build with advertisements on'] : out;
   const names = ads.map((a) => a.dataset.ad).sort().join();
   if (names !== 'desktop-rail,mid-content,result-anchor') out.push(`has these advertisement boxes: ${names}`);
   const slot = (n) => document.querySelector(`[data-ad="${n}"]`), working = document.querySelector('[data-part="working"]'), foot = (calc ?? document.querySelector('#summary')).getBoundingClientRect().bottom;

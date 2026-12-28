@@ -1,7 +1,7 @@
 import type { Result, Spec } from '../kit/types';
-import { OPENING_RATE } from '../../engine/home-loan';
+import { rate as OPENING_RATE } from '../../engine/data/home-loan.json';
 import { emiLoan } from '../../engine/loans';
-import { afterChange, rateChange } from '../../engine/loan-cases';
+import { afterChange, rateChange } from '../../engine/rate-change';
 import RULES from '../../engine/data/loans.json';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
