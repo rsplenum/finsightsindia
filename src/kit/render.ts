@@ -17,17 +17,19 @@ export function answerHtml(r: Result): string {
       r.split.map((p, i) => `<span class="split-${i}" style="flex:${Math.max(0, p.value) / total}"></span>`).join('') + `</div>` +
       `<ul class="split-key">` + r.split.map((p, i) => `<li><i class="split-${i}"></i>${esc(p.label)} <b>${esc(p.shown)}</b></li>`).join('') + `</ul>`
     : '';
+  // A long name over the figure leaves the phone's card room for the copy button's picture alone (data-long); one too long for a phone's line gives
+  // way there to its short form.
+  const name = r.headline.label, short = name.length > 38 && r.headline.brief ? r.headline.brief : '';
   // The headline is told its own length and its unit's, so the page can set the figure as large as one line of a phone
   // allows with the unit still beside it: the two are one piece and never part.
   return (
-    `<p class="case">${esc(r.caseLine)}</p>` +
-    `<p class="headline"><span class="headline-label">${esc(r.headline.label)}</span>` +
+    `<p class="case">${esc(held(r.caseLine))}</p><div class="ans-row">` +
+    `<p class="headline"${(short || name).length > 27 ? ' data-long' : ''}><span class="headline-label">${short ? `<span class="whole">${esc(name)}</span><span class="brief" aria-hidden="true">${esc(short)}</span>` : esc(name)}</span>` +
     `<span class="headline-fig" style="--n:${Math.max(6, r.headline.value.length)};--u:${r.headline.unit?.length ?? 0}"><strong class="headline-value">${esc(r.headline.value)}</strong>${r.headline.unit ? `<span class="headline-unit">${esc(r.headline.unit)}</span>` : ''}</span></p>` +
-    `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl>` +
+    `<dl class="figures">` + r.figures.map((f) => `<div><dt>${esc(f.label)}</dt><dd${f.tone ? ` class="${f.tone}"` : ''}>${esc(f.value)}</dd></div>`).join('') + `</dl></div>` +
     split +
-    // On a phone a long sentence shows its first three lines, so the first box stays on the first screen; "More" opens the
-    // rest. A sentence that would hide only a few words is shown whole (src/kit/client.ts).
-    (r.insight ? `<div class="insight"><p>${esc(r.insight)}</p><button type="button" data-insight aria-expanded="false" hidden>More</button></div>` : '')
+    // One sentence of 98 characters at most (tests/copy.test.ts), so it is whole on two lines of a phone and is never cut.
+    (r.insight ? `<div class="insight"><p>${esc(held(r.insight))}</p></div>` : '')
   );
 }
 
@@ -64,9 +66,11 @@ export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): s
   const row = y.rows[i];
   if (!row) return '';
   const unit = moneyHead(L);
-  return `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
+  // On a phone the same year is one line over the bars: what each part of its bar stands for, in the parts' own colours.
+  const line = `<p class="at"><strong>${esc(y.head[0]!)} ${esc(row.label)}</strong>` + row.parts.map((p, k) => `<span><i class="split-${k}"></i>${esc(held(L.compact(Math.round(p)), L))}</span>`).join('') + '</p>';
+  return line + `<b>${esc(y.head[0]!)} ${esc(row.label)}</b><dl>` + row.cells.map((c, k) => {
     const h = y.head[k + 1] ?? '';
-    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${unit.test(h) ? L.currency.symbol : ''}${esc(c)}</dd></div>`;
+    return c === '' ? '' : `<div><dt>${esc(h.replace(unit, ''))}</dt><dd>${esc(unit.test(h) ? c.replace(/^(−?)/, `$1${L.currency.symbol}`) : c)}</dd></div>`;
   }).join('') + `</dl>`;
 }
 
@@ -75,31 +79,49 @@ export function readoutHtml(y: Years, i: number, L: LocaleConfig = IN_LOCALE): s
  * under the chart carries every year as text. */
 export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
   const y = r.years;
-  if (r.problem || !y || y.rows.length < 2) return '';
+  if (r.problem || !y || !y.rows.length) return '';
   const W = 640, H = 220, n = y.rows.length, pad = n > 40 ? 2 : 4;
   const top = roundUp(Math.max(...y.rows.map(tall), 1));
-  const bw = (W - pad * (n - 1)) / n;
+  // A few years would make a slab of each bar, so a bar is never wider than an eighth of the chart: it stands in the middle of its year.
+  const slot = (W + pad) / n, bw = Math.min(slot - pad, W / 8);
   const mark = marked(y, L), at = mark?.row ?? n - 1;
   const bars = y.rows.map((row, i) => {
     let up = H;
-    const x = i * (bw + pad);
+    const x = i * slot + (slot - pad - bw) / 2;
     const stack = row.parts.map((p, k) => {
       const h = (Math.max(0, p) / top) * H; up -= h;
       return h > 0 ? `<rect class="bar-${k}" x="${x.toFixed(1)}" y="${up.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"/>` : '';
     }).join('');
     // The whole column takes the tap, so a short bar is as easy to pick as a tall one.
     return `<g data-i="${i}"${i === at ? ' class="on"' : ''}${mark && i === mark.row ? ` data-mark="${mark.tone ?? 'peak'}"` : ''}>` +
-      `<rect class="hit" x="${Math.max(0, x - pad / 2).toFixed(1)}" y="0" width="${(bw + pad).toFixed(1)}" height="${H}"/>${stack}</g>`;
+      `<rect class="hit" x="${Math.max(0, i * slot - pad / 2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}"/>${stack}</g>`;
   }).join('');
   const lines = [0, H / 2, H].map((v) => `<line x1="0" x2="${W}" y1="${v}" y2="${v}"/>`).join('');
   const key = y.partLabels.map((l, k) => `<li><i class="split-${k}"></i>${esc(l)}</li>`).join('');
   return `<figure class="chart" tabindex="0" role="group" aria-label="${esc(y.partLabels.join(' and '))}, year by year. The left and right arrow keys read each year; the table below has every year.">` +
     `<div class="plot"><div class="axis" aria-hidden="true"><span>${esc(L.compact(top))}</span><span>${esc(L.compact(top / 2))}</span><span>${esc(L.money(0))}</span></div>` +
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>${y.partLabels.map((_, k) => `<linearGradient id="lit-${k}" x1="0" y1="0" x2="0" y2="1"><stop class="stop-${k}" offset="0"/><stop class="stop-${k}" offset="1" stop-opacity=".72"/></linearGradient>`).join('')}</defs><g class="rules">${lines}</g>${bars}</svg>` +
-    `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${esc(y.rows[n - 1]!.label)}</span></div></div>` +
+    `<div class="ends"><span>${esc(y.rows[0]!.label)}</span><ul class="split-key">${key}</ul><span>${n > 1 ? esc(y.rows[n - 1]!.label) : ''}</span></div></div>` +
     (mark ? `<p class="mark${mark.tone ? ' ' + mark.tone : ''}">${esc(mark.note)}</p>` : '') +
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
+
+/** The chart of a page with no years: one row for each figure, the longest filling the width; then, where the page has them, the reader's
+ * figure on the way to the one that would change the answer, and a short ledger. */
+export function barsHtml(r: Result): string {
+  if (r.problem || !r.bars) return '';
+  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? Math.max(s.at.value, s.to.value ?? 0, 1) : 1;
+  const place = (x: number) => ((x / end) * 100).toFixed(1);
+  const pair = (x: { name: string; shown: string; total?: boolean }) => `<div${x.total ? ' class="total"' : ''}><dt>${esc(held(x.name))}</dt><dd>${esc(x.shown)}</dd></div>`;
+  return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>' +
+    (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${s.to.value === undefined ? 0 : place(s.at.value)}%"></i>${s.to.value === undefined ? '' : `<b style="left:${place(s.to.value)}%"></b>`}</p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
+    (l ? `<div class="scale"><h3>${esc(l.title)}</h3><dl class="slip">${l.rows.map(pair).join('')}</dl></div>` : '');
+}
+/** What the boxes under "More options" stand at, for a page whose main boxes leave room to say it: nothing the sum takes is out of sight. */
+export const assumed = (fields: Field[], v: Values, L: LocaleConfig = IN_LOCALE): NonNullable<Result['facts']> => ({ title: 'Assumed, change under More options',
+  rows: fields.filter((f) => f.more && (!f.when || f.when(v))).slice(0, 4).map((f) => [f.label, f.options?.find((o) => o.value === v[f.id])?.label ?? sayValue(f, v[f.id]!, L)]) });
+/** The short facts under the boxes. */
+export const factsHtml = (r: Pick<Result, 'facts' | 'problem'>) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');
 
 /** Where a table says its rupees. A column of figures is in rupees when its heading ends "(₹)" or each of its figures
  * carries the sign itself; the first column is the row's name and says its own unit ("₹30,000", "8%", "10 years").
@@ -119,11 +141,11 @@ export function rupeesSaid(head: string[], rows: string[][], L: LocaleConfig = I
 /** A table in its frame, with its rupees said as `rupeesSaid` rules. A table still wider than its frame scrolls sideways
  * inside it: its first column stays in place, its right edge fades while more lies beyond it, and the line over it says
  * so (src/kit/shell.ts sets the three). A heading's "(₹)" never parts from the word before it. */
-function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = ''): string {
+function tableHtml(L: LocaleConfig, label: string, cls: string, head: string[], rows: string[][], body: string, foot = '', caption = ''): string {
   const RUPEES = moneyHead(L), said = rupeesSaid(head, rows, L), over = said === 'over';
   const th = (h: string) => (RUPEES.test(h) ? esc(h.replace(RUPEES, '')) + (over ? '' : `&nbsp;(${L.currency.symbol})`) : esc(h));
   return `<div class="tbl" data-tbl><p class="tbl-note">${over ? `<span>${L.tableCaption}</span>` : ''}<span class="swipe" aria-hidden="true"><span class="touch">Swipe</span><span class="mouse">Scroll</span> across for all columns →</span></p>` +
-    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? `, ${L.tableSaid}` : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}"><thead><tr>` +
+    `<div class="tbl-box"><div class="scroller" tabindex="0" role="region" aria-label="${esc(label)}${over ? `, ${L.tableSaid}` : ''}"><table class="${cls}${head.length > 4 ? ' many' : ''}">${caption ? `<caption>${esc(caption)}</caption>` : ''}<thead><tr>` +
     head.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${th(h)}</th>`).join('') + `</tr></thead><tbody>${body}</tbody>${foot}</table></div></div></div>`;
 }
 
@@ -144,7 +166,8 @@ export function yearsHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
     (long ? `<p class="rows"><button type="button" data-rows="${n}" aria-expanded="false">Show all ${n} years</button></p>` : '');
 }
 
-/** The thin bar's words: the answer in one line, and an arrow because a tap on it goes back up to the answer card. */
+/** The answer in one line, for the sticky strip "On this page" and, on a phone, for the header's place while the boxes are in use. A tap on it goes
+ * back up to the answer card, which the arrow says. */
 export function barHtml(r: Result): string {
   if (r.problem) return '';
   const h = r.headline;
@@ -157,12 +180,28 @@ export function barHtml(r: Result): string {
 export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE): string {
   const on = (set: Values) => Object.entries(set).every(([k, x]) => v[k] === x);
   const cell = (c: string) => esc(c).replace(joined(L), '$1&nbsp;');
+  // How large each figure stands beside the largest, drawn as a rail under it: in one column, or in every cell of a table
+  // whose cells are cases of their own. A column holding anything but plain amounts has none.
+  const crossed = q.rows.some((row) => row.sets), n = q.head.length - 1, col = q.bar ?? n - 1;
+  const size = (c: string) => (/^\d[\d,]*(\.\d+)?$/.test(c) ? Number(c.replace(/,/g, '')) : NaN);
+  const drawn = q.rows.flatMap((row) => (crossed ? row.cells.slice(1) : col < 0 ? [] : [row.cells[col + 1] ?? '']).map(size));
+  const most = drawn.length && drawn.every((x) => !Number.isNaN(x)) ? Math.max(...drawn) : 0;
+  const long = (c: string, j: number) => (most > 0 && (crossed || j === col) ? ` style="--w:${((size(c) / most) * 100).toFixed(1)}%"` : '');
+  const figure = (row: QuickTable['rows'][number], c: string, j: number) => {
+    const set = row.sets?.[j];
+    return `<td class="num${most > 0 && (crossed || j === col) ? ' sized' : ''}"${long(c, j)}${set ? ` data-set="${esc(JSON.stringify(set))}"${on(set) ? ' aria-current="true"' : ''}` : ''}>${set ? `<button type="button">${cell(c)}</button>` : cell(c)}</td>`;
+  };
+  const taps = q.rows.some((row) => (row.set && !row.href) || row.sets);
   const first = (row: QuickTable['rows'][number]) => row.href ? `<a href="${esc(row.href)}">${cell(row.cells[0]!)}</a>` : row.set ? `<button type="button">${cell(row.cells[0]!)}</button>` : cell(row.cells[0]!);
-  return `<h2>${esc(q.caption)}</h2>` + tableHtml(L, q.caption, 'grid quick', q.head, q.rows.map((row) => row.cells),
+  return `<h2>${esc(q.caption)}</h2>` + (taps ? `<p class="tap">${crossed ? 'Tap any figure' : 'Tap any row'} to load it into the calculator <i aria-hidden="true">↑</i></p>` : '') + tableHtml(L, 'Ready cases', `grid quick${crossed ? ' crossed' : ''}`, q.head, q.rows.map((row) => row.cells),
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
-      row.cells.slice(1).map((c) => `<td class="num">${cell(c)}</td>`).join('') + `</tr>`).join('')) +
+      row.cells.slice(1).map((c, j) => figure(row, c, j)).join('') + `</tr>`).join(''), '', q.caption) +
     (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
 }
+
+/** The summary as the page prints it: the same words, with each amount and rate set a shade stronger so the eye finds them. */
+export const capsuleHtml = (text: string, L: LocaleConfig = IN_LOCALE) =>
+  esc(text).replace(new RegExp(`\\${L.currency.symbol}\\d(?:[\\d,]*\\d)?(?:\\.\\d+)?(?: (?:${L.magnitudes.join('|')}))?|\\d+(?:\\.\\d+)?%`, 'g'), (m) => `<b>${m.replace(' ', '&nbsp;')}</b>`);
 
 const unitOf = (f: Field) => (f.kind === 'percent' ? '%' : f.kind === 'years' ? 'years' : f.kind === 'months' ? 'months' : f.kind === 'number' ? f.unit ?? '' : '');
 /** A box of kind 'rupees' holds money, whatever the country's currency; the page's locale says how it is written. */
@@ -274,12 +313,14 @@ export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.
 
 export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
   // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
-  const away = called ? '' : ' hidden';
+  const away = (f.half ? ' data-half' : '') + (f.slim ? ' data-slim' : '') + (called ? '' : ' hidden');
   const id = `f-${f.id}`;
+  // On a desk with three rows of boxes or more the hint waits behind a small "i" beside the box's name; a phone prints it.
+  const hint = f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint">${esc(f.hint)}</p>` : '';
   if (f.kind === 'choice') {
     return `<fieldset class="field" data-field="${f.id}" data-kind="choice"${away}><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +
-      `</div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</fieldset>`;
+      `</div>${hint}</fieldset>`;
   }
   const shown = f.kind === 'rupees' ? L.group(value) : String(value);
   const pos = toPos(f, value), { lo, hi } = track(f);
@@ -294,5 +335,5 @@ export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, 
     `<button type="button" data-step="-1" aria-label="Less: ${esc(f.label)}">−</button><button type="button" data-step="1" aria-label="More: ${esc(f.label)}">+</button></div>` +
     slide +
     (f.chips ? `<div class="chips" style="--cols:${chipCols(f.chips.map((c) => chipLabel(f, c, L)))}">` + f.chips.map((c) => `<button type="button" class="chip" data-chip="${c}"${c === value ? ' aria-pressed="true"' : ''}>${esc(chipLabel(f, c, L))}</button>`).join('') + `</div>` : '') +
-    (f.hint ? `<p class="hint">${esc(f.hint)}</p>` : '') + `</div>`;
+    hint + `</div>`;
 }

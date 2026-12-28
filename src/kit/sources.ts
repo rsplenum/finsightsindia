@@ -2,6 +2,7 @@
  * here: it is taken from the calculators that cite it, and a document no calculator cites stops the build. tests/site.test.ts holds
  * the other half: no calculator cites a document this list leaves out. */
 import { SPECS } from './registry';
+import { LAWS } from '../words';
 
 interface Doc { doc: string; sets: string; href: string }
 const RBI = 'https://www.rbi.org.in/Scripts/', POST = 'https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/', PIB = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=', BILLS = 'https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/';
@@ -13,12 +14,15 @@ const LIST: { body: string; docs: Doc[] }[] = [
     { doc: 'Press release 2026-2027/1602, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026', sets: 'the rate the home loan pages open at', href: RBI + 'BS_PressReleaseDisplay.aspx?prid=64080' },
   ] },
   { body: 'Income tax: Parliament, the Finance Ministry and the CBDT', docs: [
-    { doc: 'Income-tax Act, 2025 (Act No. 30 of 2025)', sets: 'capital gains, house rent allowance and when a life insurance payout is not taxed', href: BILLS + 'Income828202553007PM.pdf?source=legislation' },
+    { doc: 'Income-tax Act, 2025 (Act No. 30 of 2025)', sets: 'capital gains, house rent allowance, what counts for the old section 80C, tax on provident fund interest and when a life insurance payout is not taxed', href: BILLS + 'Income828202553007PM.pdf?source=legislation' },
     { doc: 'Income-tax Rules, 2026 (CBDT Notification No. 22/2026, 20 March 2026)', sets: 'the three limits on house rent allowance and the eight cities at 50%', href: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf' },
     { doc: 'Finance Bill, 2026 (Bill No. 3 of 2026)', sets: 'old-regime slabs by age, and surcharge', href: 'https://www.indiabudget.gov.in/doc/Finance_Bill.pdf' },
     { doc: 'Memorandum explaining the Finance Bill, 2026', sets: 'new-regime slabs for the tax year 2026-27, and cess', href: 'https://www.indiabudget.gov.in/doc/memo.pdf' },
     { doc: 'Finance Act, 2026 (Act No. 4 of 2026)', sets: 'tax on Sovereign Gold Bonds', href: BILLS + 'finance47202624824PM.pdf?source=legislation' },
-    { doc: 'Income Tax Department, Salaried Individuals for AY 2026-27', sets: 'the rebate in each regime', href: 'https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1' },
+    { doc: 'Income Tax Department, Salaried Individuals for AY 2026-27', sets: 'the rebate in each regime, and the savings listed under section 80C', href: 'https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1' },
+    { doc: 'Income Tax Department, tutorial on section 80C', sets: 'how interest on NSC is taxed, and its deduction in the old regime', href: 'https://wm.incometaxindia.gov.in/web/guest/w/tax-benefits-due-to-life-insurance-policy-health-insurance-policy-and-expenditure-on-medical-treatment' },
+    { doc: 'Income Tax Department, benefits allowable to a resident', sets: 'the deposits on which no TDS is deducted: NSC and KVP', href: 'https://wm.incometaxindia.gov.in/w/resident-benefits-allowable' },
+    { doc: 'Income-tax Act, 2025, section 393', sets: 'the interest above which TDS applies to SCSS', href: 'https://wm.incometaxindia.gov.in/w/section-393-6' },
     { doc: 'Budget speech, 2024-25', sets: 'the standard deduction from salary', href: 'https://www.indiabudget.gov.in/budget2024-25/doc/budget_speech.pdf' },
   ] },
   { body: 'Small savings: the Finance Ministry\'s rates, through India Post', docs: [
@@ -51,7 +55,7 @@ const LIST: { body: string; docs: Doc[] }[] = [
 
 /** The latest day any calculator read each document. */
 const READ = new Map<string, string>();
-for (const s of SPECS) for (const c of s.sources ?? []) if (c.date > (READ.get(c.href) ?? '')) READ.set(c.href, c.date);
+for (const c of [...SPECS.flatMap((s) => s.sources ?? []), ...LAWS]) if (c.date > (READ.get(c.href) ?? '')) READ.set(c.href, c.date);
 export const CITED = [...READ.keys()];
 export const PRIMARY = LIST.map((g) => ({ body: g.body, docs: g.docs.map((d) => {
   const read = READ.get(d.href);

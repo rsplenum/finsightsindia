@@ -13,27 +13,24 @@ const ORG = at('/#organization'), WEBSITE = at('/#website'), PERSON = at(`/about
 export interface Step { name: string; path: string }
 export const breadcrumbs = (steps: Step[]) => node('BreadcrumbList', { itemListElement: steps.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, item: at(s.path) })) });
 
-/** A heading that asks something, with the words under it, is a question and its answer. */
-export const isQuestion = (s: { h: string }) => s.h.endsWith('?');
 const ENTITY: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
 export const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_, e: string) => ENTITY[e]!).replace(/\s+/g, ' ').trim();
-/** Only the questions the page prints, word for word (scripts/check.mjs reads both and compares). None printed, none said. */
-export function faq(sections: Spec['sections']): Node[] {
-  const asked = sections.filter(isQuestion);
-  return asked.length ? [node('FAQPage', { mainEntity: asked.map((s) => ({ '@type': 'Question', name: plain(s.h), acceptedAnswer: { '@type': 'Answer', text: s.body.map(plain).join(' ') } })) })] : [];
-}
+/** The questions under "Questions people ask", word for word as the page prints them, and nothing else (scripts/audit-aio.mjs
+ * reads both from the built page and compares). */
+export const faq = (asked: { q: string; a: string }[]): Node[] =>
+  asked.length ? [node('FAQPage', { mainEntity: asked.map((x) => ({ '@type': 'Question', name: plain(x.q), acceptedAnswer: { '@type': 'Answer', text: plain(x.a) } })) })] : [];
 
 /** The steps above a calculator, by the short names the header uses, then the page itself by its heading. */
 export const above = (spec: Spec, parent?: Spec): Step[] => [{ name: 'Home', path: '/' }, { name: GROUPS[spec.group].name, path: `/${GROUPS[spec.group].hub}/` }, ...(parent ? [{ name: parent.name, path: `/${parent.slug}/` }] : [])];
 
-export function calculatorPage(spec: Spec, description: string, parent?: Spec): Node[] {
+export function calculatorPage(spec: Spec, description: string, asked: { q: string; a: string }[], parent?: Spec): Node[] {
   const url = at(`/${spec.slug}/`), L = spec.locale ?? IN_LOCALE;
   return [
     node('WebApplication', { '@id': `${url}#app`, name: spec.h1, url, description, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: L.currency.code }, dateModified: SITE.checked, inLanguage: L.tag, publisher: { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url } }),
-    node('WebPage', { '@id': url, url, name: spec.h1, inLanguage: L.tag, isPartOf: { '@id': WEBSITE }, lastReviewed: SITE.checked, reviewedBy: { '@id': PERSON } }),
+    node('WebPage', { '@id': url, url, name: spec.h1, inLanguage: L.tag, isPartOf: { '@id': WEBSITE }, lastReviewed: SITE.checked }),
     breadcrumbs([...above(spec, parent), { name: spec.h1, path: `/${spec.slug}/` }]),
-    ...faq(spec.sections),
+    ...faq(asked),
   ];
 }
 

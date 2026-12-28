@@ -1,6 +1,6 @@
 import type { Spec, Values } from '../kit/types';
 import { NPS_DATA, npsExit, npsGrowth, type NpsSector } from '../../engine/schemes/nps';
-import { pct, rs, short, yrs } from '../kit/format';
+import { pct, rs, short } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
 import { noAnswer } from '../kit/scheme';
 
@@ -18,94 +18,79 @@ const spec: Spec = {
   rank: 9,
   name: 'NPS',
   h1: 'NPS calculator',
-  lede: `What the National Pension System builds by ${EXIT_AGE}, and the pension it can buy.`,
+  lede: `Your NPS corpus, lump sum and monthly pension at ${EXIT_AGE}.`,
   fields: [
     rupees('monthly', 'Monthly contribution', 5000, 500, 10000000, 500, [2000, 5000, 10000, 25000]),
-    number('age', 'Your age now', 30, 18, EXIT_AGE - 1, 1, 'years', [25, 30, 35, 40, 45]),
-    percent('rate', 'Expected return a year', 10, 1, 20, 0.5, [8, 9, 10, 12]),
-    percent('rise', 'Contribution rises each year', 0, 0, 20, 1, [0, 5, 10], { more: true }),
-    percent('share', 'Share used to buy a pension', OTHER.minAnnuityPct, 0, 100, 5, [20, 40, 60, 100], { more: true,
-      hint: `The rule's minimum is used when it is higher: ${pct(OTHER.minAnnuityPct)}, or ${pct(GOVT.minAnnuityPct)} for a government employee.` }),
-    percent('annuity', 'Pension paid a year, per ₹100 used', 6, 1, 15, 0.25, [5, 6, 7], { more: true,
-      hint: 'An example, not a rate set by any rule. Annuity providers quote their own rate on the day; type the one quoted.' }),
-    choice('sector', 'Account of', 1, [{ value: 1, label: 'Anyone else' }, { value: 2, label: 'A government employee' }], { more: true }),
+    number('age', 'Your current age', 30, 18, EXIT_AGE - 1, 1, 'years', [25, 30, 35, 40], { half: true }),
+    percent('rate', 'Expected return a year', 10, 1, 20, 0.5, [8, 9, 10, 12], { half: true }),
+    percent('rise', 'Yearly increase in contribution', 0, 0, 20, 1, [0, 5, 10], { more: true }),
+    percent('share', 'Share used to buy an annuity', OTHER.minAnnuityPct, 0, 100, 5, [20, 40, 60, 100], { more: true, half: true,
+      hint: `Minimum ${pct(OTHER.minAnnuityPct)}, or ${pct(GOVT.minAnnuityPct)} for government employees. A lower entry is raised to the minimum.` }),
+    percent('annuity', 'Annuity rate a year', 6, 1, 15, 0.25, [5, 6, 7, 8], { more: true, half: true,
+      hint: 'An example. Enter the rate quoted by your annuity provider.' }),
+    choice('sector', 'Subscriber type', 1, [{ value: 1, label: 'Non-government' }, { value: 2, label: 'Government' }], { more: true }),
   ],
   compute(v) {
     const years = EXIT_AGE - v.age!;
     const caseLine = `${rs(v.monthly!)} a month from age ${v.age} to ${EXIT_AGE} at ${pct(v.rate!)} a year`;
-    if (years < 1) return noAnswer(caseLine, `This page works the money up to age ${EXIT_AGE}. Type an age below ${EXIT_AGE}.`);
+    if (years < 1) return noAnswer(caseLine, `This calculator works up to age ${EXIT_AGE}. Enter an age below ${EXIT_AGE}.`);
     const { g, e } = run(v);
     return {
       caseLine,
-      headline: { label: `NPS value at ${EXIT_AGE}`, value: short(g.value) },
+      headline: { label: `NPS corpus at ${EXIT_AGE}`, value: short(g.value) },
       figures: [
-        { label: 'Paid to you at once', value: short(e.lumpSum), tone: 'good' },
-        { label: 'Used to buy a pension', value: short(e.annuity) },
-        { label: 'Pension a month', value: rs(e.pensionMonth) },
+        { label: 'Lump sum', value: short(e.lumpSum), tone: 'good' },
+        { label: 'Annuity purchase', value: short(e.annuity) },
+        { label: 'Monthly pension', value: rs(e.pensionMonth) },
       ],
-      split: [{ label: 'Paid at once', value: e.lumpSum, shown: short(e.lumpSum) }, { label: 'Buys a pension', value: e.annuity, shown: short(e.annuity) }],
+      split: [{ label: 'Lump sum', value: e.lumpSum, shown: short(e.lumpSum) }, { label: 'Annuity', value: e.annuity, shown: short(e.annuity) }],
       insight: e.wholeAllowed
-        ? `Up to ${short(OTHER.wholeLumpSumUpTo)} the rule lets the whole amount be taken at once; buying a pension is a choice. Above that, at least ${pct(N.sectors[SECTOR[v.sector!] ?? 'other'].minAnnuityPct)} must buy one.`
-        : `At least ${pct(e.mustPct)} must buy a pension. The pension figure rests on the ${pct(v.annuity!)} a year under More options, which is an example and not a promise from anyone.`,
+        ? `A corpus of up to ${short(OTHER.wholeLumpSumUpTo)} can be withdrawn whole. Above it, part must buy an annuity.`
+        : `At least ${pct(e.mustPct)} must buy an annuity. The pension uses an example annuity rate of ${pct(v.annuity!)}.`,
       working: [
-        { title: `Building up, over ${yrs(years)}`, lines: [
-          { label: 'You put in', note: v.rise! > 0 ? `${rs(v.monthly!)} a month, rising ${pct(v.rise!)} a year` : `${rs(v.monthly!)} × ${years * 12} months`, value: rs(g.invested) },
-          { op: '+', label: 'Growth', note: `if the funds return ${pct(v.rate!)} a year`, value: rs(g.gain) },
-          { op: '=', label: `NPS value at ${EXIT_AGE}`, value: rs(g.value) },
+        { title: `Corpus at ${EXIT_AGE}`, lines: [
+          { label: 'Total contributions', note: v.rise! > 0 ? `${rs(v.monthly!)} a month, rising ${pct(v.rise!)} a year` : `${rs(v.monthly!)} × ${years * 12} months`, value: rs(g.invested) },
+          { op: '+', label: 'Growth', note: `at ${pct(v.rate!)} a year`, value: rs(g.gain) },
+          { op: '=', label: `NPS corpus at ${EXIT_AGE}`, value: rs(g.value) },
         ] },
-        { title: `At ${EXIT_AGE}`, lines: [
-          { label: `NPS value at ${EXIT_AGE}`, value: rs(g.value) },
-          { op: '×', label: 'Share used to buy a pension', note: e.usedPct > v.share! ? `the rule's minimum, above the ${pct(v.share!)} typed` : e.mustPct === 0 ? 'no minimum at this size' : `the rule's minimum is ${pct(e.mustPct)}`, value: pct(e.usedPct) },
-          { op: '=', label: 'Used to buy a pension', value: rs(e.annuity) },
-          { op: '×', label: 'Pension for a year, per ₹100', note: 'then ÷ 12 for a month', value: pct(v.annuity!) },
-          { op: '=', label: 'Pension a month', value: rs(e.pensionMonth) },
-          { label: 'Paid to you at once', note: 'the value less the part that buys a pension', value: rs(e.lumpSum) },
+        { title: 'Lump sum and pension', lines: [
+          { label: `NPS corpus at ${EXIT_AGE}`, value: rs(g.value) },
+          { op: '×', label: 'Annuity share', note: e.usedPct > v.share! ? `raised to the minimum from ${pct(v.share!)}` : e.mustPct === 0 ? 'no minimum for this corpus' : `minimum ${pct(e.mustPct)}`, value: pct(e.usedPct) },
+          { op: '=', label: 'Annuity purchase', value: rs(e.annuity) },
+          { op: '×', label: 'Annuity rate a year', note: 'divided by 12 for a month', value: pct(v.annuity!) },
+          { op: '=', label: 'Monthly pension', value: rs(e.pensionMonth) },
+          { label: 'Lump sum', note: 'corpus less annuity purchase', value: rs(e.lumpSum) },
         ] },
       ],
-      years: growthYears(g.years, 'You put in', 'Growth'),
+      years: growthYears(g.years, 'Total contributions', 'Growth'),
     };
   },
   title: (r) => `NPS Calculator: ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}`,
-  description: (r) => `NPS at ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}: ${r.figures[0]!.value} paid at once and a pension of ${r.figures[2]!.value} a month under the 2026 exit rule.`,
+  description: (r) => `NPS at ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}: a lump sum of ${r.figures[0]!.value} and a pension of ${r.figures[2]!.value} a month under the 2026 exit rules.`,
   capsule: (r, v) => {
     const used = run(v).e.usedPct;
-    return `The National Pension System invests a monthly contribution until ${EXIT_AGE}; part of the money must then buy a pension. ${rs(v.monthly!)} a month from age ${v.age}${v.rise ? `, raised ${pct(v.rise)} a year` : ''}, if the funds return ${pct(v.rate!)} a year, builds ${r.headline.value}. ` + (used === 0
-      ? `At this size the rule asks for no pension and none is chosen, so the whole ${r.figures[0]!.value} is paid at once.`
+    return `The National Pension System (NPS) invests your contributions until age ${EXIT_AGE}, when part of the corpus usually buys an annuity. ${rs(v.monthly!)} a month from age ${v.age}${v.rise ? `, increased by ${pct(v.rise)} a year` : ''}, at an assumed ${pct(v.rate!)} return, grows to ${r.headline.value}. ` + (used === 0
+      ? `No annuity is required for a corpus of this size, so you can withdraw the full ${r.figures[0]!.value} as a lump sum.`
       : used === 100
-        ? `With all of it buying a pension, nothing is paid at once and the pension is ${r.figures[2]!.value} a month at the example rate.`
-        : `With ${pct(used)} buying a pension, ${r.figures[0]!.value} is paid at once and the pension is ${r.figures[2]!.value} a month at the example rate.`);
+        ? `If the full corpus buys an annuity, there is no lump sum and the pension is ${r.figures[2]!.value} a month at the example rate.`
+        : `With ${pct(used)} used for an annuity, you get a lump sum of ${r.figures[0]!.value} and a pension of ${r.figures[2]!.value} a month at an example rate.`);
   },
   quick(v) {
     return {
-      caption: `NPS at ${EXIT_AGE} by monthly contribution, from age ${v.age} at ${pct(v.rate!)}${v.rise ? `, raised ${pct(v.rise)} a year` : ''}`,
-      head: [v.rise ? 'A month at first' : 'A month', `Value at ${EXIT_AGE} (₹)`, 'Paid at once (₹)', 'Pension a month (₹)'],
+      caption: `NPS corpus and pension at ${EXIT_AGE}, starting at age ${v.age} with a ${pct(v.rate!)} return${v.rise ? ` and a ${pct(v.rise)} yearly increase` : ''}`,
+      head: [v.rise ? 'Paid a month, year 1' : 'Paid a month', `Corpus at ${EXIT_AGE} (₹)`, 'Lump sum (₹)', 'Pension a month (₹)'],
       rows: [1000, 2000, 5000, 10000, 20000, 50000].map((monthly) => {
         const { g, e } = run(v, monthly);
         return { cells: [rs(monthly), rs(g.value).slice(1), rs(e.lumpSum).slice(1), rs(e.pensionMonth).slice(1)], set: { monthly } };
       }),
-      note: `The share that buys a pension is ${pct(v.share!)}, or the rule's least where that is more; the pension pays ${pct(v.annuity!)} a year, an example rate. Tap an amount to set the monthly contribution to it. The other figures stay as you set them.`,
+      note: `Annuity share of ${pct(v.share!)} or the minimum, whichever is higher, at an example annuity rate of ${pct(v.annuity!)}. Tap a row to load it. Other inputs stay the same.`,
     };
   },
-  sections: [
-    { h: 'What happens to the money at 60?', body: [
-      `For anyone who is not a government employee, at least ${pct(OTHER.minAnnuityPct)} of the money must be used to buy a pension, and up to ${pct(100 - OTHER.minAnnuityPct)} can be taken at once or in instalments. This has been the rule since 16 December 2025; before that the least was ${pct(OTHER.beforePct)}. A government employee still has to use at least ${pct(GOVT.minAnnuityPct)} for the pension.`,
-      `Small amounts are treated differently. Up to ${short(OTHER.wholeLumpSumUpTo)}, all of it can be taken with no pension bought. Between ${short(OTHER.wholeLumpSumUpTo)} and ${short(OTHER.middleBandUpTo)} there is a further choice: take up to ${short(OTHER.middleBandLumpSum)} at once and draw the rest in instalments over at least six years, with no pension bought. The pension bought with the money is called an annuity.`,
-    ] },
-    { h: 'The two figures nobody sets', body: [
-      'No rule fixes what the investments earn. The money sits in funds that hold shares and bonds, and their value moves every day. The return in the box is a steady stand-in for something that will not be steady; a lower figure shows a cautious case.',
-      'No rule fixes the pension either. An insurance company quotes how much a year it will pay for each ₹100 handed over, and the quote depends on the buyer\'s age, the kind of pension chosen and interest rates on that day. The 6% on this page is only an example. A pension that also returns the purchase money to the family pays less each month than one that does not.',
-    ] },
-    { h: 'Leaving early, or staying longer', body: [
-      `The exit described here is open at ${EXIT_AGE}, or after ${yrs(N.exit.afterYears)} in the scheme. Someone who leaves before that on their own has to put at least ${pct(N.earlyExit.minAnnuityPct)} into the pension, unless the whole amount is ${short(N.earlyExit.wholeLumpSumUpTo)} or less. The money can also stay invested past ${EXIT_AGE}, up to age ${N.exit.stayUntilAge}.`,
-      'A <a href="/sip-calculator/">SIP</a> in a mutual fund grows by the same arithmetic but can be sold at any time and has no pension rule. For a salaried member, the <a href="/epf-calculator/">EPF calculator</a> works the provident fund, which pays a declared rate and no pension from the balance.',
-    ] },
-  ],
   conventions: [
-    `Contributions are made at the start of each month until age ${EXIT_AGE}. The yearly return is applied as one twelfth each month, the same way as the SIP calculator.`,
-    'A rise in the contribution, if any, takes effect after every 12 months.',
-    `The share that buys a pension is the one typed or the rule's minimum, whichever is higher. Up to ${short(OTHER.wholeLumpSumUpTo)} there is no minimum.`,
-    'The monthly pension is the amount used × the yearly pension rate ÷ 12. That rate is an example typed by the reader, not a quoted or notified rate.',
-    'Fund charges, and tax on the amount paid at once or on the pension, are left out.',
+    `Contributions are made at the start of each month until age ${EXIT_AGE}. The yearly return is divided by 12 and applied monthly.`,
+    `The annuity share is your entry or the minimum under the rules, whichever is higher. No minimum applies to a corpus of up to ${short(OTHER.wholeLumpSumUpTo)}.`,
+    'The return and the annuity rate are assumptions, not notified rates.',
+    'Fund charges and tax on the lump sum or pension are not deducted.',
   ],
   sources: [
     { label: 'PFRDA (Exits and Withdrawals under the National Pension System) Regulations, 2015, as amended to 20 July 2026', href: N.source.url, date: N.source.readOn },

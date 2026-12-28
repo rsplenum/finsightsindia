@@ -1,0 +1,95 @@
+{
+  "title": "What income tax does to savings, provident fund interest and loan interest, tax year 2026-27",
+  "read": "2026-12-27",
+  "note": "Used only by the words under a calculator, never by its sum. Not found at a primary source on 27-12-2026, and so not said on any page: whether KVP interest is taxed each year or at maturity, whether TDS applies to the Monthly Income Scheme and post office time deposits, and any figure for tax-free gratuity.",
+  "deduction": {
+    "max": 150000,
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 123 and Schedule XV",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "newRegimeDenies": {
+    "chapter": "VIII",
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 202(2)(a)(xii)",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "pfInterest": {
+    "ownAbove": 250000,
+    "ownAboveNoEmployer": 500000,
+    "from": "2021-04-01",
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), Schedule II, Table, Sl. Nos. 3 and 4",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "nps": {
+    "freeUpToPct": 60,
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), Schedule II, Table, Sl. No. 6",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "sukanya": {
+    "conditions": "Nil",
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), Schedule II, Table, Sl. No. 5",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "homeLoanInterest": {
+    "max": 200000,
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 22(2)(a), with section 202(2)(a)(v) for the new regime",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "educationLoan": {
+    "yearsAfterFirst": 7,
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 129",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "tds": {
+    "above": 50000,
+    "aboveSenior": 100000,
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 393(1), Table, Sl. No. 5(ii)",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "nscListed": {
+    "source": "Income Tax Department, Salaried Individuals for AY 2026-27, deductions under section 80C",
+    "url": "https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "otherSources": {
+    "source": "Income-tax Act, 2025 (Act No. 30 of 2025), section 92(1)",
+    "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "nscInterest": {
+    "creditedYears": 4,
+    "source": "Income Tax Department tutorial on section 80C, with paragraph 5(3) of the National Savings Certificates (VIII Issue) Scheme, 2019",
+    "url": "https://wm.incometaxindia.gov.in/web/guest/w/tax-benefits-due-to-life-insurance-policy-health-insurance-policy-and-expenditure-on-medical-treatment",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "noTds": {
+    "source": "Income Tax Department, benefits allowable to a resident, line for section 194A",
+    "url": "https://wm.incometaxindia.gov.in/w/resident-benefits-allowable",
+    "read": "2026-12-27",
+    "sure": "verified"
+  },
+  "scssTds": {
+    "source": "CBDT Circular No. 3/2008, with section 393(1), Table, Sl. No. 5(ii) of the Income-tax Act, 2025",
+    "url": "https://wm.incometaxindia.gov.in/w/section-393-6",
+    "read": "2026-12-27",
+    "sure": "verified"
+  }
+}

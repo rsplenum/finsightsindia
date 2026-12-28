@@ -6,8 +6,9 @@
  * convention, not a source of ours.
  */
 import { describe, expect, it } from 'vitest';
-import { cagr, compoundInterest, fixedDeposit, goalSip, grow, inflation, purchasingPower, recurringDeposit, simpleInterest, sipFactor, withdraw } from '../engine/everyday';
-import { emiLoan, prepayEffect } from '../engine/loans';
+import { cagr, compoundInterest, fixedDeposit, goalSip, grow, inflation, purchasingPower, recurringDeposit, simpleInterest, sipFactor, shortfall, withdraw } from '../engine/everyday';
+import { emiLoan } from '../engine/loans';
+import { prepayEffect } from '../engine/loan-cases';
 import { emi } from '../engine/util';
 
 describe('SIP', () => {
@@ -231,6 +232,17 @@ describe('withdrawal plan', () => {
   });
   it('at no return, the money lasts corpus ÷ monthly months', () => {
     expect(withdraw(1200000, 10000, 0, 20).lastsMonths).toBe(120);
+  });
+  it('says what a plan that runs out still lacks: put in on that day, it pays every month left and ends at nothing', () => {
+    for (const [c, w, pct, years, rise] of [[1e7, 50000, 8, 25, 6], [3000000, 40000, 7, 30, 6], [1200000, 10000, 0, 20, 0], [5e6, 60000, 10, 15, 0]] as const) {
+      const gap = shortfall(c, w, pct, years, rise)!;
+      expect(gap.month).toBe(withdraw(c, w, pct, years, rise).lastsMonths);
+      // A second working: the account itself, day by day of withdrawal, with the sum paid in on the day it is needed.
+      const run = (extra: number) => { let bal = c, amt = w; for (let m = 1; m <= years * 12; m++) { if (m > 1 && m % 12 === 1) amt *= 1 + rise / 100; if (m === gap.month) bal += extra; bal -= amt; if (bal < -1e-3) return -1; if (m < years * 12) bal *= 1 + pct / 1200; } return bal; };
+      expect(run(gap.needed)).toBeGreaterThanOrEqual(0);
+      expect(run(gap.needed - 2)).toBe(-1);
+    }
+    expect(shortfall(1e7, 40000, 8, 25, 0)).toBeUndefined();
   });
 });
 

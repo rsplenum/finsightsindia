@@ -6,22 +6,21 @@ import { percent, rupees, years } from '../kit/parts';
 
 const plan = (v: Values) => retirement({ spendNow: v.spend!, yearsTo: v.yearsTo!, yearsIn: v.yearsIn!, inflationPct: v.inflation!, beforePct: v.before!, afterPct: v.after!, saved: v.saved! });
 const D: Values = { spend: 50000, yearsTo: 25, yearsIn: 25, inflation: 6, before: 12, after: 8, saved: 0 };
-const EG = plan(D), EG_LONGER = plan({ ...D, yearsIn: 30 });
 
 const spec: Spec = {
   slug: 'retirement-calculator',
   group: 'invest',
   rank: 6,
   name: 'Retirement',
-  h1: 'Retirement calculator',
-  lede: 'The monthly SIP that pays for retirement, and the money it has to reach by the day work stops.',
+  h1: 'Retirement planning calculator, India',
+  lede: 'Retirement corpus and the SIP to build it.',
   fields: [
-    rupees('spend', 'Monthly spending today', D.spend!, 5000, 10000000, 5000, [30000, 50000, 75000, 100000]),
-    years('yearsTo', 'Years until you retire', D.yearsTo!, 1, 45, [10, 15, 20, 25, 30]),
-    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [15, 20, 25, 30]),
-    percent('inflation', 'Prices rising each year', D.inflation!, 0, 15, 0.5, undefined, { more: true }),
-    percent('before', 'Return a year until you retire', D.before!, 0, 20, 0.5, undefined, { more: true }),
-    percent('after', 'Return a year after you retire', D.after!, 0, 15, 0.5, undefined, { more: true, hint: 'Usually lower than before: money needed soon is kept in safer places.' }),
+    rupees('spend', 'Monthly expenses today', D.spend!, 5000, 10000000, 5000, [30000, 50000, 75000, 100000]),
+    years('yearsTo', 'Years to retirement', D.yearsTo!, 1, 45, [15, 20, 25, 30], { half: true }),
+    years('yearsIn', 'Years in retirement', D.yearsIn!, 1, 45, [15, 20, 25, 30], { half: true }),
+    percent('inflation', 'Inflation a year', D.inflation!, 0, 15, 0.5, undefined, { more: true }),
+    percent('before', 'Return before retirement', D.before!, 0, 20, 0.5, undefined, { more: true, half: true }),
+    percent('after', 'Return after retirement', D.after!, 0, 15, 0.5, undefined, { more: true, half: true, hint: 'Usually lower, as retirees keep more money in debt and deposits.' }),
     rupees('saved', 'Already saved for retirement', D.saved!, 0, 10000000000, 100000, undefined, { more: true }),
   ],
   compute(v) {
@@ -30,92 +29,77 @@ const spec: Spec = {
     const months = v.yearsTo! * 12;
     return {
       caseLine: `${short(v.spend!)} a month today, retiring in ${yrs(v.yearsTo!)}, for ${yrs(v.yearsIn!)}`,
-      headline: { label: r.alreadyThere ? 'Monthly SIP needed' : 'Monthly SIP from now', brief: 'Monthly SIP', value: rs(r.monthly) },
+      headline: { label: 'Monthly SIP needed', brief: 'Monthly SIP', value: rs(r.monthly) },
       figures: [
-        { label: 'Needed at retirement', value: short(r.corpus) },
-        { label: 'Spending a month then', value: short(r.spendThen) },
-        { label: 'You put in', value: short(r.invested) },
+        { label: 'Corpus needed', value: short(r.corpus) },
+        { label: 'Monthly expenses then', value: short(r.spendThen) },
+        { label: 'Total invested', value: short(r.invested) },
       ],
-      split: r.reached > r.invested ? [{ label: 'You put in', value: r.invested, shown: short(r.invested) }, { label: 'Growth before retiring', value: r.reached - r.invested, shown: short(r.reached - r.invested) }] : undefined,
+      split: r.reached > r.invested ? [{ label: 'Total invested', value: r.invested, shown: short(r.invested) }, { label: 'Growth before retirement', value: r.reached - r.invested, shown: short(r.reached - r.invested) }] : undefined,
       insight: r.alreadyThere
-        ? `What is already saved grows to ${short(r.fromSaved)} by retirement, which covers the ${short(r.corpus)} needed. On these figures no further SIP is needed.`
+        ? `No SIP needed: your savings grow to ${short(r.fromSaved)}; you need ${short(r.corpus)}.`
         : lower
-          ? `If the money earns ${pct(v.after! - 1)} instead of ${pct(v.after!)} after you retire, the need rises to ${short(lower.corpus)} and the SIP to ${rs(lower.monthly)}. The return in retirement counts as much as the return before it.`
-          : `With no return after retiring, the need is simply every month of spending added up: ${short(r.corpus)}.`,
+          ? `If the corpus earns ${pct(v.after! - 1)}, not ${pct(v.after!)}, after retirement, the SIP needed is ${rs(lower.monthly)}.`
+          : `With no return after retirement, the corpus must equal all future expenses: ${short(r.corpus)}.`,
       working: [
-        { title: 'Spending when you retire', lines: [
-          { label: 'Monthly spending today', value: rs(v.spend!) },
-          { op: '×', label: 'Prices by then', note: `rising ${pct(v.inflation!)} a year for ${yrs(v.yearsTo!)}`, value: times(r.spendThen / v.spend!) },
-          { op: '=', label: 'Monthly spending when you retire', value: rs(r.spendThen) },
+        { title: 'Expenses at retirement', lines: [
+          { label: 'Monthly expenses today', value: rs(v.spend!) },
+          { op: '×', label: 'Inflation factor', note: `${pct(v.inflation!)} a year for ${yrs(v.yearsTo!)}`, value: times(r.spendThen / v.spend!) },
+          { op: '=', label: 'Monthly expenses at retirement', value: rs(r.spendThen) },
         ] },
-        { title: 'What retirement needs', lines: [
-          { label: `Spending over ${yrs(v.yearsIn!)} of retirement`, note: `${v.yearsIn! * 12} months, rising ${pct(v.inflation!)} each year`, value: rs(r.need.spent) },
-          { op: '−', label: 'Paid for by what the money earns while it lasts', note: `${pct(v.after!)} a year on what is not yet spent`, value: rs(r.need.earned) },
-          ...(r.need.left > 0 ? [{ op: '+' as const, label: 'Left after the last month', note: 'the need is a whole number of rupees', value: rs(r.need.left) }] : []),
-          { op: '=', label: 'You need at retirement', value: rs(r.corpus) },
+        { title: 'Corpus needed', lines: [
+          { label: `Expenses over ${yrs(v.yearsIn!)}`, note: `${v.yearsIn! * 12} months, rising ${pct(v.inflation!)} each year`, value: rs(r.need.spent) },
+          { op: '−', label: 'Returns earned during retirement', note: `${pct(v.after!)} a year on the balance`, value: rs(r.need.earned) },
+          ...(r.need.left > 0 ? [{ op: '+' as const, label: 'Left after the last month', note: 'rounding to the rupee', value: rs(r.need.left) }] : []),
+          { op: '=', label: 'Corpus needed at retirement', value: rs(r.corpus) },
         ] },
         r.alreadyThere
-          ? { title: 'No SIP is needed', lines: [
-            { label: 'What your savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) },
-            { op: '−', label: 'You need at retirement', value: rs(r.corpus) },
-            { op: '=', label: 'The savings cover the need, and leave over', value: rs(r.fromSaved - r.corpus) },
+          ? { title: 'Existing savings', lines: [
+            { label: 'Existing savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) },
+            { op: '−', label: 'Corpus needed at retirement', value: rs(r.corpus) },
+            { op: '=', label: 'Surplus over the corpus needed', value: rs(r.fromSaved - r.corpus) },
             { label: 'Monthly SIP needed', value: rs(r.monthly) },
           ] }
-          : { title: 'The SIP that reaches it', lines: [
-            { label: 'You need at retirement', value: rs(r.corpus) },
-            ...(v.saved! > 0 ? [{ op: '−' as const, label: 'What your savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) }, { op: '=' as const, label: 'Left for the SIP to make', value: rs(r.corpus - r.fromSaved) }] : []),
-            { op: '÷', label: `What ₹1 a month becomes in ${yrs(v.yearsTo!)}`, note: `${months} instalments at ${pct(v.before!)} a year`, value: sipFactor(v.before!, months).toFixed(2) },
-            { op: '=', label: 'Monthly SIP from now', note: 'rounded up to the next rupee', value: rs(r.monthly) },
+          : { title: 'Monthly SIP needed', lines: [
+            { label: 'Corpus needed at retirement', value: rs(r.corpus) },
+            ...(v.saved! > 0 ? [{ op: '−' as const, label: 'Existing savings grow to', note: `${short(v.saved!)} at ${pct(v.before!)} a year`, value: rs(r.fromSaved) }, { op: '=' as const, label: 'Amount the SIP must build', value: rs(r.corpus - r.fromSaved) }] : []),
+            { op: '÷', label: `Value of ₹1 a month`, note: `${months} instalments at ${pct(v.before!)} a year`, value: sipFactor(v.before!, months).toFixed(2) },
+            { op: '=', label: 'Monthly SIP needed', note: 'rounded up to the next rupee', value: rs(r.monthly) },
           ] },
       ],
       years: {
-        head: ['Year', 'Paid in (₹)', 'Taken out (₹)', 'Growth (₹)', 'Value at year end (₹)'],
-        partLabels: ['Value at year end'],
+        head: ['Year', 'Invested (₹)', 'Withdrawn (₹)', 'Growth (₹)', 'Closing balance (₹)'],
+        partLabels: ['Closing balance'],
         ledger: { balance: 3, plus: [0, 2], minus: [1], open: '0' },
         rows: r.years.map((y) => ({ label: String(y.year), cells: [rs(y.paidIn).slice(1), rs(y.takenOut).slice(1), rs(y.growth).slice(1), rs(y.value).slice(1)], parts: [y.value] })),
       },
     };
   },
-  title: (r) => `Retirement Calculator: ${r.figures[0]!.value} needed, SIP ${r.headline.value}`,
-  description: (r) => `Spending ${r.caseLine.split(', ')[0]} and ${r.caseLine.split(', ')[1]} needs ${r.figures[0]!.value}, reached by a SIP of ${r.headline.value} a month. Change the years, inflation and returns.`,
+  title: () => 'Retirement Planning Calculator India: Corpus & Monthly SIP',
+  description: (r) => `For expenses of ${r.caseLine.split(', ')[0]}, ${r.caseLine.split(', ')[1]}, you need ${r.figures[0]!.value} and a SIP of ${r.headline.value} a month, after inflation.`,
   // The answer card names the SIP "needed" only when today's savings already cover the need, and the SIP is nothing.
-  capsule: (r, v) => `To keep spending what ${short(v.spend!)} buys today, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month by then, ${v.inflation ? `if prices rise ${pct(v.inflation)} a year` : 'if prices do not rise'}. Paying that for ${yrs(v.yearsIn!)}, with the money earning ${v.after ? pct(v.after) : 'nothing'}, takes ${r.figures[0]!.value} on the day of retiring. ` + (r.headline.label === 'Monthly SIP needed'
-    ? `The ${short(v.saved!)} already saved ${v.before ? `grows at ${pct(v.before)} to cover that` : 'covers that'} on its own, so no SIP is needed.`
-    : `A SIP of ${r.headline.value} a month${v.before ? ` at ${pct(v.before)}` : ' that earns nothing'}${v.saved ? `, on top of the ${short(v.saved)} already saved,` : ''} reaches it.`),
+  capsule: (r, v) => `To maintain expenses of ${short(v.spend!)} a month in today's money, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month, ${v.inflation ? `at ${pct(v.inflation)} inflation` : 'with no inflation'}. Funding ${yrs(v.yearsIn!)} of retirement, with the corpus earning ${v.after ? pct(v.after) : 'nothing'}, needs ${r.figures[0]!.value}. ` + (plan(v).alreadyThere
+    ? `The ${short(v.saved!)} already saved ${v.before ? `grows at ${pct(v.before)} and covers it` : 'covers it'}, so no SIP is needed.`
+    : `A SIP of ${r.headline.value} a month${v.before ? ` at ${pct(v.before)}` : ' at a 0% return'}${v.saved ? `, along with the ${short(v.saved)} already saved,` : ''} builds it.`),
   quick(v) {
     return {
-      caption: `What retirement needs, by monthly spending today (retiring in ${yrs(v.yearsTo!)}, for ${yrs(v.yearsIn!)})`,
-      head: ['Monthly spending today', 'Monthly spending at retirement (₹)', 'Needed at retirement (₹)', 'Monthly SIP from now (₹)'],
+      caption: `Retirement corpus by monthly expenses (${yrs(v.yearsTo!)} to retirement, ${yrs(v.yearsIn!)} after it)`,
+      head: ['Monthly expenses today', 'Expenses at retirement (₹)', 'Corpus needed (₹)', 'Monthly SIP (₹)'],
       rows: [30000, 50000, 75000, 100000, 150000, 200000].map((spend) => {
         const r = plan({ ...v, spend });
         return { cells: [short(spend), rs(r.spendThen).slice(1), rs(r.corpus).slice(1), rs(r.monthly).slice(1)], set: { spend } };
       }),
-      note: 'Tap an amount to set the monthly spending to it. The other figures stay as you set them.',
+      note: 'Tap an amount to load it. Other inputs stay the same.',
     };
   },
-  sections: [
-    { h: 'Three sums, one after the other', body: [
-      `First, prices: what ${short(D.spend!)} buys today will cost ${short(EG.spendThen)} a month by the time work stops, and goes on rising after. Second, the pot: enough money on the last working day to pay that rising bill every month for all the years of retirement, while whatever is not yet spent goes on earning. Third, the saving: the monthly amount that grows into that pot.`,
-      'Each step uses the answer of the one before, and the working above shows all three. The pot is what planners call the retirement corpus.',
-    ] },
-    { h: 'Why do the years after retiring matter so much?', body: [
-      `A retired household spends its money and invests it at the same time. In the early years most of the pot is still invested, and what it earns pays for a large part of the later years: in the worked case, ${short(EG.need.earned)} of the ${short(EG.need.spent)} spent comes from earnings, not from the pot itself. A lower return there has to be made up with a bigger pot on day one.`,
-      `So does a longer life. Planning for 30 years of retirement instead of 25 raises the need from ${short(EG.corpus)} to ${short(EG_LONGER.corpus)}.`,
-    ] },
-    { h: 'What does the sum leave out?', body: [
-      'No return is steady. A fall in markets in the first years of retirement does more harm than the same fall later, because the withdrawals then come out of a smaller pot that has less left to recover with. Tax on gains and withdrawals, a pension, rent from a property, provident fund money and large one-off costs such as medical care are not in the sum. Money already set aside goes under More options.',
-      'The result is the size of the task on these assumptions, and a lower return or a longer retirement makes it larger. The spending years on their own are on the <a href="/swp-calculator/">SWP calculator</a>, the saving years on the <a href="/sip-goal-calculator/">SIP goal calculator</a>, and a SIP that rises with pay on the <a href="/step-up-sip-calculator/">step-up SIP calculator</a>.',
-    ] },
-  ],
   conventions: [
-    'Spending rises with prices once a year, before and after retiring. The first retirement year\'s monthly spending is today\'s spending grown for the years until then.',
-    'In retirement each month\'s spending is taken out on the first day of the month. What is left earns one twelfth of the yearly return that month.',
-    'The need is the smallest whole number of rupees that pays every month of retirement, so a rupee or two can be left after the last month.',
-    'The SIP is paid on the first day of each month and earns one twelfth of the yearly return a month. Money already saved grows once a year, and counts as paid in during year 1 in the table. The SIP is rounded up to the next rupee, so the table ends with a little left over.',
-    'Inflation and both returns are your own assumptions, the same every year: 6%, 12% and 8% are a worked example, not a forecast.',
-    'Tax, fund fees and any pension or other income are not included.',
+    'Expenses rise with inflation once a year, before and after retirement.',
+    'After retirement, each month\'s expenses are withdrawn on the first day. The balance earns one twelfth of the yearly return that month.',
+    'The SIP is invested on the first day of the month and rounded up to the next rupee. Existing savings compound yearly.',
+    'Inflation of 6% and returns of 12% before and 8% after retirement are example assumptions, not forecasts.',
+    'Tax, fund costs, pension and other income are not included.',
   ],
   related: ['sip-goal-calculator', 'swp-calculator', 'inflation-calculator', 'step-up-sip-calculator'],
-  card: (r) => `Spending ${r.caseLine.split(', ')[0]}: a SIP of ${r.headline.value} a month`,
+  card: (r) => `Expenses of ${r.caseLine.split(', ')[0]}: SIP of ${r.headline.value} a month`,
 };
 export default spec;

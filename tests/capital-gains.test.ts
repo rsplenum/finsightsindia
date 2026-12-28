@@ -78,7 +78,10 @@ describe('the rules as the data file holds them', () => {
     const readers = [...files('engine'), ...files('src')].filter((p) => readFileSync(p, 'utf8').includes('cost-inflation-index'));
     expect(readers).toEqual(['engine/capital-gains.ts']);
     const users = files('src').filter((p) => /from '[^']*engine\/capital-gains'/.test(readFileSync(p, 'utf8')));
-    expect(users).toEqual(['src/calculators/capital-gains-tax-calculator.ts']);
+    // The words under the calculators are read when the pages are built and are sent to no reader (src/words).
+    expect(users).toEqual(['src/calculators/capital-gains-tax-calculator.ts', 'src/words/tax.ts']);
+    const sent = files('src/kit').filter((p) => /'\.\.\/words'/.test(readFileSync(p, 'utf8')) && !p.endsWith('sources.ts'));
+    expect(sent, 'the words reach a script that is sent to a reader').toEqual([]);
   });
 });
 

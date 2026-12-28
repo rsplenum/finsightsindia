@@ -31,7 +31,7 @@
  * Directions 2025, paragraph 111: up to ₹30 lakh 90%, above ₹30 lakh and up to ₹75 lakh 80%, above ₹75 lakh 75%.
  */
 import { describe, expect, it } from 'vitest';
-import { FOIR, LTV, MAX_YEARS, OPENING_RATE, RETIRE_AGE, caseForSalary, cashCeiling, eligibility, leastHome, loanInReach, rbiCeiling } from '../engine/home-loan';
+import { FOIR, LTV, MAX_YEARS, OPENING_RATE, RENT, RETIRE_AGE, caseForSalary, cashCeiling, eligibility, leastHome, loanInReach, rbiCeiling, shortfallOf } from '../engine/home-loan';
 import { emiLoan } from '../engine/loans';
 
 const pmt = (p: number, pct: number, n: number) => { const i = pct / 1200; return (p * i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1); };
@@ -43,7 +43,7 @@ describe('the data', () => {
   it('holds RBI\'s three bands as read, and the stated assumptions', () => {
     expect(LTV.bands).toEqual([{ upTo: 3000000, pct: 90 }, { upTo: 7500000, pct: 80 }, { pct: 75 }]);
     expect(LTV.url).toMatch(/^https:\/\/www\.rbi\.org\.in\//);
-    expect([FOIR.value, FOIR.min, FOIR.max, RETIRE_AGE, MAX_YEARS, OPENING_RATE.value]).toEqual([60, 30, 80, 60, 30, 8.45]);
+    expect([FOIR.value, FOIR.min, FOIR.max, RETIRE_AGE, MAX_YEARS, OPENING_RATE.value]).toEqual([50, 30, 80, 60, 30, 8.45]);
   });
 });
 
@@ -269,5 +269,65 @@ describe('the cash as a ceiling', () => {
   });
   it('gives nothing for figures that are not a case', () => {
     expect(loanInReach({ salary: 100000, foirPct: 60, otherEmi: 0, ratePct: 8.45, years: 30, value: 0, down: 0 })).toBeUndefined();
+  });
+});
+
+/**
+ * The gap on the home priced. The owner's worked case (his brief of 27-12-2026): ₹50,000 in hand, a ₹60 lakh home, ₹12 lakh of cash, 8.45%
+ * over 30 years at a FOIR of 50%. Needed 60 − 12 = ₹48 lakh; in reach ₹32.66 lakh; short by ₹15.34 lakh. The EMI on ₹48 lakh is ₹36,738
+ * against room for ₹25,000, so ₹11,738 a month more, which at 50% takes ₹23,476 of income. ₹32.66 lakh + ₹12 lakh = ₹44.66 lakh of home.
+ * The EMI is worked again here by the annuity formula, and each way across the gap is tried by putting it back through the page's own case.
+ */
+describe('the shortfall and the ways across it', () => {
+  const X = { salary: 50000, foirPct: 50, otherEmi: 0, ratePct: 8.45, years: 30, value: 6000000, down: 1200000, rent: 0, rentPct: 60 };
+  const gap = (x: typeof X) => { const a = loanInReach(x)!; return { a, g: shortfallOf(x, a) }; };
+
+  it('the owner\'s worked case, to the rupee', () => {
+    const { a, g } = gap(X);
+    expect([a.loan, a.sets]).toEqual([3266000, 'salary']);
+    expect(g).toEqual({ loanNeeded: 4800000, shortfall: 1534000, target: 4800000, emiNeeded: 36738, emiGap: 11738, extraIncomeNeeded: 23476, rentNeeded: 39127, moreCash: 1534000, totalDown: 2734000, maxHomeWithCash: 4466000 });
+    expect(Math.ceil(pmt(4800000, 8.45, 360))).toBe(36738);
+    expect(a.loan + X.down + g!.shortfall).toBe(X.value);
+  });
+
+  it('rent from the property counts as income at the share typed, and at nothing by default', () => {
+    // 60% of ₹20,000 is ₹12,000, so the case is that of a ₹62,000 salary: ₹31,000 a month of EMI.
+    const with20 = loanInReach({ ...X, rent: 20000 })!;
+    expect([with20.share, with20.bySalary]).toEqual([31000, loanInReach({ ...X, salary: 62000 })!.bySalary]);
+    expect(runClears(with20.bySalary, 31000, 8.45, 360)).toBe(true);
+    expect(runClears(with20.bySalary + 2000, 31000, 8.45, 360)).toBe(false);
+    expect(loanInReach({ ...X, rent: 20000, rentPct: 0 })!.bySalary).toBe(3266000);
+    expect([RENT.pct, RENT.min, RENT.max]).toEqual([60, 50, 75]);
+    const { rent, rentPct, ...bare } = X;
+    expect(loanInReach(bare)).toEqual(loanInReach(X));
+  });
+
+  it('each way across closes the gap, and a little less does not, over many cases', () => {
+    let seen = 0, held = 0;
+    for (const salary of [40000, 55000, 90000, 150000]) for (const value of [3000000, 5500000, 6000000, 9400000, 20000000]) for (const cash of [0.12, 0.2, 0.3, 0.5]) for (const foirPct of [40, 50, 65]) for (const otherEmi of [0, 7500]) {
+      const x = { ...X, salary, value, down: Math.round((value * cash) / 1000) * 1000, foirPct, otherEmi }, { a, g } = gap(x);
+      if (!g) { expect(x.value - x.down - a.loan).toBeLessThan(1000); continue; }
+      seen++;
+      const open = (y: typeof X) => { const s = gap(y); return s.g !== undefined; };
+      // More cash; and the home the loan and the cash do buy.
+      expect(open({ ...x, down: g.totalDown })).toBe(false);
+      expect(g.totalDown - x.down).toBe(g.moreCash);
+      expect(open({ ...x, down: g.totalDown - 2000 })).toBe(true);
+      if (a.loan > 0) expect(open({ ...x, value: g.maxHomeWithCash })).toBe(false);
+      // More income: enough to reach `target`, which is the whole loan unless RBI's limit on this home is lower.
+      if (g.emiGap > 0) {
+        expect(loanInReach({ ...x, salary: salary + g.extraIncomeNeeded })!.bySalary).toBeGreaterThanOrEqual(g.target);
+        expect(loanInReach({ ...x, salary: salary + g.extraIncomeNeeded - 100 })!.bySalary).toBeLessThan(g.target);
+        expect(loanInReach({ ...x, rent: g.rentNeeded! })!.bySalary).toBeGreaterThanOrEqual(g.target);
+        if (g.target === g.loanNeeded) expect(open({ ...x, salary: salary + g.extraIncomeNeeded })).toBe(false);
+      } else { held++; expect(a.sets).not.toBe('salary'); expect([g.extraIncomeNeeded, g.rentNeeded]).toEqual([0, undefined]); }
+      if (g.target < g.loanNeeded) expect(g.target).toBe(a.byRbi);
+    }
+    expect(seen).toBeGreaterThan(100); expect(held).toBeGreaterThan(5);
+  });
+
+  it('says nothing where there is no gap', () => {
+    expect(gap({ ...X, salary: 80000 }).g).toBeUndefined();
+    expect(gap({ ...X, down: 6000000 }).g).toBeUndefined();
   });
 });

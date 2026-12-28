@@ -1,16 +1,16 @@
 ---
-// "How this is worked": what the sum takes as given, the sources read, who reviewed it. On a desk the sources may stand apart,
-// across the page (src/kit/balance.ts).
+// "Key assumptions": what the sum takes as given. The documents behind it stand with the formula. Who makes the site is said on About alone.
+import { wordsOf } from '../words';
 import type { Spec } from '../kit/types';
 import { SITE, showDate } from '../kit/site';
-interface Props { of: Spec; part?: 'all' | 'rules' | 'sources' }
-const { of, part = 'all' } = Astro.props;
+interface Props { of: Spec }
+const { of } = Astro.props;
+// A page that rests on a law, a scheme's rules or a regulator's limit was read against those documents; one that is arithmetic alone was not,
+// and says only that its formula was verified. Which it is follows from what the page cites, never from a list.
+const said = wordsOf(of).sources.length ? 'Verified against primary sources' : 'Formula verified';
 ---
 <section class="worked">
-  <h2>{part === 'sources' ? 'Sources' : 'How this is worked'}</h2>
-  {part !== 'sources' && <ul class="list">{of.conventions.map((c) => <li>{c}</li>)}</ul>}
-  {part !== 'rules' && of.sources && of.sources.length > 0 && (
-    <ul class:list={['list', { sources: part === 'all' }]}>{of.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a>, read {showDate(s.date)}</li>)}</ul>
-  )}
-  {part !== 'rules' && <p class="by">Reviewed by <a href={SITE.reviewer.href}>{SITE.reviewer.name}</a>. Checked {showDate(SITE.checked)}. <a href={`/how-we-check/#${of.under ?? of.slug}`}>How we check the numbers</a>.</p>}
+  <h2>Key assumptions</h2>
+  <ul class="list">{of.conventions.map((c) => <li>{c}</li>)}</ul>
+  <p class="by"><a href={`/how-we-check/#${of.under ?? of.slug}`}>{said}</a> · Checked {showDate(SITE.checked)}</p>
 </section>

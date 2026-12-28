@@ -10,7 +10,7 @@ import { find } from '../src/kit/search';
 import { searchIndex } from '../src/kit/search-index';
 import { WORDS } from '../src/kit/search-words';
 import { TOOLS, SPECS } from '../src/kit/registry';
-import { SLIDE, chartHtml, chipCols, fieldHtml, fromPos, marked, milestone, quickHtml, roundUp, slides, toPos, track, yearsHtml } from '../src/kit/render';
+import { SLIDE, chartHtml, chipCols, fieldHtml, fromPos, marked, milestone, quickHtml, readoutHtml, roundUp, slides, toPos, track, yearsHtml } from '../src/kit/render';
 
 const index = searchIndex();
 const first = (typed: string) => find(index, typed)[0]?.s;
@@ -149,7 +149,7 @@ describe('the slider under a box', () => {
   it('keeps the thumb at the end of the track for a figure typed beyond it, and the figure itself', () => {
     const swp = SPECS.find((s) => s.slug === 'swp-calculator')!, corpus = swp.fields.find((f) => f.id === 'corpus')!;
     const { lo, hi } = track(corpus);
-    expect([lo, hi]).toEqual([1000000, 100000000]);
+    expect([lo, hi]).toEqual([2000000, 100000000]);
     expect(corpus.max).toBeGreaterThan(hi);
     expect(toPos(corpus, hi * 3)).toBe(1);
     expect(toPos(corpus, lo / 2)).toBe(0);
@@ -158,7 +158,7 @@ describe('the slider under a box', () => {
     expect(html).toContain('value="30,00,00,000"');
     expect(html).toContain(`value="${SLIDE}"`);
     // ₹2 crore, the last ready value, is well short of the end and past the middle.
-    expect(toPos(corpus, 20000000)).toBeCloseTo(4 / 6, 5);
+    expect(toPos(corpus, 20000000)).toBeCloseTo(3 / 5, 5);
   });
   it('climbs rupees by round stops of equal length, and runs rates and years straight', () => {
     const emi = SPECS.find((s) => s.slug === 'home-loan-emi-calculator')!;
@@ -208,10 +208,10 @@ describe('a table in its frame', () => {
     expect(mixed).toBeGreaterThanOrEqual(8);
     const swp = read(tables.find(([name]) => name === 'swp-calculator quick')![1]);
     expect(swp.over).toBe(false);
-    expect(swp.heads.at(-1)).toMatch(/^Left after \d+ years \(₹\)$/);
+    expect(swp.heads.at(-1)).toMatch(/^Balance after \d+ years \(₹\)$/);
     // A figure stays with its unit when a cell wraps: "44 years" and "1 month", never "44 years 1" and "month".
     expect(tables.find(([name]) => name === 'swp-calculator quick')![1]).toContain('>44&nbsp;years 1&nbsp;month<');
-    expect(tables.find(([name]) => name === 'car-loan-emi-calculator quick')![1]).toContain('<button type="button">3&nbsp;years</button>');
+    expect(tables.find(([name]) => name === 'sip-calculator quick')![1]).toContain('<button type="button">5&nbsp;years</button>');
     expect(out).toEqual([]);
   });
   it('names every ready case whole in its first column: the figure with its unit, as the box it sets would say it', () => {
@@ -271,13 +271,41 @@ describe('the chart and the long table', () => {
     const shown = Array.from({ length: 50 }, (_, i) => milestone(i, 50)).filter(Boolean).length;
     expect(shown).toBe(14);
   });
+  it('reads a year out on one line for a phone: the year, and what each part of its bar stands for', () => {
+    const wrong: string[] = [];
+    let seen = 0;
+    for (const s of SPECS) {
+      const y = def(s).years;
+      if (!y) continue;
+      y.rows.forEach((row, i) => {
+        const line = readoutHtml(y, i).match(/<p class="at">(.*?)<\/p>/)?.[1] ?? '', said = [...line.matchAll(/<\/i>([^<]*)<\/span>/g)].map((m) => m[1]!.replace(/\u00a0/g, ' '));
+        // Read back from its letters, each amount is the part's own to the last place shown: half a hundredth of a crore or a lakh, or half a rupee.
+        const near = (t: string, x: number) => { const of = /crore/.test(t) ? 1e7 : /lakh/.test(t) ? 1e5 : 1; return Math.abs((/^−/.test(t) ? -1 : 1) * Number(t.replace(/[^\d.]/g, '')) * of - x) <= (of === 1 ? 0.5 : of / 200) + 1; };
+        if (!line.startsWith(`<strong>${y.head[0]} ${row.label}</strong>`) || said.length !== y.partLabels.length || !said.every((t, k) => near(t, row.parts[k]!))) wrong.push(`${s.slug} ${row.label}: ${line}`);
+        seen++;
+      });
+    }
+    expect(seen).toBeGreaterThan(300);
+    expect(wrong).toEqual([]);
+  });
   it('points out the year the money runs out on the withdrawal page, and reads that year out first', () => {
     const swp = SPECS.find((s) => s.slug === 'swp-calculator')!;
     const r = def(swp), y = r.years!;
-    expect(marked(y)).toEqual({ row: y.rows.length - 1, note: `The money runs out in year ${y.rows.length}`, tone: 'bad' });
+    expect(marked(y)).toEqual({ row: y.rows.length - 1, note: `Corpus runs out in year ${y.rows.length}`, tone: 'bad' });
     expect(chartHtml(r)).toContain(`<b>Year ${y.rows.length}</b>`);
     // A plan that lasts has no such year; its balance may still rise and fall, and then the highest year is pointed out.
     const lasts = swp.compute({ corpus: 20000000, monthly: 50000, rate: 8, years: 25, rise: 6 });
     expect(lasts.years!.mark).toBeUndefined();
+  });
+});
+
+describe('the menus in the header', () => {
+  it('hold every calculator of their family once, each with a few words that fit one line', async () => {
+    const { MENUS } = await import('../src/data/menus'); const { ORDER, inGroup } = await import('../src/kit/registry');
+    for (const g of ORDER) {
+      const items = MENUS[g].columns.flatMap((c) => c.items);
+      expect(items.map(([slug]) => slug).sort(), g).toEqual(inGroup(g).map((s) => s.slug).sort());
+      for (const [slug, says] of items) expect(says.length, slug).toBeLessThanOrEqual(38);
+    }
   });
 });

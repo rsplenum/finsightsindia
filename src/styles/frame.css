@@ -2,15 +2,20 @@
    colours, the type, the light on the canvas, the header with its families, the footer, the six dark surfaces and the
    calculators' pictures. A change here reaches every page, so the two can never part again. */
 
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2');
+/* Taken at the first paint or not at all for that visit, so its arrival never moves a line. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: optional; src: url('/fonts/inter-latin.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
-/* Until Inter arrives, words are set in Arial drawn to Inter's widths, so its arrival moves no line. */
-@font-face { font-family: 'Inter near'; font-weight: 400 700; src: local('Arial'), local('Liberation Sans'); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: optional; src: url('/fonts/inter-rupee.woff2') format('woff2'); unicode-range: U+20B9; }
+/* A visit that began without Inter keeps the device's own letters, drawn here to Inter's widths and heights so that its lines break where
+   Inter's do. Each size is Inter's width over the other's, on a page's own words at 16 px; bold has its own, as each family widens differently. */
+@font-face { font-family: 'Inter Fallback'; font-style: normal; font-weight: 400 500; src: local('Arial'), local('Liberation Sans'); size-adjust: 104.93%; ascent-override: 92.32%; descent-override: 22.99%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback'; font-style: normal; font-weight: 501 700; src: local('Arial Bold'), local('Liberation Sans Bold'); size-adjust: 101.44%; ascent-override: 95.50%; descent-override: 23.78%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback Linux'; font-style: normal; font-weight: 400 500; src: local('DejaVu Sans'); size-adjust: 92.81%; ascent-override: 104.38%; descent-override: 25.99%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Fallback Linux'; font-style: normal; font-weight: 501 700; src: local('DejaVu Sans Bold'); size-adjust: 84.43%; ascent-override: 114.74%; descent-override: 28.57%; line-gap-override: 0%; }
 
 :root {
-  --canvas: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #4a4a4f; --ink-3: #6e6e73;
-  --edge: rgba(15, 23, 42, .08); --wash: rgba(15, 23, 42, .05); --ok: #0b8a62; --bad: #b42318; --focus: #0a66d8;
+  --canvas: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --ink-2: #4a4a4f; --ink-3: #66666b;
+  --edge: rgba(15, 23, 42, .08); --wash: rgba(15, 23, 42, .05); --ok: #0b8a62; --bad: #b42318; --focus: #0a66d8; --hold-2: rgba(15, 23, 42, .2);
   --lift-1: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 28px -12px rgba(15, 23, 42, .14);
   --lift-2: 0 2px 4px rgba(15, 23, 42, .05), 0 30px 60px -24px rgba(15, 23, 42, .28);
   --ease: cubic-bezier(.22, 1, .36, 1); --pop: cubic-bezier(.34, 1.5, .64, 1);
@@ -20,7 +25,7 @@
 }
 html.dark {
   --canvas: #08090b; --card: #141518; --ink: #f5f5f7; --ink-2: #c4c4ca; --ink-3: #9a9aa2;
-  --edge: rgba(255, 255, 255, .12); --wash: rgba(255, 255, 255, .07); --ok: #46d6a0; --bad: #ffa193; --focus: #7ab4ff;
+  --edge: rgba(255, 255, 255, .12); --wash: rgba(255, 255, 255, .07); --ok: #46d6a0; --bad: #ffa193; --focus: #7ab4ff; --hold-2: rgba(255, 255, 255, .24);
   --logo-ink: #f8fafc; --logo-teal: #2dd4bf;
   --lift-1: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px -14px rgba(0, 0, 0, .8);
   --lift-2: 0 2px 4px rgba(0, 0, 0, .5), 0 34px 70px -26px rgba(0, 0, 0, .9);
@@ -28,9 +33,9 @@ html.dark {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 12px); min-height: 100%; background: var(--canvas); }
 body {
-  margin: 0; color: var(--ink); font: 400 1rem/1.5 'Inter', 'Inter near', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  margin: 0; color: var(--ink); font: 400 1rem/1.5 'Inter', 'Inter Fallback', 'Inter Fallback Linux', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   /* Two faint lights on the canvas, so the page is lit from somewhere and not a flat sheet. */
   background:
@@ -70,7 +75,7 @@ strong, b { font-weight: 650; }
 .cats-desk { display: none; flex: 1 1 auto; min-width: 0; margin-left: 6px; }
 .cats-phone { --pad: .6rem; background: color-mix(in srgb, var(--canvas) 72%, transparent); box-shadow: 0 1px 0 var(--edge); }
 .cats-phone .cats-row { gap: .25rem; padding-inline: calc(var(--gutter) - var(--pad)); }
-.cats-phone .cats-row a { padding: 0 var(--pad); border-radius: 0; font-size: .9375rem; font-weight: 400; }
+.cats-phone .cats-row > a { padding: 0 var(--pad); border-radius: 0; font-size: .9375rem; font-weight: 400; }
 /* Under 400 px the names sit a little closer, and closer again under 376 px, so the first name that does not fit starts
    before the fade and shows its first letters (the live header's own steps). */
 @media (max-width: 24.99rem) { .cats-phone { --pad: .5rem; } .cats-phone .cats-row { gap: .125rem; } }
@@ -78,12 +83,12 @@ strong, b { font-weight: 650; }
 @media (max-width: 899.98px) { .top:not([data-alone]) { box-shadow: none; } }
 .cats-row { display: flex; gap: 2px; position: relative; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .cats-row::-webkit-scrollbar { display: none; }
-.cats-row a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 10px; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .2s, background-color .2s; }
-.cats-row a:hover { color: var(--ink); background: var(--wash); }
+.cats-row > a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; border-radius: 10px; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: color .2s, background-color .2s; }
+.cats-row > a:hover { color: var(--ink); background: var(--wash); }
 /* The family of the page in view: on a desk a quiet tablet behind its name, on a phone a rule under it. */
-.cats-row a[aria-current] { color: var(--ink); }
-.cats-desk .cats-row a[aria-current] { background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); }
-.cats-phone .cats-row a[aria-current] { font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.cats-row > a[aria-current] { color: var(--ink); }
+.cats-desk .cats-row > a[aria-current] { background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); }
+.cats-phone .cats-row > a[aria-current] { font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
 .cats[data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
 .cats[data-left] .cats-row { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
 .cats[data-left][data-right] .cats-row { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
@@ -93,20 +98,49 @@ strong, b { font-weight: 650; }
 .find span, .find kbd { display: none; }
 .theme { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; transition: color .2s, transform .5s var(--ease); }
 .theme:hover { color: var(--ink); transform: rotate(180deg); }
-@media (min-width: 900px) { .cats-desk { display: block; } .cats-phone { display: none; } .find { margin-left: 0; } }
+@media (min-width: 900px) { :root { --bar-h: 56px; } .cats-desk { display: block; } .cats-phone { display: none; } .find { margin-left: 0; } .cats-desk .cats-row { overflow: visible; align-items: center; } .cats-desk .cats-row > a { min-height: 40px; } }
+
+/* A family's menu (src/data/menus.ts, src/kit/menus.ts): its calculators in one column or two, what each works out under its name, and the way to all of them.
+   It is out of the page's flow and not drawn at all until it is opened, so nothing under it ever moves. */
+.menu { position: relative; }
+.menu > button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); font-size: .875rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .15s, background-color .15s; }
+.menu > button svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .6; transition: transform .2s var(--ease), opacity .15s; }
+.menu > button:hover, .menu[data-open] > button { color: var(--ink); background: var(--wash); }
+.menu > button[aria-current] { color: var(--ink); background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); }
+.menu[data-open] > button svg { transform: rotate(180deg); opacity: 1; }
+.menu-sheet { display: none; position: absolute; top: 100%; left: -8px; z-index: 1; width: 19rem; margin-top: 12px; font-variant-numeric: lining-nums; font-feature-settings: 'lnum', 'cv11'; padding: 10px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--edge), 0 24px 56px -16px rgba(15, 23, 42, .32); }
+.menu-sheet.two { width: 36rem; } .menu:nth-child(5) > .menu-sheet { left: -3rem; }
+/* The strip between a name and its sheet belongs to the menu, so a pointer crossing it does not shut it. */
+.menu-sheet::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+.menu[data-open] > .menu-sheet { display: block; animation: menu-in .16s var(--ease); }
+html:not(.js) .menu:is(:hover, :focus-within) > .menu-sheet { display: block; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+html.dark .menu-sheet { background: #1a1b1f; box-shadow: 0 0 0 1px var(--edge), 0 28px 64px -12px rgba(0, 0, 0, .85); }
+.menu-cols { display: grid; gap: 0 8px; } .two > .menu-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.menu-cols p { padding: 6px 10px 4px; color: var(--ink-3); font-size: .8125rem; line-height: 1.25rem; }
+.menu-cols li a { display: block; padding: 7px 10px; border-radius: 10px; transition: background-color .12s; } .menu-cols li a:is(:hover, :focus-visible), .menu-all:hover { background: var(--wash); }
+.menu-cols li a[aria-current] { background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); }
+.menu-cols b { display: block; font-size: .875rem; font-weight: 600; line-height: 1.1875rem; letter-spacing: -.006em; } .menu-cols span { display: block; color: var(--ink-3); font-size: .8125rem; line-height: 1.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-all { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 8px; padding: 0 10px; border-radius: 10px; font-size: .875rem; font-weight: 600; box-shadow: 0 -5px 0 -4px var(--edge); } .menu-all i { font-style: normal; }
+/* On a narrower desk the last menus open towards the left, so none runs past the screen's edge. */
+@media (max-width: 1239.98px) { .menu:nth-child(n + 4) > .menu-sheet { left: auto; right: -8px; } }
 /* From 900 px to 1240 px the six names draw in a little, so all of them are in sight with nothing to scroll. */
 @media (min-width: 900px) and (max-width: 1239.98px) {
   .top .wrap { gap: 4px; } .cats-desk { margin-left: 4px; } .cats-desk .cats-row { gap: 0; }
-  .cats-desk .cats-row a { padding: 0 clamp(5px, 1.1vw - 4.6px, 9px); font-size: clamp(.78125rem, 1.25vw + .08rem, .875rem); }
+  .cats-desk .cats-row > a, .menu > button { padding: 0 clamp(4px, 1.1vw - 5.6px, 9px); gap: 3px; font-size: clamp(.75rem, 1.25vw + .04rem, .875rem); }
+  .menu > button svg { width: 8px; }
 }
+/* From 1240 px the search is a box to be seen: its own ground and edge, what it finds in words, and the keys that open it. */
 @media (min-width: 1240px) {
-  .find { min-width: 8.75rem; padding: 0 8px 0 12px; justify-content: flex-start; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); }
-  .find:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
-  .find span { display: inline; flex: 1; text-align: left; }
-  .find kbd { display: inline; padding: 1px 6px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-3); font: inherit; font-size: .6875rem; }
+  .find { width: 15.25rem; height: 40px; padding: 0 7px 0 13px; justify-content: flex-start; border-radius: 999px; background: var(--card); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hold-2), 0 1px 2px rgba(15, 23, 42, .06); }
+  .find svg { color: var(--ink); }
+  .find:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3), 0 2px 8px -2px rgba(15, 23, 42, .16); }
+  .find:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px var(--focus), 0 0 0 4px color-mix(in srgb, var(--focus) 22%, transparent); }
+  .find span { display: inline; flex: 1; text-align: left; white-space: nowrap; }
+  .find kbd { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; white-space: nowrap; border-radius: 999px; background: var(--wash); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink-2); font: inherit; font-size: .75rem; font-weight: 550; }
 }
 
-.foot { padding-block: 40px 56px; color: var(--ink-3); font-size: .875rem; }
+.foot { padding-block: 40px calc(24px + env(safe-area-inset-bottom, 0px)); color: var(--ink-3); font-size: .875rem; }
 .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding-block: 32px 28px; border-top: 1px solid var(--edge); }
 .foot h2 { margin: 0 0 4px; color: var(--ink); font-size: .875rem; font-weight: 650; }
 .foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); } .foot li a:hover { color: var(--ink); text-decoration: underline; }

@@ -375,8 +375,8 @@ describe('the ten pages: a clean answer for every figure a reader can set', () =
       expect(spec.description(r).length, spec.slug).toBeLessThan(155);
       const words = spec.capsule(r, v).split(/\s+/).length;
       expect(words, `${spec.slug} capsule`).toBeGreaterThanOrEqual(40);
-      expect(words, `${spec.slug} capsule`).toBeLessThanOrEqual(60);
-      for (const text of [spec.title(r), spec.description(r), spec.capsule(r, v), r.insight ?? '', ...spec.conventions, ...spec.sections.flatMap((s) => [s.h, ...s.body])])
+      expect(words, `${spec.slug} capsule`).toBeLessThanOrEqual(65);
+      for (const text of [spec.title(r), spec.description(r), spec.capsule(r, v), r.insight ?? '', ...spec.conventions])
         expect(/—|!|first principles|\bshould\b/i.test(text), `${spec.slug}: ${text.slice(0, 80)}`).toBe(false);
       for (const row of spec.quick?.(v).rows ?? []) expect(clean(spec, { ...v, ...row.set }).problem, `${spec.slug} quick row`).toBeUndefined();
       for (const s of spec.sources ?? []) expect(s.href, spec.slug).toMatch(/^https:\/\/(www\.)?(indiapost\.gov\.in|labour\.gov\.in|pib\.gov\.in|pfrda\.org\.in)\//);

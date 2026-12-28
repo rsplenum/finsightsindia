@@ -71,7 +71,7 @@ h1 span { display: block; white-space: nowrap; }
 .seg button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none;
   color: var(--seg-ink-2, var(--ink-2)); font-size: .875rem; font-weight: 560; white-space: nowrap; cursor: pointer; transition: color .3s; }
 .seg button[aria-pressed='true'] { color: var(--seg-ink, var(--ink)); }
-.seg button small { font-size: .75rem; font-weight: 500; opacity: .7; font-variant-numeric: tabular-nums; }
+.seg button small { font-size: .75rem; font-weight: 500; opacity: .86; font-variant-numeric: tabular-nums; }
 .seg-thumb { position: absolute; z-index: 0; top: 3px; left: 0; width: var(--w, 0px); height: calc(100% - 6px); transform: translateX(var(--x, 0px)); border-radius: 999px;
   background: var(--seg-thumb, var(--card)); box-shadow: 0 1px 2px rgba(15, 23, 42, .14), 0 3px 10px -2px rgba(15, 23, 42, .12), inset 0 0 0 1px var(--seg-edge, var(--edge)); }
 .seg.ready .seg-thumb { transition: transform .5s var(--ease), width .5s var(--ease); }
@@ -240,12 +240,13 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .half span { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--c-solid) 70%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px var(--c-edge); color: var(--c-ink); font-size: .6875rem; white-space: nowrap; transition: opacity .25s; }
 .scrubbing .half span { opacity: 0; }
 
-/* 2 and 4. A line across the years, with the ground under it lit. A switch moves the line to another case. */
-.curve svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--hue) 60%, transparent)); transition: clip-path 1.6s var(--ease), -webkit-clip-path 1.6s var(--ease); -webkit-clip-path: inset(-20% -4% -20% 0); clip-path: inset(-20% -4% -20% 0); }
-.js .card:not(.in) .curve svg { -webkit-clip-path: inset(-20% 100% -20% 0); clip-path: inset(-20% 100% -20% 0); }
+/* 2 and 4. A line across the years, with the ground under it lit. A switch moves the line to another case. The line is drawn whole from the first
+   paint: it was once uncovered from left to right as the card came into view, and a phone that stopped that part way left a plan of 25 years
+   ending at year 8. */
+.curve svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--hue) 60%, transparent)); }
 .line { fill: none; stroke: var(--hue); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .6s; }
 .line-2 { stroke: var(--hue-2); stroke-width: 2; }
-.pin { position: absolute; width: 0; height: 0; transition: opacity .6s var(--ease) 1.2s, transform .6s var(--pop) 1.2s, left .8s var(--ease), top .8s var(--ease); pointer-events: none; }
+.pin { position: absolute; width: 0; height: 0; transition: opacity .3s var(--ease), transform .4s var(--pop), left .8s var(--ease), top .8s var(--ease); pointer-events: none; }
 .js .card:not(.in) .pin { opacity: 0; transform: scale(.4); }
 .pin i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 24%, transparent), 0 0 20px 2px var(--hue); transition: background-color .6s, box-shadow .6s; }
 .pin em { position: absolute; padding: 4px 10px; border-radius: 10px; font-style: normal; font-size: .75rem; font-weight: 550; line-height: 1.35; white-space: nowrap;
@@ -260,8 +261,10 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .c-swp.lasts { --hue: #6fe3b9; --end: #c9f7e5; --c-glow: radial-gradient(85% 70% at 100% 100%, rgba(52, 211, 153, .26), transparent 66%), radial-gradient(50% 40% at 0% 0%, rgba(255, 255, 255, .05), transparent 70%); }
 .pin-peak i { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--c-ink); box-shadow: none; }
 .pin-peak em { left: 0; bottom: 10px; transform: translateX(-28%); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; color: var(--c-ink-2); }
-/* Where the money runs out, the note sits on the ground to the left of the point, under the line and clear of it. Where
-   it lasts, the note is under the point, inside the lit ground. Neither covers the line. */
+/* Where the money runs out, the note stands in the clear above the point, on the empty side of the line, and a fine stem ties the two; the
+   axis under it is left alone. Where it lasts, the note is under the point, inside the lit ground. Neither covers the line. */
+.c-swp:not(.lasts) .pin-end em { left: 0; right: auto; bottom: 76px; width: max-content; max-width: 6.5rem; white-space: normal; transform: translateX(-22%); }
+.c-swp:not(.lasts) .pin-end em::after { content: ''; position: absolute; left: 22%; top: calc(100% + 6px); width: 1px; height: 54px; background: linear-gradient(to bottom, color-mix(in srgb, var(--end) 20%, transparent), var(--end)); }
 .pin-end em { right: 30px; bottom: 7px; color: var(--end); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0; font-weight: 620; }
 .c-swp.lasts .pin-end em { right: 0; bottom: auto; top: 14px; }
 .pin-end i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--hue); animation: ring 2.6s var(--ease) infinite; }
@@ -278,7 +281,16 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 /* 3. Old regime or new: the two taxes side by side, and one line that says where the old one wins. The card is a dark
    surface in light and in dark, as the other five are. */
 .c-tax { --c-spec: rgba(190, 175, 255, .8); }
-.c-tax .limb-bar { height: 22px; border-radius: 11px; }
+.c-tax .limb-bar { height: 16px; border-radius: 8px; }
+/* Its two bars stand close under the answer; the picture under them takes the room that is left: the old regime's tax falling as deductions
+   rise, the new regime's level, and the point where they meet. */
+.c-tax .limbs { flex: none; align-content: start; gap: 12px; }
+.line-flat { stroke: var(--c-ink); stroke-width: 1.75; stroke-dasharray: 5 4; opacity: .8; }
+.on-line { position: absolute; left: 0; padding-top: 5px; color: var(--c-ink); font-size: .75rem; font-weight: 550; line-height: 1.35; white-space: nowrap; }
+.pin-turn i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .2); }
+.on-fall { padding: 0 0 2px 10px; transform: translateY(-100%); }
+.pin-turn em { left: -8px; bottom: 14px; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--c-ink); } .pin-turn em b { color: var(--hue); font-weight: 650; }
+.pin-you i { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 24%, transparent), inset 0 0 0 2.5px var(--c-solid); }
 .c-tax .card-foot .even { flex-basis: 100%; color: var(--c-ink); font-size: .875rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 
 /* 5. Home loan eligibility: three bars on one scale, each as tall as the loan its limit allows, and a dashed line at the
@@ -322,6 +334,7 @@ h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 670; line-height: 1
 .limb-name em { white-space: nowrap; }
 .pair { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
 .side { display: grid; gap: 2px; padding-bottom: 4px; text-align: right; }
+@media (max-width: 47.99rem) { .side { text-align: left; } }
 .side span { color: var(--c-ink-2); font-size: .75rem; }
 .side b { font-size: 1rem; font-weight: 620; font-variant-numeric: tabular-nums; }
 .limbs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
@@ -396,3 +409,56 @@ html:not(.js) .fams { display: none; }
 .all-more { margin-top: 14px; padding-inline: 14px; }
 
 
+
+/* ── The desk ── From 900 px each part a reader works in stands whole on one laptop screen: the hero with its worked sum under the header,
+   and any of the six cards between the header and the foot of a screen 625 px tall (a 1366 by 768 laptop, less its browser's bars). A pointer
+   is assumed; a touch screen this wide keeps its 44 px. */
+@media (min-width: 900px) {
+  .hero { gap: 16px clamp(28px, 3.4vw, 56px); padding-block: 14px 28px; }
+  .pitch { padding-top: 4px; } h1 { font-size: clamp(2.25rem, 3.7vw, 3.25rem); }
+  .say { margin-top: 12px; font-size: 1.0625rem; line-height: 1.5; } .seek { margin-top: 16px; max-width: none; } .seek-box { height: 50px; border-radius: 16px; }
+  .prov { gap: 0 10px; margin-top: 6px; font-size: .75rem; } .prov a { min-height: 28px; } .prov span:first-child { display: none; }
+  .asked h2 { margin-bottom: 8px; font-size: .875rem; } .asked ul { border-radius: 20px; } .asked a { --ico: 34px; padding: 5px 12px; } .asked .pv { gap: 0; line-height: 1.3; } .asked strong { line-height: 1.3; } .asked b { font-size: .875rem; }
+
+  /* The worked sum: the answer and the way on share a row, and the sum keeps one height whichever tab is open, so nothing below it moves. */
+  .spec { align-self: stretch; } .spec-card { height: 100%; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto minmax(0, 1fr); gap: 10px 16px; padding: 14px 20px 10px; border-radius: 24px; }
+  .spec-card > * { grid-column: 1 / -1; } .spec-card > .spec-head { grid-area: 2 / 1; } .spec-card > .cta { grid-area: 2 / 2; align-self: end; }
+  .seg-tabs button { min-height: 32px; font-size: .84375rem; }
+  .spec-case { font-size: .8125rem; line-height: 1.3; } .spec-name { margin-top: 2px; font-size: .84375rem; line-height: 1.3; } .spec-value { margin-top: 0; } .spec-value strong { font-size: clamp(1.75rem, 8.4cqi, 2.5rem); } .spec-value small { font-size: .875rem; } .js .spec { animation: none; }
+  .cta { min-height: 38px; padding: 4px 16px; border-radius: 12px; font-size: .875rem; white-space: nowrap; }
+  .ask { gap: 6px; padding: 8px 12px 10px; border-radius: 16px; } .ask-top { font-size: .8125rem; } .ask-box { height: 38px; border-radius: 11px; } .ask-box span { font-size: 1rem; } .ask-box input { font-size: 1.125rem; } .ask-slide { height: 28px; }
+  .chip { min-height: 28px; border-radius: 9px; font-size: .8125rem; }
+  .mix-bar { height: 8px; } .mix-key { margin-top: 5px; }
+  .ledger-fit { margin-inline: -20px; padding-inline: 20px; min-height: 226px; border-bottom: 0; background: none; } .ledger { height: 100%; font-size: .84375rem; }
+  .ledger td, .ledger th { height: 25px; } .ledger tr + tr > * { border-top: 1px solid var(--wash); } .ledger th small { display: inline; margin-left: 6px; }
+
+  /* The six cards: upright, all of one size, three to a row on a laptop and two on a narrower desk. Their heads, their switches and the way on
+     stand level across a row, and the picture takes what is left between. */
+  .acts, .all { padding-block: 28px; } .acts-head { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 16px; margin-bottom: 14px; } .acts-head h2 { font-size: 1.75rem; } .acts-head p { font-size: .9375rem; }
+  .bento { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(clamp(500px, var(--wh, 720px) - 124px, 580px), 1fr); } .bento > .card { grid-column: auto; }
+  .card { gap: 12px; padding: 18px 22px; border-radius: 24px; } .card-head p { min-height: 2.6em; font-size: .78125rem; line-height: 1.3; text-wrap: balance; }
+  /* The way on is an arrow in the corner of all six, over the same edge; its words stay for a reader who hears the page. */
+  .card-head h3 { padding-right: 40px; font-size: .9375rem; line-height: 1.5; }
+  .card-foot .go { position: absolute; top: 14px; right: 14px; display: flex; justify-content: center; gap: 0; width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; background: var(--c-wash); box-shadow: inset 0 0 0 1px var(--c-edge); font-size: 0; transition: background-color .3s; }
+  .card-foot .go i { display: block; font-size: 1rem; line-height: 1; } .card-foot .go:hover { background: var(--c-ink); color: var(--c-solid); } .card-foot:not(:has(p)) { display: contents; }
+  .card > .seg { align-self: stretch; } .card > .seg button { flex: 1 1 auto; } .card .seg button { min-height: 34px; padding: 0 8px; font-size: .8125rem; } .c-hra .seg button { min-height: 34px; line-height: 1.1; } .c-hra .seg small { font-size: .6875rem; }
+  .big strong { font-size: clamp(1.75rem, 11cqi, 2.625rem); } .big.long strong { font-size: clamp(1.5rem, 9.6cqi, 2.375rem); } .big-name { font-size: .8125rem; }
+  .stats { justify-content: space-between; gap: 8px; }
+  .lead { gap: 6px; } .shock { gap: 4px; padding: 0; } .shock span { padding: 4px 7px; font-size: .71875rem; letter-spacing: -.012em; } .plot { min-height: 138px; margin-top: 26px; }
+  .segs { flex-wrap: nowrap; justify-content: space-between; gap: 8px; } .c-gate .seg button { padding: 0 7px; } .c-gate .seg { padding: 2px; }
+  .gates { flex: 1; --plot: clamp(128px, var(--wh, 720px) - 496px, 168px); margin-top: 34px; align-content: end; gap: 12px; } .cap span { bottom: calc(var(--plot) * (var(--most) - var(--cap)) / 100 + 8px); } .why { min-height: 5.6em; font-size: .78125rem; line-height: 1.4; }
+  .pair { flex-wrap: nowrap; gap: 12px; } .pair .big { flex: 1; } .side { text-align: right; } .gate { padding-bottom: 0; } .gate-name { margin-top: 6px; font-size: .75rem; }
+  .card-foot { display: grid; gap: 4px; } .card-foot p { font-size: .78125rem; line-height: 1.4; } .c-tax .card-foot .even { font-size: .8125rem; }
+}
+@media (min-width: 1160px) { .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* How tall the window is, is known once, as the page opens (--wh and [data-short], src/kit/theme.ts): a browser's bars coming and going redraw nothing. */
+/* The shortest one keeps a little in hand, for a device that draws its letters wider. */
+@media (min-width: 900px) { :where([data-short]) .say { margin-top: 10px; font-size: 1rem; } :where([data-short]) .seek { margin-top: 12px; } :where([data-short]) .seek-box { height: 46px; } :where([data-short]) .asked b { line-height: 1.2; } :where([data-short]) .asked .pv, :where([data-short]) .asked strong { font-size: .78125rem; line-height: 1.25; } :where([data-short]) .asked a { padding-block: 3px; }
+  :where([data-short]) .card { padding-block: 16px; gap: 10px; } :where([data-short]) .plot { min-height: 132px; } }
+/* A taller laptop gives the hero its air back: everything in the worked sum grows together. */
+@media (min-width: 900px) {
+  :where(html:not([data-short])) .hero { padding-block: 24px 32px; } :where(html:not([data-short])) .say { margin-top: 16px; } :where(html:not([data-short])) .seek { margin-top: 20px; } :where(html:not([data-short])) .seek-box { height: 54px; } :where(html:not([data-short])) .prov { margin-top: 10px; }
+  :where(html:not([data-short])) .spec-card { gap: 14px 16px; padding: 18px 22px 12px; } :where(html:not([data-short])) .seg-tabs button { min-height: 34px; } :where(html:not([data-short])) .spec-name { margin-top: 5px; } :where(html:not([data-short])) .spec-value { margin-top: 2px; } :where(html:not([data-short])) .spec-value strong { font-size: clamp(1.75rem, 9cqi, 2.75rem); } :where(html:not([data-short])) .cta { min-height: 42px; }
+  :where(html:not([data-short])) .ask { gap: 8px; padding: 11px 14px 13px; } :where(html:not([data-short])) .ask-box { height: 42px; } :where(html:not([data-short])) .chip { min-height: 32px; } :where(html:not([data-short])) .ledger-fit { margin-inline: -22px; padding-inline: 22px; min-height: 236px; }
+}
+@media (min-width: 900px) and (pointer: coarse) { .chip, .cta, .seg-tabs button, .card .seg button, .ask-box, .ask-slide, .card-foot .go { min-height: 44px; } .card-foot .go { width: 44px; } }

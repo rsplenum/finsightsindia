@@ -10,7 +10,7 @@ const { group } = Astro.props;
 const g = GROUPS[group], tools = inGroup(group);
 const others = ORDER.filter((o) => o !== group && inGroup(o).length);
 ---
-<Base title={`${g.h1} for India, free, with the working shown`} description={`${g.blurb} ${tools.slice(0, 4).map((s) => s.name).join(', ')} and more, each worked line by line.`} group={group} jsonLd={hubPage(group, tools)}>
+<Base title={`${g.h1} for India`} description={`${g.blurb} ${tools.length} free calculators for India, including ${tools.slice(0, 3).map((s) => s.name).join(', ')}, with step-by-step calculations.`} group={group} jsonLd={hubPage(group, tools)}>
   <nav class="crumbs" aria-label="You are here"><a href="/">Home</a> / {g.h1}</nav>
   <header class="page-head"><h1>{g.h1}</h1><p>{g.intro}</p></header>
   <ul class="tools">

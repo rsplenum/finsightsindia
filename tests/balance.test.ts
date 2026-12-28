@@ -1,31 +1,50 @@
-// The arrangement of a calculator's page on a desk (src/kit/balance.ts): nothing is lost, and a lopsided page is evened.
+// What a page settles about a desk when it is built (src/kit/balance.ts): the rows its boxes take, whether hints are printed, how four sums are set out.
 import { describe, expect, it } from 'vitest';
-import { plan, readsDown, type Blocks } from '../src/kit/balance';
+import { hintsShow, readsDown, rowsOf } from '../src/kit/balance';
+import { SPECS, defaults } from '../src/kit/registry';
+import type { Field } from '../src/kit/types';
 
 const row = '<tr><td class="op"></td><th scope="row">A line</th><td class="num">1</td></tr>';
 const paper = (...rows: number[]) => rows.map((n) => `<div class="sum"><h3>S</h3><table>${row.repeat(n)}</table></div>`).join('');
-const part = (n: number) => ({ h: 'A part', body: ['x'.repeat(n)] });
-const box = '<div class="field"><label for="f">A box</label><div class="box"></div><input type="range"><div class="chips" style="--cols:4"></div></div>';
-const page = (b: Partial<Blocks>): Blocks => ({ answer: '<div class="split"></div>', boxes: [box, box, box], more: false, drawn: true, capsule: 'x'.repeat(280), working: paper(3), years: '<table><tr></tr>' + '<tr></tr>'.repeat(8) + '</table>', quick: '<h2>Q</h2><table><tr></tr>' + '<tr></tr>'.repeat(6) + '</table>', sections: [part(300), part(300)], rules: ['x', 'y'], sources: [], ...b });
+const box = (id: string, more: Partial<Field> = {}) => ({ id, label: id, kind: 'rupees', value: 1, min: 0, max: 9, step: 1, ...more }) as Field;
 
-describe('where the blocks of a page stand', () => {
-  it('keeps every part of the words, beside the sums or in the two columns after them', () => {
-    for (const n of [0, 1, 2, 5, 8]) {
-      const p = plan(page({ sections: Array.from({ length: n }, (_, i) => part(200 + 150 * i)) }));
-      expect(p.beside).toBeLessThanOrEqual(n);
-      if (p.beside < n) { expect(p.split).toBeGreaterThan(0); expect(p.split).toBeLessThanOrEqual(n - p.beside); }
-    }
+describe('the boxes on a desk', () => {
+  it('counts two halves as one row, and a half with no partner as a row of its own', () => {
+    expect(rowsOf([box('a'), box('b')], {})).toBe(2);
+    expect(rowsOf([box('a'), box('b', { half: true }), box('c', { half: true })], {})).toBe(2);
+    expect(rowsOf([box('b', { half: true }), box('c', { half: true }), box('d', { half: true })], {})).toBe(2);
   });
-  it('moves words out from beside the sums when there are far more words than sums', () => {
-    const p = plan(page({ sections: Array.from({ length: 8 }, () => part(900)) }));
-    expect(p.beside).toBeLessThan(5);
+  it('does not count a box that is put away', () => {
+    const f = [box('a'), box('b', { when: (v) => v.a === 2 }), box('c')];
+    expect(rowsOf(f, { a: 1 })).toBe(2);
+    expect(rowsOf(f, { a: 2 })).toBe(3);
   });
-  it('fills the room beside tall boxes, on a page with no chart, with the working', () => {
-    expect(plan(page({ drawn: false, years: '', boxes: Array(5).fill(box), working: paper(4, 4) })).working).toBe('top-right');
+  it('prints the hints only where one or two rows leave room for them', () => {
+    expect(hintsShow([box('a'), box('b')], {})).toBe(true);
+    expect(hintsShow([box('a'), box('b'), box('c')], {})).toBe(false);
   });
   it('reads four unequal sums down, and four alike across', () => {
     expect(readsDown(paper(2, 9, 2, 9))).toBe(true);
     expect(readsDown(paper(4, 4, 4, 4))).toBe(false);
     expect(readsDown(paper(2, 9))).toBe(false);
+  });
+});
+
+describe('halves', () => {
+  it('no rupee box is ever half a row, and no half stands alone, whatever the choices say', () => {
+    const bad: string[] = [];
+    for (const s of SPECS) {
+      for (const f of s.fields) if (f.half && f.kind === 'rupees') bad.push(`${s.slug}: ${f.id} is a rupee box in half a row`);
+      const cases = [defaults(s), ...s.fields.filter((f) => f.kind === 'choice').flatMap((f) => f.options!.map((o) => ({ ...defaults(s), [f.id]: o.value })))];
+      for (const v of cases) for (const part of [false, true]) {
+        let open: string | undefined;
+        for (const f of s.fields.filter((x) => !!x.more === part && (!x.when || x.when(v)))) {
+          if (f.half) open = open ? undefined : f.id;
+          else { if (open) bad.push(`${s.slug}: ${open} stands alone in ${JSON.stringify(v)}`); open = undefined; }
+        }
+        if (open) bad.push(`${s.slug}: ${open} stands alone at the foot in ${JSON.stringify(v)}`);
+      }
+    }
+    expect([...new Set(bad)].slice(0, 12)).toEqual([]);
   });
 });

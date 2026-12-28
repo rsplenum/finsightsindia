@@ -1,0 +1,134 @@
+/* What stands under a calculator, on calculator pages alone: the strip "On this page", the answer in words, the ready cases, the
+   three calculators to go on to, the formula with its rule drawn, the questions. The calculator itself, the paper sums and the tables
+   are in global.css. --tone is the family's colour at a strength that shows on white and on the dark canvas alike. */
+.under { --tone: color-mix(in srgb, var(--hue-2) 82%, #000); --soft: color-mix(in srgb, var(--hue-2) 20%, transparent); }
+html.dark .under { --tone: var(--hue); --soft: color-mix(in srgb, var(--hue) 17%, transparent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.block { margin-top: 3.25rem; }
+.block, .calc { scroll-margin-top: calc(var(--bar-h) + 4.25rem); } .calc { scroll-margin-top: calc(var(--bar-h) + 0.75rem); }
+.under h2 { font-size: 1.5rem; font-weight: 680; line-height: 1.12; letter-spacing: -0.032em; margin-bottom: 0.75rem; }
+.under .stamp h3, .under .work-under > h3, .cases-h { font-size: 0.9375rem; font-weight: 650; letter-spacing: -0.01em; }
+@media (min-width: 56.25rem) { .block { margin-top: 5rem; } .under h2 { font-size: 1.875rem; margin-bottom: 1rem; } }
+
+/* The strip: it stays under the header, and its pill marks the part being read. */
+.here { position: -webkit-sticky; position: sticky; top: var(--bar-h); z-index: 6; display: flex; align-items: center; gap: 1rem; margin: 1.5rem calc(-1 * var(--gutter)) 0; padding: 0.5rem var(--gutter); background: var(--canvas); background: color-mix(in srgb, var(--canvas) 86%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 var(--edge); }
+.here > span { flex: none; font-size: 0.8125rem; color: var(--ink-3); } @media (max-width: 47.99rem) { .here > span { display: none; } }
+.here > div { display: flex; gap: 0.125rem; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .here > div::-webkit-scrollbar { display: none; }
+.here a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.8125rem; border-radius: 999px; color: var(--ink-2); font-size: 0.875rem; font-weight: 560; letter-spacing: -0.006em; text-decoration: none; white-space: nowrap; transition: background-color .3s var(--ease), color .3s; }
+/* The answer in one line, at the strip's right end: the one thing that follows a reader down the page. */
+.here .now { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; max-width: 48%; min-height: 2.25rem; margin-left: auto; padding: 0 0.75rem; border: 0; border-radius: 999px; background: linear-gradient(100deg, var(--s0), var(--s1)); color: var(--c-ink); font: inherit; font-size: 0.875rem; white-space: nowrap; cursor: pointer; }
+.now[data-empty] { display: none; } .now span { overflow: hidden; text-overflow: ellipsis; color: var(--c-ink-2); font-size: 0.8125rem; } .now b { flex: none; } .now b small { font-size: 0.75rem; font-weight: 400; } .now i { flex: none; font-style: normal; opacity: .8; }
+/* Below 1024 px the answer in one line is the bar at the head of the screen (.bar, global.css), and only that. */
+@media (max-width: 63.99rem) { .here .now { display: none; } }
+@media (max-width: 47.99rem) { .here { gap: 0.5rem; } .here > div { flex: 1; -webkit-mask: linear-gradient(to left, transparent, #000 1.5rem); mask: linear-gradient(to left, transparent, #000 1.5rem); padding-right: 1.25rem; } }
+/* Once the row has moved, a name running off at its left fades as one at its right does; at its start nothing fades, so "Calculator" is whole. */
+@media (max-width: 47.99rem) { .here[data-moved] > div { -webkit-mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); mask: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); } }
+.here a:hover { color: var(--ink); background: var(--wash); } .here a:focus-visible { outline-offset: -3px; }
+.here a[aria-current] { background: var(--ink); color: var(--canvas); }
+@media (max-width: 24.99rem) { .here a { padding-inline: 0.625rem; font-size: 0.8125rem; } }
+
+/* Summary: the answer as a lead paragraph, its figures a shade stronger. The mark beside the heading says whose figures they are. */
+.lead-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.6rem; } .under .lead-head h2 { margin: 0; }
+.state { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; padding-inline: 0.7rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); background: var(--card); font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); }
+.state i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-3); transition: background-color .3s; }
+.state[data-state='yours'] { color: var(--ink); } .state[data-state='yours'] i { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 24%, transparent); }
+.lead .capsule { font-size: 1.1875rem; line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-2); max-width: none; } .lead .capsule b { color: var(--ink); font-weight: 640; }
+.basis { margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-3); } .basis a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: anywhere; } .basis a:hover { color: var(--ink); }
+@media (min-width: 56.25rem) {
+  .lead { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); }
+  .lead-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; }
+  .lead .capsule { font-size: 1.5rem; line-height: 1.42; letter-spacing: -0.02em; text-wrap: pretty; }
+}
+
+/* The ready cases. The whole row takes the tap (or the figure, where two are crossed); a rail under a figure is its size beside the
+   largest; the case in the boxes is lit. */
+.tap { display: flex; align-items: center; gap: 0.4rem; margin: -0.35rem 0 0.9rem; font-size: 0.9375rem; color: var(--ink-2); } .tap i { font-style: normal; display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--ink); color: var(--canvas); font-size: 0.8125rem; line-height: 1; }
+html:not(.js) .tap { display: none; }
+.quick caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.js .quick [data-set] { cursor: pointer; }
+.grid.quick td.sized { background-image: linear-gradient(to left, var(--rail) var(--w), transparent 0); background-size: calc(100% - 0.75rem) 3px; background-position: center bottom 4px; background-repeat: no-repeat; --rail: color-mix(in srgb, var(--tone) 62%, transparent); }
+.grid.quick tbody td, .grid.quick tbody th { transition: background-color .25s var(--ease); }
+.grid.quick.crossed td.num { padding-inline: 0.25rem; } .grid.quick.crossed thead th.num { padding-inline: 0.625rem; min-width: 0; }
+.grid.quick.crossed td button { display: block; width: 100%; min-height: 2.75rem; padding-inline: 0.5rem; border-radius: 10px; text-align: right; font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums lining-nums; transition: background-color .25s var(--ease), color .2s; }
+.grid.quick.crossed td button:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.grid.quick.crossed td[aria-current] { background-image: none; } .grid.quick.crossed td[aria-current] button { background: var(--ink); color: var(--canvas); font-weight: 650; box-shadow: none; }
+@media (max-width: 39.99rem) { .grid.quick.crossed td.num { padding-inline: 0.0625rem; } .grid.quick.crossed td button { padding-inline: 0.3125rem; } .grid.quick.crossed thead th.num { padding-inline: 0.3125rem; } }
+.under ul.cases { list-style: none; padding: 0; gap: 0.375rem; margin-top: 0.6rem; } .cases-h { margin-top: 1.5rem; }
+ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.875rem; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); font-size: 0.875rem; text-decoration: none; transition: box-shadow .25s; } ul.cases a:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+
+/* Continue with these figures: three dark cards, each in the colour of where it leads, with the answer already worked. */
+#next { margin-top: 3.25rem; } @media (min-width: 56.25rem) { #next { margin-top: 5rem; } }
+.steps-on { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); }
+.step-on { --ico: 40px; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 0.75rem 0.875rem; height: 100%; padding: 1.125rem; border-radius: 24px; text-decoration: none; background: var(--glow), linear-gradient(168deg, var(--s0), var(--s1)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.step-on .ask { align-self: center; font-size: 1.0625rem; font-weight: 600; line-height: 1.32; letter-spacing: -0.016em; text-wrap: pretty; }
+.step-on .gives { grid-column: 1 / -1; } .step-on .gives small { display: block; font-size: 0.8125rem; line-height: 1.35; color: var(--c-ink-2); } .step-on .gives b { font-size: 1.5rem; font-weight: 670; line-height: 1.25; letter-spacing: -0.035em; color: var(--hue); } .step-on .gives em { display: block; margin-top: 0.125rem; font-style: normal; font-size: 0.8125rem; line-height: 1.35; color: var(--c-ink-2); } .step-on .gives i { font-style: normal; font-size: 0.8125rem; color: var(--c-ink-2); }
+.step-on .to { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--c-edge); font-size: 0.875rem; font-weight: 560; color: var(--c-ink-2); } .step-on .to i { font-style: normal; font-size: 1.125rem; line-height: 1; color: var(--c-ink); transition: transform .45s var(--ease); }
+@media (hover: hover) { .step-on:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26), var(--lift-2); } .step-on:hover .to { color: var(--c-ink); } .step-on:hover .to i { transform: translateX(5px); } }
+.step-on:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (min-width: 56.25rem) { .step-on { padding: 1.5rem; border-radius: 28px; --ico: 48px; gap: 1rem; } .step-on .ask { font-size: 1.125rem; } .step-on .gives b { font-size: 1.875rem; } }
+
+/* The formula on a sheet of its own; beside it, dark, the rule it turns on, drawn. */
+/* On a desk the two sheets are one height. What the shorter has to spare is shared among its own rows (the symbols, the bars), never left as one gap. */
+.proof-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.plate { display: flex; flex-direction: column; padding: 1.25rem 1.125rem; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.formula { display: grid; gap: 0.35rem; font-size: 1.125rem; font-weight: 620; line-height: 1.4; letter-spacing: -0.018em; text-wrap: pretty; overflow-wrap: anywhere; } .formula sup { font-size: 0.68em; line-height: 0; vertical-align: 0.55em; }
+.where { display: grid; margin: 1rem 0 0; } .where > div { display: grid; grid-template-columns: minmax(5.5rem, 28%) minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.45; } .where dt { font-weight: 620; } .where dd { margin: 0; color: var(--ink-2); }
+.proof { margin-top: 1.125rem; padding: 0.875rem 1rem; border-radius: 16px; background: var(--soft); } .proof small { display: block; font-size: 0.8125rem; color: var(--ink-2); margin-bottom: 0.15rem; } .proof span { font-weight: 600; line-height: 1.5; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.rule-card { margin: 0; display: flex; flex-direction: column; padding: 1.25rem 1.125rem; border-radius: 24px; background: var(--glow), linear-gradient(180deg, var(--s0), var(--s2)); box-shadow: inset 0 0 0 1px var(--c-edge), var(--lift-1); }
+/* A drawing worked from the opening case says so: it stands as it is when the reader's own figures change. */
+.rule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; } .eg-pill { flex: none; padding: 0.1875rem 0.5625rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--c-edge); background: var(--c-wash); color: var(--c-ink); font-size: 0.75rem; font-weight: 560; line-height: 1rem; white-space: nowrap; }
+.rule-card h3 { font-size: 1.125rem; font-weight: 640; line-height: 1.25; letter-spacing: -0.02em; } .rule-card .draw { display: grid; padding-block: 1.25rem; } .rule-card figcaption { font-size: 0.875rem; line-height: 1.45; color: var(--c-ink-2); text-wrap: pretty; }
+.work-under { margin-top: 2rem; } .work-under > h3 { margin-bottom: 0.75rem; }
+.under .stamp { margin-top: 1.5rem; } .stamp ul { list-style: none; margin: 0.6rem 0 0; padding: 0; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge); } .stamp > p { margin-top: 0.3rem; color: var(--ink-2); font-size: 0.9375rem; }
+.stamp li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.15rem 1.25rem; padding: 0.7rem 1rem; font-size: 0.9375rem; line-height: 1.45; } .stamp li + li { border-top: 1px solid var(--edge); }
+.stamp a { flex: 1 1 18rem; min-width: 0; color: var(--ink); overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .stamp a:hover { text-decoration-color: currentColor; } .stamp li span { flex: none; font-size: 0.8125rem; color: var(--ink-3); }
+@media (min-width: 56.25rem) {
+  .proof-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; } .plate, .rule-card { padding: 1.75rem 2rem; border-radius: 30px; }
+  .proof { margin-top: 0.5rem; } .where { flex: 1; grid-auto-rows: 1fr; } .where > div { align-content: center; } .rule-card .draw { flex: 1; padding-block: 0.75rem; display: flex; flex-direction: column; justify-content: space-evenly; } .rule-card .v-bars, .rule-card .v-time { flex: 1; } .rule-card .v-bars { align-content: space-evenly; } .rule-card .v-bands { flex: 1; display: flex; flex-direction: column; } .rule-card .v-bands ol { flex: 1; }
+  .rule-card .draw:has(.v-time) { padding-block: 1.25rem; } .rule-card .v-time ol { margin-top: 0.25rem; }
+  .rule-card .v-time { display: flex; flex-direction: column; justify-content: space-evenly; } .rule-card .v-time ol { flex: 1; align-content: space-between; padding-block: 1.5rem 1rem; } .rule-card .v-time li { font-size: 1rem; line-height: 1.5; }
+  .formula { font-size: 1.375rem; line-height: 1.35; } .formula:has(> :nth-child(3)) { font-size: 1.1875rem; } .rule-card h3 { font-size: 1.375rem; }
+  /* The paper sums run down the columns, so a short one leaves no blank sheet beside a long one. */
+  .work-under .sums, .work-under .sums.down { display: block; columns: 2; column-gap: 1rem; } .work-under .sums .sum { break-inside: avoid; margin-bottom: 1rem; } .work-under .sums .sum:nth-child(3) { break-before: auto; }
+  .work-under .sums:has(> :only-child) { columns: 1; max-width: 40rem; }
+}
+
+@media (min-width: 64rem) { .work-under .sums:has(> :nth-child(3)) { columns: 3; } .railed .work-under .sums:has(> :nth-child(3)) { columns: 2; } }
+
+/* The five drawings (src/words/visuals.ts), on the dark sheet. */
+.draw { --p0: var(--hue); --p1: rgba(255, 255, 255, .28); --p2: rgba(255, 255, 255, .5); }
+.draw dl, .draw ol, .draw ul { margin: 0; padding: 0; list-style: none; } .draw dd { margin: 0; }
+.p0 { background: var(--p0); } .p1 { background: var(--p1); } .p2 { background: var(--p2); }
+.v-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.8125rem; color: var(--c-ink-2); } .draw .v-key { margin-bottom: 0.9rem; } .v-key i { display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border-radius: 3px; vertical-align: 0.05em; }
+.v-bars { position: relative; display: grid; gap: 0.7rem; } .v-bars > div { display: grid; gap: 0.3rem; } .v-bars dt { font-size: 0.875rem; line-height: 1.35; color: var(--c-ink-2); } .v-bars .lit dt { color: var(--c-ink); font-weight: 600; }
+/* A bar's name and its amount share a line, and the bar has the whole of the next. */
+.v-bars > div { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: baseline; } .v-bars dd { display: contents; } .v-bars dd i { grid-area: 2 / 1 / 3 / 3; display: block; height: 0.875rem; width: var(--w); min-width: 3px; border-radius: 5px; background: var(--p1); transform-origin: left; } .v-bars .lit dd i { background: var(--p0); } .v-bars dd b { grid-area: 1 / 2; font-size: 0.9375rem; font-weight: 620; line-height: 1.3; }
+.v-bars[style]::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--cap); border-left: 1.5px dashed rgba(255, 255, 255, .6); }
+.v-cap { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8125rem; color: var(--c-ink-2); } .v-cap i { flex: none; width: 1.125rem; border-top: 1.5px dashed rgba(255, 255, 255, .7); }
+.v-stacks { display: grid; gap: 0.9rem; } .v-stacks dt { font-size: 0.875rem; color: var(--c-ink-2); margin-bottom: 0.3rem; } .v-row { display: flex; gap: 2px; height: 0.875rem; } .v-row i { width: var(--w); border-radius: 4px; transform-origin: left; } .v-says { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.3rem; } .v-says b { position: relative; font-size: 0.9375rem; font-weight: 620; }
+.v-bands { padding-top: 0.25rem; } .v-bands ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; } .v-bands li { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(8.5rem, 24vw, 13rem); padding: 0.75rem 0.5rem 0.75rem 0.75rem; border-radius: 8px; background: linear-gradient(to top, color-mix(in srgb, var(--hue) 26%, transparent) var(--share), rgba(255, 255, 255, .07) 0); } .v-bands li:first-child { border-radius: 16px 8px 8px 16px; } .v-bands li:last-child { border-radius: 8px 16px 16px 8px; } .v-bands b { display: block; font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 670; line-height: 1.15; letter-spacing: -0.035em; } .v-bands li span { display: block; margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.3; color: var(--c-ink-2); } .v-bands .lit { background: color-mix(in srgb, var(--hue) 24%, transparent); } .v-bands .lit b { color: var(--hue); }
+.v-you { position: relative; height: 2.375rem; font-size: 0.8125rem; font-weight: 640; } .v-you::after { content: ''; position: absolute; left: var(--at); bottom: 0.25rem; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 7px solid var(--hue); border-bottom: 0; transition: left .5s var(--ease); }
+.v-you span { position: absolute; top: 0; left: clamp(2.25rem, var(--at), calc(100% - 2.25rem)); transform: translateX(-50%); white-space: nowrap; color: var(--hue); transition: left .5s var(--ease); }
+.v-line { position: relative; height: 1.25rem; margin: 0 0.5rem 0.9rem; } .v-line::before { content: ''; position: absolute; inset: calc(50% - 1.5px) 0 auto; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--hue), var(--p1)); transform-origin: left; } .v-line i { position: absolute; top: 50%; left: var(--at); width: 0.75rem; height: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--s1); box-shadow: 0 0 0 2.5px var(--c-ink); } .v-line i.lit { background: var(--hue); box-shadow: 0 0 0 5px color-mix(in srgb, var(--hue) 30%, transparent); }
+.v-time ol { display: grid; gap: 0.45rem; } .v-time li { display: grid; grid-template-columns: minmax(6.25rem, 32%) minmax(0, 1fr); gap: 0.75rem; font-size: 0.9375rem; line-height: 1.4; } .v-time li b { font-weight: 620; } .v-time li span { color: var(--c-ink-2); } .v-time .lit b { color: var(--hue); } .v-time .lit span { color: var(--c-ink); }
+.v-curve svg { display: block; width: 100%; height: 9.5rem; overflow: visible; border-bottom: 1px solid rgba(255, 255, 255, .34); } .v-curve path { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; stroke: var(--p2); } .v-curve path.lit { stroke: var(--hue); } .v-curve path.area { stroke: none; fill: color-mix(in srgb, var(--hue) 16%, transparent); } .v-top { display: block; margin-bottom: 0.35rem; font-size: 0.8125rem; color: var(--c-ink-2); } .v-x { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.8125rem; color: var(--c-ink-2); }
+
+/* The years and the key assumptions, side by side on a desk; then the questions. */
+@media (min-width: 56.25rem) { .pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--desk-gap); align-items: start; } .pair:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); } .block:not(.pair) > .worked .list { display: block; columns: 2; column-gap: var(--desk-gap); max-width: none; } .block:not(.pair) > .worked li { break-inside: avoid; padding-bottom: 0.5rem; } }
+.pair { display: grid; row-gap: 3.25rem; } .pair > * { min-width: 0; }
+.qa { padding-block: 1.125rem; border-top: 1px solid var(--edge); } .qa:first-child { border-top: 0; padding-top: 0.25rem; } .qa h3 { font-size: 1.0625rem; font-weight: 640; line-height: 1.3; letter-spacing: -0.016em; } .qa p { margin-top: 0.4rem; color: var(--ink-2); max-width: var(--measure); text-wrap: pretty; } .qa p a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+@media (min-width: 56.25rem) { .faq { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); } .faq > h2 { position: sticky; top: calc(var(--bar-h) + 5rem); align-self: start; } .qa { padding-block: 1.375rem; } .qa h3 { font-size: 1.1875rem; } }
+
+/* With the advertisement rail, what is under the calculator is a narrower column. */
+@media (min-width: 75rem) { .railed .proof-row, .railed .pair, .railed .faq, .railed .lead { grid-template-columns: minmax(0, 1fr); row-gap: 1.25rem; } .railed .pair { row-gap: 4rem; } .railed .faq > h2 { position: static; } }
+
+/* Movement: a drawing grows as it comes into view, a tapped case lights the answer. Nothing here moves anything else, and none of it
+   runs for a reader who has asked for less motion. */
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes trace { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+@keyframes lit { 0% { filter: brightness(1.45); } 100% { filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.answer, .out).fresh { animation: lit .9s var(--ease); }
+  @supports (animation-timeline: view()) { .v-bars dd i, .v-row, .v-line::before { transform-origin: left; animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; } }
+}
+@media (forced-colors: active) { .grid.quick [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } .here a[aria-current] { outline: 2px solid; } }

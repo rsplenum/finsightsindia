@@ -10,8 +10,8 @@ import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
 import { homePage } from '../kit/schema';
 
-const title = `${SITE.name}: money sums for India, answered first and worked in full`;
-const description = 'Free calculators for loans, SIPs, deposits and everyday money sums in India. The answer comes first, the working is shown line by line, and nothing you type leaves your phone.';
+const title = `${SITE.name}: loan, tax, SIP and salary calculators for India`;
+const description = 'Free EMI, income tax, in-hand salary, SIP, PPF and home loan calculators for India. See the answer first, then the full calculation. Your figures stay on your device.';
 
 const first = hero[0]!, open = first.view;
 const homeOn = home.states[home.on]!, swpOn = swp.states[swp.on]!, taxOn = tax.states[tax.on]!, sipOn = sip.states[sip.on]!, hraOn = hra.states[hra.on]!;
@@ -34,7 +34,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     <section class="hero wrap">
       <div class="pitch">
         <h1><span class="h1-a">The answer first.</span> <span class="h1-b">Then the working.</span></h1>
-        <p class="say">Money sums for India, each worked on paper at the rate you set, by the rules of {year}, with every line adding up.</p>
+        <p class="say">Loan, tax, salary and investment calculators for India, updated for {year.replace(' ', '\u00a0')}, with a step-by-step calculation for every answer.</p>
         <div class="seek" data-seek>
           <label class="seek-box">
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d={lens}/></svg>
@@ -43,13 +43,13 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <ul class="seek-list" id="seek-list" role="listbox" aria-label="Calculators found" data-seek-list hidden></ul>
           <p class="seek-none" data-seek-none role="status" hidden></p>
         </div>
-        <p class="prov"><span>{count} calculators</span><span>Checked twice, to the rupee</span><span>RBI, CBDT and Finance Ministry sources</span><a href="/how-we-check/">How we check<i aria-hidden="true">→</i></a></p>
+        <p class="prov"><span>{count} calculators</span><span>Formula verified</span><span>RBI, CBDT and Finance Ministry sources</span><a href="/how-we-check/">How we check<i aria-hidden="true">→</i></a></p>
       </div>
 
       <div class="spec" data-spec>
         <div class="spec-under" aria-hidden="true"></div>
         <div class="spec-card">
-          <div class="seg seg-tabs" role="group" aria-label="A worked sum" data-seg="tab">
+          <div class="seg seg-tabs" role="group" aria-label="Example calculation" data-seg="tab">
             <i class="seg-thumb" aria-hidden="true"></i>
             {hero.map((s, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-k={i}>{s.tab}</button>)}
           </div>
@@ -85,7 +85,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
 
       <!-- Under the search on a desk, level with the foot of the worked sum; after it on a phone. -->
       <nav class="asked" aria-labelledby="asked">
-        <h2 id="asked">Or start with a question</h2>
+        <h2 id="asked">Popular questions</h2>
         <ul>{asked.map((a) => <li><a href={a.href}><Fragment set:html={a.icon} /><b>{a.q}</b><span class="pv"><span class="eg">{a.eg}</span><strong>{a.answer}</strong></span></a></li>)}</ul>
       </nav>
     </section>
@@ -93,8 +93,8 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     <!-- Act 2: six decisions, each with a switch to flip and, where there are years, a chart to drag across. -->
     <section class="acts wrap" aria-labelledby="six">
       <header class="acts-head">
-        <h2 id="six">Six decisions you can test</h2>
-        <p>Flip a switch to change the case. Drag across a chart to read any year.</p>
+        <h2 id="six">Compare your options</h2>
+        <p>Change an option to see the effect. Drag across a chart to see any year.</p>
       </header>
       <div class="bento">
 
@@ -110,7 +110,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           </div>
           <dl class="stats">{home.restNames.map((n, i) => <div><dt><i class={`sw sw-${i}`} aria-hidden="true"></i><span data-cell-name>{n}</span></dt><dd data-cell>{homeOn.rest[i]}</dd></div>)}</dl>
           <div class="plot stair" data-plot tabindex="0" role="slider" aria-label="A year of the loan" aria-valuemin="1" aria-valuemax={homeOn.years.length} aria-valuenow="1" aria-valuetext="All years">
-            <div class="half" aria-hidden="true"><span>Half of a year's EMIs</span></div>
+            <div class="half" aria-hidden="true"><span>50% of yearly EMI</span></div>
             {Array.from({ length: home.most }, (_, i) => { const y = homeOn.years[i]; return <div class={y ? 'col' : 'col off'} data-i={i} style={`--i:${i}`} aria-hidden="true"><i class="int" style={`height:${y?.hInterest ?? 0}%`}></i><i class="rep" style={`height:${y?.hRepaid ?? 0}%`}></i></div>; })}
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
@@ -119,7 +119,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
         </article>
 
         <article data-tone="ember" class={swpOn.lasts ? 'card c-swp lasts' : 'card c-swp'} data-card data-swp>
-          <header class="card-head"><h3>{swp.name}: how long the money lasts</h3><p data-case>{swpOn.caseLine}</p></header>
+          <header class="card-head"><h3>{swp.name}: how long your money lasts</h3><p data-case>{swpOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Withdrawn every month" data-seg="swp">
             <i class="seg-thumb" aria-hidden="true"></i>
             {swp.states.map((s, i) => <button type="button" aria-pressed={i === swp.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
@@ -154,11 +154,24 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
             </li>)}
           </ul>
+          <div class="plot curve meet" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <defs><linearGradient id="tax-old" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hue)" stop-opacity=".34"/><stop offset="1" stop-color="var(--hue)" stop-opacity="0"/></linearGradient></defs>
+              <path class="area" d={`${tax.falls}L100 100L0 100Z`} fill="url(#tax-old)"/>
+              <path class="line line-flat" d={`M0 ${tax.flat}L100 ${tax.flat}`} vector-effect="non-scaling-stroke"/>
+              <path class="line" d={tax.falls} vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="on-line on-fall" style={`left:${tax.named[0]}%;top:${tax.named[1]}%`}>Old regime tax</span>
+            <span class="on-line on-flat" style={`top:${tax.flat}%`}>New regime tax</span>
+            <span class="pin pin-turn" style={`left:${tax.turn[0]}%;top:${tax.turn[1]}%`}><i></i><em>Break-even <b>{tax.turnText}</b></em></span>
+            <span class="pin pin-you" data-you-pay style={`left:${taxOn.dot[0]}%;top:${taxOn.dot[1]}%`}><i></i></span>
+          </div>
+          <div class="axis" aria-hidden="true" style="--n:100;--from:0">{tax.marks.map((m) => <span style={`--at:${m.at}`}>{m.text}</span>)}</div>
           <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-sip" data-tone="amber" data-card data-sip>
-          <header class="card-head"><h3>{sip.name}: when growth passes what you put in</h3><p data-case>{sipOn.caseLine}</p></header>
+          <header class="card-head"><h3>{sip.name}: growth vs investment</h3><p data-case>{sipOn.caseLine}</p></header>
           <div class="seg" role="group" aria-label="Raise the SIP every year by" data-seg="sip">
             <i class="seg-thumb" aria-hidden="true"></i>
             {sip.states.map((s, i) => <button type="button" aria-pressed={i === sip.on ? 'true' : 'false'} data-k={i}>{s.label}</button>)}
@@ -176,7 +189,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <path class="area" data-grew-area d={`${sipOn.grew}L100 100L0 100Z`} fill="url(#sip-grew)"/>
               <path class="line" data-grew d={sipOn.grew} vector-effect="non-scaling-stroke"/>
             </svg>
-            <span class="pin pin-cross" data-cross hidden={!sipOn.cross} style={sipOn.cross && `left:${sipOn.cross.at[0]}%;top:${sipOn.cross.at[1]}%`}><u aria-hidden="true"></u><i></i><em><b data-cross-year>{sipOn.cross && `Year ${sipOn.cross.year}`}</b> growth passes what you put in</em></span>
+            <span class="pin pin-cross" data-cross hidden={!sipOn.cross} style={sipOn.cross && `left:${sipOn.cross.at[0]}%;top:${sipOn.cross.at[1]}%`}><u aria-hidden="true"></u><i></i><em><b data-cross-year>{sipOn.cross && `Year ${sipOn.cross.year}`}</b> returns exceed investment</em></span>
             <span class="dot dot-2" data-dot aria-hidden="true"></span>
             <span class="dot" data-dot aria-hidden="true"></span>
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
@@ -186,15 +199,15 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
         </article>
 
         <article class="card c-gate" data-tone="navy" data-card data-gates>
-          <header class="card-head"><h3>{gates.name}: which limit sets the loan</h3><p data-case>{gateOn.caseLine}</p></header>
+          <header class="card-head"><h3>{gates.name}: which limit applies</h3><p data-case>{gateOn.caseLine}</p></header>
           <div class="segs">
-            <div class="seg-named"><span id="gate-pay">In hand a month</span>
+            <div class="seg-named"><span id="gate-pay">Monthly in-hand salary</span>
               <div class="seg" role="group" aria-labelledby="gate-pay" data-seg="gate-pay">
                 <i class="seg-thumb" aria-hidden="true"></i>
                 {gates.pay.map((s, i) => <button type="button" aria-pressed={i === gates.payOn ? 'true' : 'false'} data-k={i}>{s}</button>)}
               </div>
             </div>
-            <div class="seg-named"><span id="gate-cash">Cash for the down payment</span>
+            <div class="seg-named"><span id="gate-cash">Down payment</span>
               <div class="seg" role="group" aria-labelledby="gate-cash" data-seg="gate-cash">
                 <i class="seg-thumb" aria-hidden="true"></i>
                 {gates.cash.map((s, i) => <button type="button" aria-pressed={i === gates.cashOn ? 'true' : 'false'} data-k={i}>{s}</button>)}
@@ -202,7 +215,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             </div>
           </div>
           <p class="big" aria-live="polite"><span class="big-name" data-head>{gateOn.head}</span><strong data-value>{gateOn.value}</strong></p>
-          <div class="gates" data-gate-plot style={`--cap:${gateOn.cap}`}>
+          <div class="gates" data-gate-plot style={`--cap:${gateOn.cap};--most:${Math.max(...gateOn.all.map((g) => g.height))}`}>
             <div class="cap" aria-hidden="true"><span data-cap-text>{gateOn.capText}</span></div>
             {gateOn.all.map((g, i) => <button type="button" class={i === gateOn.on ? 'gate binds' : 'gate'} data-k={i} aria-pressed={i === gateOn.on ? 'true' : 'false'} style={`--h:${g.height};--i:${i}`}>
               <span class="pier" aria-hidden="true"></span>
@@ -220,8 +233,8 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             {hra.states.map((s, i) => <button type="button" aria-pressed={i === hra.on ? 'true' : 'false'} data-k={i}>{s.label}{s.sub && <small>{s.sub}</small>}</button>)}
           </div>
           <div class="pair" aria-live="polite">
-            <p class="big"><span class="big-name">Exempt for the year</span><strong data-hra-exempt>{hraOn.exempt}</strong></p>
-            <p class="side"><span>Taxed as salary</span><b data-hra-taxed>{hraOn.taxed}</b></p>
+            <p class="big"><span class="big-name">Exempt HRA</span><strong data-hra-exempt>{hraOn.exempt}</strong></p>
+            <p class="side"><span>Taxable HRA</span><b data-hra-taxed>{hraOn.taxed}</b></p>
           </div>
           <ul class="limbs">
             {hraOn.limbs.map((l) => <li class={l.low ? 'low' : undefined} data-limb>
@@ -238,7 +251,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
     <section class="all wrap" aria-labelledby="all" data-all data-pick="all">
       <header class="acts-head">
         <h2 id="all">All {count} calculators</h2>
-        <p>Each one opens on a worked case, with its answer in bold.</p>
+        <p>Each calculator opens with an example.</p>
       </header>
       <div class="fams scroller" data-fams>
         <div class="seg seg-fams" role="group" aria-label="Kind of calculator" data-seg="fam">
@@ -256,7 +269,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           </ul>
         </div>
       ))}
-      <p class="all-more"><a class="go" href="/all-calculators/">The full list, with search<i aria-hidden="true">→</i></a></p>
+      <p class="all-more"><a class="go" href="/all-calculators/">View all calculators<i aria-hidden="true">→</i></a></p>
     </section>
   </main>
 

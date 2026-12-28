@@ -8,7 +8,7 @@
  *  2. A year table is a ledger. Where a table says how its money columns add up (`years.ledger`), every row casts:
  *     last year's balance + what came in − what went out = this year's balance. A foot row is the column's own sum (for
  *     the balance column, its last row). A table with no ledger must be on the short list of tables that only compare.
- *  3. The words follow the boxes. "In short" is written for any case the boxes allow, with no broken figure.
+ *  3. The words follow the boxes. The summary is written for any case the boxes allow, with no broken figure.
  *  4. The ready cases follow the boxes. Each row changes only what it says it changes, the row leads to an answer, and
  *     the table is the same before and after the tap, so the row tapped and the answer it gives cannot disagree.
  *
@@ -27,7 +27,7 @@ const CASE_PAGES: Spec[] = Object.values(mods).flatMap((m) => m.variants ?? []);
  * either a ledger or is added here on purpose. */
 const COMPARES = new Set(['cagr-calculator', 'compound-interest-calculator', 'depreciation-calculator', 'doubling-time-calculator', 'inflation-calculator',
   'loan-balance-transfer-calculator', 'loan-prepayment-calculator', 'prepay-or-invest-calculator', 'present-value-calculator', 'purchasing-power-calculator', 'real-return-calculator',
-  'rent-vs-buy-calculator', 'sip-delay-calculator', 'sip-vs-lumpsum-calculator']);
+  'rent-vs-buy-calculator', 'sip-delay-calculator', 'simple-interest-calculator', 'sip-vs-lumpsum-calculator']);
 
 const BAD = ['NaN', 'undefined', 'Infinity', '[object', '₹-', '−₹0'];
 const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -115,8 +115,9 @@ function quickFaults(s: Spec, v: Values): string[] {
     return out;
   }
   if (!q.rows.length) out.push('its ready cases are empty');
-  for (const row of q.rows) {
-    if (!row.set) continue;
+  // A table of two figures crossed (loan by tenure) sets both from the figure that is tapped, so every figure is a case of its own.
+  const ways = q.rows.flatMap((row) => [...(row.set ? [{ name: row.cells[0]!, set: row.set, cell: '' }] : []), ...(row.sets ?? []).flatMap((set, j) => (set ? [{ name: `${row.cells[0]}, ${q.head[j + 1]}`, set, cell: row.cells[j + 1]! }] : []))]);
+  for (const row of ways) {
     const keys = Object.keys(row.set);
     for (const k of keys) {
       const f = ids.get(k);
@@ -126,8 +127,10 @@ function quickFaults(s: Spec, v: Values): string[] {
     }
     if (s.fields.length > 2 && keys.length >= s.fields.length) out.push('a ready case sets every box, so it overwrites the reader\'s figures');
     const after = { ...v, ...row.set };
-    if (s.compute(after).problem) out.push(`the ready case "${row.cells[0]}" leads to no answer`);
-    else if (table(s.quick(after)) !== t) out.push(`the ready cases change when "${row.cells[0]}" is tapped, so a row does not change only its own figure`);
+    const then = s.compute(after);
+    if (then.problem) out.push(`the ready case "${row.name}" leads to no answer`);
+    else if (row.cell && cell(then.headline.value.slice(1)) !== cell(row.cell)) out.push(`the ready case "${row.name}" shows ${row.cell}, but a tap on it gives ${then.headline.value}`);
+    else if (table(s.quick(after)) !== t) out.push(`the ready cases change when "${row.name}" is tapped, so a row does not change only its own figure`);
   }
   return out;
 }
@@ -138,8 +141,8 @@ function faults(s: Spec, v: Values, withQuick: boolean): string[] {
   try { r = s.compute(v); } catch (e) { return [at(`threw ${String(e).slice(0, 120)}`)]; }
   if (r.problem) return [];
   const out = [...sumFaults(r), ...tableFaults(s, r)];
-  try { const c = s.capsule(r, v); for (const b of BAD) if (c.includes(b)) out.push(`"In short" shows "${b}"`); if (c.trim().length < 40) out.push('"In short" says almost nothing'); }
-  catch (e) { out.push(`"In short" threw ${String(e).slice(0, 120)}`); }
+  try { const c = s.capsule(r, v); for (const b of BAD) if (c.includes(b)) out.push(`the summary shows "${b}"`); if (c.trim().length < 40) out.push('the summary says almost nothing'); }
+  catch (e) { out.push(`the summary threw ${String(e).slice(0, 120)}`); }
   if (withQuick) out.push(...quickFaults(s, v));
   return out.map(at);
 }

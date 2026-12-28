@@ -1,0 +1,117 @@
+// Reads every calculator's page as it is built, with no script run, and fails if a search engine's crawler would find less than it
+// should. On all of them: the short answer in words, 40 to 80 of them, with the figure the answer card shows; one table that compares
+// real cases, with its name, its headings and four rows or more; the formula with the opening case in it; four questions or more, each
+// a heading with its answer straight after it, word for word what the page's FAQPage data says; the strip "On this page", whose every
+// link lands on a part that is there; three calculators to go on to, each on an address that carries figures; a title of 65 letters or
+// fewer and a description, both the page's own and no other's; a canonical address with nothing after the path; and 450 words or more
+// to read under the calculator. Usage: npm run build && npm run audit. AUDIT_DIST=dist-ads reads another build.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Phrases taken off the site for good (the owner, 27-12-2026), looked for in all a page prints and tells, and the one page that names its maker.
+const BANNED = ['what it rests on', 'owns the question', 'in the boxes', 'can carry', 'carries a', 'another tenth', 'joins the certificate', 'put aside now', 'line by line, on the figures', 'every year in figures', 'how this is worked', 'in short', 'the least of the three', 'first principles'];
+const MAKER = 'Rahul Sharma', ABOUT = 'about';
+
+const DIST = process.env.AUDIT_DIST || 'dist', SITE = 'https://arthametic.com';
+const faults = [], titles = new Map(), descriptions = new Map(), answers = new Map();
+const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'", '#160': ' ', '#38': '&', '#34': '"' };
+const read = (s) => s.replace(/&(#?\w+);/g, (all, e) => ENTITY[e] ?? all);
+const text = (html) => read(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+/** For counting words: a tag parts two words, as it does on the page. */
+const words = (html) => read(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+/** The inside of the first element that `open` matches, its own kind counted in and out. */
+function inside(html, open) {
+  const m = open.exec(html);
+  if (!m) return null;
+  const tag = m[0].match(/^<(\w+)/)[1], re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g');
+  re.lastIndex = m.index;
+  for (let depth = 0, t; (t = re.exec(html)); ) if ((depth += t[1] ? -1 : 1) === 0) return html.slice(m.index + m[0].length, t.index);
+  return null;
+}
+const one = (html, re) => re.exec(html)?.[1];
+const own = (map, key, path, what, say) => { if (map.has(key)) say(`has the same ${what} as ${map.get(key)}`); else map.set(key, path); };
+
+let count = 0, main = 0, least = [Infinity, ''];
+for (const dir of readdirSync(DIST, { withFileTypes: true })) {
+  const file = join(DIST, dir.name, 'index.html');
+  if (!dir.isDirectory() || !existsSync(file)) continue;
+  const html = readFileSync(file, 'utf8');
+  if (!html.includes('data-calc=')) continue;
+  const path = `/${dir.name}/`, say = (m) => faults.push(`${path} ${m}`);
+  count++;
+  if (one(html, /data-calc="([^"]+)"/) === dir.name) main++;
+
+  const title = read(one(html, /<title>([^<]*)<\/title>/) ?? ''), description = read(one(html, /<meta name="description" content="([^"]*)"/) ?? '');
+  if (!title || title.length > 65) say(`has a title of ${title.length} letters: "${title}"`);
+  if (description.length < 90 || description.length > 160) say(`has a description of ${description.length} letters`);
+  own(titles, title, path, 'title', say); own(descriptions, description, path, 'description', say);
+  const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  if (canonical.length !== 1 || canonical[0] !== SITE + path) say(`has the canonical address ${canonical.join(', ')}`);
+  if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) say('has not one main heading');
+
+  const capsule = inside(html, /<p\b[^>]*data-out="capsule"[^>]*>/), said = capsule && text(capsule), n = capsule ? words(capsule) : 0;
+  if (n < 40 || n > 80) say(`gives its short answer in ${n} words`);
+  if (said) own(answers, said, path, 'short answer', say);
+  const headline = text(inside(inside(html, /<div\b[^>]*data-out="answer"[^>]*>/) ?? '', /<\w+\b[^>]*class="headline-value"[^>]*>/) ?? '');
+  // The words may round a figure the card prints in full, or the other way: what must be there is the figure itself in one of the two.
+  const digits = (s) => (s.match(/\d[\d,.]*\d|\d/g) ?? []).map((x) => x.replace(/,/g, ''));
+  if (!headline || !(digits(headline).every((d) => digits(said ?? '').includes(d)) || (headline === '₹0' && /\bno (income )?tax\b/.test(said ?? '')))) say(`does not say its answer, ${headline}, in the short answer`);
+
+  const compare = inside(html, /<section\b[^>]*id="comparison-table"[^>]*>/), table = compare && inside(compare, /<table\b[^>]*>/);
+  if (!table) say('has no table of cases');
+  else {
+    const body = inside(table, /<tbody\b[^>]*>/) ?? '', head = inside(table, /<thead\b[^>]*>/) ?? '', rows = (body.match(/<tr\b/g) ?? []).length;
+    if (!text(inside(table, /<caption\b[^>]*>/) ?? '')) say('has a table with no name');
+    if ((head.match(/<th\b/g) ?? []).length < 2) say('has a table without headings');
+    if (rows < 4) say(`compares ${rows} cases, fewer than four`);
+    if ((body.match(/<th scope="row"/g) ?? []).length !== rows) say('has a row whose first cell is not its heading');
+    if ((text(body).match(/\d/g) ?? []).length < rows) say('has a table of cases without figures');
+  }
+
+  const formula = inside(html, /<section\b[^>]*id="formula"[^>]*>/);
+  if (!formula || !text(inside(formula, /<div\b[^>]*class="formula"[^>]*>/) ?? '')) say('has no formula');
+  else if (!/\d/.test(text(inside(formula, /<p\b[^>]*class="proof"[^>]*>/) ?? ''))) say('does not put the opening case into its formula');
+  if (formula && !/<svg\b|class="v-/.test(formula)) say('draws no rule');
+
+  const asked = [...(inside(html, /<section\b[^>]*id="faq"[^>]*>/) ?? '').matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [text(m[1]), text(m[2])]);
+  const told = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()).filter((d) => d['@type'] === 'FAQPage').flatMap((d) => d.mainEntity).map((q) => [q.name, q.acceptedAnswer.text]);
+  if (asked.length < 4) say(`answers ${asked.length} questions, fewer than four`);
+  if (JSON.stringify(asked) !== JSON.stringify(told)) say('tells search engines other questions, or other answers, than it shows');
+  for (const [q, a] of asked) { const k = a.split(' ').length; if (k < 30 || k > 60) say(`answers "${q}" in ${k} words`); }
+
+  const strip = inside(html, /<nav\b[^>]*data-here[^>]*>/) ?? '', jumps = [...strip.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  if (jumps.join() !== 'calculator,summary,comparison-table,formula,faq') say(`has these links under "On this page": ${jumps.join(', ')}`);
+  for (const id of jumps) if ((html.match(new RegExp(`\\sid="${id}"`, 'g')) ?? []).length !== 1) say(`links to #${id}, which is not one part of the page`);
+
+  const next = [...html.matchAll(/<a\b[^>]*data-next[^>]*>/g)].map((m) => read(one(m[0], /href="([^"]*)"/) ?? ''));
+  if (next.length !== 3 || next.some((h) => !/^\/[a-z0-9-]+\/\?[A-Za-z]+=/.test(h) || !existsSync(join(DIST, h.split('?')[0], 'index.html')))) say(`goes on to: ${next.join(' ')}`);
+  if (!/<button\b[^>]*data-copy[^>]*data-link="\/[^"]*\?/.test(html)) say('has no "Copy link with my numbers"');
+
+  // The words to read: all that stands under the calculator but the links away from it.
+  const under = html.slice(html.indexOf('id="after"')).split('class="block related"')[0], total = words(under.slice(under.indexOf('>') + 1));
+  if (total < 450) say(`has ${total} words under the calculator, fewer than 450`);
+  if (total < least[0]) least = [total, path];
+}
+const labels = {};
+(function walk(dir) {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    const at = join(dir, f.name);
+    if (f.isDirectory()) { walk(at); continue; }
+    if (!/\.(html|txt|xml)$/.test(f.name)) continue;
+    const raw = readFileSync(at, 'utf8'), page = at.slice(DIST.length), low = read(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    for (const p of BANNED) if (low.includes(p)) faults.push(`${page} says "${p}"`);
+    if (raw.includes(MAKER) !== (page === `/${ABOUT}/index.html`)) faults.push(`${page} ${raw.includes(MAKER) ? 'names' : 'does not name'} ${MAKER}: About alone does`);
+    if (raw.includes('data-calc=')) {
+      // Two labels: a page that cites a law, a scheme or a regulator was verified against those documents; the rest is arithmetic.
+      const label = raw.match(/<a href="\/how-we-check\/[^"]*">(Verified against primary sources|Formula verified)<\/a> · Checked \d/)?.[1], cites = !raw.includes('This is arithmetic on your own figures.');
+      if (!label) faults.push(`${page} says neither "Verified against primary sources" nor "Formula verified" with its date`);
+      else if ((label[0] === 'V') !== cites) faults.push(`${page} says "${label}" and ${cites ? 'cites' : 'does not cite'} a primary source`);
+      if (label && page === `/${one(raw, /data-calc="([^"]+)"/)}/index.html`) labels[label] = (labels[label] ?? 0) + 1;
+    }
+  }
+})(DIST);
+if (main < 53) faults.push(`only ${main} calculators were read: the site has 53`);
+console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
+console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
+if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
+console.log('No faults.');
