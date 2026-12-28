@@ -45,6 +45,8 @@ const DIST = process.env.CHECK_DIST || 'dist', PORT = Number(process.env.CHECK_P
 // travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, then at 78 KB.
 // On 27-12-2026 the list of every calculator's parts left the script all pages share, and the loan sums a page does not ask for left its own: 68 KB.
 const SCRIPT_BUDGET_KB = 70;
+// The ten pages of 28-12-2026 were asked to stay under 65 KB each (the owner).
+const NEW_BUDGET_KB = 65, NEW_PAGES = new Set(['gold-loan', 'home-loan-balance-transfer', 'personal-loan-eligibility', 'car-loan-eligibility', 'loan-against-property', 'irr', 'apr', 'net-worth', 'daily-interest', 'dscr'].map((s) => `/${s}-calculator/`));
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -305,7 +307,7 @@ async function frame(ctx, name, viewport) {
   if (stuck.under) fault('the rules a link opens are hidden under the bar of families');
   await page.locator('.jump [data-find]').fill('emi'); await page.waitForTimeout(300);
   const rules = await page.locator('details.rule:not([hidden])').evaluateAll((els) => els.map((e) => e.id));
-  if (!rules.includes('emi-calculator') || rules.includes('ppf-calculator') || rules.length > 8) fault(`"emi" narrows the rules to ${rules.join(', ') || 'nothing'}`);
+  if (!rules.includes('emi-calculator') || rules.includes('ppf-calculator') || rules.length > 10) fault(`"emi" narrows the rules to ${rules.join(', ') || 'nothing'}`);
   if (await page.locator('[data-family]:not([hidden])').evaluateAll((els) => els.some((s) => !s.querySelector('[data-item]:not([hidden])')))) fault('"How we check" shows a family with no calculator under it');
   await page.evaluate(() => { try { localStorage.removeItem('am-theme'); } catch { /* no storage */ } });
   await page.close();
@@ -542,7 +544,7 @@ async function visit(ctx, name, viewport, path) {
       const tap = page.locator('[data-out="quick"] [data-set]:not([aria-current])').first();
       if (await tap.count()) {
         const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-out="quick"] tbody tr')].map((tr) => tr.innerText).join('|'));
-        const boxes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-boxes] .field')].map((f) => [f.dataset.field, Number(f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''))])));
+        const boxes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-boxes] .field')].map((f) => [f.dataset.field, Number(f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.dataset.kind === 'date' ? Date.parse(f.querySelector('.box input').value) / 864e5 : f.querySelector('.box input').value.replace(/,/g, ''))])));
         const was = await rows(), before = await boxes(), set = JSON.parse(await tap.getAttribute('data-set')), cell = await tap.evaluate((el) => (el.tagName === 'TD' ? el.innerText.trim() : ''));
         await (cell ? tap : tap.locator('td').first()).click();
         const after = await boxes();
@@ -560,8 +562,11 @@ async function visit(ctx, name, viewport, path) {
       // A figure typed with units is read: "75 L" in the first rupee box.
       const amount = page.locator('[data-boxes] .field[data-kind="rupees"] input').first();
       if (await amount.count()) {
+        // A box that takes less (the price of a gram of gold) is given "75 K".
         await amount.fill('75 L'); await amount.blur();
-        if ((await amount.inputValue()) !== '75,00,000') fault(`"75 L" was read as ${await amount.inputValue()}`);
+        const small = (await page.locator('[data-boxes] .said.bad').count()) > 0, typed = small ? '75 K' : '75 L', whole = small ? '75,000' : '75,00,000';
+        if (small) { await amount.fill(typed); await amount.blur(); }
+        if ((await amount.inputValue()) !== whole) fault(`"${typed}" was read as ${await amount.inputValue()}`);
         await amount.fill('abc');
         if ((await page.locator('[data-boxes] .said.bad').count()) < 1) fault('a figure that cannot be read is not said');
       }
@@ -619,7 +624,8 @@ async function visit(ctx, name, viewport, path) {
       if (name !== 'desktop') { await open(); await oneCard(page, fault); }
       if (name !== 'small phone') { await open(); await onward(page, fault); }
     }
-    if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
+    const budget = NEW_PAGES.has(path) ? NEW_BUDGET_KB : SCRIPT_BUDGET_KB;
+    if (loaded / 1024 > budget) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${budget} KB budget`);
     heaviest = Math.max(heaviest, loaded);
     // Last, and on the page as it opens: on GitHub's machine a picture of the whole page leaves a touch screen answering as one with a
     // mouse until the next load (27-12-2026), and a table then says "Scroll" where it should say "Swipe".

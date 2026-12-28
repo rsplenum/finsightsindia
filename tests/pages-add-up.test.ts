@@ -26,7 +26,7 @@ const CASE_PAGES: Spec[] = Object.values(mods).flatMap((m) => m.variants ?? []);
 /** Tables that set two plans side by side, or list a figure by year, and so have no balance to cast. A new year table is
  * either a ledger or is added here on purpose. */
 const COMPARES = new Set(['cagr-calculator', 'compound-interest-calculator', 'depreciation-calculator', 'doubling-time-calculator', 'inflation-calculator',
-  'loan-balance-transfer-calculator', 'loan-prepayment-calculator', 'prepay-or-invest-calculator', 'present-value-calculator', 'purchasing-power-calculator', 'real-return-calculator',
+  'loan-prepayment-calculator', 'prepay-or-invest-calculator', 'present-value-calculator', 'purchasing-power-calculator', 'real-return-calculator',
   'rent-vs-buy-calculator', 'sip-delay-calculator', 'simple-interest-calculator', 'sip-vs-lumpsum-calculator']);
 
 const BAD = ['NaN', 'undefined', 'Infinity', '[object', '₹-', '−₹0'];
@@ -129,7 +129,7 @@ function quickFaults(s: Spec, v: Values): string[] {
     const after = { ...v, ...row.set };
     const then = s.compute(after);
     if (then.problem) out.push(`the ready case "${row.name}" leads to no answer`);
-    else if (row.cell && cell(then.headline.value.slice(1)) !== cell(row.cell)) out.push(`the ready case "${row.name}" shows ${row.cell}, but a tap on it gives ${then.headline.value}`);
+    else if (row.cell && cell(then.headline.value.replace(/^₹|%$/g, '')) !== cell(row.cell)) out.push(`the ready case "${row.name}" shows ${row.cell}, but a tap on it gives ${then.headline.value}`);
     else if (table(s.quick(after)) !== t) out.push(`the ready cases change when "${row.name}" is tapped, so a row does not change only its own figure`);
   }
   return out;

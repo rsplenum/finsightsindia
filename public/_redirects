@@ -1,2 +1,5 @@
 # The home page was tried here first; its old address leads to the real one.
 /_preview/alive/ / 302
+# The balance transfer page moved to the name people search for (28-12-2026).
+/loan-balance-transfer-calculator/ /home-loan-balance-transfer-calculator/ 301
+/loan-balance-transfer-calculator /home-loan-balance-transfer-calculator/ 301

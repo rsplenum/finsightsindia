@@ -110,8 +110,8 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
  * figure on the way to the one that would change the answer, and a short ledger. */
 export function barsHtml(r: Result): string {
   if (r.problem || !r.bars) return '';
-  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? Math.max(s.at.value, s.to.value ?? 0, 1) : 1;
-  const place = (x: number) => ((x / end) * 100).toFixed(1);
+  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? s.end ?? Math.max(s.at.value, s.to.value ?? 0, 1) : 1;
+  const place = (x: number) => (Math.min(1, x / end) * 100).toFixed(1);
   const pair = (x: { name: string; shown: string; total?: boolean }) => `<div${x.total ? ' class="total"' : ''}><dt>${esc(held(x.name))}</dt><dd>${esc(x.shown)}</dd></div>`;
   return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>' +
     (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${s.to.value === undefined ? 0 : place(s.at.value)}%"></i>${s.to.value === undefined ? '' : `<b style="left:${place(s.to.value)}%"></b>`}</p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
@@ -134,6 +134,8 @@ export const factsHtml = (r: Pick<Result, 'facts' | 'problem'>) => (r.facts && !
 export function rupeesSaid(head: string[], rows: string[][], L: LocaleConfig = IN_LOCALE): 'over' | 'heads' | 'none' {
   const RUPEES = moneyHead(L);
   if (!head.some((h, j) => j && RUPEES.test(h))) return 'none';
+  // A table in rupees and paise says so in its headings: a figure with a decimal point under a line far above it could be a rate.
+  if (head.some((h, j) => j && RUPEES.test(h) && rows.some((r) => /\d\.\d/.test(r[j] ?? '')))) return 'heads';
   const figures = (j: number) => rows.map((r) => r[j] ?? '').filter((c) => /\d/.test(c));
   return head.every((h, j) => !j || RUPEES.test(h) || figures(j).every((c) => c.includes(L.currency.symbol))) ? 'over' : 'heads';
 }
@@ -308,12 +310,14 @@ export function fromPos(f: Field, p: number): number {
 }
 /** A figure as the slider says it aloud: "₹1 crore", "8%", "25 years". */
 export const sayValue = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => (f.read ? f.read(v) : f.kind === 'rupees' ? L.compact(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
+/** The amount read back beside a box's name. In a list of slim boxes it stands under the name, in half a row, so a long amount is said short: "₹2.5 lakh". */
+export const saidOf = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => { const words = f.kind === 'rupees' ? L.spoken(v) : ''; return f.stamp?.(v) ?? (f.kind !== 'rupees' && f.read ? f.read(v) : f.slim === 'list' && words.length > 22 ? L.compact(v) : words); };
 /** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons. */
-export const slides = (f: Field) => f.kind !== 'choice' && !f.more && f.max > f.min;
+export const slides = (f: Field) => f.kind !== 'choice' && !f.day && !f.more && f.max > f.min;
 
 export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
   // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
-  const away = (f.half ? ' data-half' : '') + (f.slim ? ' data-slim' : '') + (called ? '' : ' hidden');
+  const away = (f.half ? ' data-half' : '') + (f.slim ? ` data-slim${f.slim === 'list' ? '="list"' : ''}` : '') + (called ? '' : ' hidden');
   const id = `f-${f.id}`;
   // On a desk with three rows of boxes or more the hint waits behind a small "i" beside the box's name; a phone prints it.
   const hint = f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint">${esc(f.hint)}</p>` : '';
@@ -322,13 +326,16 @@ export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, 
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +
       `</div>${hint}</fieldset>`;
   }
+  // The browser's own date box writes the day as the reader's phone does, and brings its own calendar.
+  if (f.day) return `<div class="field" data-field="${f.id}" data-kind="date"${away}><div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said"></p></div>` +
+    `<div class="box"><input id="${id}" type="date" value="${f.day.write(value)}" min="${f.day.write(f.min)}" max="${f.day.write(f.max)}" required aria-describedby="${id}-said"></div>${hint}</div>`;
   const shown = f.kind === 'rupees' ? L.group(value) : String(value);
   const pos = toPos(f, value), { lo, hi } = track(f);
   const slide = slides(f)
     ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value, L))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`
     : '';
   return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}"${away}>` +
-    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${f.kind === 'rupees' ? esc(L.spoken(value)) : f.read ? esc(f.read(value)) : ''}</p></div>` +
+    `<div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said">${esc(saidOf(f, value, L))}</p></div>` +
     `<div class="box">${f.kind === 'rupees' ? `<span class="unit">${L.currency.symbol}</span>` : ''}` +
     `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${shown}" aria-describedby="${id}-said">` +
     `${unitOf(f) ? `<span class="unit">${unitOf(f)}</span>` : ''}` +

@@ -12,12 +12,20 @@ export const MENUS: Record<Group, { all: string; columns: MenuColumn[] }> = {
       ['personal-loan-emi-calculator', 'After the processing fee'],
       ['education-loan-emi-calculator', 'After the moratorium'],
       ['credit-card-interest-calculator', 'Time and cost to clear a balance'],
+      ['apr-calculator', 'Interest, fee and GST in one rate'],
     ] },
-    { title: 'Borrow or repay better', items: [
+    { title: 'How much you can borrow', items: [
       ['home-loan-eligibility-calculator', 'By income, RBI limit and down payment'],
+      ['personal-loan-eligibility-calculator', 'By salary and existing EMIs'],
+      ['car-loan-eligibility-calculator', 'With the down payment needed'],
+      ['gold-loan-calculator', 'Loan per gram under RBI limits'],
+      ['loan-against-property-calculator', 'Home, shop or plot'],
+      ['dscr-calculator', 'Business loan size by cash flow'],
       ['loan-amount-calculator', 'The loan an EMI can support'],
+    ] },
+    { title: 'Repay better', items: [
       ['loan-prepayment-calculator', 'Interest and months saved'],
-      ['loan-balance-transfer-calculator', 'Net saving at a lower rate'],
+      ['home-loan-balance-transfer-calculator', 'Break-even month and net saving'],
       ['prepay-or-invest-calculator', 'The return you must beat'],
       ['flat-vs-reducing-rate-calculator', 'What a flat rate really costs'],
     ] },
@@ -36,6 +44,7 @@ export const MENUS: Record<Group, { all: string; columns: MenuColumn[] }> = {
       ['retirement-calculator', 'The corpus and the SIP for it'],
       ['rent-vs-buy-calculator', 'Net worth either way'],
       ['insurance-policy-return-calculator', 'IRR against a term plan'],
+      ['irr-calculator', 'Return on any cash flows'],
       ['real-return-calculator', 'After tax and inflation'],
     ] },
   ] },
@@ -68,6 +77,7 @@ export const MENUS: Record<Group, { all: string; columns: MenuColumn[] }> = {
   basics: { all: 'View all Money basics', columns: [
     { title: 'Interest and inflation', items: [
       ['simple-interest-calculator', 'Interest on the principal alone'],
+      ['daily-interest-calculator', 'Per day, or between two dates'],
       ['compound-interest-calculator', 'Interest that earns interest'],
       ['effective-annual-rate-calculator', 'The rate after compounding'],
       ['cagr-calculator', 'Yearly growth of an investment'],
@@ -76,6 +86,7 @@ export const MENUS: Record<Group, { all: string; columns: MenuColumn[] }> = {
       ['purchasing-power-calculator', 'What money buys later'],
     ] },
     { title: 'Prices, pay and business', items: [
+      ['net-worth-calculator', 'What you own less what you owe'],
       ['gst-calculator', 'Add or remove GST'],
       ['discount-calculator', 'Final price and saving'],
       ['percentage-calculator', 'Share, increase or decrease'],

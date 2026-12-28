@@ -12,5 +12,5 @@ const said = wordsOf(of).sources.length ? 'Verified against primary sources' : '
 <section class="worked">
   <h2>Key assumptions</h2>
   <ul class="list">{of.conventions.map((c) => <li>{c}</li>)}</ul>
-  <p class="by"><a href={`/how-we-check/#${of.under ?? of.slug}`}>{said}</a> · Checked {showDate(SITE.checked)}</p>
+  <p class="by"><a href={`/how-we-check/#${of.under ?? of.slug}`}>{said}</a> · Checked {showDate(of.checked ?? SITE.checked)}</p>
 </section>

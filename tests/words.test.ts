@@ -47,7 +47,7 @@ describe('the questions', () => {
   });
   it('lead only to pages that are built', () => {
     const known = new Set(SPECS.map((s) => `/${s.slug}/`));
-    for (const { s, w } of pages) for (const f of w.faqs) for (const m of f.a.matchAll(/href="([^"]*)"/g)) expect(known.has(m[1]!), `${s.slug} links to ${m[1]}`).toBe(true);
+    for (const { s, w } of pages) for (const f of w.faqs) for (const m of f.a.matchAll(/href="([^"]*)"/g)) expect(known.has(m[1]!) || (s.slug === 'dscr-calculator' && m[1] === 'https://arthaganit.com/dscr/average-or-lowest/'), `${s.slug} links to ${m[1]}`).toBe(true);
   });
 });
 

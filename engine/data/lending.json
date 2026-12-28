@@ -1,0 +1,54 @@
+{
+  "title": "What the eligibility pages for personal, car and property loans open at, and the RBI rules they rest on",
+  "read": "2026-12-28",
+  "foir": {
+    "personal": { "value": 50, "min": 40, "max": 60 },
+    "car": { "value": 50, "min": 30, "max": 70 },
+    "property": { "value": 50, "min": 30, "max": 70 }
+  },
+  "carLtv": { "pct": 85, "min": 75, "max": 100 },
+  "propertyLtv": {
+    "home": 65,
+    "shop": 55,
+    "plot": 70
+  },
+  "household": { "pct": 50, "income": 300000 },
+  "sources": {
+    "foir": {
+      "sure": "illustrative",
+      "source": "The owner's brief of 28-12-2026: the share of in-hand income a lender lets all EMIs take. Each lender sets its own; not a rule, and unverified against any lender."
+    },
+    "carLtv": {
+      "sure": "illustrative",
+      "source": "The owner's brief of 28-12-2026: the share of the on-road price a lender finances. Lender policy, unverified against any lender."
+    },
+    "propertyLtv": {
+      "sure": "illustrative",
+      "source": "The owner's brief of 28-12-2026: the share of a property's market value lent against a home, a commercial property and a residential plot. Lender policy, unverified against any lender."
+    },
+    "household": {
+      "what": "RBI's own cap on EMIs as a share of household income applies to microfinance loans: collateral-free loans to a household with a yearly income of up to ₹3 lakh.",
+      "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraphs 61 and 66",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "realEstate": {
+      "what": "Each bank sets its own policy, approved by its board, on margins, security and repayment for loans against real estate.",
+      "source": "Same Directions, paragraph 88",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "plot": {
+      "what": "A bank may finance the purchase of a plot if the borrower declares that a house will be built on it within the time the bank sets.",
+      "source": "Same Directions, paragraph 90",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "kfs": {
+      "what": "Every new retail and MSME term loan comes with a Key Facts Statement showing its APR, which counts every charge the lender levies and those it collects for others, such as insurance and legal charges.",
+      "source": "Reserve Bank of India, Key Facts Statement (KFS) for Loans & Advances, RBI/2024-25/18, 15 April 2024, paragraphs 6 to 8 and 11",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0",
+      "read": "2026-12-28"
+    }
+  }
+}

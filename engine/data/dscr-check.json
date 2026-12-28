@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-28",
+  "sure": "illustrative",
+  "source": "The owner's brief of 28-12-2026: how lenders commonly read a one-year DSCR. Indicative credit practice, not a rule of RBI; each lender sets its own benchmark.",
+  "target": { "value": 1.25, "min": 1.15, "max": 1.5 },
+  "bands": [
+    { "from": 0, "name": "Shortfall" },
+    { "from": 1, "name": "Tight" },
+    { "from": 1.25, "name": "Acceptable" },
+    { "from": 1.5, "name": "Comfortable" }
+  ],
+  "scaleTo": 2.5
+}

@@ -3,12 +3,13 @@ import type { Source, Spec, Values } from '../kit/types';
 import type { Case, Ctx, QA, Words } from './types';
 import type { Visual } from './visuals';
 import { LOANS } from './loans';
+import { BORROW } from './borrow';
 import { INVEST } from './invest';
 import { SAVE } from './save';
 import { TAX, variantFaqs } from './tax';
 import { BASICS } from './basics';
 
-const ALL: Record<string, Words> = { ...LOANS, ...INVEST, ...SAVE, ...TAX, ...BASICS };
+const ALL: Record<string, Words> = { ...LOANS, ...BORROW, ...INVEST, ...SAVE, ...TAX, ...BASICS };
 
 function caseOf(spec: Spec, set: Values = {}): Case {
   for (const k of Object.keys(set)) if (!spec.fields.some((f) => f.id === k)) throw new Error(`${spec.slug} has no box called ${k}`);

@@ -110,7 +110,7 @@ const labels = {};
     }
   }
 })(DIST);
-if (main < 53) faults.push(`only ${main} calculators were read: the site has 53`);
+if (main < 62) faults.push(`only ${main} calculators were read: the site has 62`);
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }

@@ -10,7 +10,9 @@ const LIST: { body: string; docs: Doc[] }[] = [
   { body: 'Reserve Bank of India', docs: [
     { doc: 'Commercial Banks, Responsible Business Conduct Directions, 2025, as updated to 1 October 2026', sets: 'the yearly cost of a loan with its fees, what happens when a floating rate is reset, and charges for paying early', href: RBI + 'BS_ViewMasDirections.aspx?id=13140' },
     { doc: 'Commercial Banks, Credit Cards and Debit Cards: Issuance and Conduct Directions, 2025, as updated to 1 October 2026', sets: 'the minimum due and when the interest-free period is lost', href: RBI + 'BS_ViewMasDirections.aspx?id=13155' },
-    { doc: 'Commercial Banks, Credit Facilities Directions, 2025', sets: 'the share of a home\'s price a bank may lend', href: RBI + 'BS_ViewMasDirections.aspx?id=13156' },
+    { doc: 'Commercial Banks, Credit Facilities Directions, 2025', sets: 'the share of a home\'s price a bank may lend, the limits on a loan against gold, and what a bank decides for itself on property and personal loans', href: RBI + 'BS_ViewMasDirections.aspx?id=13156' },
+    { doc: 'Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47)', sets: 'the 85%, 80% and 75% limits, the 12-month cap on repayment at maturity and how gold is valued', href: RBI + 'NotificationUser.aspx?Id=12859&Mode=0' },
+    { doc: 'Key Facts Statement for Loans and Advances (RBI/2024-25/18)', sets: 'what the APR of a loan counts, and how it is worked', href: RBI + 'NotificationUser.aspx?Id=12663&Mode=0' },
     { doc: 'Press release 2026-2027/1602, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026', sets: 'the rate the home loan pages open at', href: RBI + 'BS_PressReleaseDisplay.aspx?prid=64080' },
   ] },
   { body: 'Income tax: Parliament, the Finance Ministry and the CBDT', docs: [

@@ -35,7 +35,19 @@ const DRAWN: Record<string, string> = {
   // A flat charge over a balance that steps down.
   'flat-vs-reducing-rate-calculator': p('b', 'M8 10h24v20H8z') + p('a', 'M8 12.5h8V18h8v5.5h8V30H8z'),
   'loan-amount-calculator': box('b', 10, 10.5, 20, 5, 1.5) + box('a', 7, 14, 26, 16, 2.5) + dot('k', 20, 22, 4.4) + dot('k', 11.2, 22, 1.2) + dot('k', 28.8, 22, 1.2),
-  'loan-balance-transfer-calculator': box('b', 8, 15, 8, 15, 1.5) + box('a', 24, 20, 8, 10, 1.5) + p('l', 'M12 11.5c2-3.2 12.5-4.4 15.6 4M24.6 13.4l3.2 2.6 1.8-3.7'),
+  'home-loan-balance-transfer-calculator': box('b', 8, 15, 8, 15, 1.5) + box('a', 24, 20, 8, 10, 1.5) + p('l', 'M12 11.5c2-3.2 12.5-4.4 15.6 4M24.6 13.4l3.2 2.6 1.8-3.7'),
+  // A ring on its scale-pan.
+  'gold-loan-calculator': `<circle class="l" cx="20" cy="22" r="7.2"/>` + p('a', 'M20 6.5 24.6 10 20 15.2 15.4 10z') + p('m', 'M10 9.5 8 7.5M30 9.5l2-2'),
+  // A person, and the most their pay supports.
+  'personal-loan-eligibility-calculator': dot('b', 14, 15.6, 3.8) + p('b', 'M6.5 30c0-4.6 3-7.4 7.5-7.4s7.5 2.8 7.5 7.4z') + box('a', 25, 11, 7.5, 19, 1.5) + p('n', 'm26.8 18 1.6 1.7 2.6-3'),
+  // The car's price: the part lent, and the part paid down.
+  'car-loan-eligibility-calculator': p('b', 'M9 19.5v-3.8l1-.3 2.6-4.3c.3-.5.8-.8 1.4-.8h9c.5 0 1 .2 1.3.6l3.6 4.3 2.6.7c.6.2 1 .7 1 1.3v2.3z') + dot('b', 14, 19.6, 2.3) + dot('b', 26.5, 19.6, 2.3) + box('a', 7, 25, 18, 5, 1.2) + box('b', 26.5, 25, 6.5, 5, 1.2),
+  // A house, and the share of it that is lent.
+  'loan-against-property-calculator': p('b', 'M20 8 33 18.4h-2.6V30H9.6V18.4H7z') + p('a', 'M9.6 20h20.8v10H9.6z') + p('n', 'M17.5 25h5'),
+  // The rate quoted, and what the fees put on top of it.
+  'apr-calculator': box('b', 9, 17, 9, 13, 1.5) + box('b', 22, 17, 9, 13, 0) + box('a', 22, 9, 9, 7, 1.5),
+  // A gauge, past its mark.
+  'dscr-calculator': p('m', 'M8 27a12 12 0 0 1 24 0') + p('l', 'M8 27a12 12 0 0 1 17.5-10.7') + p('l', 'M20 27l5-8') + dot('a', 20, 27, 2.8),
   // Two ways from one post.
   'prepay-or-invest-calculator': box('b', 18.9, 8, 2.2, 22, 1.1) + p('a', 'M21.1 9.5h8.4l3.5 3.5-3.5 3.5h-8.4z') + p('b', 'M18.9 18h-8.4L7 21.5l3.5 3.5h8.4z'),
 
@@ -50,6 +62,8 @@ const DRAWN: Record<string, string> = {
   // The sun on the rule.
   'retirement-calculator': p('a', 'M11 30a9 9 0 0 1 18 0z') + p('m', 'M20 17v-6M10.8 20.8 6.9 16.9M29.2 20.8l3.9-3.9M15.3 18.3l-2-4.8M24.7 18.3l2-4.8'),
   'insurance-policy-return-calculator': p('a', 'M20 7.5 30.5 11.5v7.3c0 5.5-4.2 9.4-10.5 11.2C13.7 28.2 9.5 24.3 9.5 18.8v-7.3z') + p('n', 'm14.5 21 3.7-3.9 2.9 2.9 4.6-5.2'),
+  // Money down, then money back.
+  'irr-calculator': box('b', 8, 19, 24, 1.6, .8) + box('b', 8, 21.5, 5, 8.5, 1) + box('a', 14.5, 14, 5, 4.2, 1) + box('a', 21, 11.5, 5, 6.7, 1) + box('a', 27.5, 7.5, 5, 10.7, 1),
   // What it earned on paper, and what is left inside it.
   'real-return-calculator': `<circle class="m" cx="20" cy="19" r="11" stroke-dasharray="3 3.9"/>` + dot('a', 20, 23.7, 6.3),
   'rent-vs-buy-calculator': p('a', 'M19 9 7 18.6h2.6V30H19z') + p('b', 'M21 9l12 9.6h-2.6V30H21z') + box('k', 12.6, 20.5, 3.6, 3.6, .6) + box('k', 23.8, 20.5, 3.6, 3.6, .6),
@@ -93,6 +107,10 @@ const DRAWN: Record<string, string> = {
   'depreciation-calculator': box('a', 7, 9, 5, 21) + box('b', 14, 15, 5, 15) + box('b', 21, 20.5, 5, 9.5) + box('b', 28, 25, 5, 5),
   'discount-calculator': p('m', 'M20 13V7.5') + p('a', 'M18.9 9.4a1.7 1.7 0 0 1 2.2 0l7 6c.6.5.9 1.2.900 2V28a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2V17.4c0-.8.3-1.5.9-2z') + dot('k', 20, 14.3, 1.7) + p('n', 'm24 18.7-8 8') + dot('k', 16.3, 19.8, 1.5) + dot('k', 23.7, 25.6, 1.5),
   'doubling-time-calculator': box('b', 8, 20.5, 9.5, 9.5, 2) + box('a', 22.5, 20.5, 9.5, 9.5, 2) + box('a', 22.5, 9.5, 9.5, 9.5, 2),
+  // One day of the month.
+  'daily-interest-calculator': box('b', 8, 10.5, 24, 19.5, 2.5) + p('m', 'M14 7.5v5M26 7.5v5') + box('k', 11.5, 17, 4, 4, .8) + box('a', 18, 17, 4, 4, .8) + box('k', 24.5, 17, 4, 4, .8) + box('k', 11.5, 23.5, 4, 4, .8) + box('k', 18, 23.5, 4, 4, .8),
+  // What is owned, less what is owed.
+  'net-worth-calculator': box('a', 8, 9, 10.5, 14, 1.5) + box('b', 8, 24.2, 10.5, 5.8, 1.2) + box('a', 22, 16, 10.5, 14, 1.5),
   // Once round the year.
   'effective-annual-rate-calculator': p('l', 'M27.7 12.2A10.3 10.3 0 1 0 30.3 19') + p('l', 'M28.3 6.8v5.7h-5.7') + dot('b', 20, 19, 4.3),
   'present-value-calculator': box('b', 25, 9, 7, 21, 1.5) + box('a', 8, 19, 7, 11, 1.5) + p('m', 'M22.5 11.5c-5 0-9 1-11 4M11 11.7v4h4'),

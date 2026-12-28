@@ -138,6 +138,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
       <h3>Sources</h3>
       {words.sources.length ? <ul>{words.sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a><span>Read {showDate(s.date)}</span></li>)}</ul> : <p>This is arithmetic on your own figures. No rate, limit or date comes from a law or a regulator.</p>}
     </div>
+    {spec.aside && <p class="aside">{spec.aside.says} <a href={spec.aside.href} target="_blank" rel="noopener">{spec.aside.does} ↗</a></p>}
   </section>
   <AdSlot slot="mid-content" />
 

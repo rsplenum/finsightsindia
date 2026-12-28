@@ -15,7 +15,7 @@ import flat from '../src/calculators/flat-vs-reducing-rate-calculator';
 import { short } from '../src/kit/format';
 import { bySlug, defaults } from '../src/kit/registry';
 import amount from '../src/calculators/loan-amount-calculator';
-import transfer from '../src/calculators/loan-balance-transfer-calculator';
+import transfer from '../src/calculators/home-loan-balance-transfer-calculator';
 import prepay from '../src/calculators/prepay-or-invest-calculator';
 import card from '../src/calculators/credit-card-interest-calculator';
 
@@ -94,7 +94,7 @@ describe('every loan page opens on a whole answer', () => {
         expect(row.cells.length).toBe(q.head.length);
       }
       // Every related page and every page linked in the words exists: one of these, or a page already on the site.
-      const known = [...SPECS.map((x) => x.slug), 'emi-calculator', 'loan-prepayment-calculator', 'sip-calculator', 'step-up-sip-calculator', 'sip-goal-calculator', 'lumpsum-calculator', 'swp-calculator', 'fd-calculator', 'rd-calculator', 'cagr-calculator', 'compound-interest-calculator', 'simple-interest-calculator', 'inflation-calculator'];
+      const known = [...SPECS.map((x) => x.slug), 'apr-calculator', 'emi-calculator', 'loan-prepayment-calculator', 'sip-calculator', 'step-up-sip-calculator', 'sip-goal-calculator', 'lumpsum-calculator', 'swp-calculator', 'fd-calculator', 'rd-calculator', 'cagr-calculator', 'compound-interest-calculator', 'simple-interest-calculator', 'inflation-calculator'];
       for (const slug of s.related) expect(known, `${s.slug} links to ${slug}`).toContain(slug);
     });
   }

@@ -5,14 +5,15 @@
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, saidOf, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
 
-const specs = import.meta.glob<{ default: Spec; variants?: Spec[] }>('./*.ts', { base: '../calculators' });
+type File = { default: Spec; variants?: Spec[] };
+const listed = async (name: string): Promise<File | undefined> => (await import('./specs')).specs[`./${name}.ts`]?.();
 
-const fmt = (f: Field, v: number, L: LocaleConfig) => (f.kind === 'rupees' ? L.group(v) : String(+v.toFixed(4)));
+const fmt = (f: Field, v: number, L: LocaleConfig) => (f.kind === 'rupees' ? L.group(v) : f.day ? f.day.write(v) : String(+v.toFixed(4)));
 const clamp = (f: Field, v: number) => Math.min(f.max, Math.max(f.min, v));
 const places = (step: number) => (String(step).split('.')[1] ?? '').length;
 const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -20,9 +21,9 @@ const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'au
 async function boot() {
   const root = document.querySelector<HTMLElement>('[data-calc]');
   if (!root) return;
-  const load = specs[`./${root.dataset.calc}.ts`];
-  if (!load) return;
-  const mod = await load();
+  // A built page names its calculator's file; the site as it is being worked on asks the list.
+  const { src, calc } = root.dataset, mod: File | undefined = src ? await import(/* @vite-ignore */ src) : await listed(calc!);
+  if (!mod) return;
   const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
   // The country whose money the page writes: India's unless the page's own Spec names another.
   const L: LocaleConfig = spec.locale ?? IN_LOCALE;
@@ -44,7 +45,7 @@ async function boot() {
   /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
    * only reads the page never fetches them. */
   let next: typeof import('./next') | undefined, asked = false;
-  const file = async (name: string) => (await specs[`./${name}.ts`]?.())?.default;
+  const file = async (name: string) => (await listed(name))?.default;
   function follow() {
     if (now?.problem) return;
     if (next) { next.follow(spec.under ?? spec.slug, values, result(), file); return; }
@@ -112,7 +113,7 @@ async function boot() {
     const input = el.querySelector<HTMLInputElement>('input')!;
     if (!typing) input.value = fmt(f, v, L);
     const said = el.querySelector<HTMLElement>('.said')!;
-    said.textContent = f.kind === 'rupees' ? L.spoken(v) : f.read ? f.read(v) : '';
+    said.textContent = saidOf(f, v, L);
     said.classList.remove('bad');
     input.removeAttribute('aria-invalid');
     el.querySelectorAll<HTMLElement>('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.chip! === v)));
@@ -134,6 +135,8 @@ async function boot() {
     if (f.kind === 'choice' && !f.options!.some((o) => o.value === v)) return;
     values[id] = f.kind === 'choice' ? v : clamp(f, +v.toFixed(Math.max(places(f.step), 2)));
     paint(f, typing, sliding);
+    const also = spec.follow?.(values, id);
+    for (const k in also) if (values[k] !== also[k]) set(k, also[k]!);
   }
 
   // Figures carried in the link: a shared case, or the reader's own from another calculator (src/kit/params.ts).
@@ -153,10 +156,10 @@ async function boot() {
     const f = fields.get(el.dataset.field!)!;
     if (f.kind === 'choice') { set(f.id, +input.value); show(); return; }
     if (input.type === 'range') { set(f.id, fromPos(f, +input.value / SLIDE), false, true); show(); return; }
-    const v = f.kind === 'rupees' ? L.parse(input.value) : Number(input.value.replace(/[^0-9.]/g, ''));
+    const v = f.day ? f.day.read(input.value) : f.kind === 'rupees' ? L.parse(input.value) : Number(input.value.replace(/[^0-9.]/g, ''));
     const said = el.querySelector<HTMLElement>('.said')!;
     if (v === undefined || !Number.isFinite(v) || input.value.trim() === '' || v < f.min || v > f.max) {
-      said.textContent = `Type a figure from ${fmt(f, f.min, L)} to ${fmt(f, f.max, L)}.`;
+      said.textContent = f.day ? 'Choose a date.' : `Type a figure from ${fmt(f, f.min, L)} to ${fmt(f, f.max, L)}.`;
       said.classList.add('bad');
       input.setAttribute('aria-invalid', 'true');
       return;

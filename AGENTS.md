@@ -58,12 +58,19 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | Module | The sum | Pages that draw on it |
 |---|---|---|
 | `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
-| `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a rate that changes, a transfer, a study loan, a card, a flat rate, a fee | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
+| `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a rate that changes, a study loan, a card, a flat rate, a fee | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
 | `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates; what money buys after prices rise | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation, purchasing power |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
 | `engine/hra.ts` | The part of house rent allowance that is not taxed: the least of three limits, from `data/hra.json` | HRA |
 | `engine/capital-gains.ts` | Tax on one capital gain: the term, the rate, the two ways for property bought before 23 July 2024; from `data/capital-gains.json` and `data/cost-inflation-index.json` | Capital gains |
+| `engine/loan-transfer.ts`, `pay-down.ts`, `loan-rate.ts` | A loan moved to another lender and the month its cost comes back; a balance paid down by a fixed amount; the rate behind an instalment. Apart from `loan-cases.ts` so that a page carries only the one it asks | Balance transfer; credit card; APR |
+| `engine/gold-loan.ts` | A loan on gold under RBI's three LTV bands, worked so that more gold never means a smaller loan; the bullet loan's limit is on what is paid at maturity. From `data/gold-loan.json` | Gold loan |
+| `engine/borrowing.ts` | How much a lender gives: the income limit (FOIR), the value limit (LTV), the shortfall and what fills it. From `data/lending.json` | Personal loan and car loan eligibility, loan against property |
+| `engine/irr.ts` | The yearly return of any payments in and out, yearly (IRR) or dated (XIRR): Newton's steps held inside a bracket. It says when there is no rate, never NaN | IRR and XIRR |
+| `engine/apr.ts` | A loan's yearly cost with its fees, as RBI's Key Facts Statement works it | APR |
+| `engine/dscr.ts` | One year's cash against one year's loan payments, and the largest loan at a target. Bands in `data/dscr-check.json`. Many years, a moratorium and a bank's statement are ArthaGanit's job, never this page's | DSCR |
+| `engine/net-worth.ts`, `day-interest.ts` | What is owned less what is owed; interest by the day | Net worth; daily interest |
 | `engine/policy.ts` | The yearly return of a set of payments in and out (IRR), and a term plan with the rest invested | Insurance policy return |
 | `engine/schemes.ts` | One plan of deposits, month by month: what goes in, one rate, how often interest is added, whether it is paid out | Every scheme page, through its own thin module |
 | `engine/schemes/<scheme>.ts` | One scheme each: it reads that scheme's own data file (`engine/data/small-savings/ppf.json`, `epf.json`, `nps.json`, `gratuity.json`) and builds the plan | PPF, Sukanya, NSC, KVP, SCSS, monthly income, post office FD, EPF, NPS, gratuity |
@@ -252,12 +259,21 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,
 Eligible loan amount. Phrases taken off the site for good are listed in `scripts/audit-aio.mjs` (every built page) and `tests/copy.test.ts` (every page's words).
 The maker is named on About alone; every calculator says one of two things with its date, linked to "How we check": "Verified against
-primary sources" where the page cites a law, a scheme's rules or a regulator (27 of them), "Formula verified" where it is arithmetic alone (26). Which one follows from the
+primary sources" where the page cites a law, a scheme's rules or a regulator (31 of them), "Formula verified" where it is arithmetic alone (31). Which one follows from the
 sources the page cites (`src/components/Rules.astro`), and `scripts/audit-aio.mjs` holds the two together.
 
 Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading; rupees once, over the table. No "first
 principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor"; invented
 names live only in sample figures.
+
+## Boxes and parts used by a few pages
+
+- **A date** (`date()` in `src/kit/day.ts`): the browser's own date box, held as days since 1970, written as yyyy-mm-dd in a link. Daily interest and XIRR.
+- **A ready case that fills several boxes** (`Spec.follow`): the IRR page's "Start from". It falls to "Own" once one of its boxes is changed.
+- **A list of amounts** (`Field.slim: 'list'`): the amount in words stands under the box's name on a desk. No hint in a slim box: there is no room for its "i".
+- **A figure that ages** (`Field.stamp`): its date beside the box's name (the gold price), gone once the reader types their own.
+- **One line under the formula** (`Spec.aside`): only the DSCR page has it, to arthaganit.com. That line and one question are the only links there; none in the header or the footer.
+- **A gauge** (`Scale.end`): a scale with a fixed reach (DSCR, 0 to 2.5×).
 
 ## Known gaps
 
@@ -281,7 +297,9 @@ names live only in sample figures.
   only the page as built: `lettered()` turns `optional` into `swap` so that a layout is read in Inter, and a move counted after that is the check's own (it failed four CI runs of 27-12-2026).
 - A slow machine draws a page before it has read all of it, and the output panel of a calculator then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
-- The heaviest page (home loan eligibility) loads 68 KB of script before compression (measured 27-12-2026). The check's budget is 70 KB. A calculator's page names its own files in its head (`nameFiles` in `astro.config.mjs`), so they are
+- The heaviest page (home loan eligibility) loads 66 KB of script before compression (measured 28-12-2026). The check's budget is 70 KB, and 65 KB for the ten pages of 28-12-2026 (`NEW_PAGES` in `scripts/check.mjs`). The list of every
+  calculator's file is 6 KB, so it stands in `src/kit/specs.ts` and comes in at the first touch of a box; a built page names its own calculator in `data-src` (`astro.config.mjs`).
+  In a data file the figures stand at the top and where each was read under `sources`, which only `conventions` and `sources` of a page may import, so the script never carries it. A calculator's page names its own files in its head (`nameFiles` in `astro.config.mjs`), so they are
   asked for together; the script that fetches a calculator holds no list of what the others need.
   The words quoted from each source sit in a file beside the data (`income-tax.words.json`, `schedule.words.json` and the rest),
   which only the tests read, so no page sends them to its reader. A new data file does the same. What a page prints and its script never
@@ -291,6 +309,9 @@ names live only in sample figures.
 - The provident fund's 8.25% is the rate recommended for 2025-26 on 2 March 2026; none for 2026-27 had been found on 27-12-2026. That
   POMIS interest bears no TDS, and whether KVP's interest is taxed year by year or at the end, could not be read at a primary source; the pages say neither, only that the interest is taxable.
   The share of rent a lender counts (60%, usually 50% to 75%) is the owner's brief of 27-12-2026, said on the page as indicative lender policy. Home loan eligibility opens at half of in-hand pay (the owner's brief, 27-12-2026); no rule fixes that share.
+- Read at the RBI's site on 28-12-2026: the gold loan rules in force are in the bank Directions that took in the circular of June 2025, and accept "coins made of gold or silver" up to 50 g without saying
+  bank-minted, so the page says "Gold coins, up to 50 g". The gold price is the IBJA close of 24-12-2026; change it in `data/gold-loan.json`.
+- Lender policy, not law, and said so on each page (the owner's brief, 28-12-2026): 50% of income for EMIs, 85% of a car's price, 65%, 55% and 70% of a home, a shop and a plot, and the DSCR readings. GST at 18% on a loan's fee is a stated assumption.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).
   A scheme page loads about 50 KB (19 KB gzipped): it was 83 KB while the rules of every scheme travelled in one file.
