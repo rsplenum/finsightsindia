@@ -27,6 +27,7 @@ export function readParams(search: string, spec: Pick<Spec, 'fields'>): Values {
   const figure = (f: Field, raw: string): number => {
     const typed = raw.trim().toLowerCase();
     if (typed === '') return NaN;
+    if (f.day) return f.day.read(typed);
     return f.words?.[typed] ?? Number(typed.replace(/,/g, ''));
   };
   const put = (f: Field | undefined, x: number) => { if (f && !(f.id in out) && Number.isFinite(x)) out[f.id] = x; };
@@ -53,6 +54,6 @@ export function readParams(search: string, spec: Pick<Spec, 'fields'>): Values {
  * sent today should still open as it was sent. */
 export function writeParams(spec: Pick<Spec, 'fields'>, v: Values, whole = false): string {
   const q = new URLSearchParams();
-  for (const f of spec.fields) if (v[f.id] !== f.value || (whole && !f.more && (!f.when || f.when(v)))) q.set(f.id, String(v[f.id]));
+  for (const f of spec.fields) if (v[f.id] !== f.value || (whole && !f.more && (!f.when || f.when(v)))) q.set(f.id, f.day ? f.day.write(v[f.id]!) : String(v[f.id]));
   return q.toString();
 }

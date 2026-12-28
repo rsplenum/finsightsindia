@@ -1,0 +1,69 @@
+{
+  "title": "Loans against gold: RBI's limits, and the gold price the page opens at",
+  "read": "2026-12-28",
+  "ltv": {
+    "bands": [
+      { "upTo": 250000, "pct": 85 },
+      { "upTo": 500000, "pct": 80 },
+      { "pct": 75 }
+    ]
+  },
+  "assessment": {
+    "above": 250000
+  },
+  "bullet": {
+    "months": 12
+  },
+  "weight": {
+    "ornaments": 1000,
+    "coins": 50
+  },
+  "price": {
+    "perGram": 12545,
+    "on": "2026-12-24"
+  },
+  "sources": {
+    "ltv": {
+      "what": "The most a lender may lend against gold for a consumption loan, by the total of such loans to one borrower. For a bullet loan both the ratio and the amount are taken on what is payable at maturity.",
+      "source": "Reserve Bank of India (Commercial Banks - Credit Facilities) Directions, 2025 (updated as on October 1, 2026), paragraph 44; the same table is paragraph 19 of RBI/2025-26/47 for every regulated lender",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "assessment": {
+      "what": "Above this total a lender must assess the borrower's capacity to repay in detail; for a bullet loan the total is what is payable at maturity.",
+      "source": "Same Directions, paragraph 34",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "bullet": {
+      "what": "The longest a consumption loan repaid in one sum at the end may run.",
+      "source": "Same Directions, paragraph 39",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "weight": {
+      "what": "The most gold, in grams, one borrower may have pledged across all loans.",
+      "source": "Same Directions, paragraph 40",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "valuation": {
+      "what": "The lower of the 30-day average and the previous day's closing price for that purity, published by IBJA or a SEBI-regulated commodity exchange; stones and gems are not counted.",
+      "source": "Same Directions, paragraphs 41 and 43",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156",
+      "read": "2026-12-28"
+    },
+    "all": {
+      "what": "The Directions for every regulated lender, NBFCs included; to be followed from 1 April 2026 at the latest.",
+      "source": "Reserve Bank of India (Lending Against Gold and Silver Collateral) Directions, 2025, RBI/2025-26/47, 6 June 2025, updated 29 September 2025",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859&Mode=0",
+      "read": "2026-12-28"
+    },
+    "price": {
+      "sure": "illustrative",
+      "what": "24K (999) gold, rupees a gram, without GST or making charges. It only opens the box; the reader enters today's price.",
+      "source": "India Bullion and Jewellers Association (ibjarates.com), closing rate of 24 December 2026",
+      "read": "2026-12-28"
+    }
+  }
+}

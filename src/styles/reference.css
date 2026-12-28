@@ -132,3 +132,8 @@ ul.cases a { display: inline-flex; align-items: center; min-height: 2.75rem; pad
   @supports (animation-timeline: view()) { .v-bars dd i, .v-row, .v-line::before { transform-origin: left; animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 34%; } }
 }
 @media (forced-colors: active) { .grid.quick [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } .here a[aria-current] { outline: 2px solid; } }
+
+/* One calm line under a formula that says where a longer piece of work is done (Spec.aside: the one-year DSCR page). */
+.aside { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--edge); font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; } .aside a { color: var(--ink); font-weight: 600; }
+/* A list of slim boxes (`Field.slim: 'list'`): on a desk the amount in words stands under its name, at the left. */
+@media (min-width: 64rem) { [data-slim='list'] .said { text-align: left; } }

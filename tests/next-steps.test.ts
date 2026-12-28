@@ -64,7 +64,8 @@ describe('"Continue with these figures"', () => {
   it('sends the cheap families to the pages the owner named', () => {
     const leads = (slug: string) => { const s = bySlug(slug)!, v = defaults(s); return stepsFor(slug, v, s.compute(v)).map((x) => x.to); };
     for (const slug of ['income-tax-calculator', 'hra-calculator']) expect(leads(slug)).toEqual(['salary-calculator', 'home-loan-eligibility-calculator', 'retirement-calculator']);
-    for (const slug of ['emi-calculator', 'home-loan-emi-calculator', 'car-loan-emi-calculator']) expect(leads(slug)).toEqual(['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'personal-loan-emi-calculator']);
+    expect(leads('home-loan-emi-calculator')).toEqual(['home-loan-balance-transfer-calculator', 'home-loan-eligibility-calculator', 'loan-prepayment-calculator']);
+    for (const slug of ['emi-calculator', 'car-loan-emi-calculator']) expect(leads(slug)).toEqual(['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'personal-loan-emi-calculator']);
     for (const slug of ['sip-calculator', 'step-up-sip-calculator', 'lumpsum-calculator', 'epf-calculator', 'ppf-calculator']) expect(leads(slug)).toEqual(['retirement-calculator', 'swp-calculator', 'purchasing-power-calculator']);
   });
   it('carries the whole of what a SIP grows to into the withdrawal plan', () => {

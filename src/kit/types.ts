@@ -9,8 +9,11 @@ export type Values = Record<string, number>;
 export interface Field {
   id: string;
   label: string;
-  kind: 'rupees' | 'percent' | 'years' | 'months' | 'number' | 'choice';
+  kind: 'rupees' | 'percent' | 'years' | 'months' | 'number' | 'date' | 'choice';
   /** 'rupees' is a box of money, in whatever currency the page's locale writes; the name is from the first country built. */
+  /** 'date' holds a day as a whole number, the days since 1 January 1970 (src/kit/day.ts): the browser's own date box, with no slider and no − or +. */
+  /** `date` only: how a day is written in the box and in a link, and read back. It comes with the box, so only a page with a date carries it. */
+  day?: { write: (v: number) => string; read: (typed: string) => number };
   /** `number` only: the word after the box ("years old", "days"). */
   unit?: string;
   value: number;
@@ -30,7 +33,9 @@ export interface Field {
   /** On a desk this box shares its row with the next box so marked, so a page of four or more boxes still fits one laptop screen. */
   half?: boolean;
   /** On a desk, a box that is seldom used and stands on a page of many: no slider, and where it has a whole row its name and its box share one line. */
-  slim?: boolean;
+  slim?: boolean | 'list';
+  /** What stands beside the box's name in place of the amount in words, where a figure needs its date ("IBJA, 24 Dec 2026"). `undefined` leaves the words. */
+  stamp?: (v: number) => string | undefined;
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
   /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.
@@ -79,7 +84,8 @@ export interface Result {
 
 /** The reader's figure on a line up to the figure that would change the answer: deductions entered, and the deductions at which the old regime
  * becomes cheaper. With no `to.value` there is no such figure, and `to.shown` says so. */
-export interface Scale { title: string; at: { name: string; value: number; shown: string }; to: { name: string; value?: number; shown: string } }
+/** `end` is where the line stops, for a gauge with a fixed reach (a DSCR from 0 to 2.5×); without it the line ends at the larger of the two. */
+export interface Scale { title: string; end?: number; at: { name: string; value: number; shown: string }; to: { name: string; value?: number; shown: string } }
 
 /** A table of ready cases, worked from the reader's own figures: each row changes one of them (`set` holds only what the
  * row changes) and leaves the rest as they stand, so the row and the answer it leads to always agree. With `href` a row's
@@ -115,7 +121,13 @@ export interface Spec {
   conventions: string[];
   /** Law or rules this page leans on; empty when it is arithmetic alone. */
   sources?: Source[];
+  /** The day this page's figures and words were checked, where it is later than the whole site's (`SITE.checked`). */
+  checked?: string;
   related: string[];
+  /** What else moves when the reader sets a box: a ready case that fills several boxes, and falls to "Own" once one of them is changed. */
+  follow?: (v: Values, id: string) => Values | undefined;
+  /** One line under "Formula and calculation" for the reader who needs more than this page does, and where that is. */
+  aside?: { says: string; does: string; href: string };
   /** The line on the home page's board and the family page, from the default case. It reads "case: answer" ("₹50 lakh at
    * 8.5% over 20 years: ₹43,392 a month"): the board parts it at the colon into two columns, so each half must stand alone
    * and fit one line of a 360 px phone. */

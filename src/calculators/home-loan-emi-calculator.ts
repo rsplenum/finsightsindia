@@ -112,7 +112,7 @@ const spec: Spec = {
     { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 349 (the borrower\'s choices when a floating rate is reset)', href: RULES.floatingReset.url, date: RULES.floatingReset.read },
     { label: 'RBI press release, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026 (the rate the page opens at)', href: OPENING_RATE.url, date: OPENING_RATE.read },
   ],
-  related: ['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'loan-balance-transfer-calculator', 'prepay-or-invest-calculator'],
+  related: ['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'home-loan-balance-transfer-calculator', 'prepay-or-invest-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} a month`,
 };
 export default spec;

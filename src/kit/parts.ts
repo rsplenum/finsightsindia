@@ -14,7 +14,7 @@ export const months = (id: string, label: string, value: number, min: number, ma
 
 export const number = (id: string, label: string, value: number, min: number, max: number, step: number, unit: string, chips?: number[], extra: Partial<Field> = {}): Field =>
   ({ id, label, kind: 'number', value, min, max, step, unit, chips, ...extra });
-export const choice = (id: string, label: string, value: number, options: { value: number; label: string }[], extra: Partial<Field> = {}): Field =>
+export const choice = (id: string, label: string, value: number, options: NonNullable<Field['options']>, extra: Partial<Field> = {}): Field =>
   ({ id, label, kind: 'choice', value, min: 0, max: 0, step: 0, options, ...extra });
 
 /**

@@ -1,5 +1,6 @@
 import { ends } from '../data/next-steps';
 import { inflation, sipFactor, withdraw } from '../../engine/everyday';
+import { ratePct as PPF_RATE } from '../../engine/data/small-savings/ppf.json';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import type { Case, Words } from './types';
 import { bars, curve, timeline } from './visuals';
@@ -11,6 +12,18 @@ const path = (x: Case): [number, number][] => [[0, 0], ...x.r.years!.rows.map((r
 const at = (x: Case, y: number) => path(x)[y]![1];
 
 export const INVEST: Record<string, Words> = {
+  'irr-calculator': {
+    formula: ['0 = Σ Cash flow ÷ (1 + IRR)<sup>t</sup>', 'XIRR: t = Days from the first payment ÷ 365'], where: [['Cash flow', 'money paid (−) or received (+)'], ['t', 'years from the first payment'], ['IRR', 'the one yearly rate that makes the sum zero']],
+    proof: (c) => `${short(c.v.yearly!)} a year for ${c.v.payYears} years, grown at ${c.main} a year, is ${short(c.v.final!)} after ${c.v.years} years`,
+    rule: (c) => { const row = (name: string, set: Record<string, number>) => { const x = c.at(set); return { name, value: parseFloat(x.main), shown: `${x.main} a year`, lit: set.years === c.v.years }; }; return bars('Same money back, different wait', [10, 15, 20, 30].map((years) => row(`Received after ${years} years`, { years })), `${c.fig('Total invested')} paid and ${c.fig('Total received')} received each time, a cash multiple of ${c.fig('Cash multiple')}. The wait alone changes the yearly return.`); },
+    faqs: (c) => [
+      { q: 'What is the difference between IRR and XIRR?', a: `IRR assumes payments fall at equal gaps, here once a year. XIRR uses the actual date of each payment, so it suits a SIP with missed or extra instalments. With exact yearly dates, the two give nearly the same answer. Use XIRR whenever you have a statement with dates.` },
+      { q: 'What is a good IRR on an endowment policy?', a: `Compare it with a safe alternative. The example policy returns ${c.main} a year, while PPF pays ${pct(PPF_RATE)}, tax-free. A policy also gives life cover, so set its return against a term plan plus an investment on the <a href="/insurance-policy-return-calculator/">insurance policy return calculator</a>.` },
+      { q: 'Why is my mutual fund XIRR different from its CAGR?', a: `Because CAGR covers one investment from start to end, while your instalments went in on different days. Money added last month has had little time to grow. XIRR weighs each amount by its own time. It is the correct figure for a SIP, and CAGR is correct for a lump sum.` },
+      { q: 'Can IRR be negative?', a: `Yes, when you get back less than you paid. If this policy paid only ${short(800000)} at the end, the return would be ${c.at({ final: 800000 }).main} a year. If you receive nothing at all, there is no IRR, because no rate can turn a payment into zero.` },
+      { q: 'Is a cash multiple of 2 a good return?', a: `It depends on the time taken. Doubling your money in 6 years is about ${c.of('cagr-calculator', { from: 100000, to: 200000, years: 6 }).main} a year, but in 15 years it is only ${c.of('cagr-calculator', { from: 100000, to: 200000, years: 15 }).main}. The multiple shows how much came back, and IRR shows how fast.` },
+    ],
+  },
   'sip-calculator': {
     formula: [SIP], where: SIP_WHERE,
     proof: (c) => `${rs(c.v.monthly!)} × ${sipFactor(c.v.rate!, c.v.years! * 12).toFixed(4)} = ${rs(ends(c.r))}, over ${c.v.years! * 12} months at ${+(c.v.rate! / 12).toFixed(4)}% a month`,

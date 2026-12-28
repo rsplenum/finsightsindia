@@ -23,7 +23,7 @@ const adsTxt = {
 
 // A calculator's file holds its boxes, its sum and its words. The words are in the page's HTML already and its script never reads
 // them, so they are left out of what a browser is sent: every part named here is written as an empty list in the script.
-const PRINTED = new Set(['conventions', 'sources', 'related']);
+const PRINTED = new Set(['conventions', 'sources', 'related', 'aside', 'checked']);
 /** @type {import('vite').Plugin} */
 const wordsStayHome = {
   name: 'words-stay-home', enforce: 'post', apply: 'build',
@@ -68,7 +68,7 @@ const nameFiles = {
   hooks: { 'astro:build:done': ({ dir, pages }) => {
     for (const { pathname } of pages) {
       const at = new URL(`${pathname}index.html`, dir), html = existsSync(at) ? readFileSync(at, 'utf8') : '', files = filesOf.get(/ data-calc="([a-z0-9-]+)"/.exec(html)?.[1] ?? '');
-      if (files) writeFileSync(at, html.replace('</head>', () => `${files.map((f) => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
+      if (files) writeFileSync(at, html.replace(/ data-calc="[a-z0-9-]+"/, (m) => `${m} data-src="/${files[0]}"`).replace('</head>', () => `${files.map((f) => `<link rel="modulepreload" href="/${f}">`).join('')}</head>`));
     }
   } },
 };

@@ -30,7 +30,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emiLoan, loanFromEmi, loanPerRupee } from '../engine/loans';
-import { afterChange, balanceTransfer, clears, feeLoan, flatLoan, payDown, prepayOrInvest, rateChange, rateFromPayment, studyLoan, yearlyOfMonthly } from '../engine/loan-cases';
+import { afterChange, balanceTransfer, clears, feeLoan, flatLoan, payDown, prepayOrInvest, rateChange, studyLoan, yearlyOfMonthly } from '../engine/loan-cases';
+import { rateFromPayment } from '../engine/loan-rate';
 import { isSchedule, repaymentSchedule } from '../engine/schedule';
 
 /** The textbook instalment, unrounded. */

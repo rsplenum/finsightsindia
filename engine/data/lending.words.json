@@ -1,0 +1,10 @@
+{
+  "title": "The words read at each source of lending.json",
+  "why": "Kept apart so that no page sends them to its reader. Each entry names the place in lending.json whose source it quotes; tests/source-words.test.ts holds the two files together.",
+  "words": [
+    { "at": "sources.household", "words": "61. A microfinance loan is defined as a collateral-free loan given to a household having annual household income up to ₹3,00,000. ... 66. ... The limit on the outflows on account of repayment of monthly loan obligations of a household shall be limited to a maximum 50 per cent of the monthly household income." },
+    { "at": "sources.realEstate", "words": "88. A bank shall put in place a comprehensive Board-approved policy relating to the ceiling on the total amount of real estate loans, single / group exposure limits for such loans, margins, security, repayment schedule and availability of supplementary finance." },
+    { "at": "sources.plot", "words": "90. Bank finance may be granted for purchase of a plot, provided a declaration is obtained from the borrower that he intends to construct a house on the said plot, with the help of bank finance or otherwise, within such period as may be laid down by the banks themselves." },
+    { "at": "sources.kfs", "words": "6. The KFS shall also include a computation sheet of annual percentage rate (APR), and the amortisation schedule of the loan over the loan tenor. APR will include all charges which are levied by the RE. ... 7. Charges recovered from the borrowers by the REs on behalf of third-party service providers on actual basis, such as insurance charges, legal charges etc., shall also form part of the APR and shall be disclosed separately." }
+  ]
+}

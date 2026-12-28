@@ -7,6 +7,30 @@ const num = (s: string) => parseFloat(s.replace(/[₹,%]/g, '')) * (/crore/.test
 const path = (x: Case): [number, number][] => x.r.years!.rows.map((r, i): [number, number] => [i + 1, r.parts.reduce((a, b) => a + b, 0)]);
 
 export const BASICS: Record<string, Words> = {
+  'net-worth-calculator': {
+    formula: ['Net worth = Total assets − Total liabilities', 'Liquid net worth = Cash + Funds and shares + Gold − Other loans', 'Debt-to-asset ratio = Total liabilities ÷ Total assets'], where: [['Total assets', 'everything you own, at today\'s sale value'], ['Total liabilities', 'every loan and card balance outstanding'], ['Other loans', 'all but the home loan']],
+    proof: (c) => `${c.fig('Total assets')} − ${c.fig('Total liabilities')} = ${c.main}`,
+    rule: (c) => { const n = c.v, liquid = n.cash! + n.equity! + n.gold!, own = liquid + n.retirement! + n.property!; return bars('How soon each part can be used', [{ name: 'In days: cash, funds, shares, gold', value: liquid, shown: short(liquid), lit: true }, { name: 'In months: real estate', value: n.property!, shown: short(n.property!) }, { name: 'At retirement: EPF, PPF, NPS', value: n.retirement!, shown: short(n.retirement!) }], `${pct((liquid / own) * 100, 0)} of these assets can meet an emergency. Net worth counts all of them, so check the liquid figure too.`); },
+    faqs: (c) => [
+      { q: 'What should be included in net worth?', a: `Everything you could sell, and everything you owe. Count bank balances, FDs, shares, funds, EPF, PPF, NPS, gold and property, then subtract home, car, personal and education loans and card dues. Leave out future salary, term insurance cover and household goods, which bring in little on sale.` },
+      { q: 'Should I include my own house in net worth?', a: `Yes, in total net worth, with its home loan on the other side. It should not be part of what you plan to live on, because you cannot spend it without moving out. Here, the total is ${c.main}, but the liquid figure is ${c.fig('Liquid net worth')}.` },
+      { q: 'What is a healthy debt-to-asset ratio?', a: `Lower is safer, and it should fall with age. A young home buyer may be above 50% for a few years, since the loan is new. The example here is ${c.fig('Debt-to-asset')}. Near retirement, aim for a ratio close to zero, because EMIs then come out of savings.` },
+      { q: 'How often should I calculate my net worth?', a: `Once or twice a year is enough, on the same date each time. The change matters more than the figure: it shows whether savings and loan repayments are ahead of spending. Use the same method for property and gold each time, or price changes will hide your own progress.` },
+      { q: 'How do I value jewellery and old property?', a: `Take gold at its weight and the day's price, without making charges or stones. For property, use recent sales of similar homes nearby, not asking prices, and take off about 2% for brokerage. A cautious figure is better than a hopeful one, since you may need to sell quickly.` },
+    ],
+  },
+  'daily-interest-calculator': {
+    formula: ['Interest per day = Principal × Yearly rate ÷ 365', 'Interest for the period = Principal × Yearly rate × Days ÷ 365', 'Compounded daily = Principal × ((1 + Yearly rate ÷ 365)<sup>days</sup> − 1)'], where: [['365', 'or 366, where the lender counts a leap year so'], ['Days', 'from the first day up to the day of repayment']],
+    proof: (c) => `${rs(c.v.amount!)} × ${pct(c.v.rate!)} ÷ 365 = ${c.main} a day; for ${c.v.days} days, ${c.fig('Interest for')}`,
+    rule: (c) => bars('Interest per day on ₹1 lakh', [8, 12, 18, 24, 36].map((rate) => { const x = c.at({ amount: 100000, rate }); return { name: `${rate}% a year`, value: num(x.main), shown: `${x.main} a day`, lit: rate === c.v.rate }; }), 'For any other principal, multiply by the number of lakhs. Double the rate is double the interest.'),
+    faqs: (c) => [
+      { q: 'How much is 1% a month on ₹1 lakh per day?', a: `${c.at({ amount: 100000, rate: 12 }).main} a day. 1% a month is 12% a year, and ₹1,00,000 × 12% ÷ 365 gives the daily figure. Lenders often quote 2 rupees per hundred, which is 2% a month or 24% a year: ${c.at({ amount: 100000, rate: 24 }).main} a day on the same amount.` },
+      { q: 'Do banks charge loan interest daily or monthly?', a: `Most term loans charge interest once a month on the balance, so paying a few days early in the month may not cut it. Overdrafts, cash credit and many gold loans work on the daily balance: each rupee repaid stops costing you from that day. Your loan agreement says which applies.` },
+      { q: 'Should I divide by 365 or 366?', a: `Use 365 unless your agreement says otherwise. Some lenders divide by 366 in a leap year, which lowers the daily figure slightly. On ${short(c.v.amount!)} at ${pct(c.v.rate!)}, it is ${c.at({ method: 1 }).main} a day against ${c.main}. A 360-day year, used in some foreign-currency loans, raises it.` },
+      { q: 'Is the last day counted when I repay a loan?', a: `Normally no. Interest runs from the day you receive the money up to the day before you repay. From 1 October to 30 December is therefore ${c.at({ mode: 1 }).fig('Interest for') === c.fig('Interest for') ? 90 : ''} days. A lender that counts both dates charges one more day, or ${c.main} here.` },
+      { q: 'How much does daily compounding add?', a: `Little over a few months, and more over years. On ${short(c.v.amount!)} at ${pct(c.v.rate!)}, simple interest for a year is ${c.at({ days: 365 }).fig('Interest for')}, and daily compounding makes it ${c.at({ days: 365, method: 2 }).fig('Interest for')}. The gap grows quickly at high rates, as on unpaid card dues.` },
+    ],
+  },
   'cagr-calculator': {
     formula: ['CAGR = (Final value ÷ Initial value)<sup>1 ÷ t</sup> − 1'], where: [['Initial value', 'at the start'], ['Final value', 'at the end'], ['t', 'number of years']],
     proof: (c) => `(${rs(c.v.to!)} ÷ ${rs(c.v.from!)})^(1 ÷ ${c.v.years}) − 1 = ${c.main}`,
