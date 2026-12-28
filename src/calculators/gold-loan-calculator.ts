@@ -7,7 +7,9 @@ import { none, plain } from '../kit/lending';
 import { showDate } from '../kit/site';
 
 const WAYS: GoldRepay[] = ['emi', 'interest', 'bullet'], CAP = GOLD.weight, ON = showDate(GOLD.price.on);
-const at = (v: Values, grams = v.grams!) => goldLoan({ grams, karat: v.karat!, pricePerGram: v.price!, ratePct: v.rate!, months: v.months!, repay: WAYS[v.repay!]!, coins: v.kind === 1, ownLtvPct: v.ltv!, feePct: v.fee! });
+/** A lender's own limits by loan size, and the lender's own weights for the table (src/lenders/gold-loan-lenders.ts); RBI's alone and the usual weights without them. */
+export interface Own { bands?: { upTo?: number; pct: number }[]; weights?: number[]; /** What the lender takes for the loan, its GST apart; `gstIn` where the fee is published with the tax in it. */ charge?: (loan: number, feePct: number) => { fee: number; gst: number; total: number; gstPct: number; gstIn?: boolean } }
+export const at = (v: Values, grams = v.grams!, own?: Own) => goldLoan({ ownBands: own?.bands, grams, karat: v.karat!, pricePerGram: v.price!, ratePct: v.rate!, months: v.months!, repay: WAYS[v.repay!]!, coins: v.kind === 1, ownLtvPct: v.ltv!, feePct: v.fee! });
 const weight = (g: number) => (g >= 1000 && g % 100 === 0 ? `${g / 1000} kg` : `${g} g`);
 /** The loans an RBI limit covers, in words, from the data file. */
 const BAND = (share: number) => { const bands: { upTo?: number; pct: number }[] = GOLD.ltv.bands, i = bands.findIndex((b) => b.pct === share), to = bands[i]?.upTo; return to ? `loans up to ${short(to)}` : `loans above ${short(bands[i - 1]!.upTo!)}`; };
@@ -15,7 +17,7 @@ const term = (m: number) => `${m} month${m === 1 ? '' : 's'}`;
 /** What is paid each month, or at the end where nothing is. */
 const pays = (g: NonNullable<ReturnType<typeof at>>, repay: number) => (repay === 0 ? { label: 'Monthly EMI', value: rs(g.monthly) } : repay === 1 ? { label: 'Interest a month', value: rs(g.monthly) } : { label: 'Payable at maturity', value: rs(g.atEnd) });
 
-const spec: Spec = {
+export const goldSpec = (own?: Own): Spec => ({
   slug: 'gold-loan-calculator',
   group: 'loans',
   rank: 6,
@@ -34,18 +36,18 @@ const spec: Spec = {
     percent('fee', 'Processing fee', 0, 0, 5, 0.25, [0, 0.5, 1, 2], { more: true, hint: 'As a share of the loan. Include GST if you know it.' }),
   ],
   compute(v): Result {
-    const caseLine = `${weight(v.grams!)} of ${v.karat}K gold at ${rs(v.price!)} a gram (24K), ${pct(v.rate!)} for ${term(v.months!)}`, g = at(v);
+    const caseLine = `${weight(v.grams!)} of ${v.karat}K gold at ${rs(v.price!)} a gram (24K), ${pct(v.rate!)} for ${term(v.months!)}`, g = at(v, v.grams, own);
     if (!g) return none(caseLine, 'These figures do not make a loan. Check the weight, the gold price and the LTV limit.');
-    const paid = pays(g, v.repay!), owed = v.repay === 2 ? g.atEnd : g.loan, line = GOLD.assessment.above, coins = v.kind === 1;
+    const c = own?.charge?.(g.loan, v.fee!), fee = c?.total ?? g.fee, paid = pays(g, v.repay!), owed = v.repay === 2 ? g.atEnd : g.loan, line = GOLD.assessment.above, coins = v.kind === 1;
     const says = g.weightCap ? `RBI allows ${weight(g.weightCap)} of ${coins ? 'coins' : 'ornaments'} per borrower, so only ${weight(g.weightCap)} is counted.`
       : g.cut ? `RBI limits a loan repaid at maturity to ${GOLD.bullet.months} months, so ${GOLD.bullet.months} months are used.`
-      : g.ceiling.held && !g.byLender ? `Held at ${short(g.ceiling.held)}: a larger loan would fall under RBI's lower LTV limit.`
+      : g.held ? `Held at ${short(g.held)}: a larger loan would fall under ${g.byLender ? 'the lender' : 'RBI'}'s lower LTV limit.`
       : g.assessed ? `Above ${short(line)}, RBI asks the lender for a detailed credit assessment.`
       : `Up to ${short(line)}, RBI does not ask for a detailed credit assessment.`;
     return {
       caseLine,
       headline: { label: 'Maximum gold loan', value: short(g.loan) },
-      figures: [{ label: 'Loan per gram', value: rs(g.perGram) }, { label: g.byLender ? 'Lender\'s LTV limit' : 'RBI LTV limit', value: pct(g.byLender ? v.ltv! : g.ceiling.pct) }, paid, { label: 'Total interest', value: rs(g.interest) }],
+      figures: [{ label: 'Loan per gram', value: rs(g.perGram) }, { label: g.byLender ? 'Lender\'s LTV limit' : 'RBI LTV limit', value: pct(g.sharePct) }, paid, { label: 'Total interest', value: rs(g.interest) }],
       split: [{ label: 'Loan', value: g.loan, shown: short(g.loan) }, { label: 'Value kept as margin', value: g.value - g.loan, shown: short(g.value - g.loan) }],
       insight: says,
       working: [
@@ -57,8 +59,8 @@ const spec: Spec = {
         ] },
         { title: 'LTV limit', lines: [
           { label: 'Gold value', value: rs(g.value) },
-          { op: '×', label: g.byLender ? 'Lender\'s own LTV limit' : `RBI limit for ${BAND(g.ceiling.pct)}`, value: pct(g.byLender ? v.ltv! : g.ceiling.pct) },
-          { op: '=', label: v.repay === 2 ? 'Most payable at maturity' : 'Most you can borrow', note: g.ceiling.held && !g.byLender ? `held at the ${short(g.ceiling.held)} top of this band` : undefined, value: rs(Math.floor(g.limit + 1e-6)) },
+          { op: '×', label: g.byLender ? 'Lender\'s own LTV limit' : `RBI limit for ${BAND(g.ceiling.pct)}`, value: pct(g.sharePct) },
+          { op: '=', label: v.repay === 2 ? 'Most payable at maturity' : 'Most you can borrow', note: g.held ? `held at the ${short(g.held)} top of this band` : undefined, value: rs(Math.floor(g.limit + 1e-6)) },
         ] },
         ...(v.repay === 2 ? [{ title: 'Loan paid out', lines: [
           { label: 'Most payable at maturity', value: rs(Math.floor(g.limit + 1e-6)) },
@@ -73,15 +75,16 @@ const spec: Spec = {
         { title: 'Repayment', lines: [
           { label: 'Loan', value: rs(g.loan) },
           { op: '+', label: 'Interest', note: v.repay === 0 ? `${term(g.months)} of EMIs at ${rs(g.monthly)}` : v.repay === 1 ? `${rs(g.monthly)} a month for ${term(g.months)}` : `${pct(v.rate!)} for ${term(g.months)}`, value: rs(g.interest) },
-          ...(g.fee ? [{ op: '+' as const, label: 'Processing fee', value: rs(g.fee) }] : []),
-          { op: '=', label: 'Total paid', value: rs(g.paid + g.fee) },
+          ...(c || fee ? [{ op: '+' as const, label: 'Processing fee', note: c?.gstIn ? 'GST included' : undefined, value: rs(c?.fee ?? fee) }] : []),
+          ...(c && !c.gstIn ? [{ op: '+' as const, label: 'GST on the fee', note: `${c.gstPct}%`, value: rs(c.gst) }] : []),
+          { op: '=', label: 'Total paid', value: rs(g.paid + fee) },
         ] },
       ],
       bars: {
         title: 'Gold value, limit and loan',
         rows: [{ name: 'Gold value', value: g.value, shown: short(g.value) }, { name: 'LTV limit', value: g.limit, shown: short(g.limit) }, { name: 'Maximum loan', value: g.loan, shown: short(g.loan), lit: true }],
         scale: { title: 'Detailed credit assessment', at: { name: v.repay === 2 ? 'Payable at maturity' : 'Your loan', value: owed, shown: short(owed) }, to: { name: 'Required above', value: line, shown: short(line) } },
-        ledger: { title: 'Total repayment', rows: [{ name: 'Loan', shown: rs(g.loan) }, { name: g.fee ? 'Interest and fee' : 'Interest', shown: rs(g.interest + g.fee) }, { name: 'Total paid', shown: rs(g.paid + g.fee), total: true }] },
+        ledger: { title: 'Total repayment', rows: [{ name: 'Loan', shown: rs(g.loan) }, ...(c ? [{ name: 'Interest', shown: rs(g.interest) }, { name: c.gstIn ? 'Fee (incl. GST)' : `Fee (incl. ${c.gstPct}% GST)`, shown: rs(fee) }] : [{ name: fee ? 'Interest and fee' : 'Interest', shown: rs(g.interest + fee) }]), { name: 'Total paid', shown: rs(g.paid + fee), total: true }] },
       },
     };
   },
@@ -89,11 +92,11 @@ const spec: Spec = {
   description: (r) => `${r.caseLine.split(' at ')[0]} gives a gold loan of up to ${r.headline.value}, or ${r.figures[0]!.value} a gram. Check the EMI, the interest and RBI's 85%, 80% and 75% LTV limits.`,
   capsule: (r, v) => `A gold loan is a share of your gold's value, and RBI caps that share by loan size: 85%, 80% or 75%. ${weight(v.grams!)} of ${v.karat}K gold, with 24K gold at ${rs(v.price!)} a gram, supports a loan of up to ${r.headline.value}, or ${r.figures[0]!.value} a gram. At ${pct(v.rate!)}, the interest is ${r.figures[3]!.value}.`,
   quick(v) {
-    const list = v.kind === 1 ? [5, 10, 20, 30, 40, 50] : [10, 20, 50, 100, 200, 500], last = ['EMI (₹)', 'Interest a month (₹)', 'Payable at maturity (₹)'][v.repay!]!;
+    const list = v.kind === 1 ? [5, 10, 20, 30, 40, 50] : own?.weights ?? [10, 20, 50, 100, 200, 500], last = ['EMI (₹)', 'Interest a month (₹)', 'Payable at maturity (₹)'][v.repay!]!;
     return {
       caption: `Gold loan by weight for ${v.karat}K gold`,
-      head: ['Gold weight', 'Gold value (₹)', v.ltv! > 0 ? 'LTV limit (%)' : 'RBI LTV (%)', 'Maximum loan (₹)', 'Loan per gram (₹)', last],
-      rows: list.flatMap((grams) => { const g = at(v, grams); return g ? [{ cells: [`${grams} g`, plain(g.value), String(g.byLender ? v.ltv! : g.ceiling.pct), plain(g.loan), plain(g.perGram), plain(v.repay === 2 ? g.atEnd : g.monthly)], set: { grams } }] : []; }),
+      head: ['Gold weight', 'Gold value (₹)', v.ltv! > 0 || own?.bands ? 'LTV limit (%)' : 'RBI LTV (%)', 'Maximum loan (₹)', 'Loan per gram (₹)', last],
+      rows: list.flatMap((grams) => { const g = at(v, grams, own); return g ? [{ cells: [`${grams} g`, plain(g.value), String(g.sharePct), plain(g.loan), plain(g.perGram), plain(v.repay === 2 ? g.atEnd : g.monthly)], set: { grams } }] : []; }),
       bar: 2,
       note: `24K gold at ${rs(v.price!)} a gram, ${pct(v.rate!)} for ${term(v.repay === 2 ? Math.min(12, v.months!) : v.months!)}. Tap a weight to load it.`,
     };
@@ -112,5 +115,5 @@ const spec: Spec = {
   checked: '2026-12-28',
   related: ['daily-interest-calculator', 'apr-calculator', 'personal-loan-eligibility-calculator', 'loan-against-property-calculator'],
   card: (r) => `${r.caseLine.split(' at ')[0]}: a loan of ${r.headline.value}`,
-};
-export default spec;
+});
+export default goldSpec();

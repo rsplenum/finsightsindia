@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ORDER, SPECS, bySlug, inGroup, worked } from '../src/kit/registry';
+import { ORDER, SPECS, bySlug, inGroup, worked, lenderPage } from '../src/kit/registry';
+import { LENDER_PAGES } from '../src/lenders/pages';
 import { GROUPS } from '../src/kit/types';
 import { SITE } from '../src/kit/site';
 import { alternates } from '../src/kit/hreflang';
@@ -54,7 +55,8 @@ describe('what a search engine reads', () => {
   it('every calculator is a free finance application with its trail and the questions on its page', () => {
     for (const s of SPECS) {
       const nodes = calculatorPage(s, s.description(worked(s)), wordsOf(s).faqs, s.under ? bySlug(s.under) : undefined);
-      expect(typed(nodes, 'WebApplication')).toMatchObject({ applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } });
+      // A lender's page is a calculator about that lender's loan, told as software and never as the lender's own.
+      expect(typed(nodes, lenderPage(s) ? 'SoftwareApplication' : 'WebApplication')).toMatchObject({ applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } });
       const steps = typed(nodes, 'BreadcrumbList').itemListElement as { item: string }[];
       expect([steps[0]!.item, steps[1]!.item, steps.at(-1)!.item], s.slug).toEqual([`${SITE.url}/`, `${SITE.url}/${GROUPS[s.group].hub}/`, `${SITE.url}/${s.slug}/`]);
       const asked = wordsOf(s).faqs;
@@ -110,7 +112,10 @@ describe('the documents on "How we check"', () => {
     expect(listed.map((d) => d.href).sort()).toEqual([...CITED].sort());
   });
   it('are official, and each carries the day it was read', () => {
+    // What a lender charges is read on that lender's own site, and nowhere else.
+    const lenders = new Set(LENDER_PAGES.flatMap((p) => [p.lender.sourceUrl, ...(p.lender.also ?? []).map((s) => s.href)]));
     for (const d of listed) {
+      if (lenders.has(d.href)) { expect(new URL(d.href).hostname, d.doc).toMatch(/(\.bank\.in|^www\.bajajfinserv\.in|\.muthootfinance\.com|^www\.manappuram\.com|^www\.credila\.com|^bankofbaroda\.bank\.in)$/); expect(d.read).toMatch(/^2026-\d\d-\d\d$/); continue; }
       expect(new URL(d.href).hostname, d.doc).toMatch(/(\.gov\.in|\.org\.in|^sansad\.in|^pfrda\.org\.in|^gstcouncil\.gov\.in)$/);
       expect(d.read).toMatch(/^2026-\d\d-\d\d$/);
     }

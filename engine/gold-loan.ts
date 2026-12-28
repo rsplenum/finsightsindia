@@ -33,6 +33,8 @@ export interface GoldIn {
   ratePct: number; months: number; repay: GoldRepay; coins?: boolean;
   /** A lender's own limit, as a share of the value; RBI's still holds over it. None: RBI's alone. */
   ownLtvPct?: number;
+  /** A lender's own limits by loan size, where it has several; used when `ownLtvPct` is not given. */
+  ownBands?: { upTo?: number; pct: number }[];
   feePct?: number;
 }
 export interface GoldLoan {
@@ -41,6 +43,8 @@ export interface GoldLoan {
   value: number;
   /** RBI's limit in rupees owed, its band's share, the band's top where it is held there; and the limit used, with a lender's own if lower. */
   ceiling: { owed: number; pct: number; held?: number }; limit: number; byLender: boolean;
+  /** The share that sets the limit, the lender's or RBI's, and the top of the band where the loan is held there. */
+  sharePct: number; held?: number;
   /** Paid out to the borrower, to the rupee below; for each gram brought; and as a share of the value. */
   loan: number; perGram: number; ltvPct: number;
   /** The months the loan runs, and whether a bullet loan was cut to its longest. */
@@ -67,14 +71,16 @@ export function goldLoan(x: GoldIn): GoldLoan | undefined {
   if (![x.grams, x.karat, x.pricePerGram, x.ratePct, x.months].every(Number.isFinite) || !(x.grams > 0) || !(x.karat > 0 && x.karat <= 24) || !(x.pricePerGram > 0) || x.ratePct < 0 || !(x.months >= 1)) return undefined;
   const cap = x.coins ? GOLD.weight.coins : GOLD.weight.ornaments, counted = Math.min(x.grams, cap);
   const cut = x.repay === 'bullet' && x.months > GOLD.bullet.months, months = cut ? GOLD.bullet.months : x.months;
-  const value = goldValue(counted, x.karat, x.pricePerGram), ceiling = goldCeiling(value), own = x.ownLtvPct ? (value * x.ownLtvPct) / 100 : Infinity;
+  const value = goldValue(counted, x.karat, x.pricePerGram), ceiling = goldCeiling(value);
+  const lender = x.ownLtvPct ? { owed: (value * x.ownLtvPct) / 100, pct: x.ownLtvPct, held: undefined } : x.ownBands ? { held: undefined, ...goldCeiling(value, x.ownBands) } : undefined, own = lender?.owed ?? Infinity;
+  const set = own < ceiling.owed ? lender! : ceiling;
   const limit = Math.min(ceiling.owed, own);
   const loan = Math.floor((x.repay === 'bullet' ? limit / growth(x.ratePct, months) : limit) + 1e-6);
   const cost = loan > 0 ? goldCost(loan, x.ratePct, months, x.repay) : undefined;
   if (!cost) return undefined;
   const most = x.repay === 'bullet' ? loan + cost.interest : loan;
   return {
-    counted, ...(x.grams > cap ? { weightCap: cap } : {}), value, ceiling, limit, byLender: own < ceiling.owed,
+    counted, ...(x.grams > cap ? { weightCap: cap } : {}), value, ceiling, limit, byLender: own < ceiling.owed, sharePct: set.pct, ...(set.held !== undefined ? { held: set.held } : {}),
     loan, perGram: loan / x.grams, ltvPct: (most / value) * 100, months, cut, ...cost, paid: loan + cost.interest,
     fee: Math.round((loan * (x.feePct ?? 0)) / 100), assessed: most > GOLD.assessment.above,
   };

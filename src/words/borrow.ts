@@ -18,7 +18,7 @@ export const BORROW: Record<string, Words> = {
   'gold-loan-calculator': {
     formula: ['Gold value = Net weight × 24K price × Purity ÷ 24', 'Maximum loan = Gold value × RBI LTV limit', 'Repaid at maturity: Loan = Limit ÷ (1 + r × t)'],
     where: [['Purity', 'karat of the gold: 22 for 22K'], ['LTV', 'loan as a share of the gold value'], ['r × t', 'yearly rate × years to maturity']],
-    proof: (c) => `${c.v.grams} g × ${rs(c.v.price!)} × ${c.v.karat} ÷ 24 × ${c.fig('RBI LTV')} = ${rs(loanOf(c))}`,
+    proof: (c) => `${c.v.grams} g × ${rs(c.v.price!)} × ${c.v.karat} ÷ 24 × ${c.r.figures[1]!.value} = ${rs(loanOf(c))}`,
     rule: (c) => { const loan = loanOf(c); return bands('RBI LTV limit by loan size', BANDS.map((b, i) => ({ says: `${b.pct}%`, to: b.upTo ?? 2000000, name: b.upTo ? (i ? `to ${short(b.upTo)}` : `Loan up to ${short(b.upTo)}`) : `Above ${short(BANDS[i - 1]!.upTo!)}` })), 'The limit falls as the loan grows. For a loan repaid at maturity, it applies to principal and interest together.', { from: 'split:0', at: loan, label: short(loan) }); },
     faqs: (c) => [
       { q: 'How much gold loan can I get per gram?', a: `On 22K gold, ${c.at({ grams: 10 }).fig('Loan per gram')} a gram for a small loan at 85% LTV, and ${c.at({ grams: 100 }).fig('Loan per gram')} a gram above ${short(500000)} at 75%. These use 24K gold at ${rs(c.v.price!)} a gram. The figure moves with the day's gold price and the purity your lender finds.` },

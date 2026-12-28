@@ -30,6 +30,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # A warning, never a failure: a lender's figure whose last day has passed.
+      - name: Lenders' figures past their last day
+        run: npm run rates
 
   # Twice, side by side: the site as it is, and the same site with its three advertisement boxes, which no page shows yet.
   pages:
@@ -72,3 +75,4 @@ jobs:
         run: npm run check
         env:
           CHECK_WORKERS: 6
+          PUBLIC_ADSENSE_ENABLED: ${{ matrix.ads }}

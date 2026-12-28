@@ -10,9 +10,11 @@ import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
 import { markStrip } from './strip';
+import type { Brief, Core } from '../lenders/shared';
 
-type File = { default: Spec; variants?: Spec[] };
-const listed = async (name: string): Promise<File | undefined> => (await import('./specs')).specs[`./${name}.ts`]?.();
+/** A calculator's file gives its page and the worked cases under it; a lender's gives the page of whichever lender is written into the HTML (`data-lender`). */
+type File = { default: Spec; variants?: Spec[]; make?: (b: Brief) => Core };
+const listed = async (name: string): Promise<File | undefined> => { const m = await import('./specs'); return (m.specs[`./${name}.ts`] ?? m.lenders[`./${name}.ts`])?.() as Promise<File> | undefined; };
 
 const fmt = (f: Field, v: number, L: LocaleConfig) => (f.kind === 'rupees' ? L.group(v) : f.day ? f.day.write(v) : String(+v.toFixed(4)));
 const clamp = (f: Field, v: number) => Math.min(f.max, Math.max(f.min, v));
@@ -25,7 +27,7 @@ async function boot() {
   // A built page names its calculator's file; the site as it is being worked on asks the list.
   const { src, calc } = root.dataset, mod: File | undefined = src ? await import(/* @vite-ignore */ src) : await listed(calc!);
   if (!mod) return;
-  const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
+  const spec = mod.make ? mod.make(JSON.parse(root.dataset.lender!)) as Spec : [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
   // The country whose money the page writes: India's unless the page's own Spec names another.
   const L: LocaleConfig = spec.locale ?? IN_LOCALE;
   const fields = new Map(spec.fields.map((f) => [f.id, f]));
@@ -91,6 +93,11 @@ async function boot() {
     if (allRows) rows();
     const cap = out('capsule'); if (cap && !r.problem) cap.innerHTML = capsuleHtml(spec.capsule(r, values), L);
     if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
+    // Other lenders' EMIs on the loan in the boxes: each cell holds the rate and the longest tenure it is worked at.
+    if (spec.peers && !r.problem) {
+      document.querySelectorAll<HTMLElement>('[data-peer]').forEach((el) => { const [rate, most] = el.dataset.peer!.split('|').map(Number); el.textContent = spec.peers!.cell(values, rate!, most!); });
+      put('peers', spec.peers.says(values));
+    }
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years) || (el.dataset.part === 'views' && !r.years && !r.bars); });
     said.forEach((b) => { b.innerHTML = barHtml(r); b.toggleAttribute('data-empty', !!r.problem); b.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); });
@@ -142,11 +149,14 @@ async function boot() {
 
   // Figures carried in the link: a shared case, or the reader's own from another calculator (src/kit/params.ts).
   relink();
-  for (const [id, x] of Object.entries(readParams(location.search, spec))) set(id, x);
+  const given = Object.entries(readParams(location.search, spec));
+  for (const [id, x] of given) set(id, x);
+  // At a lender, the way of repaying sets the rate and the limit; a link that names those itself has the last word.
+  if (spec.peers) for (const [id, x] of given) if (id !== 'repay') set(id, x);
   if (query()) {
     show();
     // A figure the link changed inside "More options" is shown, not left working unseen. The page opens it before it is first drawn
-    // (src/pages/[slug].astro) for a box named by its own name; this is for the other names a link may use.
+    // (src/pages/[...slug].astro) for a box named by its own name; this is for the other names a link may use.
     if (spec.fields.some((f) => f.more && values[f.id] !== f.value)) root.querySelector<HTMLDetailsElement>('details.more')?.setAttribute('open', '');
   }
 

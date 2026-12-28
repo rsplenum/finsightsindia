@@ -26,12 +26,14 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
+| `src/data/indian-lenders.ts` | What each lender publishes, and where and when it was read: the one list behind the lender pages and their tables (see "The lender pages") |
+| `src/lenders/` | One file for each kind of loan (`gold-loan-lenders.ts` and three more): the parent calculator's own sum with a lender's figures. `pages.ts` joins them with each lender's words when the site is built |
 | `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/` |
 | `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
 | `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
-| `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
+| `src/pages/` | `[...slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
 | `src/styles/global.css` | The look of every page but the home page, on top of `frame.css` |
 | `src/styles/reference.css` | The look of what stands under a calculator: the strip, the summary, the comparison, the cards, the formula, the drawings, the questions |
@@ -61,7 +63,7 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | Module | The sum | Pages that draw on it |
 |---|---|---|
 | `engine/loans.ts`, `schedule.ts` | An instalment, its interest, the month-by-month balance | Every loan page |
-| `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a rate that changes, a study loan, a card, a flat rate, a fee | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
+| `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a card, a flat rate, prepay or invest. A rate that changes, a study loan and a fee have a file each (`rate-change.ts`, `study-loan.ts`, `fee-loan.ts`) and are named here too; a page imports from the file | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
 | `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates; what money buys after prices rise | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation, purchasing power |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
@@ -69,6 +71,7 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | `engine/capital-gains.ts` | Tax on one capital gain: the term, the rate, the two ways for property bought before 23 July 2024; from `data/capital-gains.json` and `data/cost-inflation-index.json` | Capital gains |
 | `engine/loan-transfer.ts`, `pay-down.ts`, `loan-rate.ts` | A loan moved to another lender and the month its cost comes back; a balance paid down by a fixed amount; the rate behind an instalment. Apart from `loan-cases.ts` so that a page carries only the one it asks | Balance transfer; credit card; APR |
 | `engine/gold-loan.ts` | A loan on gold under RBI's three LTV bands, worked so that more gold never means a smaller loan; the bullet loan's limit is on what is paid at maturity. From `data/gold-loan.json` | Gold loan |
+| `engine/lender-loans.ts` | A lender's fee by loan size, held between its least and most; the GST on a fee (`FEE_GST_PCT`, 18%, a stated assumption written there alone); the income an EMI calls for | The lender pages |
 | `engine/borrowing.ts` | How much a lender gives: the income limit (FOIR), the value limit (LTV), the shortfall and what fills it. From `data/lending.json` | Personal loan and car loan eligibility, loan against property |
 | `engine/irr.ts` | The yearly return of any payments in and out, yearly (IRR) or dated (XIRR): Newton's steps held inside a bracket. It says when there is no rate, never NaN | IRR and XIRR |
 | `engine/apr.ts` | A loan's yearly cost with its fees, as RBI's Key Facts Statement works it | APR |
@@ -91,6 +94,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm test`: the maths.
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
+- `npm run rates`: every lender's figure past its last day, and the pages that show it. It warns and never fails; `npm run rates -- --strict` fails, and is run before the lender pages are merged.
 - `npm run verify`: tests, build, the audit, then the page check. Run it before every push. GitHub runs the same four on every pull
   request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in another.
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
@@ -118,7 +122,7 @@ ready values). The owner's Safari leaves a page 1440 by about 690, so look there
 - **The boxes have room.** They take 41% of the width, 400 px at least from 1160 px. A box is 44 px tall, 42 where three rows or more share the card (`.tight`). A rupee box always has the whole of that column, so `₹ 1,00,00,000` reads
   whole, with its ready values in one row. Short boxes that are not money (a rate, years, an age) stand two in a row (`Field.half`), always in pairs (`tests/balance.test.ts`), four ready values two by two under each: every ready value is then about 100 by 40 px, never a long strip.
   Every pair has four, but on the one page with no room for them (loan prepayment). A seldom used box on a page of many is `Field.slim`: on a desk it has no slider, and in a row of its own its name stands beside it.
-- **The two cards end level and fill the screen.** One dark panel (`.out` in `src/pages/[slug].astro`) holds the answer and its chart, side by side from 1160 px and one above the other from 1024 px. Both cards are held to one height, `--desk-h`: what the taller needs over all its cases
+- **The two cards end level and fill the screen.** One dark panel (`.out` in `src/pages/[...slug].astro`) holds the answer and its chart, side by side from 1160 px and one above the other from 1024 px. Both cards are held to one height, `--desk-h`: what the taller needs over all its cases
   (`deskOf` in `src/kit/balance.ts`), or the height that fills this window, 504 to 580 px, whichever is more.
   A page of few boxes, or whose answer has no bar under it, stops sooner (`most` in `deskOf`): a card grows only as far as its own parts can fill it. Four boxes and more take up to 630 px, and end by the foot of an 800 px screen. What is over goes to the chart, the figures' rows, the sliders, the ready values and the parts under the bar, never to a hole. **No rule follows the window's height as it changes**: it is known
   once, before the first paint (`--wh`, `WINDOW_BOOT` in `src/kit/theme.ts`), and "More options" is opened before the first paint when the link sets one.
@@ -230,6 +234,26 @@ and nowhere else (a guide's stand under its summary, between two parts, and in t
 phone's reader from the first box), `mid-content` after the formula and its sources, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
 under the calculator runs in one column. Never put an `AdSlot` inside a `Fragment`: Astro reads `slot` there as its own word and prints nothing. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
 A live build with a number missing stops. `npm run check:ads` builds the site with the boxes (to `dist-ads/`) and checks every page.
+
+## The lender pages
+
+Seventeen pages stand one level under four calculators (`/gold-loan-calculator/sbi/`): the calculator's own sum, opened at what one lender publishes. Three more were asked for (PNB and Canara Bank gold loans, PNB home loan) and are
+held: `hold` in the registry says what could not be read. A held lender has no page, no link and no place in a table.
+
+- **A figure is the lender's own, or it is not there.** Every rate, fee and limit in `src/data/indian-lenders.ts` was read on that lender's site on `lastVerified`. Never an aggregator, never memory. A lender that says only "from" has no `maxRate`. Text inside an HTML comment is not published: IOB and Kotak
+  leave old rates there. Where two pages of a lender disagree, take the table of rates and charges and say the difference in `rateNote`.
+- **What a page opens at.** The mean the lender publishes; else its rate for that kind of loan; else its lowest. `defaultNote` says which, and the page prints it.
+- **One lender's data travels.** The page's script never carries the registry: `data-lender` on the calculator holds that lender's few figures (`Brief`), and `make(brief)` builds the page from them. 60 KB of script at most (`LENDER_BUDGET_KB` in `scripts/check.mjs`).
+- **The table of lenders** (`src/kit/peers.ts`) is HTML; only its EMIs are worked again as the boxes change (`Spec.peers`, `data-peer`), each at that lender's lowest rate for a loan repaid by EMI (`emiRate` where the headline rate is for another kind). It is not a ranking and never says "best". A lender with no page here is linked to its own site.
+- **A lender's own limits.** SBI's rate and share of the gold go with the way of repaying (`ways`, set by `follow`; a link that names a rate has the last word). Bank of Baroda's three limits are `bands`. The fee box opens at the lender's charge, which then follows its slabs and cap; a fee the reader sets is used as it is.
+- **GST on a fee.** The fee box is before GST and 18% is added, as on the APR page, so a personal loan's APR is the same on both (`chargeOf` in `src/lenders/shared.ts`). A lender that publishes its fee with tax in it (`feeGst: 'included'`: Bajaj Finserv, Manappuram)
+  has none added; one that does not say (`'unsaid'`: Muthoot's security charge, ICICI Bank's gold loan) has it added and the page says so. The fee has a line of its own wherever the total paid is shown.
+- **Whose name it is.** A lender is named to say whose published rates these are, in plain text, and no more (Trade Marks Act 1999, section 30; the owner, 28-12-2026). No logo, no lender's colour, no "Apply now", no form, no "official", "authorised" or "partner"; the line under the heading says "published"
+  or "indicative". The notice that the site is not the lender's stands straight under the summary, word for word (`disclaimer` in `src/lenders/pages.ts`). `neutral` in `scripts/audit-aio.mjs` and `notAffiliated` in `scripts/check.mjs` hold all of it.
+- **Income needed** names its share of income (FOIR) beside the figure and in "Key assumptions": 50%, indicative, or the lender's own where it publishes one (SBI personal loan, 65%).
+- **No page is another with the name changed.** `tests/lenders.test.ts` takes the lender's name out and fails if two answers are alike, or share half their runs of five words.
+- **Adding one:** its line in the registry, its words in `src/lenders/pages.ts`, five questions in `src/words/lenders.ts`, and the counts in the test and the audit. The search, the sitemap, "How we check" and the parent's "Compare by bank or lender" find it.
+- **What ages.** Read every rate again when RBI moves the repo rate (6.00% since 4 December 2026) and each quarter. A figure whose lender names its last day carries it in `validThrough`, with what ends in `expires`: ICICI Bank's home loan rates and SBI's 7.50% education offer on 31 December 2026, SBI's gold loan fees on 31 March 2027. `npm run rates` names each once it has passed.
 
 ## The guides
 

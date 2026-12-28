@@ -6,6 +6,7 @@
  * money received is above the rate quoted. It is a monthly rate × 12, on the instalment before it is rounded, as RBI's illustration is.
  * Newton's method finds it; engine/loan-rate.ts `rateFromPayment` finds it by halving, and is what Newton falls back to. Pure, no screen code.
  */
+import { feeWithGst } from './lender-loans';
 import { rateFromPayment } from './loan-rate';
 import { emiLoan, loanPerRupee } from './loans';
 
@@ -39,7 +40,7 @@ export interface Apr {
 }
 export function aprOf(x: AprIn): Apr | undefined {
   if (![x.amount, x.ratePct, x.months, x.feePct, x.gstPct, x.other].every(Number.isFinite) || !(x.amount > 0) || x.ratePct < 0 || !(x.months >= 1)) return undefined;
-  const fee = x.fee ? Math.round(x.fee) : Math.round((x.amount * x.feePct) / 100), gst = Math.round((fee * x.gstPct) / 100), other = Math.round(x.other), charges = fee + gst + other, net = x.amount - charges;
+  const fee = x.fee ? Math.round(x.fee) : Math.round((x.amount * x.feePct) / 100), { gst } = feeWithGst(fee, x.gstPct), other = Math.round(x.other), charges = fee + gst + other, net = x.amount - charges;
   if (!(net > 0)) return undefined;
   // A flat loan's interest is on the whole amount throughout, as in `flatLoan`; that sum also draws a schedule, which stops at 60% a year, and a flat 38% passes it.
   const plain = x.flat ? undefined : emiLoan({ amount: x.amount, ratePct: x.ratePct, months: x.months });

@@ -16,6 +16,8 @@ export function short(n: number): string {
 }
 
 /** 7.1%; a fall with a true minus sign, −2.5%; and never "-0%" for a figure that rounds to nothing. */
+/** A figure with the article it is said with: "an 80%", "an 8.5%", "an 11%", "a 72%". */
+export const an = (said: string) => `${/^(8|1[18](?!\d))/.test(said) ? 'an' : 'a'} ${said}`;
 export const pct = (n: number, places = 2) => { const t = trimmed(Math.abs(n), places); return `${n < 0 && +t !== 0 ? '−' : ''}${t}%`; };
 
 export function span(months: number): string {

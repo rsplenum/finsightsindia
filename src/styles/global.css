@@ -102,7 +102,7 @@ main .finder { max-width: 34rem; }
 
 /* The parts of a sum, in the answer's bar and in the chart alike: the first in the surface's second colour, the next lit,
    a third pale. On a loan the part lit is the loan itself, and the interest is pale; where a page is about what is saved,
-   the saving is what is lit ([data-lit='second'], set in src/pages/[slug].astro). */
+   the saving is what is lit ([data-lit='second'], set in src/pages/[...slug].astro). */
 .dark { --part-0: var(--hue-2); --part-1: var(--hue); --part-2: rgba(255, 255, 255, .42); }
 .dark[data-lit='first'] { --part-0: var(--hue); --part-1: rgba(255, 255, 255, .3); --part-2: rgba(255, 255, 255, .55); }
 .split { display: flex; height: 0.75rem; margin-top: 0.8rem; gap: 3px; }

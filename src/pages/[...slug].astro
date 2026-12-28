@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import '../styles/reference.css';
 import AdSlot from '../components/AdSlot.astro';
 import AdTags from '../components/AdTags.astro';
-import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
+import { SPECS, bySlug, defaults, fileOf, lenderPage, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
 import { answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
@@ -19,6 +19,8 @@ import { above as stepsTo, calculatorPage } from '../kit/schema';
 import { writeParams } from '../kit/params';
 import { wordsOf } from '../words';
 import { guidesFor } from '../guides';
+import { emiNotes, peersHtml } from '../kit/peers';
+import { disclaimer } from '../lenders/pages';
 
 export const getStaticPaths = () => SPECS.map((s) => ({ params: { slug: s.slug } }));
 const spec = bySlug(Astro.params.slug!) as Spec;
@@ -36,7 +38,9 @@ const tone = toneOf(spec);
 const lit = spec.group === 'loans' && !r.years?.partLabels.some((l) => /saved/i.test(l)) ? 'first' : 'second';
 const parent = spec.under ? bySlug(spec.under) : undefined;
 // The worked pages that belong to this sum: listed under the table they are cases of.
-const cases = under(spec.slug), first = words.sources[0];
+const cases = under(spec.slug), first = words.sources[0], byLender = cases.some(lenderPage);
+// A lender's own page: its few figures go into the HTML for its script, and it says that the site is not the lender's.
+const at = lenderPage(spec);
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
 const link = `/${spec.slug}/?${writeParams(spec, v, true)}`;
@@ -59,7 +63,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
 
   {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
   <button type="button" class="bar" data-bar data-tone={tone} aria-label={back} set:html={barHtml(r)} />
-  <div id="calculator" class:list={['calc', { tight: desk.tight, roomy: desk.roomy }]} style={`--out-h:${desk.out}px;--out-most:${desk.most}px;--say:${desk.say}`} data-calc={fileOf(spec.slug)} data-slug={spec.slug}>
+  <div id="calculator" class:list={['calc', { tight: desk.tight, roomy: desk.roomy }]} style={`--out-h:${desk.out}px;--out-most:${desk.most}px;--say:${desk.say}`} data-calc={fileOf(spec.slug)} data-slug={spec.slug} data-lender={at && JSON.stringify(at.brief)}>
     {/* The answer and its chart are one sheet at every width, level with the boxes at the top and at the foot on a desk. Below 1024 px it is one card
         over the boxes: the answer stays at its head, and "Breakdown" and "Chart" take turns in the same place under it. */}
     <div class="dark out" data-tone={tone} data-out-card data-view="breakdown" tabindex="-1">
@@ -112,11 +116,13 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
       {guides.length > 0 && <p class="basis guides">{guides.length > 1 ? 'Guides' : 'Guide'}: {guides.map((g, i) => <Fragment>{i > 0 && ', '}<a href={`/guides/${g.slug}/`}>{g.name}</a></Fragment>)}</p>}
     </div>
   </section>
+  {at && <p class="notice" data-notice>{disclaimer(at.lender)}</p>}
 
   {quick && (
     <section id="comparison-table" class="block">
       <div data-part="quick" data-out="quick" set:html={quickHtml(quick, v, L)} />
-      {cases.length > 0 && <Fragment><h3 class="cases-h">Full calculation for each amount</h3><ul class="cases">{cases.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}</ul></Fragment>}
+      {at && <div class="peers-part" data-part="quick"><Fragment set:html={peersHtml(at, v, bySlug)} /><p class="fine"><span data-out="peers">{at.peers!.says(v)}</span> {emiNotes(at)} Rates and fees read on {showDate(at.lender.lastVerified)}; GST on fees is extra unless stated.</p></div>}
+      {cases.length > 0 && <Fragment><h3 class="cases-h">{byLender ? 'Compare by bank or lender' : 'Full calculation for each amount'}</h3><ul class="cases">{cases.map((c) => <li><a href={`/${c.slug}/`}>{c.name}</a></li>)}</ul></Fragment>}
     </section>
   )}
 
@@ -128,7 +134,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
       <div class="plate">
         <div class="formula">{words.formula.map((line) => <p set:html={line} />)}</div>
         <dl class="where">{words.where.map(([k, says]) => <div><dt>{k}</dt><dd>{says}</dd></div>)}</dl>
-        <p class="proof"><small>{spec.under ? 'For this amount' : 'With the example figures'}</small><span set:html={words.proof.replace(/\^(?:\(([^)]*)\)|([\d.]+))/g, (_, a, b) => `<sup>${a ?? b}</sup>`)} /></p>
+        <p class="proof"><small>{spec.under && !at ? 'For this amount' : 'With the example figures'}</small><span set:html={words.proof.replace(/\^(?:\(([^)]*)\)|([\d.]+))/g, (_, a, b) => `<sup>${a ?? b}</sup>`)} /></p>
       </div>
       <figure class="dark rule-card" data-tone={tone}>
         <div class="rule-head"><h3>{words.rule.title}</h3>{words.example && <span class="eg-pill">Example case</span>}</div>
