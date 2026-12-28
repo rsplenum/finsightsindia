@@ -48,7 +48,7 @@ const spec: Spec = {
         { label: 'Break-even month', value: costs <= 0 ? 'Month 1' : even ? `Month ${even}` : 'Never', ...(costs > 0 && !even ? { tone: 'bad' as const } : {}) },
       ],
       split: up ? [
-        { label: 'Interest payable', value: t.interest, shown: short(t.interest) },
+        { label: 'Interest left', value: t.interest, shown: short(t.interest) },
         { label: 'Switching costs', value: costs, shown: short(costs) },
         { label: 'Net savings', value: t.net, shown: short(t.net) },
       ] : undefined,

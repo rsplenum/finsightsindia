@@ -35,8 +35,8 @@ const spec: Spec = {
       headline: { label: 'DSCR for the year', brief: 'DSCR', value: x2(d.ratio) },
       figures: [
         { label: 'Usual bank reading', value: status, ...(status === 'Shortfall' || status === 'Tight' ? { tone: 'bad' as const } : { tone: 'good' as const }) },
-        { label: 'Cash available for debt', value: short(d.cash) }, { label: 'Loan payments in the year', value: short(d.due) },
-        { label: `Largest new loan at ${aim}`, value: d.most > 0 ? short(d.most) : 'None' },
+        { label: 'Cash available for debt', value: short(d.cash) }, { label: 'Loan payments a year', value: short(d.due) },
+        { label: `Largest loan at ${aim}`, value: d.most > 0 ? short(d.most) : 'None' },
       ],
       insight: v.interest! > v.repay! ? 'Existing repayments are lower than the interest on those loans. Check both figures.'
         : meets ? `After every loan payment, ${short(d.left)} of the year's cash is left.`
