@@ -25,3 +25,5 @@
 @media (min-width: 56.25rem) { [data-guide] > .crumbs { padding-top: 1.75rem; } [data-guide] > .page-head { padding-block: 0.5rem 1.75rem; } [data-guide] > .page-head p { font-size: 1.0625rem; } }
 .under .guide-sources { margin-top: 3.25rem; } .guide-sources h2 { margin-bottom: 0; }
 @media (min-width: 56.25rem) { .under .guide-sources { margin-top: 5rem; } }
+/* Beside the rail the strip gives up its label, so every name on it is whole. */
+@media (min-width: 75rem) { .guide-under.railed .here > span { display: none; } .guide-under.railed .here a { padding-inline: 0.5rem; } }

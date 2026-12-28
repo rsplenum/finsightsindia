@@ -172,6 +172,7 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   a new calculator needs its line there, and `tests/shell.test.ts` says so. On a phone the
   families are a row of their own under it, which scrolls sideways, fades at an end only while more lies beyond it, and goes
   away with the page. The home page has the same header (`src/components/Header.astro`).
+- **Footer.** Three columns on a desk. On a phone the guides are one row that opens, which keeps the footer near 480 px: at 787 px it pushed the strip "On this page" up under the bar that says the answer, on every calculator (28-12-2026).
 - **Search.** One matcher (`find` in `src/kit/search.ts`) for the box over any page (Ctrl K), the home page,
   the list of all calculators and "How we check". It never offers a sum the site does not have.
 - **A box.** Its name with the amount read back in words, the box with − and +, a slider under it (main
@@ -227,7 +228,7 @@ Off until AdSense approves the site, and then a page holds no trace of them. `PU
 tag that proves the site is ours; `PUBLIC_ADSENSE_ENABLED=true` puts three boxes (`src/components/AdSlot.astro`) on calculator pages and guides
 and nowhere else (a guide's stand under its summary, between two parts, and in the rail). On a calculator: `result-anchor` under the whole calculator and above the short answer (straight under the answer card it would part a
 phone's reader from the first box), `mid-content` after the formula and its sources, and `desktop-rail`, 300 by 600, from 1200 px. With the rail, what is
-under the calculator runs in one column. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
+under the calculator runs in one column. Never put an `AdSlot` inside a `Fragment`: Astro reads `slot` there as its own word and prints nothing. Heights are fixed, so nothing moves when an ad arrives; never ask for a "responsive" unit.
 A live build with a number missing stops. `npm run check:ads` builds the site with the boxes (to `dist-ads/`) and checks every page.
 
 ## The guides

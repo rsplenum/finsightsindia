@@ -25,8 +25,8 @@ const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]),
   <article data-guide={g.slug}>
   <nav class="crumbs" aria-label="You are here">{aboveGuide.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head"><h1>{g.h1}</h1><p>{g.lede}</p></header>
-  <div class:list={['under', { railed: ADS.enabled }]} data-tone={tone}>
-  <div class="under-main">
+  {/* The summary has the whole width: with advertisements on, the rail starts under it. */}
+  <div class="under" data-tone={tone}>
   <section id="summary" class="block lead" style="margin-top:0.5rem">
     <div class="lead-head"><h2>Summary</h2></div>
     <div>
@@ -34,15 +34,17 @@ const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]),
       <p class="by guide-by"><a href="/how-we-check/">Verified against primary sources</a> · Checked {showDate(g.checked)}</p>
     </div>
   </section>
+  </div>
+  <div class:list={['under', 'guide-under', { railed: ADS.enabled }]} data-tone={tone}>
+  <div class="under-main">
   <AdSlot slot="result-anchor" />
   <nav class="here" aria-label="On this page" data-here><span>On this page</span><div>{jumps.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div></nav>
 
-  {g.sections.map((s, i) => (
-    <Fragment>
-      <section id={s.id} class="block guide-part"><h2>{s.h2}</h2><div class="guide-body" set:html={s.blocks.map(blockHtml).join('')} /></section>
-      {i === 1 && <AdSlot slot="mid-content" />}
-    </Fragment>
-  ))}
+  {/* The box stands in no Fragment: there Astro reads `slot` as its own word and drops it. */}
+  {g.sections.flatMap((s, i) => [
+      <section id={s.id} class="block guide-part"><h2>{s.h2}</h2><div class="guide-body" set:html={s.blocks.map(blockHtml).join('')} /></section>,
+      i === 1 && <AdSlot slot="mid-content" />,
+  ])}
 
   <section id="faq" class="block faq">
     <h2>Questions people ask</h2>

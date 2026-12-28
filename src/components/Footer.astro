@@ -1,9 +1,11 @@
 ---
-// The footer of every page.
+// The footer of every page. On a desk the guides are a column of their own; on a phone they are one row that opens, so the footer stays about half a
+// screen tall: a taller one pushes the strip "On this page" up under the bar that says the answer.
 import { ORDER, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { GUIDES } from '../guides';
 const groups = ORDER.filter((g) => inGroup(g).length);
+const guides = [...GUIDES.map((g) => ({ href: `/guides/${g.slug}/`, name: g.name })), { href: '/guides/', name: 'All guides' }];
 ---
 <footer class="foot">
   <div class="wrap">
@@ -11,13 +13,16 @@ const groups = ORDER.filter((g) => inGroup(g).length);
       <nav aria-labelledby="foot-calcs"><h2 id="foot-calcs">Calculators</h2>
         <ul>{groups.map((g) => <li><a href={`/${GROUPS[g].hub}/`}>{GROUPS[g].name}</a></li>)}<li><a href="/all-calculators/">All calculators</a></li></ul>
       </nav>
-      <nav aria-labelledby="foot-guides"><h2 id="foot-guides">Guides</h2>
-        <ul>{GUIDES.map((g) => <li><a href={`/guides/${g.slug}/`}>{g.name}</a></li>)}<li><a href="/guides/">All guides</a></li></ul>
+      <nav class="foot-desk" aria-labelledby="foot-guides"><h2 id="foot-guides">Guides</h2>
+        <ul>{guides.map((g) => <li><a href={g.href}>{g.name}</a></li>)}</ul>
       </nav>
       <nav aria-labelledby="foot-about"><h2 id="foot-about">About</h2>
         <ul><li><a href="/about/">Who makes this</a></li><li><a href="/how-we-check/">How we check the numbers</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul>
       </nav>
     </div>
+    <details class="foot-phone"><summary>Guides<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></summary>
+      <ul>{guides.map((g) => <li><a href={g.href}>{g.name}</a></li>)}</ul>
+    </details>
     <p>Reference arithmetic worked on the figures you enter. Not financial, tax or investment advice.</p>
   </div>
 </footer>

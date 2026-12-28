@@ -14,7 +14,8 @@ export function markStrip(calm: () => ScrollBehavior) {
     jumps.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
     const a = jumps[i]!, row = a.parentElement!;
     here.toggleAttribute('data-moved', i > 0);
-    row.scrollTo({ left: i ? a.offsetLeft - row.offsetLeft - 24 : 0, behavior: calm() });
+    // Away from its place under the header the strip is not being read, so its names go back at once and are never caught half way.
+    row.scrollTo({ left: i ? a.offsetLeft - row.offsetLeft - 24 : 0, behavior: stuck ? calm() : 'instant' });
   };
   let due = 0;
   addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(() => { due = 0; mark(); }); }, { passive: true });
