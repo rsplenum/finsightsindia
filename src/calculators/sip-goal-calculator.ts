@@ -47,7 +47,7 @@ const spec: Spec = {
       figures: [
         { label: 'Total invested', value: short(g.invested) },
         { label: 'Growth', value: short(growth), tone: 'good' },
-        ...(v.years! > 5 ? [{ label: 'If you start 5 years late', value: `${rs(late.monthly)} per month`, tone: 'bad' as const }] : []),
+        ...(v.years! > 5 ? [{ label: 'Monthly SIP if 5 years late', value: rs(late.monthly), tone: 'bad' as const }] : []),
       ],
       split: [{ label: 'Total invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: growth, shown: short(growth) }],
       insight: v.years! > 5
