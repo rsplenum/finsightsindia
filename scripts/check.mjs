@@ -32,11 +32,14 @@
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
 // CHECK_PART=1/2 opens every other page, and 2/2 the rest, so that two machines share the work; between them they open every page once.
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
+// CHECK_LIMIT=<seconds> is the most one page may take at one size (120 unless set): over it the page is named as stalled and the run fails. Every
+// minute a line says how far the check is and what is open, so that a run ended from outside shows where it stood.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from './serve.mjs';
+import { Stalled, endsWithin, watcher } from './watch.mjs';
 const playwright = createRequire(import.meta.url)('playwright');
 const ENGINE = process.env.CHECK_BROWSER || 'chromium', WORKERS = Number(process.env.CHECK_WORKERS) || 6, started = Date.now();
 
@@ -169,6 +172,10 @@ const lettered = (on) => on.route('**/*', async (route) => {
   await route.fulfill({ response: res, body: html.replaceAll('font-display:optional;', `font-display:swap;${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
 });
 const faults = [];
+// The slowest job on a busy machine takes well under half of this; the walk of the shared parts is longer and has twice as much.
+const LIMIT = (Number(process.env.CHECK_LIMIT) || 120) * 1000, STALLS_MOST = 3, watch = watcher({ limit: LIMIT });
+let all = 0, stalls = 0;
+const progress = setInterval(() => console.log(`${Math.round((Date.now() - started) / 60000)} min: ${watch.say(all)}`), 60000);
 
 /** The parts every page shares, checked once at each screen size: the theme, the search, the header's row of families,
  * and the two pages that are lists. */
@@ -671,7 +678,7 @@ async function onward(page, fault) {
   if ((await link()) === was) fault('the copied link does not follow the boxes');
   if (moved.size < 3) fault(`only ${moved.size} of the three cards follow the boxes: ${at.map((c) => c.href).join(' ')}`);
   await settled();
-  const card = (await cards()).find((c) => /\d/.test(c.gives)), there = await page.context().newPage();
+  const card = (await cards()).find((c) => /\d/.test(c.gives)), there = await page.beside();
   await there.goto(ORIGIN + card.href, { waitUntil: 'load' });
   await there.waitForSelector('[data-calc][data-ready]', { state: 'attached', timeout: 15000 });
   const got = await there.evaluate(() => ({ says: document.querySelector('.answer').innerText + ' ' + [...document.querySelectorAll('[data-boxes] .box input')].map((i) => i.value).join(' '), canonical: document.querySelector('link[rel="canonical"]').href, bad: !!document.querySelector('.answer .problem') }));
@@ -1276,7 +1283,7 @@ const context = async ([name, viewport]) => {
   return ctx;
 };
 // The shared parts are walked in a browser of their own (they change the theme as they go), beside the pages.
-const frames = VIEWS.map(async (view) => { const ctx = await context(view); await lettered(ctx); await frame(ctx, ...view).catch((e) => faults.push(`[${view[0]}] the check of the shared parts itself failed: ${String(e).slice(0, 200)}`)); await ctx.close(); });
+const frames = VIEWS.map(async (view) => { const ctx = await context(view); await lettered(ctx); await watch.run(`the shared parts [${view[0]}]`, ctx, (own) => frame(own, ...view), 2 * LIMIT).catch((e) => faults.push(`[${view[0]}] the check of the shared parts ${e instanceof Stalled ? e.message : `itself failed: ${String(e).slice(0, 200)}`}`)); await endsWithin(LIMIT, ctx.close()); });
 const ctxs = await Promise.all(VIEWS.map(async (view) => {
   const ctx = await context(view);
   await ctx.addInitScript(countShift);
@@ -1310,13 +1317,24 @@ const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx
 jobs.push(...TABLETS.flatMap(([name, viewport], i) => sums.map((path) => [tablet, slates[i], name, viewport, path])));
 if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
-await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) await job[0](...job.slice(1)).catch((e) => faults.push(`${job[4]} [${job[2]}] the check itself failed: ${String(e).slice(0, 200)}`)); }));
+all = jobs.length + frames.length;
+await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (job = jobs.shift()); ) {
+  const [work, ctx, name, viewport, path] = job, said = `${path ?? '/'} [${name}]`;
+  await watch.run(said, ctx, (own) => work(own, name, viewport, path)).catch((e) => {
+    if (!(e instanceof Stalled)) return faults.push(`${said} the check itself failed: ${String(e).slice(0, 200)}`);
+    faults.push(`${said} ${e.message}`); console.log(`${said} ${e.message}`);
+    // One page that stalls is one fault, and the rest are still read. Several mean the browser itself is gone: nothing more is learnt by waiting for each.
+    if (++stalls === STALLS_MOST) { faults.push(`${jobs.length} more jobs were not begun, as ${stalls} had stalled`); jobs.length = 0; }
+  });
+} }));
 await Promise.all(frames);
-await Promise.all([...ctxs, ...others, ...desks, ...readers, ...slates].map((ctx) => ctx.close()));
-await browser.close(); server.close();
+clearInterval(progress);
+if (!(await endsWithin(LIMIT, Promise.all([...ctxs, ...others, ...desks, ...readers, ...slates].map((ctx) => ctx.close())).then(() => browser.close())))) faults.push(`the browser did not close in ${LIMIT / 1000} s`);
+server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
-if (sums.length) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);
+if (tallest[625] && tallest[720] && tallest[800]) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);
 if (stirs.length) console.log(`${stirs.length} page(s) stirred as they loaded, under the ${SHIFT_MOST} that is a fault: ${stirs.join('; ')}`);
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
+console.log(`${all} jobs; the longest took ${Math.round(watch.longest.ms / 1000)} s of the ${LIMIT / 1000} allowed: ${watch.longest.name}.`);
 console.log('No faults.');
