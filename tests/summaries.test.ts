@@ -30,6 +30,9 @@ describe('every answer box stands alone', () => {
     expect(summaryHtml(s, (x) => x)).toBe('<p>One lead.</p><ul><li><b>Income:</b> a share.</li><li>A plain one</li></ul><p>The end.</p>');
     expect(flatOf(s)).toBe('One lead. Income: a share. A plain one The end.');
   });
+  it('in one list, every bullet opens with a name in bold or none does', () => {
+    expect(all.filter(({ raw }) => partsOf(raw).some((x) => { if (!('list' in x)) return false; const bold = summaryHtml(x.list.map((l) => `- ${l}`).join('\n'), (w) => w).split('<li><b>').length - 1; return bold > 0 && bold < x.list.length; })).map((x) => x.name)).toEqual([]);
+  });
   it('points at nothing else on its page', () => {
     // "Above ₹75 lakh" and "below 10 years" are limits; "the loan below" and "shown above." are places on a page.
     const PLACE = /\b(?:shown|given|listed|calculators?|tables?|charts?|formula|page|example|figures?|box(?:es)?|case|farm|loan|answer) (?:above|below)\b|\b(?:above|below)[.,;:)]|\bthis (?:page|calculator|tool|table|example|case)\b|\bin this case\b|\bon the (?:left|right)\b|\bscroll\b|\bclick\b|\bsee the\b/i;

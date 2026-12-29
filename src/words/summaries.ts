@@ -276,7 +276,7 @@ On a higher salary, you pay tax slab by slab. Each rate applies only to the inco
 The old regime has higher rates but lets you deduct section 80C investments, HRA and home loan interest. It costs less only when those deductions are large enough to outweigh its higher rates.`,
   'salary-calculator': `In-hand salary is lower than CTC because a part of your CTC never reaches your bank account.
 
-- Paid by your employer, but not to you each month: Your CTC includes the employer's PF contribution and gratuity. What remains is your gross salary.
+- Not paid to you monthly: Your CTC includes your employer's PF contribution and gratuity. What remains is your gross salary.
 - Deducted from your pay: Your own PF, professional tax and income tax come out of gross salary. The PF is still your money, saved for retirement.
 
 In FY ${TAX.taxYear}, the new regime charges zero income tax on a gross salary of up to ${NIL}. The ${rs(TAX.new.standardDeduction)} standard deduction brings it to ${short(TAX.new.rebate.incomeUpTo)}, and a rebate cancels the tax on that. When you compare two offers, ask for the full breakup, because the same CTC can pay different amounts in hand.`,
