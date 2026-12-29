@@ -172,6 +172,20 @@ const lettered = (on) => on.route('**/*', async (route) => {
   await route.fulfill({ response: res, body: html.replaceAll('font-display:optional;', `font-display:swap;${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
 });
 const faults = [];
+/** Run in every page: waits until two frames are drawn, so that what is read next is the page as settled. Chromium on GitHub's machines now and
+ * then stops giving one page its frames (/loan-amount-calculator/ on 29-12-2026, the same page being sound in every other run), and the wait then
+ * had no end. After 5 s it goes on, as reading a box's place makes the browser lay the page out anyway; it says so, and the run prints it.
+ * A page that stops at two sizes or more is at fault itself, and fails the run. */
+const drawn = () => { let late = false; window.__drawn = () => new Promise((done) => {
+  const t = setTimeout(() => { if (!late) console.debug('check: no frame drawn'); late = true; done(); }, late ? 250 : 5000);
+  requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); late = false; done(); }));
+}); };
+const undrawn = new Map();
+const fresh = async (options) => {
+  const ctx = await browser.newContext(options); await ctx.addInitScript(drawn);
+  ctx.on('console', (m) => { if (m.text() === 'check: no frame drawn') { const path = new URL(m.page().url()).pathname; undrawn.set(path, (undrawn.get(path) ?? new Set()).add(options.viewport.width)); } });
+  return ctx;
+};
 // The slowest job on a busy machine takes well under half of this; the walk of the shared parts is longer and has twice as much.
 const LIMIT = (Number(process.env.CHECK_LIMIT) || 120) * 1000, STALLS_MOST = 3, watch = watcher({ limit: LIMIT });
 let all = 0, stalls = 0;
@@ -376,7 +390,7 @@ async function visit(ctx, name, viewport, path) {
       await page.goto(ORIGIN + path, { waitUntil: 'load' });
       await page.waitForFunction(() => document.fonts.status === 'loaded' && document.documentElement.hasAttribute('data-shell') && (!document.querySelector('[data-calc]') || document.querySelector('[data-calc][data-ready]')), null, { timeout: 15000 });
       // Safari calls its fonts loaded before it has asked for them: the page is laid out once, then asked again.
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => document.fonts.ready.then(() => requestAnimationFrame(() => done())))));
+      await page.evaluate(async () => { await window.__drawn(); await document.fonts.ready; await window.__drawn(); });
       await Promise.all(weighing);
     };
     // The link a reader copies is kept on the page itself: many pages are open at once, and they would share one clipboard.
@@ -388,7 +402,7 @@ async function visit(ctx, name, viewport, path) {
     await lettered(page);
     await open();
     // Where the lettering came late the sentence under the answer keeps its first cut; what follows reads it as cut in the site's own.
-    await page.evaluate(() => new Promise((done) => { dispatchEvent(new Event('resize')); requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+    await page.evaluate(() => { dispatchEvent(new Event('resize')); return window.__drawn(); });
     const seen = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter((el) => {
         // The sheet drawn under the home page's card is only an ornament, trimmed by the page's edge.
@@ -936,7 +950,7 @@ async function laptop(ctx, name, viewport, path) {
     const stay = await page.evaluate(async () => {
       const more = document.querySelector('.calc details.more'), out = document.querySelector('.calc .out'), bar = document.querySelector('.top').getBoundingClientRect().height;
       scrollTo({ top: Math.max(0, more.getBoundingClientRect().bottom + scrollY - innerHeight + 8), behavior: 'instant' });
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await window.__drawn();
       const r = out.getBoundingClientRect(), got = { top: Math.round(r.top), foot: Math.round(r.bottom), bar, tall: innerHeight }; scrollTo({ top: 0, behavior: 'instant' });
       return got;
     });
@@ -956,7 +970,7 @@ const STEADY = 32;
 async function steady(page, fault, viewport, path) {
   const ready = () => page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
   const now = () => page.evaluate(async () => {
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await window.__drawn();
     const at = (s) => document.querySelector(s).getBoundingClientRect(), out = at('.calc .out');
     return { out: Math.round(out.height), boxes: Math.round(at('.calc .inputs').height), foot: Math.round(out.bottom - at('[data-here]').top), wide: Math.round(at('.calc .headline-value').right - at('.calc .answer').right), shown: [...document.querySelectorAll('.calc .scale')].filter((e) => e.getClientRects().length).length };
   });
@@ -1044,7 +1058,7 @@ async function oneFigure(page) {
 async function homeSteady(ctx, name, viewport) {
   const page = await ctx.newPage();
   await page.goto(ORIGIN + '/', { waitUntil: 'load' });
-  const now = () => page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return ['.hero', '.bento', '.bento > .card'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)).join(', '); });
+  const now = () => page.evaluate(async () => { await window.__drawn(); return ['.hero', '.bento', '.bento > .card'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().height)).join(', '); });
   const first = await now();
   for (const height of [viewport.height - 60, viewport.height + 60]) { await page.setViewportSize({ ...viewport, height }); const got = await now(); if (got !== first) faults.push(`/ [${name}] a window ${height}px tall changes the hero and the cards from ${first} to ${got}px`); }
   await page.close();
@@ -1076,7 +1090,7 @@ const strip = (page) => page.evaluate(async () => {
   let held = false;
   for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight / 2)) {
     scrollTo({ top: y, behavior: 'instant' });
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await window.__drawn();
     const s = here.getBoundingClientRect();
     if (s.bottom < 0 || s.top > innerHeight) continue;
     // Below 1024 px the bar at the head of the screen is the one place the answer follows the reader; the strip shows its own from there up.
@@ -1162,7 +1176,7 @@ async function oneCard(page, fault) {
 async function tablet(ctx, name, viewport, path) {
   const page = await ctx.newPage(), fault = (m) => faults.push(`${path} [${name}] ${m}`);
   page.on('pageerror', (e) => fault(`error: ${e.message}`));
-  const open = async () => { await page.goto(ORIGIN + path); await page.waitForSelector('[data-ready]'); await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 15000 }); await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))); };
+  const open = async () => { await page.goto(ORIGIN + path); await page.waitForSelector('[data-ready]'); await page.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 15000 }); await page.evaluate(() => window.__drawn()); };
   await open();
   await still(page, fault, `${path} [${name}]`);
   await lettered(page);
@@ -1201,8 +1215,7 @@ async function look(ctx, name, viewport, path) {
   await page.goto(ORIGIN + path, { waitUntil: 'load' });
   await page.waitForFunction(() => document.fonts.status === 'loaded' && (document.documentElement.hasAttribute('data-shell') || location.pathname === '/'), null, { timeout: 15000 });
   const got = await page.evaluate(async () => {
-    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await frame(); }
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await window.__drawn(); }
     const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m[0] * .3 + m[1] * .59 + m[2] * .11; }, fill = (s) => getComputedStyle(document.querySelector(s)).fill;
     const names = document.querySelector('.cats-desk .cats-row');
     return { over: document.documentElement.scrollWidth - innerWidth, names: names?.clientWidth ? names.scrollWidth - names.clientWidth : 0, dark: document.documentElement.classList.contains('dark'), ink: lum(fill('.brand .logo-ink')), page: lum(getComputedStyle(document.body).backgroundColor) };
@@ -1279,7 +1292,7 @@ async function tables(page, name, fault, when) {
 const tallest = {}; // where the lowest calculator ends on each laptop: said, never a fault (the owner, 28-12-2026)
 const FOLD_ROOM = 24; // px between the foot of the first box's name and the foot of a 390 by 844 screen
 const context = async ([name, viewport]) => {
-  const ctx = await browser.newContext({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
+  const ctx = await fresh({ viewport, hasTouch: name !== 'desktop', colorScheme: name === 'desktop' ? 'dark' : 'light' });
   return ctx;
 };
 // The shared parts are walked in a browser of their own (they change the theme as they go), beside the pages.
@@ -1293,7 +1306,7 @@ const ctxs = await Promise.all(VIEWS.map(async (view) => {
 // The same three sizes in the other theme, for `look`.
 const OTHER = [['phone, dark', VIEWS[0][1], 'dark'], ['small phone, dark', VIEWS[1][1], 'dark'], ['desktop, light', VIEWS[2][1], 'light']];
 const others = await Promise.all(OTHER.map(async ([, viewport, theme]) => {
-  const ctx = await browser.newContext({ viewport });
+  const ctx = await fresh({ viewport });
   await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme);
   await ctx.addInitScript(countShift);
   return ctx;
@@ -1304,16 +1317,16 @@ jobs.push(...OTHER.flatMap(([name, viewport], i) => pages.map((path) => [look, o
 // Every calculator, and the home page, on three laptops, on the screen a browser leaves of them.
 // 625 px is what a 1366 by 768 laptop leaves a page under its browser's bars.
 const LAPTOPS = [['laptop 1366', { width: 1366, height: 625 }], ['laptop 1280', { width: 1280, height: 720 }], ['laptop 1440', { width: 1440, height: 800 }]];
-const desks = await Promise.all(LAPTOPS.map(([, viewport]) => browser.newContext({ viewport })));
+const desks = await Promise.all(LAPTOPS.map(([, viewport]) => fresh({ viewport })));
 await Promise.all(desks.map((ctx) => lettered(ctx)));
 const sums = pages.filter((path) => existsSync(join(DIST, path, 'index.html')) && readFileSync(join(DIST, path, 'index.html'), 'utf8').includes('data-calc='));
 jobs.push(...LAPTOPS.flatMap(([name, viewport], i) => sums.map((path) => [laptop, desks[i], name, viewport, path])));
 // The guides on two of those laptops in both themes: nothing past the edge, nothing moving, the words dark enough, the header's names whole.
 const GUIDES = pages.filter((p) => p.startsWith('/guides/')), READ = LAPTOPS.slice(1).flatMap(([name, viewport]) => ['light', 'dark'].map((theme) => [`${name}, ${theme}`, viewport, theme]));
-const readers = await Promise.all(READ.map(async ([, viewport, theme]) => { const ctx = await browser.newContext({ viewport }); await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme); await ctx.addInitScript(countShift); return ctx; }));
+const readers = await Promise.all(READ.map(async ([, viewport, theme]) => { const ctx = await fresh({ viewport }); await ctx.addInitScript((t) => { try { localStorage.setItem('am-theme', t); } catch { /* no storage */ } }, theme); await ctx.addInitScript(countShift); return ctx; }));
 jobs.push(...READ.flatMap(([name, viewport], i) => GUIDES.map((path) => [look, readers[i], name, viewport, path])));
 const TABLETS = [['tablet', { width: 820, height: 1180 }], ['narrow window', { width: 1023, height: 700 }]];
-const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await browser.newContext({ viewport, hasTouch: true }); await ctx.addInitScript(countShift); return ctx; }));
+const slates = await Promise.all(TABLETS.map(async ([, viewport]) => { const ctx = await fresh({ viewport, hasTouch: true }); await ctx.addInitScript(countShift); return ctx; }));
 jobs.push(...TABLETS.flatMap(([name, viewport], i) => sums.map((path) => [tablet, slates[i], name, viewport, path])));
 if (pages.includes('/')) jobs.push(...VIEWS.slice(0, 2).map(([name], i) => [curves, ctxs[i], name]), ...LAPTOPS.map(([name, viewport], i) => [homeSteady, desks[i], name, viewport]));
 if (pages.includes('/')) jobs.push(...LAPTOPS.map(([name, viewport], i) => [homeLaptop, desks[i], name, viewport]));
@@ -1334,6 +1347,10 @@ server.close();
 console.log(`${pages.length}${pages.length < everyPage.length ? ` of ${everyPage.length}` : ''} pages opened at 3 sizes, in light and in dark, in ${ENGINE}, ${WORKERS} at a time, in ${Math.round((Date.now() - started) / 1000)} s${HINTING !== 'none' ? `, font hinting ${HINTING}` : ''}${WIDER ? `, words ${WIDER}% wider` : ''}. Heaviest page loads ${Math.round(heaviest / 1024)} KB of script before compression.${sandboxes.length ? ` Sandbox pages, opened but held to none of the live pages' rules: ${sandboxes.join(', ')}.` : ''}`);
 if (tallest[625] && tallest[720] && tallest[800]) console.log(`${sums.length} calculator pages on a laptop: the lowest ends at ${tallest[625]}px of 1366 by 625, ${tallest[720]}px of 1280 by 720 and ${tallest[800]}px of 1440 by 800; at most ${apart}px between the feet of the two columns.`);
 if (stirs.length) console.log(`${stirs.length} page(s) stirred as they loaded, under the ${SHIFT_MOST} that is a fault: ${stirs.join('; ')}`);
+for (const [path, widths] of undrawn) {
+  const said = `${path} stopped being drawn for 5 s at ${[...widths].join(', ')} px`;
+  if (widths.size > 1) faults.push(said); else console.log(`${said}; it was read all the same`);
+}
 faults.push(...broken);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n` + [...new Set(faults)].join('\n')); process.exit(1); }
 console.log(`${all} jobs; the longest took ${Math.round(watch.longest.ms / 1000)} s of the ${LIMIT / 1000} allowed: ${watch.longest.name}.`);
