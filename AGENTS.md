@@ -29,6 +29,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/`. The answer boxes are `summaries.ts` (one for each calculator) and `pay-cases.ts` (one for each salary page) |
 | `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
+| `src/kit/summary.ts` | A Summary's words parted into short paragraphs and bullets, and the most words one of them may take |
 | `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
@@ -237,7 +238,7 @@ Six reference guides, and `/guides/` which lists them. A calculator answers "how
 
 - **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
   document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
-- **Order.** Title; summary of 50 to 75 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,400 words in all.
+- **Order.** Title; summary with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four questions or more; related calculators; sources. No limit on the words of the whole: only 75 to a paragraph, bullet or step (`tests/guides.test.ts`).
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
 - **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The footer, the sitemap, `llms.txt` and the search find it.
@@ -246,7 +247,7 @@ Six reference guides, and `/guides/` which lists them. A calculator answers "how
 ## Questions, and what search engines are told
 
 The questions are the `faqs` of a page's words (`src/words/`), printed under "Questions people ask", and `schema.ts` puts exactly those in
-the page's `FAQPage`. Every page has four or more, each answered in its first sentence and whole in 30 to 58 words, and no two
+the page's `FAQPage`. Every page has four or more, each answered in its first sentence and whole in one paragraph of 30 to 75 words, and no two
 calculators ask the same one (`tests/words.test.ts`). A heading of the explanation is never in that data. Nothing is ever said to a search engine that the page does not show; `scripts/check.mjs` compares the two in a browser.
 
 ## One state, and sums that add up as printed
@@ -276,12 +277,12 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 It is the one authority on voice in this repo; where anything else here, or a skill under `.agents/skills/` (written for the old site's articles), says otherwise about wording, it wins. Do not add a second.
 What it asks of this site, and what holds it:
 
-- **An answer box** (the paragraph under "Summary" on a calculator, a salary page or a guide) answers the question in its first sentence, then says what decides it and what to do about it. 50 to 75 words, whole when lifted off
-  the page: no "above" or "below", no figure of an example. **No step is skipped** (the owner, 29-12-2026): it is written for a smart beginner, every number and term has its cause or meaning beside it, a list that is opened is closed, and clarity beats the word count. **One layer deep, no orphan figure** (the same day): the answer and its one plain reason, never a rule worked out in rupees (that goes in the working, a table or a question of the page), and no "That is ₹X". Its only figures are limits and rates set by
-  law, a regulator or a scheme, read from `engine/data/`, what follows from them (₹12.75 lakh; the ₹8 lakh of extra deductions), and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the
-  figures each may hold and the bridge some must say; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
+- **An answer box** (what stands under "Summary" on a calculator, a salary page or a guide) answers the question first, then says what decides it and what to do about it, whole when lifted off the page. **There is no limit on its words, and no test may add one** (the owner, 29-12-2026): what is held is the paragraph,
+  75 words at most. One that needs room is two or three short paragraphs, or a lead sentence and bullets: in the source a blank line parts paragraphs and "- " opens a bullet (`src/kit/summary.ts`). The audit notes a Summary past 160 words and passes it.
+  **Bridge or cut**: a figure in it is a headline (a limit, a rate, the answer) or has its plain arithmetic beside it; one that takes three or four steps to prove is left out and proved in a section of its own, in rupees forward (the ₹8 lakh in the tax regime guide). On a general page the only figures are limits and rates set by law, a
+  regulator or a scheme, read from `engine/data/`, what follows from them (₹12.75 lakh), and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the figures each may hold and the bridge some must say; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
 - **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence, with what was deducted and assumed. What follows explains the one rule that makes that salary different (a slab's edge, the rebate, the cap on tax just above it, the surcharge, the
-  PF ceiling), and no two pages may give the same reason. The cap itself is worked in rupees in a question of the 13 lakh, 14 LPA and 15 LPA pages (`variantFaqs` in `src/words/tax.ts`). A pattern for many pages is written on 3 to 5 unlike ones first and read as printed. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
+  PF ceiling), and no two pages may give the same reason. The cap is worked in full, with the slab tax it replaces, in a question of the 13 lakh, 14 LPA and 15 LPA pages (`variantFaqs` in `src/words/tax.ts`). A pattern for many pages is written on 3 to 5 unlike ones first and **waits for the owner's yes** before the rest: 14 and 15 LPA are written whole (`WHOLE` in `pay-cases.ts`), the other CTC pages still share an opening sentence. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
 - **No invented person or firm**, in sample figures either: "a salaried borrower", "a ₹40 lakh home loan" (`tests/copy.test.ts`).
 
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,

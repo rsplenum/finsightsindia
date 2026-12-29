@@ -8,6 +8,7 @@ import { blockHtml, tableHtml } from '../src/guides/kit';
 import type { Guide, GuideTable } from '../src/guides';
 import { SPECS, TOOLS, bySlug, defaults } from '../src/kit/registry';
 import { guidePage, guidesHub, plain } from '../src/kit/schema';
+import { MOST_IN_ONE, piecesOf } from '../src/kit/summary';
 import { find } from '../src/kit/search';
 import { guideIndex, searchIndex } from '../src/kit/search-index';
 import { WORDS } from '../src/kit/search-words';
@@ -30,11 +31,12 @@ describe('what every guide keeps to', () => {
   it.each(GUIDES.map((g) => [g.slug, g] as const))('%s', (_, g) => {
     expect(g.title.length).toBeLessThanOrEqual(65);
     expect(g.description.length).toBeGreaterThanOrEqual(90); expect(g.description.length).toBeLessThanOrEqual(160);
-    expect(count(g.summary)).toBeGreaterThanOrEqual(50); expect(count(g.summary)).toBeLessThanOrEqual(75);
-    expect(count(body(g))).toBeGreaterThanOrEqual(1000); expect(count(body(g))).toBeLessThanOrEqual(1400);
+    // No limit on the whole of a guide or its summary: only on one paragraph, bullet or step, which a phone must show without a wall of words.
+    const pieces = [...piecesOf(g.summary), ...g.sections.flatMap((s) => s.blocks).flatMap((b) => [...blockHtml(b).matchAll(/<(p|li)>([\s\S]*?)<\/\1>/g)].map((m) => plain(m[2]!))), ...g.faqs.map((f) => plain(f.a))];
+    expect(pieces.filter((p) => count(p) > MOST_IN_ONE)).toEqual([]);
     expect(tables(g).length).toBeGreaterThanOrEqual(2);
-    expect(g.faqs.length).toBeGreaterThanOrEqual(4); expect(g.faqs.length).toBeLessThanOrEqual(5);
-    for (const f of g.faqs) { const n = plain(f.a).split(' ').length; expect(n >= 30 && n <= 60, `${f.q}: ${n} words`).toBe(true); }
+    expect(g.faqs.length).toBeGreaterThanOrEqual(4);
+    for (const f of g.faqs) { const n = plain(f.a).split(' ').length; expect(n >= 30 && n <= MOST_IN_ONE, `${f.q}: ${n} words`).toBe(true); }
     expect(new Set(g.sections.map((s) => s.id)).size).toBe(g.sections.length);
     for (const slug of g.related) { expect(bySlug(slug), slug).toBeDefined(); expect(guidesFor(slug)).toContain(g); }
     // Every document it cites is one of those listed on "How we check".
@@ -99,6 +101,16 @@ describe('new vs old tax regime', () => {
       expect(num(r[1]!)).toBe(tax('new', s)); expect(num(r[2]!)).toBe(tax('old', s));
       expect(tax('old', s, d)).toBeLessThanOrEqual(tax('new', s) + 10); expect(tax('old', s, d - 200)).toBeGreaterThan(tax('new', s));
     }
+  });
+  it('the four steps to the break-even, each figure by hand', () => {
+    // ₹24.75 lakh less ₹75,000 is ₹24 lakh: 20,000 + 40,000 + 60,000 + 80,000 + 1,00,000. Less ₹50,000 it is ₹24.25 lakh: 12,500 + 1,00,000 + 30% of 14.25 lakh.
+    const said = body(g), fresh = 20000 + 40000 + 60000 + 80000 + 100000, old = 12500 + 100000 + 0.3 * 1425000, two = (n: number) => `₹${(n / 1e5).toFixed(2)} lakh`;
+    expect([two(fresh), two(old), two(old - fresh), (old - fresh) / 30000]).toEqual(['₹3.00 lakh', '₹5.40 lakh', '₹2.40 lakh', 8]);
+    for (const x of ['The old regime starts ₹2.40 lakh behind. Take a salary of ₹24.75 lakh.', 'the tax is ₹3.00 lakh. In the old regime, with no extra deductions, the tax is ₹5.40 lakh, which is ₹2.40 lakh more', 'Every ₹1 lakh of deductions saves ₹30,000.', 'you need 8 lots of ₹1 lakh (8 × ₹30,000 = ₹2.40 lakh)', 'The gap stays at ₹2.40 lakh until the surcharge begins, above ₹50 lakh of taxable income']) expect(said).toContain(x);
+    for (const s of [24.75e5, 30e5, 40e5, 50e5]) expect(tax('old', s) - tax('new', s)).toBe(249600); // ₹2.40 lakh and 4% cess
+    // The question on marginal relief: ₹13 lakh less ₹75,000, taxed on the slabs and then held to the part above ₹12 lakh.
+    const relief = g.faqs.find((f) => /marginal relief/.test(f.q))!.a;
+    for (const x of ['₹12.25 lakh', `₹${(60000 + 0.15 * 25000).toLocaleString('en-IN')}`, '₹25,000', '₹26,000']) expect(relief).toContain(x);
   });
   it('the surcharge: fewer deductions just above ₹50 lakh, ₹1 crore and ₹2 crore of taxable income, far more above ₹5 crore', () => {
     // By hand: 30% slabs from the top down, then the surcharge, held at each line to the tax there and the income above it (Finance Bill, 2026, First Schedule, Paragraph F).

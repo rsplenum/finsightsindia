@@ -18,7 +18,7 @@ export interface Guide {
   description: string;
   /** The line under the heading, and the line on its card on the hub. */
   lede: string;
-  /** The answer in 50 to 75 words. */
+  /** The answer: one paragraph, or two or three short ones, or a lead and bullets (src/kit/summary.ts). */
   summary: string;
   sections: Section[];
   faqs: { q: string; a: string }[];

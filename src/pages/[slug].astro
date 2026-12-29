@@ -5,6 +5,7 @@ import AdSlot from '../components/AdSlot.astro';
 import AdTags from '../components/AdTags.astro';
 import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
+import { summaryHtml } from '../kit/summary';
 import { answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
 import CopyLink from '../components/CopyLink.astro';
@@ -108,7 +109,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <div class="lead-head"><h2>Summary</h2></div>
     <div>
       {/* The same words whatever the boxes say: src/words/summaries.ts, and src/words/pay-cases.ts for one salary. */}
-      <p class="capsule" data-summary set:html={capsuleHtml(words.summary, L)} />
+      <div class="capsule" data-summary set:html={summaryHtml(words.summary, (w) => capsuleHtml(w, L))} />
       <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment><a href="#formula">Formula and step-by-step calculation</a></Fragment>}</p>
       {guides.length > 0 && <p class="basis guides">{guides.length > 1 ? 'Guides' : 'Guide'}: {guides.map((g, i) => <Fragment>{i > 0 && ', '}<a href={`/guides/${g.slug}/`}>{g.name}</a></Fragment>)}</p>}
     </div>

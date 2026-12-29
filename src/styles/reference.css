@@ -30,11 +30,14 @@ html.dark .under { --tone: var(--hue); --soft: color-mix(in srgb, var(--hue) 17%
 /* Summary: the answer as a lead paragraph, its figures a shade stronger. */
 .lead-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.6rem; } .under .lead-head h2 { margin: 0; }
 .lead .capsule { font-size: 1.1875rem; line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-2); max-width: none; } .lead .capsule b { color: var(--ink); font-weight: 640; }
+/* A Summary of two or three short parts: air between them, and bullets that hang. */
+.lead .capsule > * + * { margin-top: 0.7em; } .lead .capsule p { margin-bottom: 0; } .lead .capsule ul { list-style: disc; margin-bottom: 0; padding-left: 1.15em; display: grid; gap: 0.5em; } .lead .capsule li::marker { color: var(--ink-3); }
 .basis { margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-3); } .basis a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: anywhere; } .basis a:hover { color: var(--ink); }
 @media (min-width: 56.25rem) {
   .lead { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); }
   .lead-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.75rem; }
   .lead .capsule { font-size: 1.5rem; line-height: 1.42; letter-spacing: -0.02em; text-wrap: pretty; }
+  .lead .capsule:has(> :nth-child(2)) { font-size: 1.3125rem; line-height: 1.48; letter-spacing: -0.015em; }
 }
 
 /* The ready cases. The whole row takes the tap (or the figure, where two are crossed); a rail under a figure is its size beside the

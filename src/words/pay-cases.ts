@@ -1,7 +1,7 @@
 /** The answer box of each worked salary page: "income tax on ₹15 lakh", "15 LPA in hand". Here the salary is the question, so its answer stands
  * in the first sentence; what follows gives the one plain reason that makes this salary different from the next (a slab's edge, the rebate, the cap on
- * tax just above it, the surcharge, the PF ceiling), and no two pages may give the same one. 50 to 75 words, one layer deep: no rule is worked out in rupees
- * here (the working and the questions of `tax.ts` do that), and every figure says what it is and, where it is compared, is compared with its own kind. A rule
+ * tax just above it, the surcharge, the PF ceiling), and no two pages may give the same one. No paragraph is over 75 words. A figure from the working is here only with its plain arithmetic beside it; a longer proof
+ * stands in the working and the questions of `tax.ts`. Every figure says what it is and, where it is compared, is compared with its own kind. A rule
  * is said in words before (or in place of) its legal name. Every figure is worked by `engine/`; `tests/summaries.test.ts` works
  * each a second time from the slabs. Read when a page is built, never sent as script. */
 import PF_TAX from '../../engine/data/savings-tax.json';
@@ -66,8 +66,6 @@ const PAY_AT: Record<number, (s: Pay, o: Pay, ctc: number) => string> = {
   9: (s, o) => `Income tax is zero: after the standard deduction your taxable income is ${short(s.tax.taxable)}, within the ${LINE_SAID} on which a rebate cancels the tax. The old regime would charge nothing only with about ${short(o.tax.taxable - OLD.rebate.incomeUpTo)} in deductions, such as 80C and HRA.`,
   10: (s, o) => `Income tax is zero: taxable income after the standard deduction is ${short(s.tax.taxable)}, and a rebate cancels the tax up to ${LINE_SAID}. The old regime has no rebate at this level, so without deductions you would pay ${month(o.tax.tax)} per month in tax.`,
   12: () => `Income tax is zero, and stays zero up to a CTC of about ${NIL_CTC}. Employer PF, gratuity and the ${SD} standard deduction come off the CTC first, and a rebate cancels the tax if what remains is ${LINE_SAID} or less.`,
-  14: (s) => `Income tax is only ${month(s.tax.tax)} per month, because your taxable income is just above the ${LINE_SAID} tax-free limit. There, the law caps the tax to protect your extra pay. By 15 LPA, income tax reaches ${month(inHand(usual(1500000))!.tax.tax)} per month.`,
-  15: (s) => `Income tax is ${month(s.tax.tax)} per month, a sharp jump from ${month(inHand(usual(1400000))!.tax.tax)} at 14 LPA. There, taxable income sits just above the ${LINE_SAID} tax-free limit, so tax is capped to protect your extra pay. At 15 LPA, full slab rates apply.`,
   18: (s) => `Income tax is ${month(s.tax.tax)} per month. Your taxable income after the standard deduction is ${short(s.tax.taxable)}, so your highest rate is 15%. The 20% slab starts at ${slab(20)}, so a good raise will put part of your income in it.`,
   20: (s) => `Income tax is ${month(s.tax.tax)} per month, more than your own PF of ${rs(s.employeePfMonth)}. Taxable income after the standard deduction is ${short(s.tax.taxable)}. Only the part above ${slab(20)} is taxed at 20%, and the rest at 15% or less.`,
   24: (s) => `Income tax is ${month(s.tax.tax)} per month. Taxable income after the standard deduction is ${short(s.tax.taxable)}, and only the part above ${slab(25)} is taxed at 25%. PF takes ${rs(s.employeePfMonth)} per month from your pay, but it stays yours for retirement.`,
@@ -78,8 +76,24 @@ const PAY_AT: Record<number, (s: Pay, o: Pay, ctc: number) => string> = {
   50: (s) => `Income tax is ${month(s.tax.tax)} per month. It includes no surcharge, the extra ${SURCHARGE![1]}% added to the tax when taxable income crosses ${short(SURCHARGE![0])}, because yours is ${short(s.tax.taxable)} after the standard deduction. A large bonus could take you over that line.`,
   60: (s) => `Income tax is ${month(s.tax.tax)} per month, your largest deduction. Your taxable income is above ${short(SURCHARGE![0])}, so a ${s.tax.surchargePct}% surcharge is added to the tax itself, not to your income. The surcharge costs about ${month(s.tax.surcharge * CESS)} per month, including cess.`,
 };
+/** The whole Summary, written for one salary from its first word (the calibration of 29-12-2026). The others still open with one shared sentence and
+ * take their reason from `PAY_AT`; once the owner signs these two off, each of them moves here. */
+const cap = (t: RegimeTax) => rs(t.taxable - LINE);
+const WHOLE: Record<number, (s: Pay) => string> = {
+  14: (s) => `A 14 LPA package puts about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. Provident fund (PF), gratuity, professional tax and a small income tax make up the rest of the CTC.
+
+Income tax is only ${month(s.tax.tax)} per month because you are barely over the tax-free limit. Take employer PF, gratuity and the ${SD} standard deduction out of the CTC, and your taxable income is ${rs(s.tax.taxable)}. Income up to ${LINE_SAID} pays zero tax, and you are just ${cap(s.tax)} above it.
+
+The law does not let you lose more than that extra ${cap(s.tax)} to tax, before ${cess}. So the tax for the whole year is ${cap(s.tax)}, or ${month(s.tax.tax)} per month once cess is added.`,
+  15: (s) => { const at14 = inHand(usual(1400000))!.tax; return `On a ₹15 lakh CTC, your in-hand salary is about ${rs(s.inHandMonth)} per month under the new tax regime in FY ${FY}, if basic pay is half of CTC. The rest goes to provident fund (PF), gratuity, professional tax and income tax.
+
+Income tax is ${month(s.tax.tax)} per month, a big jump from ${month(at14.tax)} at 14 LPA. The reason is a rule that protects small raises. When your taxable income (CTC minus employer PF, gratuity and the ${SD} standard deduction) is just above ${LINE_SAID}, the year's tax cannot be more than the part above ${LINE_SAID}.
+
+At 14 LPA, you have ${rs(at14.taxable)} of taxable income. The part above ${LINE_SAID} is only ${cap(at14)}, so the year's tax stops at ${cap(at14)}. At 15 LPA, that part is bigger than the tax at normal slab rates, so the rule no longer helps. You pay that tax in full: ${rs(s.tax.slabTax)} for the year, or ${month(s.tax.tax)} per month with ${cess}.`; },
+};
 export function paySummary(ctc: number): string {
-  const n = ctc / 1e5, tell = PAY_AT[n], s = inHand(usual(ctc))!, o = inHand(usual(ctc, 'old'))!;
+  const n = ctc / 1e5, whole = WHOLE[n], tell = PAY_AT[n], s = inHand(usual(ctc))!, o = inHand(usual(ctc, 'old'))!;
+  if (whole) return whole(s);
   if (!tell) throw new Error(`No summary for ${n} LPA in src/words/pay-cases.ts`);
   return `${/^(?:8|18)$/.test(String(n)) ? 'An' : 'A'} ${short(ctc)} CTC pays about ${rs(s.inHandMonth)} per month in hand in FY ${FY} under the new tax regime (assuming basic pay is half of CTC), after PF, gratuity${s.tax.tax ? ', professional tax and income tax' : ' and professional tax'}. ${tell(s, o, ctc)}`;
 }

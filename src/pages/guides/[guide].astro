@@ -14,6 +14,7 @@ import { toneOf } from '../../kit/icons';
 import { bySlug } from '../../kit/registry';
 import { aboveGuide, guidePage } from '../../kit/schema';
 import { showDate } from '../../kit/site';
+import { summaryHtml } from '../../kit/summary';
 
 export const getStaticPaths = () => GUIDES.map((g) => ({ params: { guide: g.slug }, props: { g } }));
 const { g } = Astro.props as { g: Guide };
@@ -30,7 +31,7 @@ const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]),
   <section id="summary" class="block lead" style="margin-top:0.5rem">
     <div class="lead-head"><h2>Summary</h2></div>
     <div>
-      <p class="capsule" set:html={kept(g.summary)} />
+      <div class="capsule" set:html={summaryHtml(g.summary, kept)} />
       <p class="by guide-by"><a href="/how-we-check/">Verified against primary sources</a> · Checked {showDate(g.checked)}</p>
     </div>
   </section>

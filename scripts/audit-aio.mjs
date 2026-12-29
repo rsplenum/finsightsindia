@@ -1,5 +1,5 @@
 // Reads every calculator's page as it is built, with no script run, and fails if a search engine's crawler would find less than it
-// should. On all of them: the short answer in 50 to 75 words that point at nothing else on the page, with the figure the answer card shows only where the page is for one salary; one table that compares
+// should. On all of them: the short answer in paragraphs of 75 words or fewer that point at nothing else on the page, with the figure the answer card shows only where the page is for one salary; one table that compares
 // real cases, with its name, its headings and four rows or more; the formula with the opening case in it; four questions or more, each
 // a heading with its answer straight after it, word for word what the page's FAQPage data says; the strip "On this page", whose every
 // link lands on a part that is there; three calculators to go on to, each on an address that carries figures; a title of 65 letters or
@@ -13,12 +13,20 @@ const BANNED = ['what it rests on', 'owns the question', 'in the boxes', 'can ca
 const MAKER = 'Rahul Sharma', ABOUT = 'about';
 
 const DIST = process.env.AUDIT_DIST || 'dist', SITE = 'https://arthametic.com';
+const MOST_IN_ONE = 75, LONG = 160, notes = [];
 const faults = [], titles = new Map(), descriptions = new Map(), answers = new Map();
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'", '#160': ' ', '#38': '&', '#34': '"' };
 const read = (s) => s.replace(/&(#?\w+);/g, (all, e) => ENTITY[e] ?? all);
-const text = (html) => read(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const text = (html) => read(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<\/(?:p|li)>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 /** For counting words: a tag parts two words, as it does on the page. */
 const words = (html) => read(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+/** A Summary is held by the paragraph, never by its total: no part of it may be a wall of words on a phone. A long whole is only noted. */
+function short(capsule, path, say) {
+  const parts = [...capsule.matchAll(/<(p|li)>([\s\S]*?)<\/\1>/g)].map((m) => words(m[2])), n = words(capsule);
+  if (!parts.length) say('has no short answer');
+  for (const k of parts) if (k > MOST_IN_ONE) say(`has a paragraph of ${k} words in its short answer, over ${MOST_IN_ONE}`);
+  if (n > LONG) notes.push(`${path} its Summary is ${n} words in ${parts.length} parts`);
+}
 /** The inside of the first element that `open` matches, its own kind counted in and out. */
 function inside(html, open) {
   const m = open.exec(html);
@@ -50,8 +58,8 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if (canonical.length !== 1 || canonical[0] !== SITE + path) say(`has the canonical address ${canonical.join(', ')}`);
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) say('has not one main heading');
 
-  const capsule = inside(html, /<p\b[^>]*data-summary[^>]*>/), said = capsule && text(capsule), n = capsule ? words(capsule) : 0;
-  if (n < 50 || n > 75) say(`gives its short answer in ${n} words`);
+  const capsule = inside(html, /<div\b[^>]*data-summary[^>]*>/), said = capsule && text(capsule);
+  short(capsule ?? '', path, say);
   alone(said ?? '', say);
   if (said) own(answers, said, path, 'short answer', say);
   const headline = text(inside(inside(html, /<div\b[^>]*data-out="answer"[^>]*>/) ?? '', /<\w+\b[^>]*class="headline-value"[^>]*>/) ?? '');
@@ -81,7 +89,7 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   const told = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()).filter((d) => d['@type'] === 'FAQPage').flatMap((d) => d.mainEntity).map((q) => [q.name, q.acceptedAnswer.text]);
   if (asked.length < 4) say(`answers ${asked.length} questions, fewer than four`);
   if (JSON.stringify(asked) !== JSON.stringify(told)) say('tells search engines other questions, or other answers, than it shows');
-  for (const [q, a] of asked) { const k = a.split(' ').length; if (k < 30 || k > 60) say(`answers "${q}" in ${k} words`); }
+  for (const [q, a] of asked) { const k = a.split(' ').length; if (k < 30 || k > MOST_IN_ONE) say(`answers "${q}" in ${k} words`); }
 
   const strip = inside(html, /<nav\b[^>]*data-here[^>]*>/) ?? '', jumps = [...strip.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   if (jumps.join() !== 'calculator,summary,comparison-table,formula,faq') say(`has these links under "On this page": ${jumps.join(', ')}`);
@@ -101,7 +109,7 @@ function alone(said, say) {
   const place = said.match(/\b(?:shown|given|listed|calculator|table|chart|formula|page|example|figures?|box(?:es)?) (?:above|below)\b|\bthis (?:page|calculator|tool|table|example)\b|\bsee the\b/i);
   if (place) say(`points at another part of the page in its short answer: "${place[0]}"`);
 }
-/** The guides: the answer first in 50 to 75 words, 1,000 to 1,400 words in all, two tables of rules or more, four or five questions as told to
+/** The guides: the answer first in short paragraphs, two tables of rules or more, four questions or more as told to
  * search engines, an Article by the site and never by a person, its sources on the page, its links on into calculators that are built. */
 let guides = 0;
 const GUIDES = join(DIST, 'guides');
@@ -117,8 +125,8 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   if (canonical.join() !== SITE + path) say(`has the canonical address ${canonical.join(', ')}`);
   const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1]));
   if (h1.length !== 1) say('has not one main heading');
-  const capsule = inside(main, /<p\b[^>]*class="capsule"[^>]*>/) ?? '', n = words(capsule);
-  if (n < 50 || n > 75) say(`gives its summary in ${n} words`);
+  const capsule = inside(main, /<div\b[^>]*class="capsule"[^>]*>/) ?? '';
+  short(capsule, path, say);
   alone(text(capsule), say);
   if (main.indexOf('class="capsule"') > main.indexOf('class="tbl"')) say('has a table before its summary');
   own(answers, text(capsule), path, 'short answer', say);
@@ -131,7 +139,7 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   const nodes = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()), node = (t) => nodes.filter((d) => d['@type'] === t);
   if (nodes.map((d) => d['@type']).sort().join() !== 'Article,BreadcrumbList,FAQPage') say(`tells search engines it is: ${nodes.map((d) => d['@type']).join(', ')}`);
   const asked = [...(inside(main, /<section\b[^>]*id="faq"[^>]*>/) ?? '').matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [text(m[1]), text(m[2])]);
-  if (asked.length < 4 || asked.length > 5) say(`answers ${asked.length} questions, not four or five`);
+  if (asked.length < 4) say(`answers ${asked.length} questions, fewer than four`);
   if (JSON.stringify(asked) !== JSON.stringify(node('FAQPage').flatMap((d) => d.mainEntity).map((q) => [q.name, q.acceptedAnswer.text]))) say('tells search engines other questions, or other answers, than it shows');
   const a = node('Article')[0] ?? {}, shown = [...(inside(main, /<section\b[^>]*id="sources"[^>]*>/) ?? '').matchAll(/<a href="([^"]*)"/g)].map((m) => read(m[1]));
   if (a.headline !== h1[0] || a.description !== description || a.mainEntityOfPage?.['@id'] !== SITE + path || !a.datePublished || !a.dateModified) say('is described to search engines in other words than its own');
@@ -144,9 +152,6 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   if (cards.length < 3 || cards.some((c) => !existsSync(join(DIST, c, 'index.html')))) say(`leads to these calculators: ${cards.join(', ')}`);
   // The other way: each of those calculators leads back to the guide.
   for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
-  // All a reader reads: the summary, the parts and the questions, without the strip, the cards, the sources and any advertisement.
-  const total = words(main.slice(main.indexOf('class="capsule"') + 16, main.indexOf('class="block related"')).replace(/<(nav|aside)\b[\s\S]*?<\/\1>/g, ' ').replace(/<p class="by[\s\S]*?<\/p>/g, ' '));
-  if (total < 1000 || total > 1400) say(`has ${total} words, not 1,000 to 1,400`);
 }
 if (guides !== 6) faults.push(`${guides} guides were read: the site has 6`);
 const labels = {};
@@ -171,5 +176,6 @@ if (main < 62) faults.push(`only ${main} calculators were read: the site has 62`
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
 console.log(`${guides} guides read as built.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
+if (notes.length) console.log(`\nTo look at, not a fault: ${notes.length} long Summar${notes.length > 1 ? 'ies' : 'y'} (over ${LONG} words).\n${notes.join('\n')}`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
 console.log('No faults.');

@@ -22,10 +22,15 @@ const slice = (regime: Regime, rate: number) => {
   return end === undefined ? `Above ${short(from)}` : from ? `${short(from)} to ${short(end)}` : `Up to ${short(end)}`;
 };
 const rates = [...new Set([...slabsOf('new', 0), ...slabsOf('old', 0)].map(([, p]) => p!))].sort((a, b) => a - b);
+const m13 = tax('new', 1300000);
 const usualClaims = OLD.savings.value + OLD.homeInterest.value + OLD.health.value + OLD.npsMore.value, rentClaim = 180000;
 /** Where the break-even stops rising: from the salary at which the new regime's last slab starts, both regimes tax each extra rupee at the same rate. */
 const lastSlab = slabsOf('new', 0).at(-1)!, TOP_RATE = lastSlab[1]!, topFrom = lastSlab[0]!, top = topFrom + N.standardDeduction, before = { new: tax('new', top).slabTax, old: tax('old', top).slabTax };
-const gap = before.old - before.new, limit = (gap / TOP_RATE) * 100;
+const gap = before.old - before.new, perLakh = TOP_RATE * 1000, limit = (gap / perLakh) * 1e5, oldTop = slabsOf('old', 0).at(-1)![0]!;
+/** Lakh to two places, so that figures set side by side read alike: ₹5.40 lakh, ₹3.00 lakh, ₹2.40 lakh. */
+const lakhs = (n: number) => `₹${(n / 1e5).toFixed(2)} lakh`;
+// The four steps hold only while the gap is a whole number of ₹1 lakh deductions, and all of them come off income in the old regime's last slab.
+if (!Number.isInteger(limit / 1e5) || tax('old', top).taxable - limit < oldTop) throw new Error('The four steps to the break-even no longer add up');
 if (slabsOf('old', 0).at(-1)![1] !== TOP_RATE || [top, 3000000, 5000000].some((s) => Math.abs(needed(s) - limit) > 100)) throw new Error('The break-even no longer settles where the three steps say');
 if (!(needed(1300000) > needed(1500000) && tax('new', 1300000).rebateRelief > 0 && [15, 16, 18, 20, 22, 24].every((s) => needed(s * 1e5) < needed((s + 0.75) * 1e5)))) throw new Error('The break-even no longer falls after ₹13 lakh and rises from ₹15 lakh');
 /** The surcharge moves it again. Just above each line both regimes share, the deductions bring old-regime income back under it, so the amount falls for a
@@ -43,7 +48,11 @@ export const TAX_REGIMES: Guide = {
   title: 'New vs Old Tax Regime FY 2026-27: Slabs and Break-Even',
   description: `FY 2026-27: zero tax up to a ${short(free)} salary in the new regime, and why the old regime needs ${short(limit)} in extra deductions above ${short(top)}.`,
   lede: `Slabs, the ${short(N.rebate.incomeUpTo)} rebate, and the deductions at which the old regime costs less.`,
-  summary: `In the new tax regime, a salary of up to ${short(free)} pays zero income tax in FY 2026-27: the ${rs(N.standardDeduction)} standard deduction brings it down to ${short(N.rebate.incomeUpTo)}, and a rebate cancels the tax on that. Above ${short(free)}, the old regime costs less only with large extra deductions, such as 80C, HRA and home loan interest: usually over ${short(limit)} once salary crosses ${short(top)}, where both regimes tax extra income at ${TOP_RATE}%.`,
+  summary: `For FY 2026-27, the new tax regime costs less unless you have large deductions to claim. It is the default regime, with lower rates and almost no deductions. The old regime has higher rates, but it lets you subtract savings such as PPF (section 80C), house rent allowance (HRA) and home loan interest from your income before tax is worked out.
+
+In the new regime, a salary of up to ${short(free)} pays zero income tax. The ${rs(N.standardDeduction)} standard deduction brings ${short(free)} down to a taxable income of ${short(N.rebate.incomeUpTo)}, and a full rebate cancels the tax at that level.
+
+Above ${short(free)}, the same salary starts with a higher tax bill in the old regime. Switching to it saves money only when your deductions cut enough tax to wipe out that difference.`,
   sections: [
     { id: 'slabs', jump: 'Slabs', h2: 'Tax slabs in both regimes', blocks: [
       `The Income-tax Act, 2025 replaced the 1961 Act on 1 April 2026. It calls FY 2026-27 the “tax year ${TAX_YEAR}”. The new regime moved from section 115BAC to section 202, and it is the default.`,
@@ -80,13 +89,14 @@ export const TAX_REGIMES: Guide = {
       `The old regime costs less only above a certain amount of extra deductions. “Extra” means on top of its ${rs(O.standardDeduction)} standard deduction.`,
       { table: { caption: 'Break-even deductions by salary, below age 60', head: ['Salary', 'New-regime tax (₹)', 'Old-regime tax, no deductions (₹)', 'Extra deductions needed (₹)'], rows: [1300000, 1500000, 1800000, 2000000, top, 3000000].map((s) => [short(s), rs(tax('new', s).tax).slice(1), rs(tax('old', s).tax).slice(1), hundred(needed(s))]),
         note: 'To the nearest ₹100, with no other income.' } },
-      `At ₹13 lakh the amount is high because tax in the new regime is capped to the small amount of taxable income above ${short(N.rebate.incomeUpTo)} (marginal relief). From ₹15 lakh it rises with salary, then stays near ${short(limit)} from ${short(top)}. Three steps show why:`,
+      `At ₹13 lakh the amount is high because the new regime’s tax is held down there: it cannot be more than the small part of taxable income above ${short(N.rebate.incomeUpTo)} (marginal relief). That leaves the old regime further to catch up. From ₹15 lakh the amount rises with salary, and from ${short(top)} it stays near ${short(limit)}. Four steps show why:`,
       { steps: [
-        `<b>Both regimes now tax extra income at ${TOP_RATE}%.</b> The new regime’s ${TOP_RATE}% slab starts at ${short(topFrom)} of taxable income, which is a salary of ${short(top)} after the ${rs(N.standardDeduction)} standard deduction. The old regime’s starts at ${short(slabsOf('old', 0).at(-1)![0]!)}. So a raise adds the same tax in both, and the gap stops growing.`,
-        `<b>The gap is ${rs(gap)}.</b> At ${short(top)}, tax before ${pct(CESS_PCT)} cess is ${rs(before.old)} in the old regime and ${rs(before.new)} in the new, because the new regime has lower slabs and a larger standard deduction.`,
-        `<b>Deductions must close that gap.</b> Each ₹100 of extra deductions saves ₹${TOP_RATE} in the old regime. So you need ${rs(gap)} ÷ ${TOP_RATE}% = ${rs(limit)}, on top of the ${rs(O.standardDeduction)} standard deduction. Cess is ${pct(CESS_PCT)} in both, so it does not change the answer.`,
+        `<b>The old regime starts ${lakhs(gap)} behind.</b> Take a salary of ${short(top)}. In the new regime, the ${rs(N.standardDeduction)} standard deduction brings it to ${short(topFrom)}, exactly where the ${TOP_RATE}% slab begins, and the tax is ${lakhs(before.new)}. In the old regime, with no extra deductions, the tax is ${lakhs(before.old)}, which is ${lakhs(gap)} more. Both are before ${pct(CESS_PCT)} cess.`,
+        `<b>Every ₹1 lakh of deductions saves ${rs(perLakh)}.</b> The old regime taxes income above ${short(oldTop)} at ${TOP_RATE}%. So each ₹1 lakh you deduct from that income cuts your tax by ${rs(perLakh)}.`,
+        `<b>Catching up takes ${short(limit)} of extra deductions.</b> To save ${lakhs(gap)} at ${rs(perLakh)} per ₹1 lakh, you need ${limit / 1e5} lots of ₹1 lakh (${limit / 1e5} × ${rs(perLakh)} = ${lakhs(gap)}). These come on top of the old regime’s own ${rs(O.standardDeduction)} standard deduction. Cess adds ${pct(CESS_PCT)} to both bills, so it does not change the answer.`,
+        `<b>Above ${short(top)}, the amount stays at ${short(limit)}.</b> Both regimes now tax extra income at ${TOP_RATE}%, so a raise adds the same tax to both bills. The gap stays at ${lakhs(gap)} until the surcharge begins, above ${short(shared[0]!)} of taxable income.`,
       ] },
-      'The surcharge, an extra tax on high incomes, moves this amount:',
+      'The surcharge, an extra percentage added to the tax on high incomes, moves this amount:',
       { list: [
         `<b>Just above ${list(shared.map(short))} of taxable income, you need less.</b> Deductions can bring old-regime income back under the line, where the surcharge is lower. At a ${short(near)} salary, about ${short(Math.round(needed(near) / 1e4) * 1e4)} is enough.`,
         `<b>Above ${short(last!)}, you need far more.</b> The old regime’s surcharge jumps to ${lastPct}%, against ${newTop}% in the new. At a ${short(far)} salary, it takes about ${short(Math.round(needed(far) / 1e5) * 1e5)}.`,
@@ -108,6 +118,7 @@ export const TAX_REGIMES: Guide = {
     { q: 'Which tax regime is better on a ₹15 lakh salary?', a: `The new regime, unless your old-regime deductions are above ${short(Math.ceil(needed(at) / 1000) * 1000)}, besides the ${rs(O.standardDeduction)} standard deduction. New-regime tax is ${rs(caseNew)}. Old-regime tax is ${rs(tax('old', at).tax)} with no extra deductions at all.` },
     { q: 'Can I switch between the tax regimes every year?', a: 'Yes, if you have no income from a business or profession. You make the choice in each year’s return, filed by the due date. With business income, you can opt for the old regime and withdraw that choice only once.' },
     { q: 'Is the section 80C deduction available in the new regime?', a: `No. The ${short(OLD.savings.value)} deduction, now section 123, is allowed only in the old regime. You can still invest in PPF or NSC for the return, but the deposit does not reduce new-regime tax. The employer’s contribution to your NPS account remains deductible.` },
+    { q: 'What is marginal relief in the new tax regime?', a: `It is a limit that stops a small raise from bringing a big tax bill. Just above ${short(N.rebate.incomeUpTo)} of taxable income, your tax cannot be more than the part above ${short(N.rebate.incomeUpTo)}. On a ₹13 lakh salary, the ${rs(N.standardDeduction)} standard deduction leaves a taxable income of ${short(m13.taxable)}. The slabs would charge ${rs(m13.slabTax)}, but you pay only the extra ${rs(m13.taxable - N.rebate.incomeUpTo)}, or ${rs(m13.tax)} with ${pct(CESS_PCT)} cess.` },
   ],
   related: ['income-tax-calculator', 'salary-calculator', 'hra-calculator', 'capital-gains-tax-calculator'],
   sources: [source('act'), source('bill')],

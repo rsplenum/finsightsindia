@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPECS, TOOLS, defaults } from '../src/kit/registry';
 import { plain } from '../src/kit/schema';
+import { MOST_IN_ONE } from '../src/kit/summary';
 import { wordsOf } from '../src/words';
 
 const count = (s: string) => plain(s).split(' ').length;
@@ -25,13 +26,13 @@ describe('what a results page shows', () => {
 });
 
 describe('the questions', () => {
-  it('are four or more on every page, each answered in 30 to 58 words that stand alone', () => {
+  it('are four or more on every page, each answered in one paragraph of 30 to 75 words that stands alone', () => {
     const out: string[] = [];
     for (const { s, w } of pages) {
       if (w.faqs.length < 4) out.push(`${s.slug} has ${w.faqs.length}`);
       for (const f of w.faqs) {
         const n = count(f.a);
-        if (n < 30 || n > 58) out.push(`${s.slug}: ${n} words to "${f.q}"`);
+        if (n < 30 || n > MOST_IN_ONE) out.push(`${s.slug}: ${n} words to "${f.q}"`);
         if (!f.q.endsWith('?')) out.push(`${s.slug}: "${f.q}" asks nothing`);
         if (/undefined|NaN|Infinity|—|!/.test(f.q + f.a)) out.push(`${s.slug}: "${f.q}" holds a mark it may not`);
       }
