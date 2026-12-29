@@ -158,7 +158,7 @@ const browser = await playwright[ENGINE].launch(ENGINE === 'chromium' ? { args: 
  * optional`), and on a busy machine a page would then be measured in the machine's own. With CHECK_WIDER the letters are drawn wider too. */
 const lettered = (on) => on.route('**/*', async (route) => {
   if (route.request().resourceType() !== 'document') return route.continue();
-  const res = await route.fetch(), html = await res.text();
+  const res = await route.fetch({ maxRetries: 3 }), html = await res.text();
   await route.fulfill({ response: res, body: html.replaceAll('font-display:optional;', `font-display:swap;${WIDER ? `size-adjust:${100 + WIDER}%;` : ''}`) });
 });
 const faults = [];

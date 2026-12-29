@@ -27,6 +27,7 @@ const usualClaims = OLD.savings.value + OLD.homeInterest.value + OLD.health.valu
 const TOP_RATE = N.slabs.at(-1)![1]!, topFrom = N.slabs.at(-1)![0]!, top = topFrom + N.standardDeduction, before = { new: tax('new', top).slabTax, old: tax('old', top).slabTax };
 const gap = before.old - before.new, limit = (gap / TOP_RATE) * 100;
 if (slabsOf('old', 0).at(-1)![1] !== TOP_RATE || [top, 3000000, 5000000].some((s) => Math.abs(needed(s) - limit) > 100)) throw new Error('The break-even no longer settles where the three steps say');
+if (!(needed(1300000) > needed(1500000) && tax('new', 1300000).rebateRelief > 0 && [15, 16, 18, 20, 22, 24].every((s) => needed(s * 1e5) < needed((s + 0.75) * 1e5)))) throw new Error('The break-even no longer falls after ₹13 lakh and rises from ₹15 lakh');
 /** The surcharge moves it again: the salaries, to the ₹5,000, at which it first falls and is back; and the one from which it rises. */
 const surFrom = N.surcharge[0]![0]! + N.standardDeduction; let surTo = surFrom + 5000; while (Math.abs(needed(surTo) - limit) > 100) surTo += 5000;
 const hundred = (n: number) => rs(Math.round(n / 100) * 100).slice(1);
@@ -46,7 +47,7 @@ export const TAX_REGIMES: Guide = {
       `The Income-tax Act, 2025 replaced the 1961 Act on 1 April 2026. It calls FY 2026-27 the “tax year ${TAX_YEAR}”. The new regime moved from section 115BAC to section 202, and it is the default.`,
       { table: { caption: 'Income taxed at each rate, FY 2026-27', head: ['Rate', 'New regime', 'Old regime, below 60'], rows: rates.map((r) => [r ? pct(r) : 'Nil', slice('new', r), slice('old', r)]),
         note: `Taxable income, after deductions. Both regimes add ${pct(CESS_PCT)} cess, and a surcharge above ${short(N.surcharge[0]![0]!)} of income.` } },
-      `Age matters only in the old regime. Its first slab is tax-free up to ${short(slabsOf('old', 1)[1]![0]!)} from age 60 and ${short(slabsOf('old', 2)[1]![0]!)} from age 80. The new regime has one set of slabs for everyone.`,
+      `Age matters only in the old regime. Its first slab is tax-free up to ${short(slabsOf('old', 1)[1]![0]!)} from age 60 and ${short(slabsOf('old', 2)[1]![0]!)} from age 80. The new regime has one set for everyone.`,
     ] },
     { id: 'rebate', jump: 'Rebate', h2: `The ${short(N.rebate.incomeUpTo)} rebate and marginal relief`, blocks: [
       `Income up to ${short(N.rebate.incomeUpTo)} is not exempt. It is taxed on the slabs, and a rebate of up to ${rs(N.rebate.max)} then cancels the tax under section 156, earlier section 87A. The standard deduction of ${rs(N.standardDeduction)} takes the tax-free salary to ${short(free)}. The rebate is for resident individuals. It does not cover tax at special rates, such as that on ${to('capital-gains-tax-calculator', 'capital gains from shares')}.`,
@@ -60,7 +61,7 @@ export const TAX_REGIMES: Guide = {
       `Marginal relief takes nearly every extra rupee just above the limit. Provident fund and gratuity also rise with pay. So between a CTC of about ${short(flat.from)} and ${short(flat.to)}, a raise can lower the amount credited each month.`,
       { table: { caption: 'In-hand pay around the rebate limit, new regime', head: ['CTC', 'Annual income tax (₹)', 'Monthly in-hand (₹)'], rows: [flat.from, 1400000, 1440000, flat.to, 1500000].map((c) => { const p = pay(c); return [rs(c), p.tax.tax ? rs(p.tax.tax).slice(1) : '0', rs(p.inHandMonth).slice(1)]; }),
         note: `Assumes basic pay at ${SALARY.assumptions.basicPctOfCtc.value}% of CTC, provident fund on full basic pay, gratuity within the CTC and professional tax of ${rs(SALARY.assumptions.profTaxMonth.value)} per month.` } },
-      `If an offer falls in this range, check it in the ${open('salary-calculator', { ctc: 1440000 }, 'in-hand salary calculator')} before you negotiate.`,
+      `If an offer falls in this range, check it in the ${open('salary-calculator', { ctc: 1440000 }, 'in-hand salary calculator')}.`,
     ] },
     { id: 'deductions', jump: 'Deductions', h2: 'Deductions each regime allows', blocks: [
       { table: { caption: 'Old-regime deductions and their sections', head: ['Deduction', 'Yearly limit', 'Section, 2025 Act', 'Section, 1961 Act'], rows: [
@@ -76,16 +77,16 @@ export const TAX_REGIMES: Guide = {
     { id: 'break-even', jump: 'Break-even', h2: 'Deductions needed for the old regime', blocks: [
       `The old regime costs less only above a certain amount of extra deductions. “Extra” means on top of its ${rs(O.standardDeduction)} standard deduction.`,
       { table: { caption: 'Break-even deductions by salary, below age 60', head: ['Salary', 'New-regime tax (₹)', 'Old-regime tax, no deductions (₹)', 'Extra deductions needed (₹)'], rows: [1300000, 1500000, 1800000, 2000000, top, 3000000].map((s) => [short(s), rs(tax('new', s).tax).slice(1), rs(tax('old', s).tax).slice(1), hundred(needed(s))]),
-        note: 'Extra deductions are to the nearest ₹100. For a salary with no other income.' } },
-      `The amount rises with salary and stops at about ${short(limit)} from ${short(top)}. Three steps show why:`,
+        note: 'Deductions to the nearest ₹100, with no other income.' } },
+      `At ₹13 lakh the amount is high because marginal relief still holds down the new regime’s tax. From ₹15 lakh it rises with salary, then stays at about ${short(limit)} from ${short(top)}. Three steps show why:`,
       { steps: [
         `<b>Both regimes now tax extra income at ${TOP_RATE}%.</b> The new regime’s ${TOP_RATE}% slab starts at ${short(topFrom)} of taxable income, which is a salary of ${short(top)} after the ${rs(N.standardDeduction)} standard deduction. The old regime’s starts at ${short(slabsOf('old', 0).at(-1)![0]!)}. So a raise adds the same tax in both, and the gap stops growing.`,
         `<b>The gap is ${rs(gap)}.</b> At ${short(top)}, tax before ${pct(CESS_PCT)} cess is ${rs(before.old)} in the old regime and ${rs(before.new)} in the new, because the new regime has lower slabs and a larger standard deduction.`,
         `<b>Deductions must close that gap.</b> Each ₹100 of extra deductions saves ₹${TOP_RATE} in the old regime. So you need ${rs(gap)} ÷ ${TOP_RATE}% = ${rs(limit)}, on top of the ${rs(O.standardDeduction)} standard deduction. Cess is ${pct(CESS_PCT)} in both, so it does not change the answer.`,
       ] },
       `The surcharge on high incomes shifts this amount. It is lower for salaries between ${short(surFrom)} and about ${short(surTo)}, and higher above ₹5 crore.`,
-      `Take a ₹15 lakh salary with the full ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest, ${rs(OLD.health.value)} of health insurance and ${rs(OLD.npsMore.value)} in NPS: ${short(usualClaims)} in all. Old-regime tax is ${rs(caseOld)} against ${rs(caseNew)} in the new. Add an ${guide('hra-exemption-rules-fy-2026-27', 'HRA exemption')} of ${short(rentClaim)} and it falls to ${rs(caseRent)}. Here, rent often decides the answer.`,
-      `Enter your own figures in the ${open('income-tax-calculator', { salary: at, deductions: usualClaims }, 'income tax calculator')}, which works out both regimes.`,
+      `Take a ₹15 lakh salary with the full ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest, ${rs(OLD.health.value)} of health insurance and ${rs(OLD.npsMore.value)} in NPS: ${short(usualClaims)} in all. Old-regime tax is ${rs(caseOld)} against ${rs(caseNew)} in the new. Add an ${guide('hra-exemption-rules-fy-2026-27', 'HRA exemption')} of ${short(rentClaim)} and it falls to ${rs(caseRent)}.`,
+      `Try your own figures in the ${open('income-tax-calculator', { salary: at, deductions: usualClaims }, 'income tax calculator')}.`,
     ] },
     { id: 'choosing', jump: 'Choosing', h2: 'How and when to choose', blocks: [
       { list: [
