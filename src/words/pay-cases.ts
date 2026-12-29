@@ -34,7 +34,7 @@ const TAX_ON: Record<number, Tell> = {
 The old regime can also bring your tax to zero, but only if you invest. Its rebate stops at ${OLD_LINE}, and your taxable income there is ${short(o.taxable)} after a ${rs(OLD.standardDeduction)} standard deduction. To close that gap of ${short(o.taxable - OLD.rebate.incomeUpTo)}, you would have to use the whole section 80C limit, through PPF, PF or life insurance.`,
   8: (t, o) => `You pay zero income tax on an ₹8 lakh salary in FY ${FY} if you are in the new regime, which applies unless you choose the old one. After the ${SD} standard deduction, your taxable income is ${short(t.taxable)}. A rebate cancels all the tax on it, because it is below ${LINE_SAID}.
 
-Reaching zero in the old regime takes more work. Taxable income there is ${short(o.taxable)}, and the rebate stops at ${OLD_LINE}, so you need ${short(o.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C gives ${short(PF_TAX.deduction.max)} at most. The other ${short(o.taxable - OLD.rebate.incomeUpTo - PF_TAX.deduction.max)} must come from claims such as HRA or health insurance.`,
+Reaching zero in the old regime takes more work. Taxable income there is ${short(o.taxable)} after a ${rs(OLD.standardDeduction)} standard deduction, and the rebate stops at ${OLD_LINE}, so you need ${short(o.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C gives ${short(PF_TAX.deduction.max)} at most. The other ${short(o.taxable - OLD.rebate.incomeUpTo - PF_TAX.deduction.max)} must come from claims such as HRA or health insurance.`,
   10: (t, o) => `On a ₹10 lakh salary, the new regime charges zero income tax for FY ${FY}.
 
 The new regime does have tax slabs of 5% and 10% at this level. They apply to your taxable income of ${short(t.taxable)} (₹10 lakh less the ${SD} standard deduction). But a rebate then cancels the whole amount, because that income is within ${LINE_SAID}.
@@ -135,15 +135,15 @@ The new regime taxes only income above ${short(NIL_SLAB!)}, and yours is ${short
 Income tax is zero. The new regime taxes only income above ${short(NIL_SLAB!)}. Once employer PF, gratuity and the ${SD} standard deduction come off your CTC, you are at ${short(s.tax.taxable)}.`; },
   6: (s) => `A 6 LPA offer means about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity and professional tax come out before that.
 
-You are now in the 5% slab, which starts at ${short(NIL_SLAB!)}, because your taxable income is ${short(s.tax.taxable)} after the ${SD} standard deduction. You still pay zero income tax, as a rebate cancels the tax on income up to ${LINE_SAID}.
+You are now in the 5% slab, which starts at ${short(NIL_SLAB!)}, because your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction. You still pay zero income tax, as a rebate cancels the tax on income up to ${LINE_SAID}.
 
 Your basic pay is ${month(s.basic)} per month, exactly the wage up to which the law requires PF. So your PF is ${rs(s.employeePfMonth)} per month, whether your employer counts the full basic pay or only the legal minimum.`,
   7: (s, o) => `A ₹7 lakh CTC pays about ${rs(s.inHandMonth)} per month in hand in FY ${FY} under the new tax regime, with basic pay at half of CTC. PF, gratuity and professional tax take the rest, and income tax is zero.
 
-At this salary, the choice of regime begins to matter. Your taxable income in the new regime is ${short(s.tax.taxable)} after the ${SD} standard deduction, well within the ${LINE_SAID} on which a rebate cancels the tax.
+At this salary, the choice of regime begins to matter. Your taxable income in the new regime is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction, well within the ${LINE_SAID} on which a rebate cancels the tax.
 
 The old regime's rebate stops at ${OLD_LINE}. Unless you claim deductions such as 80C, income tax there is ${rs(o.tax.tax)} for the year, or ${month(o.tax.tax)} per month.`,
-  8: (s, _o, ctc) => { const c = inHand({ ...usual(ctc), pf: 1 })!; return `An 8 LPA package gives you about ${rs(s.inHandMonth)} per month in hand in FY ${FY}, under the new tax regime and with basic pay at half of CTC. You pay no income tax, because your taxable income of ${short(s.tax.taxable)} (after the ${SD} standard deduction) is within the ${LINE_SAID} that a rebate covers.
+  8: (s, _o, ctc) => { const c = inHand({ ...usual(ctc), pf: 1 })!; return `An 8 LPA package gives you about ${rs(s.inHandMonth)} per month in hand in FY ${FY}, under the new tax regime and with basic pay at half of CTC. You pay no income tax, because your taxable income of ${short(s.tax.taxable)} (after employer PF, gratuity and the ${SD} standard deduction) is within the ${LINE_SAID} that a rebate covers.
 
 The rest of the CTC is PF, gratuity and professional tax. PF is the largest: ${rs(s.employeePfMonth)} per month from your pay and the same from your employer.
 
@@ -152,10 +152,10 @@ This part can change. The law requires PF only on the first ${rs(PF_CEILING_MONT
 
 None of it is income tax. Take employer PF, gratuity and the ${SD} standard deduction out of the CTC, and ${short(s.tax.taxable)} is left as taxable income. A rebate cancels the tax up to ${LINE_SAID}.
 
-To pay zero in the old regime, you must bring taxable income down to ${OLD_LINE}. Yours is ${short(o.tax.taxable)} there, so you need about ${short(o.tax.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C covers only ${short(PF_TAX.deduction.max)} of that.`,
+To pay zero in the old regime, you must bring taxable income down to ${OLD_LINE}. Yours is ${short(o.tax.taxable)} there (after its ${rs(OLD.standardDeduction)} standard deduction), so you need about ${short(o.tax.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C covers only ${short(PF_TAX.deduction.max)} of that.`,
   10: (s, o, ctc) => `At 10 LPA, you take home about ${rs(s.inHandMonth)} per month in FY ${FY} under the new tax regime, assuming basic pay is half of CTC. The other ${rs(Math.round(ctc / 12) - Math.round(s.inHandMonth))} of your monthly CTC is PF, gratuity and professional tax.
 
-Income tax is zero. Your taxable income is ${short(s.tax.taxable)} after the ${SD} standard deduction, and the new regime gives a rebate that cancels all the tax up to ${LINE_SAID}.
+Income tax is zero. Your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction, and the new regime gives a rebate that cancels all the tax up to ${LINE_SAID}.
 
 Your employer uses the new regime unless you ask for the old one, so check before you switch. Without deductions, the old regime takes ${rs(o.tax.tax)} of income tax for the year. Your in-hand pay then falls by ${month(o.tax.tax)} per month, to ${rs(o.inHandMonth)}.`,
   12: (s) => `A ₹12 lakh CTC puts about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity and professional tax are taken out, and income tax is zero.
@@ -185,7 +185,7 @@ Income tax is ${rs(s.tax.tax)} for the year with cess, or ${month(s.tax.tax)} pe
 You have entered the 20% slab, but it does not touch most of your income. After employer PF, gratuity and the ${SD} standard deduction, taxable income is ${short(s.tax.taxable)}. Only the ${short(s.tax.taxable - slabFrom(20))} above ${slab(20)} is taxed at 20%, and the rest at 15% or less.`,
   24: (s) => `A 24 LPA salary comes to about ${rs(s.inHandMonth)} per month in hand in FY ${FY} under the new tax regime, if basic pay is half of CTC. What you do not receive is PF, gratuity, professional tax and income tax.
 
-Income tax takes ${month(s.tax.tax)} per month, or ${rs(s.tax.tax)} for the year including ${cess}. Your highest slab is 25%, and it applies only above ${slab(25)}. Your taxable income is ${short(s.tax.taxable)} after the ${SD} standard deduction, so just ${short(s.tax.taxable - slabFrom(25))} is taxed at that rate.
+Income tax takes ${month(s.tax.tax)} per month, or ${rs(s.tax.tax)} for the year including ${cess}. Your highest slab is 25%, and it applies only above ${slab(25)}. Your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction, so just ${short(s.tax.taxable - slabFrom(25))} is taxed at that rate.
 
 PF takes ${rs(s.employeePfMonth)} per month from your pay, and your employer puts in as much again from the CTC. Both amounts are saved for your retirement, so count them as savings and not as a cost.`,
   25: (s) => `A ₹25 lakh CTC works out to about ${rs(s.inHandMonth)} per month in hand in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity, professional tax and income tax account for the rest.
@@ -205,7 +205,7 @@ Together with ${cess}, income tax is ${rs(s.tax.tax)} for the year, or ${month(s
 - Gratuity and professional tax: ${rs((s.gratuity + s.profTax) / 12)} per month. Your employer pays the gratuity when you leave, usually after ${GRATUITY_DATA.minYears.value} years of service.`,
   40: (s) => `On a ₹40 lakh CTC, you receive about ${rs(s.inHandMonth)} per month in hand in FY ${FY} under the new tax regime, assuming basic pay is half of CTC. PF, gratuity, professional tax and income tax are taken out before that.
 
-Income tax is ${month(s.tax.tax)} per month, or ${rs(s.tax.tax)} for the year with cess. More than half of it comes from the 30% slab. That slab starts at ${short(TOP!)}, and your taxable income is ${short(s.tax.taxable)} after the ${SD} standard deduction.
+Income tax is ${month(s.tax.tax)} per month, or ${rs(s.tax.tax)} for the year with cess. More than half of it comes from the 30% slab. That slab starts at ${short(TOP!)}, and your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction.
 
 Every raise from here is taxed at 30%. Out of each extra ₹1,000 of gross salary, ${onExtra(30)} goes in tax: ₹300 at 30%, and ${rs(300 * (CESS - 1))} of cess.`,
   50: (s) => `At 50 LPA, your in-hand salary is about ${rs(s.inHandMonth)} per month in FY ${FY} under the new tax regime, with basic pay at half of CTC. The remainder is PF, gratuity, professional tax and income tax.

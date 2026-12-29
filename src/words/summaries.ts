@@ -298,7 +298,7 @@ Check the holding period before you sell. If you are only a few weeks short of i
   'gst-calculator': `GST is a tax added to the price of goods and services. Most are taxed at ${LOW}% or ${STANDARD}%, and a select few at ${HIGH}%.
 
 - To add GST: Multiply the price by the rate and add the result. On a sale within one state, half goes to the centre (CGST) and half to the state (SGST). On a sale to another state, all of it is IGST.
-- To remove GST: For ${STANDARD}% GST, divide the total by ${1 + STANDARD / 100}. A price of 100 becomes ${100 + STANDARD} with the tax, so dividing takes you back to the original price.
+- To remove GST: For ${STANDARD}% GST, divide the total by ${1 + STANDARD / 100}. A price of ₹100 becomes ₹${100 + STANDARD} with the tax, so dividing takes you back to the original price.
 
 Do not remove GST by subtracting ${STANDARD}% from the total. The tax was charged on the smaller price before GST, so subtracting it from the larger total takes off too much.`,
   // Money basics

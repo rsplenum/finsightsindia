@@ -83,7 +83,7 @@ const LIMITS: Record<string, string[]> = {
   'post-office-fd-calculator': ['1', '2', '3', '5', '6.9%', '7.5%', QUARTER, '5', '80'], 'post-office-monthly-income-scheme-calculator': ['7.4%', QUARTER, '5', '₹9 lakh', '₹15 lakh'],
   'epf-calculator': ['12%', '8.33%', '₹25,000', '8.25%'], 'nps-calculator': ['60', '₹12 lakh', '80%', '20%', '40%'], 'gratuity-calculator': ['15', '26', '15', '5', '6', '₹20 lakh'],
   'income-tax-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh', '4%', '80'], 'salary-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh'], 'hra-calculator': ['10%', '50%', '40%'],
-  'capital-gains-tax-calculator': ['12', '12.5%', '₹1.25 lakh', '20%', '24', '12.5%'], 'gst-calculator': ['5%', '18%', '40%', '18%', '1.18', '100', '118', '18%'],
+  'capital-gains-tax-calculator': ['12', '12.5%', '₹1.25 lakh', '20%', '24', '12.5%'], 'gst-calculator': ['5%', '18%', '40%', '18%', '1.18', '₹100', '₹118', '18%'],
   'percentage-calculator': ['100', '100', '100', '100'], 'profit-margin-calculator': ['20%', '80%', '0.80', '20%'], 'doubling-time-calculator': ['72', '6%', '12', '72', '6', '72', '6%', '10%'], 'simple-interest-calculator': ['100', '2%', '24%'], 'daily-interest-calculator': ['365'],
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
@@ -132,12 +132,16 @@ describe('a worked salary page names the rule its own salary meets', () => {
     expect(text).toMatch(SAYS[w.rule as keyof typeof SAYS]);
     if (w.rule !== 'relief') expect(text).not.toMatch(/marginal relief|law caps the tax/);
     // Where the page gives its own taxable income, it says what came off the salary to reach it; and what the CTC lost on the way to the bank is always said.
-    if (new RegExp(`(?<![\\d.])${lakh(w.x)}`).test(text)) expect(text).toMatch(/standard deduction/);
+    // From a CTC that is three things, not one: with the deduction alone, CTC less ₹75,000 is not the figure printed.
+    if ([lakh(w.x), inr(w.x)].some((x) => new RegExp(`(?<![\\d.])${x}(?!\\d)`).test(text)))
+      expect(text).toMatch(ctc === undefined ? /₹75,000 standard deduction/ : /employer PF(?: of ₹[\d,]+)?, gratuity(?: of ₹[\d,]+)? and the ₹75,000 standard deduction/i);
     if (ctc !== undefined) for (const x of [/\bPF\b/, /gratuity/, /professional tax/, /income tax/i]) expect(text).toMatch(x);
     if (w.rule !== 'surcharge') expect(text).not.toMatch(/including a 10% surcharge|surcharge is added/);
     // Where the page names the taxable income, it is this one.
     const named = [...text.matchAll(/[Tt]axable income (?:of|is|at|to exactly) (₹[\d,.]*\d(?: lakh)?)/g)].map((m) => m[1]);
     const old = lakh(Math.round((w.x + 25000) / 10) * 10);
+    // The old regime's is ₹25,000 more, as its standard deduction is smaller; a page that names it says so.
+    if (new RegExp(`(?<![\\d.])${old}(?!\\d)`).test(text)) expect(text).toMatch(/₹50,000 standard deduction/);
     for (const n of named) expect([lakh(w.x), inr(w.x), old, inr(w.x - 1200000)], `${text}`).toContain(n);
   });
   it('at 14 and 15 LPA every figure of the cap in the Summary is the one worked by hand, and stands beside what it is', () => {
