@@ -47,6 +47,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/kit/balance.ts` | What a calculator's layout needs to know before it is painted, worked when the page is built: how many rows its main boxes take (so whether hints show and whether the boxes stand closer), the height its output keeps over all its cases (`deskOf`), whether the opening "More options" figures are listed under the boxes, and whether the calculation reads down or across |
 | `tests/`, `engine/deep/tests/` | The checks on the maths |
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
+| `scripts/watch.mjs` | The page check's time limit. A page that takes over 120 s at one size (`CHECK_LIMIT`) is named with the line it waited at and fails the run; after three the rest are not begun. A line each minute says what is open |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
