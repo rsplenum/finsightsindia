@@ -70,7 +70,6 @@ const spec: Spec = {
   },
   title: () => 'APR Calculator: True Loan Cost with Processing Fee & GST',
   description: (r) => `${r.caseLine}: the true yearly cost is ${r.headline.value} APR. Add fees and GST to compare loans as RBI's KFS does.`,
-  capsule: (r, v) => `APR is the yearly cost of a loan with its fees counted, the figure RBI requires in every Key Facts Statement. A ${short(v.amount!)} loan at ${pct(v.rate!)}${v.kind === 1 ? ' flat' : ''} over ${yrs(v.years!)}, with ${v.feeRs! > 0 || v.fee! > 0 ? `a ${feeSaid(v)} plus ${GST}% GST` : 'no processing fee'}, has an APR of ${r.headline.value}. The total cost of credit is ${rs(at(v)!.cost)}, interest and charges together.`,
   quick(v) {
     const other = v.other! || 5000, TERMS = [1, 3, 5];
     return {

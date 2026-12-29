@@ -62,12 +62,6 @@ const spec: Spec = {
   },
   title: (r) => `Real Return Calculator: ${r.caseLine.split(' ')[0]} is really ${r.headline.label.startsWith('Purchasing') ? '−' : ''}${r.headline.value} a year`,
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} after tax and a real ${r.headline.label.startsWith('Purchasing') ? 'loss' : 'gain'} of ${r.headline.value} a year. Compare returns from 5% to 15%.`,
-  capsule: (r, v) => {
-    const x = run(v), moves = r.headline.value !== '0%';
-    return `Real return is what you earn after tax and inflation. A ${pct(v.rate!)} return ${v.tax ? `taxed at ${pct(v.tax)}` : 'with no tax to pay'} leaves ${r.figures[0]!.value}. ${v.inflation ? `At ${pct(v.inflation)} inflation` : 'With no inflation'}, your money ` +
-      (moves ? `${r.headline.label.startsWith('Purchasing') ? 'loses' : 'gains'} ${r.headline.value} of its purchasing power each year` : 'just keeps its purchasing power') +
-      `: ${short(v.amount!)} ${x.value > v.amount! ? `grows to ${r.figures[1]!.value} in ${yrs(v.years!)}` : `is still ${r.figures[1]!.value} after ${yrs(v.years!)}`} ${v.inflation ? 'but is worth only' : 'and is worth'} ${r.figures[2]!.value} in today's money.`;
-  },
   quick(v) {
     return {
       caption: `Real return at ${pct(v.tax!)} tax and ${pct(v.inflation!)} inflation`,

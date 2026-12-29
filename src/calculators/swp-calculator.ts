@@ -74,7 +74,6 @@ const spec: Spec = {
   },
   title: (r) => `SWP Calculator: ${r.headline.label.toLowerCase()} ${r.headline.value}`,
   description: (r) => `${r.caseLine}: ${r.headline.label.toLowerCase()} ${r.headline.value}. Total withdrawn ${r.figures[0]!.value}. Year-by-year balance.`,
-  capsule: (r, v) => `A systematic withdrawal plan (SWP) pays you a monthly amount from your investment while the balance stays invested. Withdrawing ${rs(v.monthly!)} a month from ${short(v.corpus!)}, ${v.rise ? `increased by ${pct(v.rise)} a year` : 'with no yearly increase'}, at a ${pct(v.rate!)} return, ${r.headline.label === 'Corpus lasts' ? `the corpus lasts ${r.headline.value}` : `the balance is ${r.headline.value} after ${yrs(v.years!)}`}. Total withdrawals are ${r.figures[0]!.value}.`,
   quick(v) {
     return {
       caption: `How long ${short(v.corpus!)} lasts at ${pct(v.rate!)}, ${rising(v)}`,

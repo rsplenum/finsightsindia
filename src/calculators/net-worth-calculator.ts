@@ -63,7 +63,6 @@ const spec: Spec = {
   },
   title: () => 'Net Worth Calculator India: Assets, Loans & Liquid Wealth',
   description: (r) => `${r.caseLine} is a net worth of ${r.headline.value}. Add up savings, EPF, gold and property, less loans.`,
-  capsule: (r, v) => { const n = at(v); return `Net worth is what you own less what you owe. With ${short(n.assets)} of assets and ${short(n.debts)} of loans, your net worth is ${r.headline.value}. Your liquid net worth, which leaves out real estate, the home loan and locked retirement accounts, is ${r.figures[0]!.value}. ${n.debtPct === undefined ? 'You have no assets to set against your loans.' : `Lenders' claims are ${pct(n.debtPct, 1)} of your assets, the debt-to-asset ratio.`}`; },
   quick(v) {
     return {
       caption: 'Net worth of four example households',

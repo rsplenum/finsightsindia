@@ -76,7 +76,6 @@ const spec: Spec = {
   },
   title: (r) => `Prepay Loan or Invest Calculator: ${bar(r) ? `investing must beat ${r.headline.value}` : 'prepaying wins'}`,
   description: (r) => `${r.caseLine.split(';')[0]}: ${bar(r) ? `investing has to earn more than ${r.headline.value} a year to beat prepaying` : 'after tax, no return up to 60% a year beats prepaying'}. Compare both after tax.`,
-  capsule: (r, v) => `Prepaying a loan gives a certain, tax-free saving at the loan's own rate. Investing wins only if it earns more than that after tax. With ${short(v.lump!)} in hand and ${short(v.owed!)} outstanding at ${pct(v.rate!)} for ${span(v.left!)}, ${bar(r) ? `the investment must earn more than ${r.headline.value} a year` : `no return up to 60% a year beats prepaying after ${pct(v.tax!)} tax on gains`}. At ${pct(v.ret!)}, investing grows to ${r.figures[1]!.value} and prepaying leaves ${r.figures[0]!.value}.`,
   quick(v) {
     return {
       caption: `Break-even return by tax on gains`,

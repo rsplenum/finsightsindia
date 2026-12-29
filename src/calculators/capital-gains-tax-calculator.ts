@@ -136,16 +136,6 @@ const spec: Spec = {
   },
   title: () => 'Capital Gains Tax Calculator FY 2026-27: LTCG and STCG',
   description: (r) => `${r.caseLine}: ${r.headline.value} of tax in FY 2026-27. LTCG and STCG rates for shares, property, gold and debt funds.`,
-  capsule: (r, v) => {
-    const x = capitalGain(input(v));
-    const how = x.basis === 'loss' ? 'There is no gain, so no tax is due on this sale'
-      : x.basis === 'equityLong' ? `This is a long-term gain: up to ${rs(FREE)} a year is exempt and the rest is taxed at ${x.ratePct}%`
-      : x.basis === 'equityShort' ? `This is a short-term gain taxed at ${x.ratePct}%`
-      : x.basis === 'slab' ? `This gain is taxed with your other income at the slab rate, ${v.slab}% here`
-      : x.basis === 'propertyChoice' ? `Because the property was bought before 23 July 2024, tax is the lower of ${LONG} without indexation and ${INDEXED} with indexation`
-      : `This is a long-term gain taxed at ${x.ratePct}% without indexation`;
-    return `Capital gain is the sale value less the purchase cost and selling expenses: ${rs(x.gain)} here. ${how}. Including ${CESS_PCT}% cess, the tax is ${r.headline.value} for the tax year ${RULES.taxYear}, leaving ${rs(x.kept)} after tax. Rates depend on the asset, the holding period and the date of purchase.`;
-  },
   quick(v) {
     const x = input(v), cost = Math.round(x.cost);
     const sales = cost > 0 ? [0.9, 1.1, 1.25, 1.5, 2, 3, 5].map((m) => Math.round(cost * m)) : [100000, 500000, 1000000, 2500000, 5000000, 10000000];

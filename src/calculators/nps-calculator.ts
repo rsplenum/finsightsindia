@@ -67,14 +67,6 @@ const spec: Spec = {
   },
   title: (r) => `NPS Calculator: ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}`,
   description: (r) => `NPS at ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}: a lump sum of ${r.figures[0]!.value} and a pension of ${r.figures[2]!.value} a month under the 2026 exit rules.`,
-  capsule: (r, v) => {
-    const used = run(v).e.usedPct;
-    return `The National Pension System (NPS) invests your contributions until age ${EXIT_AGE}, when part of the corpus usually buys an annuity. ${rs(v.monthly!)} a month from age ${v.age}${v.rise ? `, increased by ${pct(v.rise)} a year` : ''}, at an assumed ${pct(v.rate!)} return, grows to ${r.headline.value}. ` + (used === 0
-      ? `No annuity is required for a corpus of this size, so you can withdraw the full ${r.figures[0]!.value} as a lump sum.`
-      : used === 100
-        ? `If the full corpus buys an annuity, there is no lump sum and the pension is ${r.figures[2]!.value} a month at the example rate.`
-        : `With ${pct(used)} used for an annuity, you get a lump sum of ${r.figures[0]!.value} and a pension of ${r.figures[2]!.value} a month at an example rate.`);
-  },
   quick(v) {
     return {
       caption: `NPS corpus and pension at ${EXIT_AGE}, starting at age ${v.age} with a ${pct(v.rate!)} return${v.rise ? ` and a ${pct(v.rise)} yearly increase` : ''}`,

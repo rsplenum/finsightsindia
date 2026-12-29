@@ -90,7 +90,6 @@ const spec: Spec = {
   },
   title: (r) => `Home Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `A home loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. Compare EMIs by tenure and test a rate hike.`,
-  capsule: (r, v) => `A home loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value}. Total interest is ${r.figures[0]!.value}, so you repay ${r.figures[1]!.value} in all. Most home loans are floating-rate: when the rate rises, either the EMI increases or the tenure gets longer.`,
   quick(v) {
     return {
       caption: `Home loan EMI by amount and tenure, at ${pct(v.rate!)}`,

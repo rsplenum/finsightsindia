@@ -50,9 +50,6 @@ const spec: Spec = {
   title: (r) => `Step-Up SIP Calculator: ${r.caseLine.split(', ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}, against ${r.figures[2]!.value} without a step-up. Compare 5 to 25 years.`,
   // With no rise typed, or one year only (the first rise comes after 12 instalments), there is no flat SIP to set it against.
-  capsule: (r, v) => `A step-up SIP increases your monthly investment by a fixed percentage every year, usually in line with your salary. ` + (v.step && v.years! > 1
-    ? `Starting at ${rs(v.monthly!)} a month with a ${pct(v.step)} step-up for ${yrs(v.years!)} at ${pct(v.rate!)} a year grows to ${r.headline.value}, against ${r.figures[2]!.value} without a step-up. You invest ${r.figures[0]!.value} in total.`
-    : `${rs(v.monthly!)} a month for ${yrs(v.years!)}, at a ${pct(v.rate!)} yearly return, grows to ${r.headline.value}. ${v.step ? 'The first step-up comes after 12 instalments, so a one-year SIP has none' : 'With no step-up this is a regular SIP'}. You invest ${r.figures[0]!.value} in total.`),
   quick(v) {
     return {
       caption: `Step-up SIP value: ${rs(v.monthly!)} a month, ${pct(v.step!)} step-up, ${pct(v.rate!)} return`,

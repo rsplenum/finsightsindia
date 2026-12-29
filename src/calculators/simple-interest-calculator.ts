@@ -52,7 +52,6 @@ const spec: Spec = {
   },
   title: (r) => `Simple Interest Calculator: ${r.headline.value} on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `Simple interest on ${r.caseLine} is ${r.headline.value}; the total amount is ${r.figures[0]!.value}. See the formula and a comparison with compound interest.`,
-  capsule: (r, v) => `Simple interest is calculated only on the original principal, using the formula principal × rate × years ÷ 100. On ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, it is ${v.years === 1 ? r.headline.value : `${r.figures[1]!.value} a year and ${r.headline.value} in total`}. The total amount is ${r.figures[0]!.value}. With yearly compounding, the interest would be ${r.figures[2]!.value}.`,
   quick(v: Values) {
     return {
       caption: `Simple interest on ${short(v.amount!)} for ${yrs(v.years!)}`,

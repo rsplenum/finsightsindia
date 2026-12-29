@@ -72,7 +72,6 @@ const spec: Spec = {
   },
   title: (r) => `Flat to Reducing Rate Calculator: ${r.caseLine.split(' at ')[1]!.split(' over ')[0]} = ${r.headline.value} reducing`,
   description: (r) => `${r.caseLine} equals ${r.headline.value} a year on a reducing balance. Check the EMI, the extra interest and the step-by-step conversion.`,
-  capsule: (r, v) => `A flat rate charges interest on the original loan for the full tenure, even as you repay it. On ${short(v.amount!)} at ${pct(v.flat!)} flat over ${yrs(v.years!)}, the interest is ${r.figures[1]!.value} and the EMI ${r.figures[0]!.value}. On a reducing balance, where interest is charged only on the outstanding amount, the same EMI works out to ${r.headline.value} a year.`,
   quick(v) {
     return {
       caption: `Flat rate vs reducing rate on ${short(v.amount!)} over ${yrs(v.years!)}`,

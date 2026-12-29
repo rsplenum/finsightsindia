@@ -1,6 +1,6 @@
 import type { Spec, Values } from '../kit/types';
 import { effectiveRate, quotedFor, trueRate } from '../../engine/arithmetic';
-import { pct, rs, short } from '../kit/format';
+import { pct, rs } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 
 const HOW: Record<number, string> = { 2: 'half-yearly', 4: 'quarterly', 12: 'monthly', 365: 'daily' };
@@ -51,7 +51,6 @@ const spec: Spec = {
   },
   title: (r) => `Effective Annual Rate Calculator: ${r.caseLine.split(' ')[0]} is ${r.headline.value}`,
   description: (r) => `${r.caseLine}, is an effective annual rate of ${r.headline.value}. Convert any quoted rate with monthly, quarterly, half-yearly or daily compounding.`,
-  capsule: (r, v) => `The effective annual rate is the actual yearly rate after compounding. It is higher than the quoted rate when interest is compounded more than once a year. A quoted rate of ${pct(v.rate!)} compounded ${HOW[v.per!]} is an effective ${r.headline.value}${r.figures[1]!.value === r.figures[2]!.value ? '' : `, which gives ${r.figures[1]!.value} of interest on ${short(v.amount!)} in one year instead of ${r.figures[2]!.value}`}.`,
   quick(v: Values) {
     // The quoted rates are the same in every case; the first column says each as the rate for one step of the reader's choice.
     return {

@@ -54,7 +54,6 @@ const spec: Spec = {
   },
   title: (r) => `Inflation Calculator India: ${r.caseLine.split(' today')[0]} in 15 Years`,
   description: (r) => `${r.caseLine}: the cost rises to ${r.headline.value}, and the same cash is worth only ${r.figures[1]!.value}. See the year-by-year schedule.`,
-  capsule: (r, v) => `Inflation is the yearly rise in prices. At ${pct(v.rate!)} inflation, something that costs ${short(v.amount!)} today will cost ${r.headline.value} in ${yrs(v.years!)}. Over the same period, ${short(v.amount!)} kept as cash falls in value to ${r.figures[1]!.value} in today's money. Your savings must earn more than inflation after tax to grow in real terms.`,
   quick(v: Values) {
     return {
       caption: `Future cost of ${short(v.amount!)} after ${yrs(v.years!)}`,

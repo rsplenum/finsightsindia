@@ -26,7 +26,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `engine/data/` | Dated rules and rates |
 | `src/calculators/` | One file per calculator: its boxes, its sum, its words. Adding a file adds a page. A file may also export `variants`: worked cases of the same sum, each its own page under the main one (the per-salary pages) |
 | `src/kit/` | The shared parts: `locale.ts` holds what changes from one country to another (the currency, how a figure is grouped, shortened and said, the line over a table of money), India's being the default; `render.ts` writes the HTML at build time and again in the browser; `client.ts` is a calculator page's script; `shell.ts` is the script every page loads (the search, the header's row of families); `search.ts` ranks the search and `search-words.ts` holds the other names people type |
-| `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/` |
+| `src/words/` | The words a calculator's script never needs, read only when the page is built: the formula, its symbols, the opening case put into it, one rule drawn (`visuals.ts`), and the questions. Every figure in them is asked of the page's own `compute` or of `engine/`. The answer boxes are `summaries.ts` (one for each calculator) and `pay-cases.ts` (one for each salary page) |
 | `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
 | `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
@@ -99,7 +99,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 
 1. Write the sum in `engine/` with its test: a second working, and a public figure with source and date.
 2. Add `src/calculators/<slug>.ts` (copy the nearest one); the registry finds it. Give it its other names in `src/kit/search-words.ts`: only names the page truly answers.
-3. Title, description and the opening capsule take their figures from the engine, never typed by hand.
+3. Title and description take their figures from the engine, never typed by hand. Its answer box goes in `src/words/summaries.ts`, and the figures it may hold in `tests/summaries.test.ts`.
 4. Add its words to `src/words/` (formula, rule, four or five questions) and its three next steps to `src/data/next-steps.ts`.
 5. `npm run verify`.
 
@@ -237,7 +237,7 @@ Six reference guides, and `/guides/` which lists them. A calculator answers "how
 
 - **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
   document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
-- **Order.** Title; summary of 45 to 65 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,300 words in all.
+- **Order.** Title; summary of 45 to 60 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,300 words in all.
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
 - **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The footer, the sitemap, `llms.txt` and the search find it.
@@ -252,8 +252,8 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 ## One state, and sums that add up as printed
 
 - **One state.** The boxes are the only state. One `compute(v)` gives one `Result`, and every part that shows a figure is
-  drawn from it by the same code at build time and in the browser: the answer card, the thin bar (a phone only, while the boxes are in use), the strip's right end, the summary
-  (`capsule(r, v)`), the copied link, the three cards, the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
+  drawn from it by the same code at build time and in the browser: the answer card, the thin bar (a phone only, while the boxes are in use), the strip's right end,
+  the copied link, the three cards, the working, the chart, the year table and the ready cases (`quick(v)`). A part with a figure typed
   into it, or drawn from a second sum, will fall out of step.
 - **Ready cases.** `quick(v)` is worked from the reader's own boxes. A row's `set` holds only the figure the table
   varies, so a tap changes that one box, and the row's figures are the answer the tap gives. A table of links to worked
@@ -272,6 +272,17 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 
 ## Words
 
+**Before writing or changing any word a reader sees** (a heading, an answer box, a question, a label, a table, a title, an error), load the skill `plain-finance-copy` (`.claude/skills/plain-finance-copy/SKILL.md`).
+It is the one authority on voice in this repo; where anything else here, or a skill under `.agents/skills/` (written for the old site's articles), says otherwise about wording, it wins. Do not add a second.
+What it asks of this site, and what holds it:
+
+- **An answer box** (the paragraph under "Summary" on a calculator, a salary page or a guide) answers the question in its first sentence, says what decides it in the second and what to do about it in the third. 45 to 60 words, whole when lifted off
+  the page: no "above" or "below", no figure of an example. Its only figures are limits and rates set by law, a regulator or a scheme, read from `engine/data/`, and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the
+  figures each may hold; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
+- **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence. The second names the one rule that makes that salary different (a slab's edge, the rebate, marginal relief, the surcharge, the
+  PF ceiling), and no two pages may give the same reason. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
+- **No invented person or firm**, in sample figures either: "a salaried borrower", "a ₹40 lakh home loan" (`tests/copy.test.ts`).
+
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,
 Eligible loan amount. Phrases taken off the site for good are listed in `scripts/audit-aio.mjs` (every built page) and `tests/copy.test.ts` (every page's words).
 The maker is named on About alone; every calculator says one of two things with its date, linked to "How we check": "Verified against
@@ -279,8 +290,7 @@ primary sources" where the page cites a law, a scheme's rules or a regulator (31
 sources the page cites (`src/components/Rules.astro`), and `scripts/audit-aio.mjs` holds the two together.
 
 Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading; rupees once, over the table. No "first
-principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor"; invented
-names live only in sample figures.
+principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor".
 
 ## Boxes and parts used by a few pages
 

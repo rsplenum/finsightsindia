@@ -72,12 +72,10 @@ describe('every loan page opens on a whole answer', () => {
     it(s.slug, () => {
       const v: Values = Object.fromEntries(s.fields.map((f) => [f.id, f.value])), r = s.compute(v);
       expect(r.problem).toBeUndefined();
-      const title = s.title(r), description = s.description(r), capsule = s.capsule(r, v), words = capsule.split(/\s+/).length;
+      const title = s.title(r), description = s.description(r);
       expect(title.length).toBeLessThanOrEqual(60);
       expect(description.length).toBeLessThanOrEqual(155);
-      expect(words).toBeGreaterThanOrEqual(40);
-      expect(words).toBeLessThanOrEqual(65);
-      for (const t of [title, description, capsule, s.card(r), s.conventions.join(' ')]) for (const b of [...BAD, '—', '!']) expect(t.includes(b), `${s.slug}: "${b}" in "${t.slice(0, 60)}"`).toBe(false);
+      for (const t of [title, description, s.card(r), s.conventions.join(' ')]) for (const b of [...BAD, '—', '!']) expect(t.includes(b), `${s.slug}: "${b}" in "${t.slice(0, 60)}"`).toBe(false);
       expect(s.group).toBe('loans');
       expect(s.fields.filter((f) => !f.more).length).toBeLessThanOrEqual(4);
       const q = s.quick!(v);

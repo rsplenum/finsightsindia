@@ -60,9 +60,6 @@ const spec: Spec = {
   title: (r) => `SIP vs Lump Sum Calculator: lump sum ahead by ${r.headline.value}`,
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} as a lump sum, ${r.figures[1]!.value} as a monthly SIP. See the difference year by year and when a SIP does better.`,
   // The bar is drawn only when the lump sum ends ahead; at no return the two end level and the words say so.
-  capsule: (r, v) => (r.split
-    ? `At a steady return, a lump sum beats a SIP of the same total, because the full amount is invested from day one. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} grows to ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} as a SIP, a difference of ${r.headline.value}. A SIP can win when the market falls first.`
-    : `At a steady return, a lump sum beats a SIP of the same total because the full amount is invested from day one. At a 0% return there is no growth, so the timing makes no difference: ${short(v.total!)} is still ${r.figures[0]!.value} after ${yrs(v.years!)}, as a lump sum or as a SIP.`),
   quick(v) {
     return {
       caption: `Lump sum vs SIP: ${short(v.total!)} at ${pct(v.rate!)} a year`,

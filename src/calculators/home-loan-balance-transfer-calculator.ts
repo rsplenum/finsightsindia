@@ -96,7 +96,6 @@ const spec: Spec = {
   },
   title: () => 'Home Loan Balance Transfer Calculator: Savings & Break-Even',
   description: (r) => `${r.caseLine.split(',').slice(0, 2).join(',')}: ${gains(r) ? `a balance transfer saves ${r.headline.value} after costs and breaks even in ${r.figures[3]!.value.toLowerCase()}` : `a balance transfer loses ${r.headline.value} after costs`}. Check your own loan.`,
-  capsule: (r, v) => `A home loan balance transfer moves your outstanding loan to a lender with a lower rate, for an upfront cost. With ${short(v.owed!)} outstanding for ${span(v.left!)}, going from ${pct(v.old!)} to ${pct(v.next!)} ${v.keep === 1 ? `ends the loan ${r.figures[1]!.value} sooner` : `cuts the EMI by ${r.figures[1]!.value.replace('/mo', ' a month')}`}. ${gains(r) ? (v.fees! > 0 ? `After ${rs(v.fees!)} of costs you save ${r.headline.value}, and break even in ${r.figures[3]!.value.toLowerCase()}.` : `With no costs, you save ${r.headline.value} over the remaining tenure.`) : `The ${rs(v.fees!)} of costs exceed the interest saved by ${r.headline.value}.`}`,
   quick(v) {
     const kept = v.keep === 1;
     return {

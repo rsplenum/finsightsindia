@@ -119,14 +119,6 @@ const spec: Spec = {
   compute,
   title: () => 'CTC to In-Hand Salary Calculator FY 2026-27',
   description: (r) => `${r.caseLine.split(',')[0]} gives ${r.headline.value} a month in hand in FY 2026-27, after PF, gratuity and income tax. Compare the new and old regimes.`,
-  capsule: (_r, v) => {
-    const s = inHand(input(v))!;
-    // Only the parts this pay really has are named, so the words stay true when PF, gratuity or professional tax is switched off.
-    const and = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]!);
-    const employer = [s.employerPf > 0 ? `employer PF of ${rs(s.employerPf)}` : '', s.gratuity > 0 ? `gratuity of ${rs(s.gratuity)}` : ''].filter(Boolean);
-    const taken = [s.employeePfMonth > 0 ? `your PF contribution of ${rs(s.employeePfMonth)}` : '', s.profTax > 0 ? `professional tax of ${rs(s.profTax / 12)}` : '', `income tax of ${rs(s.taxOnFixed / 12)}`].filter(Boolean);
-    return `A CTC of ${short(v.ctc!)} a year gives a monthly in-hand salary of ${rs(s.inHandMonth)} in the tax year 2026-27, under the ${REGIME[v.regime ? 'old' : 'new']}. ${employer.length ? `Your CTC includes ${and(employer)} a year, which ${employer.length > 1 ? 'are' : 'is'} not part of your monthly pay. ` : ''}From the ${s.variable > 0 ? 'fixed ' : ''}gross salary of ${rs(s.fixedGross / 12)} a month, ${and(taken)} ${taken.length > 1 ? 'are' : 'is'} deducted.`;
-  },
   quick(v) {
     // Both regimes on the reader's own split of pay. The old one is worked on the deductions in the box; while that says none and the
     // page is in the new regime, on the most section 80C allows, and the note says so.
@@ -165,8 +157,6 @@ function caseSpec(ctc: number): Spec {
     fields: opens, compute,
     title: (r) => `${n} in-hand salary: ${r.headline.value} a month in FY 2026-27`,
     description: (r) => `A CTC of ${short(ctc)} (${n}) gives ${r.headline.value} a month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime and ${rs(s.employeePfMonth)} a month to your PF.`,
-    // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
-    capsule: (r, v) => !opens.every((f) => v[f.id] === f.value) ? spec.capsule(r, v) : `A CTC of ${short(ctc)} a year (${n}) gives a monthly in-hand salary of ${rs(s.inHandMonth)} in the tax year 2026-27, under the new regime. Of the monthly CTC of ${rs(ctc / 12)}, ${rs(s.employerPf / 12)} is employer PF and ${rs(s.gratuity / 12)} is gratuity. Deductions are ${rs(s.employeePfMonth)} for your PF, ${rs(s.profTax / 12)} of professional tax and ${t.tax === 0 ? 'no income tax' : `${rs(t.tax / 12)} of income tax`}.`,
     quick: () => ({ caption: `In-hand salary near ${n}`, head: HEAD, rows: near.map((c) => row(c, c !== ctc)), note: NOTE }),
     conventions, sources,
     related: ['salary-calculator', 'income-tax-calculator', 'epf-calculator', 'home-loan-eligibility-calculator', 'sip-calculator', 'emi-calculator'],

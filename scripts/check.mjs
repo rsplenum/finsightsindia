@@ -64,7 +64,7 @@ if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fi
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
-const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'capsule', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap'];
+const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
 if (!/https:\/\/:\w+\.:\w+\.workers\.dev\/\*\n\s+X-Robots-Tag: noindex, nofollow/.test(headers)) broken.add('_headers does not keep workers.dev addresses out of search');
 const liveBuild = process.env.PUBLIC_LIVE === '1' && (!process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main');
@@ -465,9 +465,9 @@ async function visit(ctx, name, viewport, path) {
         got.unknown = [...document.querySelectorAll('[data-out]')].map((el) => el.dataset.out).filter((k) => !names.includes(k)).join(', ');
         return got;
       }, SLOTS);
-      const built = await slots();
+      const built = await slots(), summary = () => page.locator('[data-summary]').innerHTML(), said = await summary();
       if (built.unknown) fault(`has a slot the page script does not fill: ${built.unknown}`);
-      for (const must of ['answer', 'capsule', 'working']) if (!(must in built)) fault(`has no "${must}" slot`);
+      for (const must of ['answer', 'working']) if (!(must in built)) fault(`has no "${must}" slot`);
       const firstBox = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]):not([hidden])').first();
       await firstBox.locator('button[data-step="1"]').click();
       const moved = await slots();
@@ -526,21 +526,22 @@ async function visit(ctx, name, viewport, path) {
         if (bar.over > 0 || bar.right > 0) fault('the thin bar runs past the screen edge');
         if (bar.cut > 0) fault(`the thin bar's label is cut short by ${bar.cut}px: the headline needs a shorter "brief"`);
       }
-      // Every figure box is raised once. The summary and the working state the case, so both must now read differently,
+      // Every figure box is raised once. The working states the case, so it must now read differently; the summary states the rule and must not,
       // and the thin bar must still say what the answer card says.
       const steppers = page.locator('[data-boxes] .field[data-kind]:not([data-kind="choice"]):not([hidden]) button[data-step="1"]');
       const closed = page.locator('[data-boxes] details:not([open]) > summary');
       if (await closed.count()) await closed.first().click();
       for (let i = 0, n = await steppers.count(); i < n; i++) await steppers.nth(i).click();
       const all = await slots();
+      if (await summary() !== said) fault('the summary changed with the figures: it answers for anyone, not for the case being worked');
       if (await page.locator('[data-out="answer"] .problem').count()) {
         // The raised figures make a case with no answer: the parts that would show a stale one must be out of sight.
-        for (const part of ['short', 'working', 'quick']) if (await page.locator(`[data-part="${part}"]:not([hidden])`).count()) fault(`"${part}" still shows the last case when the boxes have no answer`);
+        for (const part of ['working', 'quick']) if (await page.locator(`[data-part="${part}"]:not([hidden])`).count()) fault(`"${part}" still shows the last case when the boxes have no answer`);
         await open();
       } else {
-        for (const part of ['capsule', 'working']) if (part in built && built[part] === all[part]) fault(`"${part}" did not change when every figure was raised`);
+        if (built.working === all.working) fault('"working" did not change when every figure was raised');
         sameFigure(all, 'after every figure was raised');
-        for (const part of ['short', 'working', 'quick']) if (await page.locator(`[data-part="${part}"][hidden]`).count()) fault(`"${part}" is hidden while the page has an answer`);
+        for (const part of ['working', 'quick']) if (await page.locator(`[data-part="${part}"][hidden]`).count()) fault(`"${part}" is hidden while the page has an answer`);
       }
       // A ready case changes only the figures it names and leaves them in the boxes to the letter, becomes the marked one, and leaves
       // the table as it was. A tap anywhere on the row does it, and on a table of two figures crossed, a tap on any figure.

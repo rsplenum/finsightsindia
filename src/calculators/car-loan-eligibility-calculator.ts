@@ -96,7 +96,6 @@ const spec: Spec = {
   },
   title: () => 'Car Loan Eligibility & Down Payment Calculator by Salary',
   description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for a car loan of up to ${r.headline.value}. Check the down payment, the EMI and any shortfall on your on-road price.`,
-  capsule: (r, v) => `Car loan eligibility is the lower of two limits: the EMI your salary supports, and the share of the on-road price the lender finances. On ${rs(v.salary!)} a month in hand, for a ${short(v.price!)} car with ${cashOf(v)}, you are eligible for ${r.headline.value}${r.figures[1]!.tone ? `, against ${r.figures[0]!.value} required: a shortfall of ${r.figures[1]!.value}` : `, and need a loan of ${r.figures[0]!.value}`}.`,
   quick(v) {
     return {
       caption: `Down payment, EMI and salary needed by car price`,

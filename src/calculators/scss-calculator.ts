@@ -53,7 +53,6 @@ const spec: Spec = {
   },
   title: (r) => `SCSS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a quarter`,
   description: (r) => `SCSS on ${r.caseLine}: ${r.headline.value} every quarter, ${r.figures[0]!.value} a year, with the deposit returned at maturity. Limits and tax.`,
-  capsule: (r, v) => `The Senior Citizens' Savings Scheme (SCSS) pays quarterly interest to investors aged ${S.minAge} or above, on deposits of up to ${short(S.max)}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} every quarter, or ${r.figures[0]!.value} a year, for ${TERM}. The deposit is returned at maturity. The rate is fixed when you open the account.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;

@@ -66,7 +66,6 @@ const spec: Spec = {
   },
   title: () => 'DSCR Calculator: Formula, Ratio & Business Loan Size',
   description: (r) => `${r.caseLine}: a DSCR of ${r.headline.value}, read as ${r.figures[0]!.value.toLowerCase()}. See the largest loan your cash supports.`,
-  capsule: (r, v) => `DSCR, the debt service coverage ratio, is a year's cash divided by the loan payments due in that year. With ${short(at(v)!.cash)} of cash and ${short(at(v)!.due)} of payments, including a new ${short(v.loan!)} loan, the DSCR is ${r.headline.value}. Banks usually look for ${v.target!.toFixed(2)}× or more. ${at(v)!.most > 0 ? `At that level, this business can support a new loan of ${r.figures[3]!.value}.` : 'Existing repayments leave no room for a new loan at that level.'}`,
   quick(v) {
     const names = READING.bands, floor = (ratio: number) => at(v, { target: ratio, loan: 0 })?.most ?? 0;
     const levels: [string, number, string][] = [['2.00× and above', 2, 'Comfortable'], ['1.50× to 1.99×', names[3]!.from, names[3]!.name], ['1.25× to 1.49×', names[2]!.from, names[2]!.name], ['1.00× to 1.24×', names[1]!.from, names[1]!.name]];

@@ -73,7 +73,6 @@ const spec: Spec = {
   },
   title: (r) => `Rent vs Buy Calculator: ${r.caseLine.split(' a month')[0]} rent`,
   description: (r) => `A ${r.caseLine.split(' or ')[0]} against rent of ${r.caseLine.split(' or ')[1]!.split(' rent')[0]}: after ${r.caseLine.split('for ')[1]} the buyer has ${r.figures[0]!.value}, the renter ${r.figures[1]!.value}. Change every growth rate.`,
-  capsule: (r, v) => `For a ${short(v.price!)} home against rent of ${rs(v.rent!)} a month, ${/^Buying and/.test(r.headline.label) ? `buying and renting are equal after ${yrs(v.stay!)}` : `${r.headline.label.split(' ')[0]!.toLowerCase()} is ahead by ${r.headline.value} after ${yrs(v.stay!)}`}. The buyer's net worth is ${r.figures[0]!.value}. The renter, who invests the down payment and monthly savings, has ${r.figures[1]!.value}. This assumes the home ${v.growth ? `grows ${pct(v.growth)} a year` : 'price stays flat'} and investments earn ${v.invest ? pct(v.invest) : 'nothing'}. Both are assumptions you can change.`,
   quick(v) {
     return {
       caption: `Buy a ${short(v.price!)} home or rent at ${rs(v.rent!)} a month for ${yrs(v.stay!)}, by home price growth`,

@@ -27,7 +27,7 @@ const spec: Spec = {
   rank: 8,
   name: 'IRR and XIRR',
   h1: 'IRR and XIRR calculator',
-  lede: 'Yearly return on any run of payments and receipts.',
+  lede: 'Yearly return on any series of payments and receipts.',
   fields: [
     choice('mode', 'When the money moves', 0, [{ value: 0, label: 'Yearly (IRR)' }, { value: 1, label: 'On dates (XIRR)' }], { words: { irr: 0, xirr: 1 } }),
     choice('preset', 'Start from', 1, [{ value: 1, label: 'Endowment' }, { value: 2, label: 'Rental flat' }, { value: 3, label: 'Business' }, { value: 0, label: 'Own' }], { when: yearly, words: { endowment: 1, flat: 2, business: 3, own: 0 } }),
@@ -82,7 +82,6 @@ const spec: Spec = {
   },
   title: () => 'IRR and XIRR Calculator: Yearly Return on Any Cash Flow',
   description: (r) => `${r.caseLine} is ${r.headline.label.startsWith('X') ? 'an XIRR' : 'an IRR'} of ${r.headline.value} a year. Work out the return on a policy, a flat, a business or an irregular SIP.`,
-  capsule: (r, v) => `${yearly(v) ? 'IRR is the one yearly rate at which everything you paid grows to exactly what you received' : 'XIRR is the yearly return on payments made on irregular dates, with each amount counted from its own day'}. ${short(at(v).paid)} paid and ${short(at(v).received)} received ${yearly(v) ? `over ${yrs(v.years!)}` : `by ${sayDay(v.dr!)}`} is ${yearly(v) ? 'an IRR' : 'an XIRR'} of ${r.headline.value} a year. The money came back ${times(at(v).multiple)} over, but timing decides the yearly return.`,
   quick() {
     const row = (name: string, set: Values) => { const v = { ...START, ...set }, r = at(v); return { cells: [name, plain(r.paid), plain(r.received), r.multiple.toFixed(2), r.found!.ratePct.toFixed(2)], set }; };
     return {

@@ -51,7 +51,6 @@ const spec: Spec = {
   },
   title: (r) => `SIP Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} invested and ${r.figures[1]!.value} of growth. Compare values after 5 to 25 years.`,
-  capsule: (r, v) => `A SIP invests a fixed amount in a mutual fund every month. ${rs(v.monthly!)} a month for ${yrs(v.years!)} at an assumed ${pct(v.rate!)} yearly return grows to ${r.headline.value}. You invest ${r.figures[0]!.value} in total, and growth adds ${r.figures[1]!.value}.${v.inflation ? ` At ${pct(v.inflation)} inflation, the final value is worth ${r.figures[2]!.value} in today's money.` : ''}`,
   quick(v) {
     return {
       caption: `SIP value of ${rs(v.monthly!)} a month at ${pct(v.rate!)} a year`,

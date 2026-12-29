@@ -87,7 +87,6 @@ const spec: Spec = {
   },
   title: () => 'Personal Loan Eligibility Calculator Based on Salary (FOIR)',
   description: (r) => `${r.caseLine.split(' at ')[0]} qualifies for a personal loan of up to ${r.headline.value}. Check your maximum EMI, the effect of existing EMIs and any shortfall.`,
-  capsule: (r, v) => `Personal loan eligibility depends on how much EMI your salary can support after existing EMIs. At ${pct(v.foir!)} FOIR, an in-hand income of ${rs(v.salary! + v.co!)} a month${v.other! > 0 ? ` with ${rs(v.other!)} of existing EMIs` : ''} supports a loan of ${r.headline.value} at ${pct(v.rate!)} over ${yrs(v.years!)}. ${r.figures[1]!.tone ? `That is ${r.figures[1]!.value} short of the ${r.figures[0]!.value} you need.` : `The EMI is ${r.figures[0]!.value}, and the total interest is ${r.figures[3]!.value}.`}`,
   quick(v) {
     const loan = (salary: number, otherEmi: number) => byIncome({ ...asked(v), income: salary + v.co!, otherEmi })?.loan ?? 0;
     return {

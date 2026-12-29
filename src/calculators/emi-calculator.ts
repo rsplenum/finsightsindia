@@ -65,7 +65,6 @@ const spec: Spec = {
   },
   title: (r) => `EMI Calculator: ${r.headline.value} a month on ${r.caseLine.replace(' over ', ' for ')}`,
   description: (r) => `A loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. The EMI for other loans and years, and the working.`,
-  capsule: (r, v) => `An EMI is a fixed monthly payment covering both interest and principal. A loan of ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} has an EMI of ${r.headline.value}. Over the full tenure you repay ${r.figures[1]!.value}, of which ${r.figures[0]!.value} is interest: ₹${Math.round((+r.split![1]!.value / v.amount!) * 100)} for every ₹100 borrowed.`,
   quick(v) {
     return {
       caption: `EMI a month by loan and tenure, at ${pct(v.rate!)}`,

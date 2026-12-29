@@ -153,7 +153,6 @@ const spec: Spec = {
   },
   title: () => 'Home Loan Eligibility Calculator Based on Salary (RBI LTV)',
   description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for a ${r.headline.value} home loan. Check your loan by FOIR and RBI LTV, the shortfall, and 4 ways to bridge it.`,
-  capsule: (r, v) => `Your home loan eligibility is the lowest of three limits: your income at the lender's FOIR, RBI's loan-to-value cap, and your down payment. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, you are eligible for ${r.headline.value}${/shortfall/.test(r.figures[1]!.label) ? `, against ${r.figures[0]!.value} required: a shortfall of ${r.figures[1]!.value}` : ''}.`,
   quick(v) {
     // Each row is a whole case: the salary, the home and the cash it needs, so a tap sets all three.
     return {

@@ -84,7 +84,6 @@ const spec: Spec = {
   },
   title: (r) => `Education Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value}, ${r.figures[1]!.label.includes('paid') ? `with ${r.figures[1]!.value} of interest paid during the course` : `on ${r.figures[0]!.value} once the moratorium interest is added`}.`,
-  capsule: (r, v) => `An education loan charges interest from the day of disbursement, though EMIs start only after the course and the moratorium. For ${short(v.amount!)} at ${pct(v.rate!)} over a ${v.course}-year course, ${v.how === 2 ? `${r.figures[1]!.value} of interest is paid monthly during the course, so the loan stays at ${r.figures[0]!.value}` : `${r.figures[1]!.value} of interest builds up, taking the loan to ${r.figures[0]!.value} when EMIs start`}. Repaid over ${yrs(v.repay!)}, the EMI is ${r.headline.value}.`,
   quick(v) {
     const paidOut = v.drawn === 1 && v.course! > 1 ? 'Disbursed in yearly parts' : 'Disbursed at once';
     const charged = { simple: 'simple interest during the course', paid: 'interest paid monthly during the course', compound: 'interest compounded monthly during the course' }[HOW[v.how!] ?? 'simple'];

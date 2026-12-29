@@ -104,11 +104,12 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
   <nav class="here" aria-label="On this page" data-here><span>On this page</span><div>{JUMPS.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div>
     <button type="button" class="now" data-now aria-label={back} set:html={barHtml(r)} /></nav>
 
-  <section id="summary" class="block lead" data-part="short">
-    <div class="lead-head"><h2>Summary</h2><p class="state" data-state="opening"><i aria-hidden="true"></i><span>Example figures</span></p></div>
+  <section id="summary" class="block lead">
+    <div class="lead-head"><h2>Summary</h2></div>
     <div>
-      <p class="capsule" data-out="capsule" set:html={capsuleHtml(spec.capsule(r, v), L)} />
-      <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment>Calculated with the <a href="#formula">formula below</a>, to the rupee</Fragment>}</p>
+      {/* The same words whatever the boxes say: src/words/summaries.ts, and src/words/pay-cases.ts for one salary. */}
+      <p class="capsule" data-summary set:html={capsuleHtml(words.summary, L)} />
+      <p class="basis">{first ? <Fragment>Source: <a href={first.href} rel="noopener">{first.label}</a>, read {showDate(first.date)}</Fragment> : <Fragment><a href="#formula">Formula and step-by-step calculation</a></Fragment>}</p>
       {guides.length > 0 && <p class="basis guides">{guides.length > 1 ? 'Guides' : 'Guide'}: {guides.map((g, i) => <Fragment>{i > 0 && ', '}<a href={`/guides/${g.slug}/`}>{g.name}</a></Fragment>)}</p>}
     </div>
   </section>

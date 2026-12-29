@@ -27,11 +27,8 @@ html.dark .under { --tone: var(--hue); --soft: color-mix(in srgb, var(--hue) 17%
 .here a[aria-current] { background: var(--ink); color: var(--canvas); }
 @media (max-width: 24.99rem) { .here a { padding-inline: 0.625rem; font-size: 0.8125rem; } }
 
-/* Summary: the answer as a lead paragraph, its figures a shade stronger. The mark beside the heading says whose figures they are. */
+/* Summary: the answer as a lead paragraph, its figures a shade stronger. */
 .lead-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.6rem; } .under .lead-head h2 { margin: 0; }
-.state { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; padding-inline: 0.7rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--edge); background: var(--card); font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); }
-.state i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-3); transition: background-color .3s; }
-.state[data-state='yours'] { color: var(--ink); } .state[data-state='yours'] i { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 24%, transparent); }
 .lead .capsule { font-size: 1.1875rem; line-height: 1.5; letter-spacing: -0.012em; color: var(--ink-2); max-width: none; } .lead .capsule b { color: var(--ink); font-weight: 640; }
 .basis { margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-3); } .basis a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: anywhere; } .basis a:hover { color: var(--ink); }
 @media (min-width: 56.25rem) {

@@ -71,16 +71,6 @@ const spec: Spec = {
   },
   title: (r) => `Discount Calculator: ${r.caseLine} is ${r.headline.value}`,
   description: (r) => `${r.caseLine} is ${r.headline.value}, a saving of ${r.figures[0]!.value}. Add a second discount to see why ${pct(EG.addedPct - 10)} plus 10% is ${pct(EG.totalPct)}, not ${pct(EG.addedPct)}.`,
-  capsule: (r, v) => {
-    const two = v.extra! > 0, second = two ? v.extra! : TRY, both = discount(v.price!, v.off!, second);
-    const offer = v.off! > 0 ? `${money(v.price!)} at ${pct(v.off!)} off${two ? ` and then ${pct(v.extra!)} off` : ''}` : `${money(v.price!)} with only the extra ${pct(v.extra!)} off`;
-    const answer = v.off! > 0 || two ? `${offer} costs ${r.headline.value}, a saving of ${r.figures[0]!.value}.` : `Without a discount, the price is ${money(v.price!)}.`;
-    // The worked pair is said only where it shows the point: two real discounts whose sum differs from what they come to.
-    const pair = v.off! > 0 && v.off! < 100 && second < 100 && pct(both.totalPct) !== pct(both.addedPct);
-    return `A discount is a percentage reduction from the marked price. ${answer} A second discount, such as a coupon or card offer, applies to the reduced price${pair
-      ? `. So ${pct(v.off!)} followed by ${pct(second)} is a total discount of ${pct(both.totalPct)}, not ${pct(both.addedPct)}.`
-      : ', so the total is less than the two percentages added together.'}`;
-  },
   quick(v: Values) {
     // With an extra discount set, every row carries it, as the answer does; with none, the last column tries one.
     const two = v.extra! > 0;

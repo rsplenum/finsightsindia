@@ -53,7 +53,6 @@ const spec: Spec = {
   },
   title: () => 'Kisan Vikas Patra (KVP) Calculator 2026: Doubling & Maturity',
   description: (r) => `KVP calculator at the official ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Maturity values from ₹50,000 to ₹25 lakh, early closure and tax.`,
-  capsule: (r, v) => `Kisan Vikas Patra (KVP) is a post office certificate that doubles your investment over a fixed period. At ${pct(v.rate!)} a year it takes ${span(monthsFor(v.rate!))}, so ${short(v.amount!)} becomes ${r.headline.value}. Interest compounds annually and is paid at maturity. The doubling period is fixed at purchase, even if the rate changes later.`,
   quick(v) {
     const months = monthsFor(v.rate!);
     return {

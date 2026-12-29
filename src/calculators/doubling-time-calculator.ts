@@ -4,7 +4,6 @@ import { pct, rs, short } from '../kit/format';
 import { choice, percent, rupees } from '../kit/parts';
 
 const WORD: Record<number, string> = { 2: 'double', 3: 'triple', 4: 'grow 4 times' };
-const DOES: Record<number, string> = { 2: 'doubles', 3: 'triples', 4: 'grows to 4 times' };
 const BRIEF: Record<number, string> = { 2: 'Doubles in', 3: 'Triples in', 4: 'Grows 4 times in' };
 /** Years to two decimal places, without trailing zeros: 9.01, 9, 14.27. */
 const y2 = (n: number) => n.toFixed(2).replace(/\.?0+$/, '');
@@ -55,11 +54,6 @@ const spec: Spec = {
   },
   title: (r) => `Doubling Time Calculator: ${r.headline.value} years at ${r.caseLine.split('growing ')[1]!.replace(' a year', '')}`,
   description: (r) => `Money growing ${r.caseLine.split('growing ')[1]} doubles in ${r.headline.value} years; the ${r.figures[0]!.label.toLowerCase()} says ${r.figures[0]!.value}. Exact time to double or triple money at any rate.`,
-  capsule: (r, v) => {
-    const m = multiply(v.amount!, v.rate!, v.times!), near = Math.abs(m.ruleOff!) <= m.exact * 0.02;
-    const others = [2, 3, 4].filter((t) => t !== v.times).map((t) => `to ${WORD[t]}`).join(' or ');
-    return `Money growing at a steady ${pct(v.rate!)} a year ${DOES[v.times!]} in ${r.headline.value} years. The rule of ${m.ruleNumber} gives ${near ? 'nearly the same answer' : 'an estimate'}: ${m.ruleNumber} ÷ ${v.rate} = ${r.figures[0]!.value}. The exact figure allows for yearly compounding. Use the same calculator to find the time ${others} at any growth rate.`;
-  },
   quick() {
     return {
       caption: 'Years to double, triple and quadruple by growth rate',

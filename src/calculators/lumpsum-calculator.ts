@@ -42,7 +42,6 @@ const spec: Spec = {
   },
   title: (r) => `Lump Sum Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `${r.caseLine} grows to ${r.headline.value}, ${r.figures[2]!.value} the amount invested. Year-by-year schedule, formula and calculation.`,
-  capsule: (r, v) => `A lump sum is a one-time investment that compounds until you redeem it. ${short(v.amount!)} at an assumed ${pct(v.rate!)} a year grows to ${r.headline.value} in ${yrs(v.years!)}, which is ${r.figures[2]!.value} the amount invested. Each year's growth earns returns in the following years, so the later years add the most.`,
   quick(v) {
     return {
       caption: `Lump sum value of ${short(v.amount!)} at ${pct(v.rate!)} a year`,

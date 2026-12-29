@@ -61,7 +61,6 @@ const spec: Spec = {
   },
   title: () => 'Daily Interest Calculator: Per Day Interest on a Loan',
   description: (r) => `${r.caseLine}: interest is ${r.headline.value} a day and ${r.figures[0]!.value} in all. Use Actual/365, Actual/366 or daily compounding, by days or by dates.`,
-  capsule: (r, v) => `Interest per day is the principal multiplied by the yearly rate and divided by the days in the year. On ${short(v.amount!)} at ${pct(v.rate!)}, that is ${r.headline.value} a day${v.method === 2 ? ' at the start' : ''}. For ${days(spanOf(v))}, using ${SAID[v.method!]}, the interest is ${r.figures[0]!.value} and the total payable is ${r.figures[1]!.value}. A 30-day month costs ${r.figures[2]!.value}.`,
   quick(v) {
     const m = methodOf(v), cell = (x: number) => inr(x, 2);
     return {

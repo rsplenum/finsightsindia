@@ -79,7 +79,6 @@ const spec: Spec = {
   },
   title: (r) => `Personal Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `A personal loan of ${r.caseLine}: EMI ${r.headline.value}, ${r.figures[0]!.value} credited and an APR of ${r.figures[2]!.value} with the fee included.`,
-  capsule: (r, v) => `A personal loan of ${short(v.amount!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} has an EMI of ${r.headline.value} and costs ${r.figures[1]!.value} in interest. ${v.fee! > 0 ? `A ${pct(v.fee!)} processing fee is deducted upfront, so only ${r.figures[0]!.value} is credited to your account. With that fee included, the annual percentage rate (APR) is ${r.figures[2]!.value}.` : `With no processing fee, the full ${r.figures[0]!.value} is credited to your account, and the annual percentage rate (APR) is ${r.figures[2]!.value}.`}`,
   quick(v) {
     return {
       caption: `Personal loan EMI by amount and tenure, at ${pct(v.rate!)}`,

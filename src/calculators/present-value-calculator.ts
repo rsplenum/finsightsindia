@@ -79,16 +79,6 @@ const spec: Spec = {
   },
   title: (r) => `Present Value Calculator: ${r.caseLine.split(', ')[0]!.replace(' due', '')} = ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(', ')[0]} is worth ${r.headline.value} today at a discount rate of ${r.caseLine.split('at ')[1]}. Present value of a one-time or yearly payment.`,
-  capsule: (r, v) => {
-    // One yearly payment is one amount due in a year, and is said as one.
-    const once = v.kind !== 2, single = once || v.years === 1, amount = short(v.amount!), wait = yrs(v.years!);
-    const what = once ? `${amount} due in ${wait}` : v.years === 1 ? `${amount} paid at the end of one year` : `${amount} paid at the end of every year for ${wait}`;
-    if (v.rate === 0) return `Present value is what a future payment is worth today. At a discount rate of 0%, money does not lose value over time, so ${what} is worth the full ${r.headline.value} today. Enter a rate above 0%, such as the return you could earn on an investment, to see the effect of waiting.`;
-    const lead = `Present value is what a future payment is worth today, given the return you could earn in the meantime. At a discount rate of ${pct(v.rate!)}, ${what} is worth ${r.headline.value} today`;
-    return single
-      ? `${lead}. If you invest that sum now at ${pct(v.rate!)} a year, it grows to ${amount} over the same period.`
-      : `${lead}, against total payments of ${r.figures[0]!.value}. Each payment is discounted separately and the results are added.`;
-  },
   quick(v: Values) {
     const once = v.kind !== 2;
     return {

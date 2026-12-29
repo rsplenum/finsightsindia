@@ -78,9 +78,6 @@ const spec: Spec = {
   title: () => 'Retirement Planning Calculator India: Corpus & Monthly SIP',
   description: (r) => `For expenses of ${r.caseLine.split(', ')[0]}, ${r.caseLine.split(', ')[1]}, you need ${r.figures[0]!.value} and a SIP of ${r.headline.value} a month, after inflation.`,
   // The answer card names the SIP "needed" only when today's savings already cover the need, and the SIP is nothing.
-  capsule: (r, v) => `To maintain expenses of ${short(v.spend!)} a month in today's money, a household retiring in ${yrs(v.yearsTo!)} will need ${r.figures[1]!.value} a month, ${v.inflation ? `at ${pct(v.inflation)} inflation` : 'with no inflation'}. Funding ${yrs(v.yearsIn!)} of retirement, with the corpus earning ${v.after ? pct(v.after) : 'nothing'}, needs ${r.figures[0]!.value}. ` + (plan(v).alreadyThere
-    ? `The ${short(v.saved!)} already saved ${v.before ? `grows at ${pct(v.before)} and covers it` : 'covers it'}, so no SIP is needed.`
-    : `A SIP of ${r.headline.value} a month${v.before ? ` at ${pct(v.before)}` : ' at a 0% return'}${v.saved ? `, along with the ${short(v.saved)} already saved,` : ''} builds it.`),
   quick(v) {
     return {
       caption: `Retirement corpus by monthly expenses (${yrs(v.yearsTo!)} to retirement, ${yrs(v.yearsIn!)} after it)`,

@@ -90,7 +90,6 @@ const spec: Spec = {
   },
   title: () => 'Loan Against Property (LAP) & Plot Loan Calculator',
   description: (r) => `A ${r.caseLine.split(',')[0]!.replace(/^₹/, '₹')} can support a loan of up to ${r.headline.value} over ${r.caseLine.split(', ')[2]}. Check the LTV limit, the income limit, the EMI and total interest.`,
-  capsule: (r, v) => `A loan against property is limited by two things: a share of the property's market value, and the EMI your income supports. A ${short(v.value!)} ${NAMES[v.kind!]} at ${pct(ltvOf(v))} LTV, with ${rs(v.income!)} of net monthly income, supports ${r.headline.value} at ${pct(v.rate!)} over ${yrs(v.years!)}. ${r.figures[1]!.tone ? `You need ${r.figures[0]!.value}, a shortfall of ${r.figures[1]!.value}.` : `The EMI is ${r.figures[0]!.value} and the total payable is ${r.figures[2]!.value}.`}`,
   quick(v) {
     const on = (value: number, kind: number) => {
       const loan = Math.floor((value * ltvOf(v, kind)) / 100 / 1000 + 1e-9) * 1000, emi = emiLoan({ amount: loan, ratePct: v.rate!, months: v.years! * 12 })?.first ?? 0;

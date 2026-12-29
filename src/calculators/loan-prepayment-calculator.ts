@@ -78,7 +78,6 @@ const spec: Spec = {
   },
   title: (r) => `Loan Prepayment Calculator: ${r.headline.value} saved by one part-payment`,
   description: (r) => `${r.caseLine} saves ${r.headline.value} of interest. Compare a shorter tenure with a lower EMI.`,
-  capsule: (r, v) => `A part-payment reduces the principal, so every later EMI carries less interest. ${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} saves ${r.headline.value} of interest ${v.then === 1 ? (r.figures[0]!.value === by(0) ? 'with the same EMI, though it is too small to shorten the tenure by a month' : `and closes the loan ${r.figures[0]!.value} earlier with the same EMI`) : `and lowers the EMI from ${r.figures[1]!.value} to ${r.figures[0]!.value} with the same tenure`}. Each rupee prepaid saves ₹${r.figures[2]!.value.slice(1)}.`,
   quick(v) {
     const sooner = v.then === 1;
     // A time by which the lump sum would clear the loan gives no answer and is left out; the first EMI always gives one.

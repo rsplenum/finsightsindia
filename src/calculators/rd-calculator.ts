@@ -42,7 +42,6 @@ const spec: Spec = {
   },
   title: (r) => `RD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `A recurring deposit of ${r.caseLine} pays ${r.headline.value} at maturity, including ${r.figures[1]!.value} of interest. See RD tax and the formula.`,
-  capsule: (r, v) => `A recurring deposit (RD) lets you save a fixed amount every month at a fixed interest rate. ${rs(v.monthly!)} a month for ${span(v.months!)} at ${pct(v.rate!)} a year grows to ${r.headline.value} at maturity. You deposit ${r.figures[0]!.value} in total and earn ${r.figures[1]!.value} of interest, compounded quarterly.`,
   quick(v) {
     return {
       caption: `RD maturity value at ${pct(v.rate!)} for ${span(v.months!)}`,

@@ -141,8 +141,6 @@ function faults(s: Spec, v: Values, withQuick: boolean): string[] {
   try { r = s.compute(v); } catch (e) { return [at(`threw ${String(e).slice(0, 120)}`)]; }
   if (r.problem) return [];
   const out = [...sumFaults(r), ...tableFaults(s, r)];
-  try { const c = s.capsule(r, v); for (const b of BAD) if (c.includes(b)) out.push(`the summary shows "${b}"`); if (c.trim().length < 40) out.push('the summary says almost nothing'); }
-  catch (e) { out.push(`the summary threw ${String(e).slice(0, 120)}`); }
   if (withQuick) out.push(...quickFaults(s, v));
   return out.map(at);
 }

@@ -64,7 +64,6 @@ const spec: Spec = {
   },
   title: (r) => `Loan Amount Calculator: ${r.caseLine.split(' at ')[0]} repays ${r.headline.value}`,
   description: (r) => `An EMI of ${r.caseLine} supports a loan of ${r.headline.value}. Check the maximum loan for any EMI, rate and tenure.`,
-  capsule: (r, v) => `The loan you can take depends on the EMI you can afford, the rate and the tenure. An EMI of ${rs(v.emi!)} at ${pct(v.rate!)} a year over ${yrs(v.years!)} supports a loan of ${r.headline.value}. You repay ${r.figures[1]!.value} in all, of which ${r.figures[0]!.value} is interest. Every extra ₹1,000 of EMI adds ${r.figures[2]!.value} to the loan.`,
   quick(v) {
     return {
       caption: `Loan by EMI, at ${pct(v.rate!)} over ${yrs(v.years!)}`,

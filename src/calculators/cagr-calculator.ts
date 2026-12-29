@@ -64,15 +64,6 @@ const spec: Spec = {
   },
   title: (r) => `CAGR Calculator: ${r.caseLine} is ${r.headline.value} a year`,
   description: (r) => `${r.caseLine} is a CAGR of ${r.headline.value}, against a simple average of ${r.figures[1]!.value} a year. See the formula and the CAGR needed to double money.`,
-  capsule: (r, v) => {
-    const open = `CAGR, or compound annual growth rate, is the steady yearly rate at which an investment grows from its initial value to its final value. ${short(v.from!)} growing to ${short(v.to!)} in ${yrs(v.years!)} is a CAGR of ${r.headline.value}.`;
-    const total = ((v.to! - v.from!) / v.from!) * 100, average = total / v.years!;
-    if (v.to === v.from) return `${open} There was no growth.`;
-    if (slight(v)) return `${open} ${SLIGHT}`;
-    if (v.years === 1) return `${open} Over one year, CAGR is the same as the total return.`;
-    if (v.to! < v.from!) return `${open} The simple average is a fall of ${pct(-average, 1)} a year, which understates the yearly loss.`;
-    return `${open} The simple average of ${r.figures[1]!.value} a year overstates the return because it ignores compounding.`;
-  },
   quick(v) {
     // The years in the box take their place among the fixed ones, so the row tapped and the answer it leads to can be read together.
     const spans = [...new Set([...SPANS, v.years!])].sort((a, b) => a - b), most = spec.fields.find((f) => f.id === 'to')!.max;

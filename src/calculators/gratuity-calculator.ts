@@ -68,10 +68,6 @@ const spec: Spec = {
   },
   title: (r) => `Gratuity Calculator: ${r.caseLine.split(' basic')[0]} pay, ${r.caseLine.split(', ')[1]!.replace(' of service', '')} is ${r.headline.value}`,
   description: (r) => `Gratuity on ${r.caseLine}: ${r.headline.value}. Includes the 6-month rule, the ${short(CEILING)} maximum and fixed-term jobs.`,
-  capsule: (r, v) => {
-    const g = worked(v), fixed = v.fixed === 1;
-    return `Gratuity is a lump sum your employer pays when you leave after at least ${yrs(fixed ? G.fixedTerm.minYears : G.minYears.value)} of service${fixed ? ' on a fixed-term contract' : ''}. It equals ${DAYS} days of last drawn basic pay and DA for each year, with a month taken as ${MONTH} days. On ${g.raised ? `wages of ${rs(g.wages)} a month (50% of total pay)` : `${rs(v.wage!)} a month`} and ${r.figures[1]!.value} counted, ${g.capped ? `the formula gives ${short(g.worked)}, limited to the ${short(CEILING)} maximum` : `gratuity is ${r.headline.value}`}. ${fixed ? 'Part years count pro rata.' : 'A part year above 6 months counts as a full year.'}`;
-  },
   quick(v) {
     const m = v.months!, raised = worked(v).raised;
     // A fixed-term contract is short, so its rows are; a row with too little service to be paid is left out.

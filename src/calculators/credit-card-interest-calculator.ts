@@ -91,7 +91,6 @@ const spec: Spec = {
   },
   title: (r) => `Credit Card Interest: ${r.caseLine.split(' at ')[0]} takes ${r.headline.value}`,
   description: (r) => `${r.caseLine}: cleared in ${r.headline.value} with ${r.figures[0]!.value} of interest. Compare a fixed payment with the minimum due.`,
-  capsule: (r, v) => `A credit card balance that is not paid in full is charged interest every month on the outstanding amount. ${short(v.balance!)} at ${pct(v.rate!)} a month, with ${v.mode === 1 ? `a fixed ${rs(v.pay!)} paid every month` : 'only the minimum due paid each month'} and no new spending, takes ${r.headline.value} to clear and costs ${r.figures[0]!.value} in interest. Compounded, ${pct(v.rate!)} a month is ${r.figures[2]!.value} a year.`,
   quick(v) {
     // A row is a way of paying: the minimum due, or a fixed amount. One that never clears the balance is left out.
     const row = (first: string, p: ReturnType<typeof payDown>, set: Record<string, number>) => (clears(p) ? [{ cells: [first, span(p.months), rs(p.interest).slice(1), rs(p.paid).slice(1)], set }] : []);

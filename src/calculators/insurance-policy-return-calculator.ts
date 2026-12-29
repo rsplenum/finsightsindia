@@ -92,10 +92,6 @@ const spec: Spec = {
   },
   title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} a year (IRR)`,
   description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} a year. A term plan plus investment gives ${r.figures[2]!.value}.`,
-  capsule: (r, v) => {
-    const x = input(v), o = policyReturn(x).other;
-    return `A policy with a premium of ${said(x).replace(', ', ' that pays ')} gives an IRR of ${r.headline.value} a year. If you buy a term plan for ${rs(x.termPremium)} a year instead and invest the balance at ${pct(x.elsewherePct)} after tax, you would have ${short(o.ends)} at the end: ${short(Math.abs(o.ahead))} ${o.ahead >= 0 ? 'more' : 'less'} than the maturity amount.`;
-  },
   quick(v) {
     const x = input(v), lump = Math.round(x.maturity);
     return {

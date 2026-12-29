@@ -3,14 +3,21 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPECS, defaults } from '../src/kit/registry';
+import { GUIDES } from '../src/guides';
 import { wordsOf } from '../src/words';
 import { ROUTES, stepsFor } from '../src/data/next-steps';
 
 const GONE = /what it rests on|owns the question|in the boxes|\bcan carry\b|\bcarries a\b|another tenth|joins the certificate|line by line|every year in figures|how this is worked|the least of the three|room for the new emi|put aside now|you put in|in the head\b|first principles/i;
-const said = SPECS.map((s) => { const v = defaults(s), r = s.compute(v); return { s, v, r, text: JSON.stringify([s.title(r), s.description(r), s.capsule(r, v), s.lede, s.fields.map((f) => [f.label, f.hint, f.options?.map((o) => o.label)]), r, s.quick?.(v), s.conventions, wordsOf(s), stepsFor(s.slug, v, r).map((x) => x.ask), s.gap?.(v)]) }; });
+const said = SPECS.map((s) => { const v = defaults(s), r = s.compute(v); return { s, v, r, text: JSON.stringify([s.title(r), s.description(r), s.lede, s.fields.map((f) => [f.label, f.hint, f.options?.map((o) => o.label)]), r, s.quick?.(v), s.conventions, wordsOf(s), stepsFor(s.slug, v, r).map((x) => x.ask), s.gap?.(v)]) }; });
 
 describe('the voice', () => {
   for (const { s, text } of said) it(s.slug, () => { const m = text.match(GONE); expect(m ? text.slice(Math.max(0, m.index! - 40), m.index! + 60) : '').toBe(''); });
+  // An example is a kind of borrower or a plain amount, never a made-up person or firm (.claude/skills/plain-finance-copy/SKILL.md).
+  it('has no invented person or firm', () => {
+    const NAMED = /\b(?:Mr|Mrs|Ms|Shri|Smt)\.? [A-Z]|\b(?:Rohan|Divya|Karthik|Kiran|Asha|Priya|Ramesh|Suresh|Rajesh|Amit|Anita|Sunita|Neha|Meera|Ravi|Vikram|Arjun|Pooja|Iyer|Patil|Sharma|Gupta|Patel|Kumar|Singh|Reddy|Nair)\b|\b[A-Z][a-z]+ (?:Traders|Enterprises|Industries|Foods|Fabrics|Distributors|Packaging|Namkeen|Pvt|Private Limited)\b/;
+    const guides = GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) }));
+    expect([...said.map(({ s, text }) => ({ name: s.slug, text })), ...guides].filter((x) => NAMED.test(x.text)).map((x) => `${x.name}: ${x.text.match(NAMED)![0]}`)).toEqual([]);
+  });
   it('names the maker on the About page alone', () => {
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);

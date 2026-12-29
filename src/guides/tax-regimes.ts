@@ -33,7 +33,7 @@ export const TAX_REGIMES: Guide = {
   title: 'New vs Old Tax Regime FY 2026-27: Slabs and Break-Even',
   description: `No tax up to a ${short(free)} salary in the new regime. Slabs, rebate, marginal relief and the deductions at which the old regime costs less in FY 2026-27.`,
   lede: `Slabs, the ${short(N.rebate.incomeUpTo)} rebate, and the deductions at which the old regime costs less.`,
-  summary: `In the new regime, a salary of up to ${short(free)} bears no income tax in FY 2026-27. Above that, the old regime costs less only with large deductions: about ${short(needed(1500000))} on a ₹15 lakh salary and ${short(needed(2000000))} on ₹20 lakh, apart from the standard deduction. The new regime applies unless you choose the old one.`,
+  summary: `In the new regime, a salary of up to ${short(free)} bears no income tax in FY 2026-27. Above that, the old regime costs less only with large deductions, such as 80C, HRA and home loan interest. The break-even rises with salary and settles near ${short(Math.round(needed(3000000) / 1000) * 1000)} once both regimes tax you at 30%. The new regime is the default.`,
   sections: [
     { id: 'slabs', jump: 'Slabs', h2: 'Tax slabs in both regimes', blocks: [
       `The Income-tax Act, 2025 replaced the 1961 Act on 1 April 2026. It calls FY 2026-27 the “tax year ${TAX_YEAR}”. The new regime moved from section 115BAC to section 202, and it is the default.`,

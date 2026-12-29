@@ -72,7 +72,6 @@ const spec: Spec = {
   },
   title: () => `EPF Calculator: Provident Fund Balance at ${pct(D.interestPct.value)} Interest`,
   description: (r) => `EPF on ${r.caseLine.split(' basic')[0]} basic pay grows to ${r.headline.value} at ${pct(D.interestPct.value)}. EPS share, section 80C and tax on PF interest above ₹2.5 lakh.`,
-  capsule: (r, v) => `The Employees' Provident Fund (EPF) collects a share of basic pay from you and your employer every month. On ${rs(v.wage!)} basic pay, ${r.figures[0]!.value} is deposited each month. ${v.opening ? `Starting from ${short(v.opening)}, with` : 'With'} ${v.rise ? `salary rising ${pct(v.rise)} a year` : 'no salary increase'} and interest at ${pct(v.rate!)}, the balance after ${yrs(v.years!)} is ${r.headline.value}, including ${r.figures[2]!.value} of interest.`,
   quick(v) {
     return {
       caption: `EPF balance by basic pay after ${yrs(v.years!)}`,

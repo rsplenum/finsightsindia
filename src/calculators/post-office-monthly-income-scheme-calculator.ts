@@ -55,7 +55,6 @@ const spec: Spec = {
   },
   title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2026',
   description: (r) => `POMIS at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a month for 5 years. Limits of ${short(S.maxSingle)} single and ${short(S.maxJoint)} joint, tax and early closure.`,
-  capsule: (r, v) => `The Post Office Monthly Income Scheme (POMIS) pays fixed interest every month for ${TERM} and returns your deposit at maturity. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} a month, or ${r.figures[0]!.value} a year. The limit is ${short(S.maxSingle)} for a single account and ${short(S.maxJoint)} for a joint account.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;

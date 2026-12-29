@@ -10,7 +10,6 @@ const S = TD, LONG = S.terms[S.terms.length - 1]!;
 /** The rate the sum uses: the reader's own, or the notified rate for the term when the box is left at 0. */
 const rateFor = (years: number, own: number) => (own > 0 ? own : timeDepositRate(years) ?? LONG.ratePct);
 /** "1, 2, 3 or 5", from the terms in the data file. */
-const TERMS = (last: string) => `${S.terms.map((t) => t.years).slice(0, -1).join(', ')} ${last} ${LONG.years}`;
 /** A rate for a table column headed "(%)": one decimal place as the Government notifies it, two for a typed rate that needs them. */
 const bare = (rate: number) => (rate.toFixed(2).endsWith('0') ? rate.toFixed(1) : rate.toFixed(2));
 
@@ -66,7 +65,6 @@ const spec: Spec = {
   },
   title: (r) => `Post Office FD Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a year`,
   description: (r) => `Post office time deposit of ${r.caseLine}: ${r.headline.value} interest a year, ${r.figures[2]!.value} in total. See rates, tax and early closure rules.`,
-  capsule: (r, v) => `A post office time deposit, or post office FD, is available for ${TERMS('or')} years. Interest compounds quarterly and is paid once a year. ${short(v.amount!)} for ${yrs(v.years!)} at ${pct(rateFor(v.years!, v.own!))} pays ${r.headline.value} ${v.years! > 1 ? 'every year and returns the deposit at maturity' : 'at the end of the year, along with the deposit'}: ${r.figures[2]!.value} in total. The rate is fixed when you open the deposit.`,
   quick(v) {
     const amount = v.amount!, own = v.own! > 0;
     return {

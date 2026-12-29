@@ -43,7 +43,6 @@ const spec: Spec = {
   },
   title: () => `NSC Calculator 2026: 5-Year Maturity at ${pct(S.ratePct)} Interest`,
   description: (r) => `NSC at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} grows to ${r.headline.value} in 5 years, with ${r.figures[0]!.value} of interest. Section 80C benefit and tax on NSC interest explained.`,
-  capsule: (r, v) => `The National Savings Certificate (NSC) is a ${TERM} post office investment with a rate fixed at purchase. ${short(v.amount!)} at ${pct(v.rate!)} grows to ${r.headline.value} at maturity, including ${r.figures[0]!.value} of interest. Interest compounds annually and is paid at maturity. The investment qualifies for the section 80C deduction only in the old tax regime.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;

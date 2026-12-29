@@ -86,10 +86,6 @@ const spec: Spec = {
   },
   title: () => `HRA Exemption Calculator FY 2026-27: ${HRA_CITIES.length} Cities at ${DATA.namedCitiesPct}%`,
   description: (r) => `${r.caseLine}: ${r.headline.value} of HRA is exempt and ${r.figures[0]!.value} is taxable in FY 2026-27. Eight cities now get the 50% limit.`,
-  capsule: (r, v) => {
-    const x = hraExemption(input(v));
-    return `HRA exemption is the lowest of three amounts: HRA received (${rs(x.received)}), rent paid less ${TENTH} of salary (${rs(x.rentOver)}), and ${x.cityPct}% of salary (${rs(x.cityLimit)}). For the tax year ${DATA.taxYear}, ${rs(x.exempt)} is exempt and ${rs(x.taxable)} is taxable as salary. The exemption is available only in the old tax regime.`;
-  },
   quick(v) {
     return {
       caption: `HRA exemption by monthly rent, ${short(v.salary!)} salary and ${short(v.hra!)} HRA, ${v.city === 1 ? 'metro' : 'non-metro'}`,

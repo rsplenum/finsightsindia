@@ -57,7 +57,6 @@ const spec: Spec = {
   },
   title: (r) => `Sukanya Samriddhi Calculator: ${r.caseLine.split(' at ')[0]}, ${r.headline.value}`,
   description: (r) => `Sukanya Samriddhi at ${r.caseLine}: ${r.headline.value} after 21 years, from ${r.figures[0]!.value} of deposits. Limits, tax and year-by-year balance.`,
-  capsule: (r, v) => `Sukanya Samriddhi Yojana is a government savings scheme for a girl below age ${S.maxAgeAtOpening}. You deposit for ${yrs(PAY)} and the account matures ${yrs(TERM)} after opening. ${short(v.yearly!)} a year at ${pct(v.rate!)}, opened at age ${v.age}, grows to ${r.headline.value} when she is ${v.age! + TERM}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest.`,
   quick(v) {
     return {
       caption: `Sukanya Samriddhi maturity value at ${pct(v.rate!)}`,

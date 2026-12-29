@@ -56,7 +56,6 @@ const spec: Spec = {
   },
   title: (r) => `FD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `An FD of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[0]!.value} of it interest. See interest by deposit, TDS limits and the FD formula.`,
-  capsule: (r, v) => `A fixed deposit (FD) earns a fixed rate of interest for a chosen tenure. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)} grows to ${r.headline.value} at maturity, including ${r.figures[0]!.value} of interest. Interest is compounded ${HOW[v.per!]}, so the effective yearly rate is ${r.figures[1]!.value}. Tax and TDS are not deducted.`,
   quick(v) {
     return {
       caption: `FD maturity value at ${pct(v.rate!)} for ${span(v.months!)}, compounded ${HOW[v.per!]}`,

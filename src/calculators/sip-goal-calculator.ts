@@ -76,9 +76,6 @@ const spec: Spec = {
   },
   title: (r) => `SIP for ${r.caseLine.replace(' at ', ': ').replace(/: .*/, '')}: ${r.headline.value} a month`,
   description: (r) => `To reach ${r.caseLine}, you need a SIP of ${r.headline.value} a month: ${r.figures[0]!.value} invested, the rest from growth. Compare targets and time periods.`,
-  capsule: (r, v) => goal(v).alreadyThere
-    ? `To reach ${short(v.target!)} in ${yrs(v.years!)}, no SIP is needed if your existing investment earns ${pct(v.rate!)} a year. The ${short(v.start!)} already invested grows to ${r.figures[0]!.value} by then, which meets the target. Any SIP you add takes the final value above it.`
-    : `To reach ${short(v.target!)} in ${yrs(v.years!)}, you need a SIP of ${r.headline.value} a month at an assumed ${pct(v.rate!)} yearly return${v.step ? `, stepped up ${pct(v.step)} every year` : ''}. ${v.start ? `Including the ${short(v.start)} already invested, your` : 'Your'} total investment is ${r.figures[0]!.value} and growth adds ${r.figures[1]!.value}.${r.figures[2] ? ` If you start 5 years later, the same target needs ${r.figures[2].value}.` : ''}`,
   quick(v) {
     const periods = PERIODS(v.years!);
     return {

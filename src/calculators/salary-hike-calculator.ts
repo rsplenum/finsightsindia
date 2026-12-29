@@ -58,16 +58,6 @@ const spec: Spec = {
   },
   title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' a month', '')} is ${r.headline.value}`,
   description: (r) => `${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more a month and ${r.figures[1]!.value} more a year. Or enter a hike percentage to find the new salary.`,
-  capsule: (r, v) => {
-    const cut = r.headline.label === 'Pay cut', same = v.next === v.old;
-    const change = same
-      ? `A salary that stays at ${rs(v.old!)} a month is a hike of ${r.headline.value}.`
-      : cut
-        ? `A change from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} pay cut, or ${r.figures[1]!.value} less a year.`
-        : `An increase from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} hike, or ${r.figures[1]!.value} more a year.`;
-    const other = v.hike! > 0 ? `A ${pct(v.hike!)} hike on ${rs(v.old!)} gives a new salary of ${r.figures[3]!.value}` : `A 0% hike leaves the salary at ${r.figures[3]!.value}`;
-    return `A salary hike is the increase in pay as a percentage of your current salary. ${change} ${other}. Compare the hike with inflation to see your real increase, and use CTC or in-hand salary for both figures, not a mix of the two.`;
-  },
   quick(v: Values) {
     // A tap sets the hike and, with it, the new pay that hike gives: the two boxes say one thing. Where the new pay of any
     // row is past what its box takes, the rows set the hike alone and the note says so.

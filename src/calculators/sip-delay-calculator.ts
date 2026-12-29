@@ -60,7 +60,6 @@ const spec: Spec = {
   },
   title: (r) => `SIP Delay Calculator: a ${r.headline.label.replace('Cost of a ', '')} costs ${r.headline.value}`,
   description: (r) => `${r.caseLine}: the final value is ${r.headline.value} lower. See the SIP needed to catch up.`,
-  capsule: (r, v) => `Delaying a SIP costs far more than the instalments you miss, because the earliest instalments compound the longest. ${rs(v.monthly!)} a month at ${pct(v.rate!)} for ${yrs(v.years!)} grows to ${r.figures[0]!.value}. If you start ${yrs(v.delay!)} late, it reaches ${r.figures[1]!.value}, which is ${r.headline.value} less. To catch up you need ${r.figures[3]!.value} a month.`,
   quick(v) {
     return {
       caption: `Cost of delaying a ${rs(v.monthly!)} SIP at ${pct(v.rate!)}, goal in ${yrs(v.years!)}`,

@@ -1,26 +1,24 @@
-// The words under each calculator (src/words) and what a results page shows of it: titles, descriptions, the short answer, the questions.
+// The words under each calculator (src/words) and what a results page shows of it: titles, descriptions, the questions.
+// The summaries have a file of their own, summaries.test.ts.
 import { describe, expect, it } from 'vitest';
 import { SPECS, TOOLS, defaults } from '../src/kit/registry';
 import { plain } from '../src/kit/schema';
 import { wordsOf } from '../src/words';
 
 const count = (s: string) => plain(s).split(' ').length;
-const pages = SPECS.map((s) => { const v = defaults(s), r = s.compute(v); return { s, v, r, w: wordsOf(s), title: s.title(r), description: s.description(r), capsule: s.capsule(r, v) }; });
+const pages = SPECS.map((s) => { const r = s.compute(defaults(s)); return { s, w: wordsOf(s), title: s.title(r), description: s.description(r) }; });
 const twice = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i);
 
 describe('what a results page shows', () => {
-  it('no two pages share a title, a description or a short answer', () => {
+  it('no two pages share a title or a description', () => {
     expect(twice(pages.map((p) => p.title))).toEqual([]);
     expect(twice(pages.map((p) => p.description))).toEqual([]);
-    expect(twice(pages.map((p) => p.capsule))).toEqual([]);
   });
-  it('titles are 65 letters or fewer, descriptions fit the line, the short answer is 40 to 80 words with a figure in it', () => {
+  it('titles are 65 letters or fewer and descriptions fit the line', () => {
     const out: string[] = [];
-    for (const { s, title, description, capsule } of pages) {
+    for (const { s, title, description } of pages) {
       if (title.length > 65) out.push(`${s.slug}: title of ${title.length}`);
       if (description.length > 160 || description.length < 90) out.push(`${s.slug}: description of ${description.length}`);
-      const n = count(capsule);
-      if (n < 40 || n > 80 || !/\d/.test(capsule)) out.push(`${s.slug}: short answer of ${n} words`);
     }
     expect(out).toEqual([]);
   });

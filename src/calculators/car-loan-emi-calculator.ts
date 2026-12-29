@@ -75,7 +75,6 @@ const spec: Spec = {
   },
   title: (r) => `Car Loan EMI Calculator: ${r.headline.value} a month on ${r.figures[0]!.value}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value} and the interest ${r.figures[1]!.value}. EMI by tenure, the balance year by year and the working.`,
-  capsule: (r, v) => `A car loan covers the on-road price minus your down payment. For a car of ${short(v.price!)} with ${v.down! > 0 ? short(v.down!) : 'nothing'} paid down, the loan is ${r.figures[0]!.value}; at ${pct(v.rate!)} a year over ${yrs(v.years!)} the EMI is ${r.headline.value}. Interest adds ${r.figures[1]!.value}, taking the total cost of the car to ${r.figures[2]!.value}.`,
   quick(v) {
     return {
       caption: `Car loan EMI by amount and tenure, at ${pct(v.rate!)}`,

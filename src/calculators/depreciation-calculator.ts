@@ -64,7 +64,6 @@ const spec: Spec = {
   },
   title: (r) => `Depreciation Calculator: ${short(+r.headline.value.replace(/[^0-9]/g, ''))} a year SLM, ${short(+r.figures[0]!.value.replace(/[^0-9]/g, ''))} WDV`,
   description: (r) => `A ${r.caseLine.split(', ')[0]} loses ${r.headline.value} a year under SLM, or ${r.figures[0]!.value} in year 1 under WDV. Compare both methods year by year.`,
-  capsule: (r, v) => `Depreciation spreads the cost of an asset over its useful life. For an asset costing ${short(v.cost!)} with a life of ${yrs(v.life!)} and ${v.scrap! > 0 ? `a scrap value of ${short(v.scrap!)}` : 'no scrap value'}, the straight-line method (SLM) gives ${r.headline.value} a year. The written-down value method (WDV) at ${pct(v.rate!)} gives ${r.figures[0]!.value} in ${v.life === 1 ? 'that year' : v.rate! >= 100 ? 'the first year, which is the full cost' : 'the first year and a lower amount every year after that'}.`,
   quick(v: Values) {
     // With a scrap value, one written-down rate lands on it at the end of each life. With none, no rate ever reaches
     // nothing, so the last column shows what the reader's own rate leaves instead.

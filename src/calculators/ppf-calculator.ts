@@ -61,7 +61,6 @@ const spec: Spec = {
   },
   title: (r) => `PPF Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `PPF of ${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. See the effect of the deposit date.`,
-  capsule: (r, v) => `The Public Provident Fund (PPF) accepts up to ${rs(S.maxYear)} a year and credits interest every 31 March. ${short(v.yearly!)} a year for ${yrs(v.years!)} at ${pct(v.rate!)} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. Interest each month is calculated on the lowest balance from the 5th to month-end, so depositing by 5 April earns the most.`,
   quick(v) {
     return {
       caption: `PPF maturity after ${yrs(v.years!)} at ${pct(v.rate!)}`,

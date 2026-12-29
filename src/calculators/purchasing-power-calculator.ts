@@ -75,12 +75,6 @@ const spec: Spec = {
   },
   title: (r) => `Purchasing Power Calculator: ${r.caseLine.split(/ in cash| earning/)[0]} after ${r.caseLine.split(', ').at(-1)}`,
   description: (r) => `${r.caseLine}: worth ${r.headline.value} in today's money. You will need ${r.figures[1]!.value} to buy the same things.`,
-  capsule: (r, v) => {
-    const x = run(v), n = v.years!, holds = v.earn === 0 ? `kept as cash for ${yrs(n)}` : `earning ${pct(v.earn!)} a year grows to ${short(x.value)} in ${yrs(n)} and`;
-    const verdict = x.lost > 0 ? `will be worth only ${r.headline.value} in today's money, a loss of ${moved(x.keptPct)}`
-      : x.lost < 0 ? `will be worth ${r.headline.value} in today's money, a gain of ${moved(x.keptPct)}` : 'will keep exactly its present value';
-    return `Purchasing power is the amount of goods and services your money can buy. At ${pct(v.rate!)} inflation, ${short(v.amount!)} ${holds} ${verdict}. You will need ${short(x.needs)} to buy what ${short(v.amount!)} buys today. To keep its value, your money must earn at least the inflation rate after tax.`;
-  },
   quick(v) {
     return {
       caption: `Future value of ${short(v.amount!)} at ${pct(v.rate!)} inflation`,
