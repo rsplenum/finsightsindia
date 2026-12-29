@@ -19,9 +19,13 @@ export const GOLD_RULES: Guide = {
   name: 'RBI gold loan rules',
   h1: 'RBI gold loan rules, 2026',
   title: 'RBI Gold Loan Rules 2026: LTV, Weight Limits, Gold Return',
-  description: `RBI gold loan rules for 2026: LTV of ${low.pct}%, ${mid.pct}% and ${high.pct}%, the bullet loan limit, 1 kg and 50 g weight caps, and ${rs(R.delayADay.value)} a day for late return of gold.`,
+  description: `RBI gold loan rules for 2026: LTV of ${low.pct}%, ${mid.pct}% and ${high.pct}%, the bullet loan limit, 1 kg and 50 g weight caps, and ${rs(R.delayADay.value)} per day for late return of gold.`,
   lede: 'How much a lender may give, how your gold is tested, and when it must be returned.',
-  summary: `RBI limits a loan against gold to ${low.pct}% of its value for loans of up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that. You can pledge up to ${kg(GOLD.weight.ornaments)} of ornaments and ${GOLD.weight.coins} g of coins. After full repayment, your gold must be returned within seven working days. A lender that causes a delay must pay ${rs(R.delayADay.value)} a day.`,
+  summary: `RBI’s gold loan rules set how much you can borrow, how much gold you can pledge and how quickly you must get it back.
+
+- Loan amount: The limit is ${low.pct}% of the gold’s value for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that.
+- Gold you can pledge: Across all loans, one borrower can pledge at most ${kg(GOLD.weight.ornaments)} of gold ornaments and ${GOLD.weight.coins} g of gold coins.
+- Return of your gold: Once you repay in full, the lender must return it within seven working days. If the lender causes a delay, it must pay you ${rs(R.delayADay.value)} for each day.`,
   sections: [
     { id: 'ltv', jump: 'LTV limits', h2: 'How much you can borrow against gold', blocks: [
       `Loan to value (LTV) is the loan as a share of the gold’s value. The limit depends on the total of your consumption loans against gold, not on each loan separately.`,
@@ -36,7 +40,7 @@ export const GOLD_RULES: Guide = {
       { quote: R.bullet },
       `So the loan has to leave room for its own interest:`,
       { list: [`<b>Largest bullet loan</b> = gold value × LTV limit ÷ (1 + yearly rate × months ÷ 12)`, `${rs(value)} × ${mid.pct}% ÷ (1 + ${pct(D.ratePct)} × ${D.months} ÷ 12) = ${rs(bullet.loan)}`] },
-      { table: { caption: `${D.grams} g of ${D.karat}K gold at ${pct(D.ratePct)} for ${D.months} months`, head: ['Repayment', 'Largest loan (₹)', 'Paid each month (₹)', 'Paid at the end (₹)'], rows: [
+      { table: { caption: `${D.grams} g of ${D.karat}K gold at ${pct(D.ratePct)} for ${D.months} months`, head: ['Repayment', 'Largest loan (₹)', 'Monthly payment (₹)', 'Paid at the end (₹)'], rows: [
         ['Monthly EMI', rs(emi.loan).slice(1), no(emi, 'monthly'), no(emi, 'atEnd')], ['Interest monthly', rs(interest.loan).slice(1), no(interest, 'monthly'), no(interest, 'atEnd')], ['Bullet, all at the end', rs(bullet.loan).slice(1), no(bullet, 'monthly'), no(bullet, 'atEnd')]],
         note: `24K gold at ${rs(GOLD.price.perGram)} a gram, the IBJA price of ${showDate(GOLD.price.on)}. The rate is an example.` } },
       `A bullet consumption loan can run for ${GOLD.bullet.months} months at most. It can be renewed if you ask, the loan is regular, the accrued interest is paid and the LTV limit is met. Compare the three methods in the ${open('gold-loan-calculator', { grams: D.grams, repay: 2 }, 'gold loan calculator')}.`,

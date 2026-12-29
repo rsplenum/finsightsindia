@@ -16,7 +16,7 @@ const spec: Spec = {
     percent('prices', 'Inflation over the year', 5, 0, 30, 0.5, undefined, { more: true, hint: 'Used to calculate your real hike after inflation.' }),
   ],
   compute(v): Result {
-    const caseLine = `${rs(v.old!)} to ${rs(v.next!)} a month`;
+    const caseLine = `${rs(v.old!)} to ${rs(v.next!)} per month`;
     const c = payChange(v.old!, v.next!, v.prices!);
     if (!c) return { caseLine, problem: 'Enter a current salary above 0.', headline: { label: '', value: '' }, figures: [], working: [] };
     const h = payAfterHike(v.old!, v.hike!);
@@ -56,18 +56,8 @@ const spec: Spec = {
       bars: { title: 'Monthly salary', rows: [{ name: 'Current salary', value: v.old!, shown: rs(v.old!) }, { name: 'New salary', value: v.next!, shown: rs(v.next!), lit: true }, { name: `At ${pct(v.hike!)} hike`, value: h.pay, shown: rs(h.pay) }, { name: `To match ${pct(v.prices!)} inflation`, value: payAfterHike(v.old!, v.prices!).pay, shown: rs(payAfterHike(v.old!, v.prices!).pay) }] },
     };
   },
-  title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' a month', '')} is ${r.headline.value}`,
-  description: (r) => `${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more a month and ${r.figures[1]!.value} more a year. Or enter a hike percentage to find the new salary.`,
-  capsule: (r, v) => {
-    const cut = r.headline.label === 'Pay cut', same = v.next === v.old;
-    const change = same
-      ? `A salary that stays at ${rs(v.old!)} a month is a hike of ${r.headline.value}.`
-      : cut
-        ? `A change from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} pay cut, or ${r.figures[1]!.value} less a year.`
-        : `An increase from ${rs(v.old!)} to ${rs(v.next!)} a month is a ${r.headline.value} hike, or ${r.figures[1]!.value} more a year.`;
-    const other = v.hike! > 0 ? `A ${pct(v.hike!)} hike on ${rs(v.old!)} gives a new salary of ${r.figures[3]!.value}` : `A 0% hike leaves the salary at ${r.figures[3]!.value}`;
-    return `A salary hike is the increase in pay as a percentage of your current salary. ${change} ${other}. Compare the hike with inflation to see your real increase, and use CTC or in-hand salary for both figures, not a mix of the two.`;
-  },
+  title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' per month', '')} is ${r.headline.value}`,
+  description: (r) => `${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more per month and ${r.figures[1]!.value} more per year. Or enter a hike percentage to find the new salary.`,
   quick(v: Values) {
     // A tap sets the hike and, with it, the new pay that hike gives: the two boxes say one thing. Where the new pay of any
     // row is past what its box takes, the rows set the hike alone and the note says so.
@@ -75,7 +65,7 @@ const spec: Spec = {
     const rows = [5, 8, 10, 12, 15, 20, 30].map((hike) => ({ hike, h: payAfterHike(v.old!, hike) }));
     const fits = rows.every(({ h }) => h.pay <= top);
     return {
-      caption: `New salary by hike percentage, on ${rs(v.old!)} a month`,
+      caption: `New salary by hike percentage, on ${rs(v.old!)} per month`,
       head: ['Hike', 'New salary (₹)', 'Monthly increase (₹)', 'Yearly increase (₹)'],
       rows: rows.map(({ hike, h }) => ({ cells: [pct(hike), rs(h.pay).slice(1), rs(h.byMonth).slice(1), rs(h.byYear).slice(1)], set: (fits ? { next: h.pay, hike } : { hike }) as Values })),
       note: fits

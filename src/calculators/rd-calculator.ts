@@ -12,14 +12,14 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a recurring deposit.',
   fields: [
     rupees('monthly', 'Monthly deposit', 5000, 100, 10000000, 500, [2000, 5000, 10000, 25000]),
-    percent('rate', 'Interest rate a year', 6.7, 1, 15, 0.05, [6, 6.7, 7, 7.5], { half: true }),
+    percent('rate', 'Interest rate p.a.', 6.7, 1, 15, 0.05, [6, 6.7, 7, 7.5], { half: true }),
     months('months', 'Tenure', 60, 6, 120, [12, 24, 36, 60], { half: true }),
   ],
   compute(v) {
     const d = recurringDeposit(v.monthly!, v.rate!, v.months!);
     const first = Math.round(v.monthly! * Math.pow(1 + v.rate! / 400, v.months! / 3)), last = Math.round(v.monthly! * Math.pow(1 + v.rate! / 400, 1 / 3));
     return {
-      caseLine: `${rs(v.monthly!)} a month at ${pct(v.rate!)} a year for ${span(v.months!)}`,
+      caseLine: `${rs(v.monthly!)} per month at ${pct(v.rate!)} per year for ${span(v.months!)}`,
       headline: { label: 'Maturity value', value: rs(d.maturity) },
       figures: [
         { label: 'Total deposits', value: short(d.principal) },
@@ -42,7 +42,6 @@ const spec: Spec = {
   },
   title: (r) => `RD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `A recurring deposit of ${r.caseLine} pays ${r.headline.value} at maturity, including ${r.figures[1]!.value} of interest. See RD tax and the formula.`,
-  capsule: (r, v) => `A recurring deposit (RD) lets you save a fixed amount every month at a fixed interest rate. ${rs(v.monthly!)} a month for ${span(v.months!)} at ${pct(v.rate!)} a year grows to ${r.headline.value} at maturity. You deposit ${r.figures[0]!.value} in total and earn ${r.figures[1]!.value} of interest, compounded quarterly.`,
   quick(v) {
     return {
       caption: `RD maturity value at ${pct(v.rate!)} for ${span(v.months!)}`,
@@ -61,6 +60,6 @@ const spec: Spec = {
     'Tax, TDS and penalties for missed instalments are not deducted.',
   ],
   related: ['fd-calculator', 'sip-calculator', 'compound-interest-calculator'],
-  card: (r) => `${r.caseLine.replace(' a year for ', ' for ')}: ${r.headline.value}`,
+  card: (r) => `${r.caseLine.replace(' per year for ', ' for ')}: ${r.headline.value}`,
 };
 export default spec;

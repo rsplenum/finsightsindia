@@ -12,8 +12,8 @@ const gap = (n: number) => (n > 0 ? '+' : '') + bare(n);
 
 /** The policy in one line: what it takes, then what it pays. */
 function said(x: PolicyIn): string {
-  const pays = [x.income > 0 ? `${short(x.income)} a year from year ${x.incomeFrom}` : '', x.maturity > 0 ? `${short(x.maturity)} in year ${x.term}` : ''].filter(Boolean).join(' and ');
-  return `${short(x.premium)} a year for ${yrs(x.payYears)}, ${pays}`;
+  const pays = [x.income > 0 ? `${short(x.income)} per year from year ${x.incomeFrom}` : '', x.maturity > 0 ? `${short(x.maturity)} in year ${x.term}` : ''].filter(Boolean).join(' and ');
+  return `${short(x.premium)} per year for ${yrs(x.payYears)}, ${pays}`;
 }
 
 // The opening case, worked by the engine for the words below.
@@ -32,7 +32,7 @@ const spec: Spec = {
     years('term', 'Policy term', D.term, 1, 60, [15, 20, 25, 30], { half: true }),
     rupees('maturity', 'Maturity amount', D.maturity, 0, 10000000000, 50000, [2000000, 2400000, 3000000, 5000000]),
     percent('elsewhere', 'Alternative return, post-tax', D.elsewherePct, 0, 30, 0.5, [6, 7, 8, 10], { more: true }),
-    rupees('termPremium', 'Term plan premium a year', D.termPremium, 0, 10000000, 500, undefined,
+    rupees('termPremium', 'Annual term plan premium', D.termPremium, 0, 10000000, 500, undefined,
       { more: true, hint: 'For the same cover and term. ₹2,500 is an example; enter your own quote.' }),
     rupees('income', 'Yearly income from the policy', 0, 0, 100000000, 5000, undefined, { more: true, hint: 'For plans that pay yearly income. Leave at 0 if the policy pays only at maturity.' }),
     years('incomeFrom', 'Income starts at the end of year', D.incomeFrom, 1, 60, undefined, { more: true }),
@@ -49,19 +49,19 @@ const spec: Spec = {
     const pays: Line[] = [];
     const sum = paperSum();
     if (lump > 0) sum.start(`Maturity amount, end of year ${n}`, lump);
-    if (withIncome) (lump > 0 ? sum.plus : sum.start)(`Income, ${rs(x.income)} a year for ${yrs(r.incomeYears)}`, r.incomeTotal, `paid at the end of years ${x.incomeFrom} to ${n}`);
-    sum.total('Total policy benefits').less(`Premiums, ${rs(x.premium)} a year for ${yrs(x.payYears)}`, r.paid).total(r.gain >= 0 ? 'Gain over premiums paid' : 'Loss against premiums paid');
+    if (withIncome) (lump > 0 ? sum.plus : sum.start)(`Income, ${rs(x.income)} per year for ${yrs(r.incomeYears)}`, r.incomeTotal, `paid at the end of years ${x.incomeFrom} to ${n}`);
+    sum.total('Total policy benefits').less(`Premiums, ${rs(x.premium)} per year for ${yrs(x.payYears)}`, r.paid).total(r.gain >= 0 ? 'Gain over premiums paid' : 'Loss against premiums paid');
     pays.push(...sum.lines);
     const proof = paperSum().start(`Premiums compounded at ${y} to year ${n}`, r.grown.premiums, 'calculated at the unrounded rate');
     if (withIncome) proof.less('Income received, compounded at the same rate', r.grown.income);
     proof.settle(lump, 'Rounding, to the rupee', 'Rounding, to the rupee').total(lump > 0 ? 'Maturity amount' : 'Balance at the end');
     const ends: Line[] = ahead
-      ? [{ label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '−', label: 'Policy maturity amount', value: rs(lump) }, { op: '=', label: 'Investment ahead by', value: rs(o.ahead) }]
-      : [{ label: 'Policy maturity amount', value: rs(lump) }, { op: '−', label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} a year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '=', label: 'Policy ahead by', value: rs(-o.ahead) }];
+      ? [{ label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} per year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '−', label: 'Policy maturity amount', value: rs(lump) }, { op: '=', label: 'Investment ahead by', value: rs(o.ahead) }]
+      : [{ label: 'Policy maturity amount', value: rs(lump) }, { op: '−', label: `Investment at the end of year ${n}`, note: `at ${pct(x.elsewherePct)} per year, with the term plan${withIncome ? ' and the same income' : ''} paid`, value: rs(o.ends) }, { op: '=', label: 'Policy ahead by', value: rs(-o.ahead) }];
     const match = o.matchPct === undefined ? undefined : pct(o.matchPct);
     return {
       caseLine,
-      headline: { label: 'Policy return a year (IRR)', brief: 'Policy return', value: y },
+      headline: { label: 'Annual policy return (IRR)', brief: 'Policy return', value: y },
       figures: [
         { label: 'Total premiums', value: short(r.paid) },
         { label: 'Total benefits', value: short(r.received) },
@@ -76,8 +76,8 @@ const spec: Spec = {
         { title: 'Policy cash flows', lines: pays },
         // At a return in the thousands of percent the grown sums run past what a paper sum can hold; the proof is left out there.
         ...(r.grown.premiums < 1e13 ? [{ title: 'Check of the return (IRR)', lines: proof.lines }] : []),
-        ...(match ? [{ title: 'Break-even return', lines: [{ label: 'Return at which the two are equal', note: 'a year on the investment, after tax', value: match }] }] : []),
-        { title: 'Term plan plus investment', lines: paperSum().start('Policy premium a year', x.premium).less('Term plan premium a year', x.termPremium)
+        ...(match ? [{ title: 'Break-even return', lines: [{ label: 'Return at which the two are equal', note: 'p.a. on the investment, after tax', value: match }] }] : []),
+        { title: 'Term plan plus investment', lines: paperSum().start('Annual policy premium', x.premium).less('Annual term plan premium', x.termPremium)
           .total(`Invested each year, for ${yrs(x.payYears)}`, x.term > x.payYears ? 'later term premiums are paid from the investment' : undefined).lines },
         { title: 'Comparison at maturity', lines: ends },
       ],
@@ -90,12 +90,8 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} a year (IRR)`,
-  description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} a year. A term plan plus investment gives ${r.figures[2]!.value}.`,
-  capsule: (r, v) => {
-    const x = input(v), o = policyReturn(x).other;
-    return `A policy with a premium of ${said(x).replace(', ', ' that pays ')} gives an IRR of ${r.headline.value} a year. If you buy a term plan for ${rs(x.termPremium)} a year instead and invest the balance at ${pct(x.elsewherePct)} after tax, you would have ${short(o.ends)} at the end: ${short(Math.abs(o.ahead))} ${o.ahead >= 0 ? 'more' : 'less'} than the maturity amount.`;
-  },
+  title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} per year (IRR)`,
+  description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} per year. A term plan plus investment gives ${r.figures[2]!.value}.`,
   quick(v) {
     const x = input(v), lump = Math.round(x.maturity);
     return {
@@ -116,6 +112,6 @@ const spec: Spec = {
     { label: 'Income-tax Act, 2025, Schedule II, serial 2: tax exemption on life insurance policy payouts (tax is not calculated on this page)', href: 'https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation', date: '2026-12-23' },
   ],
   related: ['real-return-calculator', 'sip-calculator', 'fd-calculator', 'ppf-calculator', 'cagr-calculator', 'purchasing-power-calculator'],
-  card: (r) => `${r.caseLine}: returns ${r.headline.value} a year`,
+  card: (r) => `${r.caseLine}: returns ${r.headline.value} per year`,
 };
 export default spec;

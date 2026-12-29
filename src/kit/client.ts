@@ -5,7 +5,7 @@
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, saidOf, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, assumed, barHtml, barsHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, saidOf, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
 import { readParams, writeParams } from './params';
 import { place } from './place';
@@ -89,13 +89,11 @@ async function boot() {
     if (spec.gap) put('gap', r.problem ? '' : spec.gap(values));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
-    const cap = out('capsule'); if (cap && !r.problem) cap.innerHTML = capsuleHtml(spec.capsule(r, values), L);
     if (spec.quick && !r.problem) put('quick', quickHtml(spec.quick(values), values, L));
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years) || (el.dataset.part === 'views' && !r.years && !r.bars); });
     said.forEach((b) => { b.innerHTML = barHtml(r); b.toggleAttribute('data-empty', !!r.problem); b.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); });
-    const s = query(), state = document.querySelector<HTMLElement>('[data-state]');
-    if (state) { state.dataset.state = s ? 'yours' : 'opening'; state.querySelector('span')!.textContent = s ? 'Your figures' : 'Example figures'; }
+    const s = query();
     // Where the reader's own figure falls on a drawn scale.
     document.querySelectorAll<HTMLElement>('[data-you]').forEach((el) => {
       const from = el.dataset.you!, x = from.startsWith('split:') ? r.split?.[+from.slice(6)]?.value : values[from], you = el.querySelector<HTMLElement>('.v-you');

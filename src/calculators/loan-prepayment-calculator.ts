@@ -21,7 +21,7 @@ const spec: Spec = {
   lede: 'Interest and tenure saved by prepaying.',
   fields: [
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
-    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5], { half: true }),
+    percent('rate', 'Interest rate p.a.', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5], { half: true }),
     years('years', 'Loan tenure', 20, 1, 30, [15, 20, 30], { half: true }),
     rupees('lump', 'Prepayment amount', 500000, 1000, 500000000, 50000, [100000, 200000, 500000, 1000000]),
     months('at', 'Paid along with EMI no.', 24, 1, 359, [12, 24, 60], { half: true, slim: true, hint: 'EMI 24 is the last EMI of year 2.' }),
@@ -78,7 +78,6 @@ const spec: Spec = {
   },
   title: (r) => `Loan Prepayment Calculator: ${r.headline.value} saved by one part-payment`,
   description: (r) => `${r.caseLine} saves ${r.headline.value} of interest. Compare a shorter tenure with a lower EMI.`,
-  capsule: (r, v) => `A part-payment reduces the principal, so every later EMI carries less interest. ${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} saves ${r.headline.value} of interest ${v.then === 1 ? (r.figures[0]!.value === by(0) ? 'with the same EMI, though it is too small to shorten the tenure by a month' : `and closes the loan ${r.figures[0]!.value} earlier with the same EMI`) : `and lowers the EMI from ${r.figures[1]!.value} to ${r.figures[0]!.value} with the same tenure`}. Each rupee prepaid saves ₹${r.figures[2]!.value.slice(1)}.`,
   quick(v) {
     const sooner = v.then === 1;
     // A time by which the lump sum would clear the loan gives no answer and is left out; the first EMI always gives one.

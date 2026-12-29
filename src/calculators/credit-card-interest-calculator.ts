@@ -27,25 +27,25 @@ const spec: Spec = {
   fields: [
     rupees('balance', 'Outstanding card balance', D.balance, 1000, 10000000, 5000, [50000, 100000, 200000, 500000]),
     choice('mode', 'Monthly payment', D.mode, [{ value: 1, label: 'A fixed amount' }, { value: 0, label: 'Only the minimum due' }]),
-    percent('rate', 'Interest rate a month', D.rate, 0.5, 5, 0.05, [2.5, 3, 3.5, 3.75], { hint: 'Cards quote a monthly rate. Check your statement.' }),
-    rupees('pay', 'Fixed amount a month', D.pay, 100, 10000000, 500, [5000, 10000, 15000, 20000]),
+    percent('rate', 'Monthly interest rate', D.rate, 0.5, 5, 0.05, [2.5, 3, 3.5, 3.75], { hint: 'Cards quote a monthly rate. Check your statement.' }),
+    rupees('pay', 'Fixed monthly payment', D.pay, 100, 10000000, 500, [5000, 10000, 15000, 20000]),
     percent('min', 'Minimum due (% of balance)', D.min, 1, 25, 0.5, [5, 10], { more: true, hint: 'Set by the card issuer. Check your statement.' }),
     rupees('floor', 'Lowest minimum due', D.floor, 0, 10000, 50, [100, 200, 500], { more: true }),
   ],
   compute(v) {
     const isFixed = v.mode === 1;
-    const caseLine = `${short(v.balance!)} at ${pct(v.rate!)} a month, paying ${isFixed ? `${rs(v.pay!)} a month` : `the minimum due (${minimum(v)})`}`;
+    const caseLine = `${short(v.balance!)} at ${pct(v.rate!)} per month, paying ${isFixed ? `${rs(v.pay!)} per month` : `the minimum due (${minimum(v)})`}`;
     const p = isFixed ? fixed(v) : least(v);
     if (!clears(p)) {
       return none(caseLine, isFixed
-        ? `At ${rs(v.pay!)} a month this balance never clears, because the first month's interest alone is ${rs(p.never.interest)}. Pay more than that to bring it down.`
-        : `A minimum due of ${minimum(v)}${v.floor! > 0 ? ',' : ''} does not clear this balance at ${pct(v.rate!)} a month: in month ${p.never.k} the interest is ${rs(p.never.interest)} and the payment ${rs(p.never.payment)}.`);
+        ? `At ${rs(v.pay!)} per month this balance never clears, because the first month's interest alone is ${rs(p.never.interest)}. Pay more than that to bring it down.`
+        : `A minimum due of ${minimum(v)}${v.floor! > 0 ? ',' : ''} does not clear this balance at ${pct(v.rate!)} per month: in month ${p.never.k} the interest is ${rs(p.never.interest)} and the payment ${rs(p.never.payment)}.`);
     }
     const r1 = p.rows[0]!, other = isFixed ? least(v) : fixed(v, p.first);
-    const insight = !clears(other) ? `${pct(v.rate!)} a month compounds to ${pct(yearlyOfMonthly(v.rate!))} a year on an unpaid balance.`
+    const insight = !clears(other) ? `${pct(v.rate!)} per month compounds to ${pct(yearlyOfMonthly(v.rate!))} per year on an unpaid balance.`
       : isFixed
         ? `Paying only the minimum due takes ${span(other.months)} and costs ${short(other.interest)} in interest.`
-        : `A steady ${rs(p.first)} a month clears it in ${span(other.months)} and costs ${short(other.interest)} in interest.`;
+        : `A steady ${rs(p.first)} per month clears it in ${span(other.months)} and costs ${short(other.interest)} in interest.`;
     return {
       caseLine,
       headline: { label: 'Time to clear the balance', brief: 'Time to clear', value: span(p.months) },
@@ -91,13 +91,12 @@ const spec: Spec = {
   },
   title: (r) => `Credit Card Interest: ${r.caseLine.split(' at ')[0]} takes ${r.headline.value}`,
   description: (r) => `${r.caseLine}: cleared in ${r.headline.value} with ${r.figures[0]!.value} of interest. Compare a fixed payment with the minimum due.`,
-  capsule: (r, v) => `A credit card balance that is not paid in full is charged interest every month on the outstanding amount. ${short(v.balance!)} at ${pct(v.rate!)} a month, with ${v.mode === 1 ? `a fixed ${rs(v.pay!)} paid every month` : 'only the minimum due paid each month'} and no new spending, takes ${r.headline.value} to clear and costs ${r.figures[0]!.value} in interest. Compounded, ${pct(v.rate!)} a month is ${r.figures[2]!.value} a year.`,
   quick(v) {
     // A row is a way of paying: the minimum due, or a fixed amount. One that never clears the balance is left out.
     const row = (first: string, p: ReturnType<typeof payDown>, set: Record<string, number>) => (clears(p) ? [{ cells: [first, span(p.months), rs(p.interest).slice(1), rs(p.paid).slice(1)], set }] : []);
     return {
-      caption: `Time to clear ${short(v.balance!)} at ${pct(v.rate!)} a month, by payment`,
-      head: ['Paid each month', 'Time to clear', 'Total interest (₹)', 'Total paid (₹)'],
+      caption: `Time to clear ${short(v.balance!)} at ${pct(v.rate!)} per month, by payment`,
+      head: ['Monthly payment', 'Time to clear', 'Total interest (₹)', 'Total paid (₹)'],
       rows: [
         ...row('Minimum due only', least(v), { mode: 0 }),
         ...PAYMENTS(v.balance!).flatMap((pay) => row(rs(pay), fixed(v, pay), { mode: 1, pay })),

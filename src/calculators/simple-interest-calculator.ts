@@ -19,18 +19,18 @@ const spec: Spec = {
   lede: 'Interest on the principal alone, with the total amount.',
   fields: [
     rupees('amount', 'Principal', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 8, 0.1, 60, 0.25, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Interest rate p.a.', 8, 0.1, 60, 0.25, [6, 8, 10, 12], { half: true }),
     years('years', 'Tenure', 5, 1, 50, [1, 3, 5, 10], { half: true }),
   ],
   compute(v) {
     const s = simpleInterest(v.amount!, v.rate!, v.years!), yearly = aYear(v.amount!, v.rate!);
     const c = compoundInterest(v.amount!, v.rate!, v.years!, 1);
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year for ${yrs(v.years!)}`,
       headline: { label: 'Simple interest', value: rs(s.interest) },
       figures: [
         { label: 'Total amount', value: rs(s.total) },
-        { label: 'Interest a year', value: money(yearly) },
+        { label: 'Annual interest', value: money(yearly) },
         { label: 'Compound interest', value: rs(c.interest) },
       ],
       split: [{ label: 'Principal', value: s.principal, shown: short(s.principal) }, { label: 'Interest', value: s.interest, shown: short(s.interest) }],
@@ -38,8 +38,8 @@ const spec: Spec = {
       working: [
         { title: 'Simple interest', lines: [
           { label: 'Principal', value: rs(v.amount!) },
-          { op: '×', label: 'Rate a year', value: pct(v.rate!) },
-          { op: '=', label: 'Interest a year', value: money(yearly) },
+          { op: '×', label: 'Rate per year', value: pct(v.rate!) },
+          { op: '=', label: 'Annual interest', value: money(yearly) },
           { op: '×', label: 'Years', value: String(v.years) },
           { op: '=', label: 'Simple interest', note: Number.isInteger(round2(yearly * v.years!)) ? undefined : 'to the rupee', value: rs(s.interest) },
           { op: '+', label: 'Principal', value: rs(v.amount!) },
@@ -52,11 +52,10 @@ const spec: Spec = {
   },
   title: (r) => `Simple Interest Calculator: ${r.headline.value} on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `Simple interest on ${r.caseLine} is ${r.headline.value}; the total amount is ${r.figures[0]!.value}. See the formula and a comparison with compound interest.`,
-  capsule: (r, v) => `Simple interest is calculated only on the original principal, using the formula principal × rate × years ÷ 100. On ${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, it is ${v.years === 1 ? r.headline.value : `${r.figures[1]!.value} a year and ${r.headline.value} in total`}. The total amount is ${r.figures[0]!.value}. With yearly compounding, the interest would be ${r.figures[2]!.value}.`,
   quick(v: Values) {
     return {
       caption: `Simple interest on ${short(v.amount!)} for ${yrs(v.years!)}`,
-      head: ['Interest rate', 'Interest a year (₹)', 'Total interest (₹)', 'Total amount (₹)'],
+      head: ['Interest rate', 'Annual interest (₹)', 'Total interest (₹)', 'Total amount (₹)'],
       rows: [6, 8, 10, 12, 18, 24].map((rate) => {
         const s = simpleInterest(v.amount!, rate, v.years!);
         return { cells: [pct(rate), money(aYear(v.amount!, rate)).slice(1), rs(s.interest).slice(1), rs(s.total).slice(1)], set: { rate } };

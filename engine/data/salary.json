@@ -8,7 +8,7 @@
     },
     "profTaxMonth": {
       "value": 200,
-      "why": "Professional tax is set by each state: ₹200 a month is a common figure, and some states levy none. Type your own."
+      "why": "Professional tax is set by each state: ₹200 per month is a common figure, and some states levy none. Type your own."
     }
   }
 }

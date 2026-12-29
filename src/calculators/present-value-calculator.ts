@@ -13,7 +13,7 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Future amount', 1000000, 100, 100000000000, 50000, [100000, 500000, 1000000, 10000000]),
     years('years', 'Years from now', 10, 1, 50, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Discount rate p.a.', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
     choice('kind', 'Payment type', 1, [{ value: 1, label: 'One time' }, { value: 2, label: 'Every year' }]),
   ],
   compute(v) {
@@ -23,7 +23,7 @@ const spec: Spec = {
     const first = w.rows[0]!, last = w.rows[n - 1]!;
     const back = grow({ start: w.today, annualPct: v.rate!, years: n }).years;
     return {
-      caseLine: once ? `${short(v.amount!)} due in ${yrs(n)}, at ${pct(v.rate!)} a year` : `${short(v.amount!)} a year for ${yrs(n)}, at ${pct(v.rate!)}`,
+      caseLine: once ? `${short(v.amount!)} due in ${yrs(n)}, at ${pct(v.rate!)} per year` : `${short(v.amount!)} per year for ${yrs(n)}, at ${pct(v.rate!)}`,
       headline: { label: 'Present value', value: rs(w.today) },
       figures: once
         ? [
@@ -40,8 +40,8 @@ const spec: Spec = {
       insight: v.rate === 0
         ? 'At a 0% discount rate, future money is worth the same as money today.'
         : once
-          ? `At ${pct(v.rate!)} a year, any amount above ${short(w.today)} today is better than waiting.`
-          : `A lump sum of ${short(w.today)} today equals ${short(v.amount!)} a year for ${yrs(n)}.`,
+          ? `At ${pct(v.rate!)} per year, any amount above ${short(w.today)} today is better than waiting.`
+          : `A lump sum of ${short(w.today)} today equals ${short(v.amount!)} per year for ${yrs(n)}.`,
       working: once
         ? [
           { title: 'Discount factor', lines: [
@@ -79,20 +79,10 @@ const spec: Spec = {
   },
   title: (r) => `Present Value Calculator: ${r.caseLine.split(', ')[0]!.replace(' due', '')} = ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(', ')[0]} is worth ${r.headline.value} today at a discount rate of ${r.caseLine.split('at ')[1]}. Present value of a one-time or yearly payment.`,
-  capsule: (r, v) => {
-    // One yearly payment is one amount due in a year, and is said as one.
-    const once = v.kind !== 2, single = once || v.years === 1, amount = short(v.amount!), wait = yrs(v.years!);
-    const what = once ? `${amount} due in ${wait}` : v.years === 1 ? `${amount} paid at the end of one year` : `${amount} paid at the end of every year for ${wait}`;
-    if (v.rate === 0) return `Present value is what a future payment is worth today. At a discount rate of 0%, money does not lose value over time, so ${what} is worth the full ${r.headline.value} today. Enter a rate above 0%, such as the return you could earn on an investment, to see the effect of waiting.`;
-    const lead = `Present value is what a future payment is worth today, given the return you could earn in the meantime. At a discount rate of ${pct(v.rate!)}, ${what} is worth ${r.headline.value} today`;
-    return single
-      ? `${lead}. If you invest that sum now at ${pct(v.rate!)} a year, it grows to ${amount} over the same period.`
-      : `${lead}, against total payments of ${r.figures[0]!.value}. Each payment is discounted separately and the results are added.`;
-  },
   quick(v: Values) {
     const once = v.kind !== 2;
     return {
-      caption: `Present value of ${short(v.amount!)}${once ? '' : ' a year'} at ${pct(v.rate!)}`,
+      caption: `Present value of ${short(v.amount!)}${once ? '' : ' per year'} at ${pct(v.rate!)}`,
       head: once ? ['Due in', 'Present value (₹)', 'Discount for time (₹)'] : ['Paid for', 'Total payments (₹)', 'Present value (₹)', 'Discount for time (₹)'],
       rows: [1, 3, 5, 10, 15, 20, 30].map((y) => {
         const w = worthToday(v.amount!, v.rate!, y, once);

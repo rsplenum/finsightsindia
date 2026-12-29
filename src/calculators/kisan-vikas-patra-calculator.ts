@@ -18,13 +18,13 @@ const spec: Spec = {
   lede: 'When your KVP investment doubles and its value each year.',
   fields: [
     rupees('amount', 'Investment amount', 50000, S.min, 1000000000, 1000, [10000, 50000, 100000, 500000]),
-    percent('rate', 'Interest rate a year', S.ratePct, 3, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Doubles in ${span(S.termMonths)}.` }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 3, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Doubles in ${span(S.termMonths)}.` }),
   ],
   compute(v) {
     const months = monthsFor(v.rate!), k = kisanVikasPatra(v.amount!, v.rate!, months);
     const own = !isNotified(v.rate!);
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year`,
       headline: { label: `Maturity value after ${span(months)}`, brief: 'Maturity value', value: rs(k.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(k.interest), tone: 'good' },
@@ -53,7 +53,6 @@ const spec: Spec = {
   },
   title: () => 'Kisan Vikas Patra (KVP) Calculator 2026: Doubling & Maturity',
   description: (r) => `KVP calculator at the official ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Maturity values from ₹50,000 to ₹25 lakh, early closure and tax.`,
-  capsule: (r, v) => `Kisan Vikas Patra (KVP) is a post office certificate that doubles your investment over a fixed period. At ${pct(v.rate!)} a year it takes ${span(monthsFor(v.rate!))}, so ${short(v.amount!)} becomes ${r.headline.value}. Interest compounds annually and is paid at maturity. The doubling period is fixed at purchase, even if the rate changes later.`,
   quick(v) {
     const months = monthsFor(v.rate!);
     return {

@@ -111,7 +111,7 @@ export const home = (() => {
   });
   return {
     name: 'Home loan EMI and a rate rise', on: 0, states, most: Math.max(...states.map((x) => x.years.length)),
-    value: rs(base.first), unit: 'a month', names: ['Principal', 'Interest', 'Balance'], restNames: ['Principal', 'Total interest', 'Total payment'],
+    value: rs(base.first), unit: 'per month', names: ['Principal', 'Interest', 'Balance'], restNames: ['Principal', 'Total interest', 'Total payment'],
   };
 })();
 
@@ -132,7 +132,7 @@ export const swp = (() => {
       : [at(0, v.corpus!), ...rows.slice(0, -1).map((x) => at(x.year, x.left)), at(r.split![0]!.value / 12, 0)];
     const line = curve(pts), end = pts.at(-1)!, peak = rows.reduce((a, b) => (b.left > a.left ? b : a));
     return {
-      label: rs(vv.monthly!), lasts, caseLine: held(`${short(v.corpus!)}, ${rs(vv.monthly!)} a month rising ${pct(v.rise!)} a year, at ${pct(v.rate!)}`),
+      label: rs(vv.monthly!), lasts, caseLine: held(`${short(v.corpus!)}, ${rs(vv.monthly!)} per month rising ${pct(v.rise!)} per year, at ${pct(v.rate!)}`),
       head: r.headline.label, value: r.headline.value, note: mark ? mark.note : `Lasts all ${yrs(years)}`,
       rest: [rs(vv.monthly!), r.figures[0]!.value], href: link(s, vv),
       line, area: `${line}L${end[0]} 100L0 100Z`, ys: sampled(pts), end,
@@ -210,7 +210,7 @@ export const gates = (() => {
     const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `a ${short(vv.down!)} down payment`;
     must(a.loan === Math.min(...amounts) && amounts[on] === a.loan, 'the loan is not the lowest of the three bars');
     const why = [
-      `At ${pct(v.foir!)} FOIR, your maximum EMI is ${rs(a.share)} a month. At ${pct(v.rate!)} for ${yrs(v.years!)}, you are eligible for ${short(a.bySalary)}.`,
+      `At ${pct(v.foir!)} FOIR, your maximum EMI is ${rs(a.share)} per month. At ${pct(v.rate!)} for ${yrs(v.years!)}, you are eligible for ${short(a.bySalary)}.`,
       `On a ${short(VALUE)} home, the RBI limit is ${pct(a.rbiPct)} of the price, or ${short(a.byRbi)}.`,
       // Held at a band's top: the band's share would reach further, but the share ends at loans of that size.
       a.cashTop !== undefined
@@ -249,7 +249,7 @@ export const hra = (() => {
   }));
   return {
     name: 'HRA exemption', year: `FY ${HRA.taxYear}`, on: 0, states,
-    caseLine: held(`${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent a month, old regime`),
+    caseLine: held(`${short(CASE.salary)} basic, ${short(CASE.received)} HRA, ${rs(CASE.rent / 12)} rent per month, old regime`),
     moved: `${list(HRA.citiesAdded)} moved to ${HRA.namedCitiesPct}% on ${showDate(HRA.addedOn)}. On this salary and rent, the exemption is ${rs(out[1]!.exempt - out[0]!.exempt)} higher.`,
   };
 })();

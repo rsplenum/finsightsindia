@@ -12,7 +12,7 @@ const spec: Spec = {
   lede: 'Future cost of today\'s expenses after inflation.',
   fields: [
     rupees('amount', 'Cost today', 100000, 1, 100000000000, 10000, [50000, 100000, 1000000, 5000000]),
-    percent('rate', 'Inflation rate a year', 6, 0.1, 30, 0.5, [4, 5, 6, 8], { half: true }),
+    percent('rate', 'Inflation rate p.a.', 6, 0.1, 30, 0.5, [4, 5, 6, 8], { half: true }),
     years('years', 'Years from now', 15, 1, 60, [5, 10, 15, 20], { half: true }),
   ],
   compute(v) {
@@ -54,7 +54,6 @@ const spec: Spec = {
   },
   title: (r) => `Inflation Calculator India: ${r.caseLine.split(' today')[0]} in 15 Years`,
   description: (r) => `${r.caseLine}: the cost rises to ${r.headline.value}, and the same cash is worth only ${r.figures[1]!.value}. See the year-by-year schedule.`,
-  capsule: (r, v) => `Inflation is the yearly rise in prices. At ${pct(v.rate!)} inflation, something that costs ${short(v.amount!)} today will cost ${r.headline.value} in ${yrs(v.years!)}. Over the same period, ${short(v.amount!)} kept as cash falls in value to ${r.figures[1]!.value} in today's money. Your savings must earn more than inflation after tax to grow in real terms.`,
   quick(v: Values) {
     return {
       caption: `Future cost of ${short(v.amount!)} after ${yrs(v.years!)}`,

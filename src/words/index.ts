@@ -8,6 +8,8 @@ import { INVEST } from './invest';
 import { SAVE } from './save';
 import { TAX, variantFaqs } from './tax';
 import { BASICS } from './basics';
+import { SUMMARIES } from './summaries';
+import { paySummary, taxSummary } from './pay-cases';
 
 const ALL: Record<string, Words> = { ...LOANS, ...BORROW, ...INVEST, ...SAVE, ...TAX, ...BASICS };
 
@@ -36,7 +38,15 @@ function ofExample(spec: Spec, w: Words, drawn: Visual): boolean {
   }));
 }
 
-export interface Read { formula: string[]; where: [string, string][]; proof: string; rule: Visual; example: boolean; faqs: QA[]; sources: Source[] }
+export interface Read { /** The paragraph under "Summary": the answer, whole when lifted off the page, in short parts (src/kit/summary.ts). */ summary: string; formula: string[]; where: [string, string][]; proof: string; rule: Visual; example: boolean; faqs: QA[]; sources: Source[] }
+/** A worked page answers for one salary; every other page answers its question for anyone. */
+function summaryOf(spec: Spec): string {
+  if (spec.under === 'income-tax-calculator') return taxSummary(defaults(spec).salary!);
+  if (spec.under === 'salary-calculator') return paySummary(defaults(spec).ctc!);
+  const says = SUMMARIES[spec.slug];
+  if (!says) throw new Error(`No summary for ${spec.slug} in src/words/summaries.ts`);
+  return says;
+}
 /** A page's words, worked for its own opening case. A worked page under a calculator takes the calculator's formula and rule,
  * and has questions of its own, since it answers for one figure. */
 export function wordsOf(spec: Spec): Read {
@@ -45,6 +55,6 @@ export function wordsOf(spec: Spec): Read {
   const c = ctxOf(spec), cited = new Map<string, Source>();
   for (const s of [...(spec.sources ?? []), ...(w.law ?? [])]) if (!cited.has(s.href)) cited.set(s.href, s);
   const rule = w.rule(c);
-  return { formula: w.formula, where: w.where, proof: w.proof(c), rule, example: ofExample(spec, w, rule), faqs: spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
+  return { summary: summaryOf(spec), formula: w.formula, where: w.where, proof: w.proof(c), rule, example: ofExample(spec, w, rule), faqs: spec.under ? variantFaqs(c) : w.faqs(c), sources: [...cited.values()] };
 }
 export const LAWS: Source[] = Object.values(ALL).flatMap((w) => w.law ?? []);

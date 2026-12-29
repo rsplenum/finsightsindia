@@ -78,15 +78,6 @@ const spec: Spec = {
   compute: work,
   title: (r) => `GST Calculator: ${r.caseLine.split(' before')[0]} + ${r.caseLine.split('at ')[1]} GST = ${r.headline.value}`,
   description: (r) => `${r.caseLine.split(' before')[0]} plus ${r.caseLine.split('at ')[1]} GST is ${r.headline.value}: ${r.figures[1]!.value} CGST and ${r.figures[2]!.value} SGST. Add GST to a price or remove it from a bill, at 5%, 18% or 40%.`,
-  capsule: (r, v) => {
-    const rate = v.rate!, halves = `split into ${r.figures[1]!.value} CGST and ${r.figures[2]!.value} SGST for a sale within the state`;
-    // 1.18 for 18%, 1.05 for 5%, 1.0025 for a quarter percent: never rounded to a figure that would give a wrong answer.
-    const by = String(+(1 + rate / 100).toFixed(4));
-    if (rate === 0) return `GST is a tax on the supply of goods and services, charged as a percentage of the price. At a rate of 0% there is no tax to add or remove, so the price of ${money(v.amount!)} is the same with and without GST. Enter a rate above 0% to see the tax and its CGST and SGST split.`;
-    return v.mode === 2
-      ? `To remove GST from a price that includes it, divide by ${by}. A bill of ${money(v.amount!)} including ${pct(rate)} GST has a base price of ${r.headline.value} and GST of ${r.figures[0]!.value}, ${halves}. Subtracting ${pct(rate)} from the bill gives ${money(gstWrongBase(v.amount!, rate))}, which is too low.`
-      : `GST is charged as a percentage of the price before tax. On ${money(v.amount!)} at ${pct(rate)}, GST is ${r.figures[0]!.value} and the final price is ${r.headline.value}. The tax is ${halves}. To remove GST from a price that already includes it, divide by ${by} instead of subtracting ${pct(rate)}.`;
-  },
   quick(v: Values) {
     const add = v.mode !== 2, rate = v.rate!;
     return {

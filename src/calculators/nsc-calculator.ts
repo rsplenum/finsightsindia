@@ -15,13 +15,13 @@ const spec: Spec = {
   lede: 'Maturity value of a 5-year National Savings Certificate.',
   fields: [
     rupees('amount', 'Investment amount', 100000, S.min, 1000000000, 1000, [10000, 50000, 100000, 500000]),
-    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Your rate is locked in for 5 years.` }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 1, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Your rate is locked in for 5 years.` }),
   ],
   compute(v) {
     const p = nsc(v.amount!, v.rate!);
     const last = p.years[p.years.length - 1]!, first = p.years[0]!;
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${TERM}`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year for ${TERM}`,
       headline: { label: `Maturity value after ${TERM}`, brief: 'Maturity value', value: rs(p.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(p.interest), tone: 'good' },
@@ -43,7 +43,6 @@ const spec: Spec = {
   },
   title: () => `NSC Calculator 2026: 5-Year Maturity at ${pct(S.ratePct)} Interest`,
   description: (r) => `NSC at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} grows to ${r.headline.value} in 5 years, with ${r.figures[0]!.value} of interest. Section 80C benefit and tax on NSC interest explained.`,
-  capsule: (r, v) => `The National Savings Certificate (NSC) is a ${TERM} post office investment with a rate fixed at purchase. ${short(v.amount!)} at ${pct(v.rate!)} grows to ${r.headline.value} at maturity, including ${r.figures[0]!.value} of interest. Interest compounds annually and is paid at maturity. The investment qualifies for the section 80C deduction only in the old tax regime.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;

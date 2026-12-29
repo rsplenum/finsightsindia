@@ -16,10 +16,10 @@ const spec: Spec = {
   lede: 'Quarterly interest from the Senior Citizens\' Savings Scheme.',
   fields: [
     rupees('amount', 'Deposit', 1500000, S.min, 100000000, S.multipleOf * 10, [500000, 1000000, 1500000, 3000000], { slide: [100000, S.max] }),
-    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
   ],
   compute(v) {
-    const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} a year for ${TERM}`;
+    const caseLine = `${short(v.amount!)} at ${pct(v.rate!)} per year for ${TERM}`;
     if (v.amount! > S.max) return noAnswer(caseLine, `The SCSS limit is ${short(S.max)} per person. Enter ${short(S.max)} or less.`);
     const p = scss(v.amount!, v.rate!);
     const year = p.years[0]!.paidOut;
@@ -38,7 +38,7 @@ const spec: Spec = {
       working: [
         { title: 'Quarterly interest', lines: [
           { label: 'Deposit', value: rs(v.amount!) },
-          { op: '×', label: 'Quarterly rate', note: `${pct(v.rate!)} a year ÷ 4`, value: pct(v.rate! / 4, 4) },
+          { op: '×', label: 'Quarterly rate', note: `${pct(v.rate!)} per year ÷ 4`, value: pct(v.rate! / 4, 4) },
           { op: '=', label: 'Quarterly interest', note: 'to the nearest rupee', value: rs(p.eachPayout) },
         ] },
         { title: `Full ${TERM}`, lines: [
@@ -51,9 +51,8 @@ const spec: Spec = {
       ],
     };
   },
-  title: (r) => `SCSS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a quarter`,
-  description: (r) => `SCSS on ${r.caseLine}: ${r.headline.value} every quarter, ${r.figures[0]!.value} a year, with the deposit returned at maturity. Limits and tax.`,
-  capsule: (r, v) => `The Senior Citizens' Savings Scheme (SCSS) pays quarterly interest to investors aged ${S.minAge} or above, on deposits of up to ${short(S.max)}. ${short(v.amount!)} at ${pct(v.rate!)} pays ${r.headline.value} every quarter, or ${r.figures[0]!.value} a year, for ${TERM}. The deposit is returned at maturity. The rate is fixed when you open the account.`,
+  title: (r) => `SCSS Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} per quarter`,
+  description: (r) => `SCSS on ${r.caseLine}: ${r.headline.value} every quarter, ${r.figures[0]!.value} per year, with the deposit returned at maturity. Limits and tax.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
     const own = Math.abs(v.rate! - S.ratePct) >= 1e-9;
@@ -64,7 +63,7 @@ const spec: Spec = {
         const p = scss(amount, v.rate!);
         return { cells: [short(amount), rs(p.eachPayout).slice(1), rs(p.years[0]!.paidOut).slice(1), rs(p.paidOut).slice(1)], set: { amount } };
       }),
-      note: `${own ? '' : `India Post's own figure is ${rs(S.worked.eachPayout)} a quarter for ${rs(S.worked.deposit)}. `}Tap a row to load it.`,
+      note: `${own ? '' : `India Post's own figure is ${rs(S.worked.eachPayout)} per quarter for ${rs(S.worked.deposit)}. `}Tap a row to load it.`,
     };
   },
   conventions: [
@@ -75,6 +74,6 @@ const spec: Spec = {
   ],
   sources: postOfficeSources(S, 'India Post: Senior Citizens\' Savings Scheme, 2019 (interest in paragraph 5, early closure in paragraph 6, extension in paragraph 8)'),
   related: ['post-office-monthly-income-scheme-calculator', 'post-office-fd-calculator', 'fd-calculator', 'swp-calculator'],
-  card: (r) => `${r.caseLine.split(' for ')[0]}: ${r.headline.value} a quarter`,
+  card: (r) => `${r.caseLine.split(' for ')[0]}: ${r.headline.value} per quarter`,
 };
 export default spec;

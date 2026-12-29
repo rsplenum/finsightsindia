@@ -12,7 +12,7 @@ const spec: Spec = {
   fields: [
     rupees('cost', 'Asset cost', 1000000, 1000, 100000000000, 50000, [100000, 500000, 1000000, 5000000]),
     years('life', 'Useful life', 5, 1, 40, [3, 5, 10, 15], { half: true }),
-    percent('rate', 'WDV rate a year', 40, 1, 100, 1, [10, 15, 25, 40], { half: true, hint: 'Used only for the WDV method.' }),
+    percent('rate', 'WDV rate p.a.', 40, 1, 100, 1, [10, 15, 25, 40], { half: true, hint: 'Used only for the WDV method.' }),
     rupees('scrap', 'Scrap value', 50000, 0, 100000000000, 10000, undefined, { more: true, hint: 'Expected resale value at the end of its life.' }),
   ],
   compute(v): Result {
@@ -27,7 +27,7 @@ const spec: Spec = {
         : `WDV is higher than SLM for the first ${yrs(d.crossover - 1)}.`;
     return {
       caseLine,
-      headline: { label: 'Yearly depreciation (SLM)', brief: 'SLM a year', value: rs(d.lineYearly) },
+      headline: { label: 'Yearly depreciation (SLM)', brief: 'Annual SLM', value: rs(d.lineYearly) },
       figures: [
         { label: 'WDV in year 1', value: rs(d.wdvFirst) },
         { label: `WDV in year ${v.life}`, value: rs(last.wdvCharge) },
@@ -62,16 +62,15 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Depreciation Calculator: ${short(+r.headline.value.replace(/[^0-9]/g, ''))} a year SLM, ${short(+r.figures[0]!.value.replace(/[^0-9]/g, ''))} WDV`,
-  description: (r) => `A ${r.caseLine.split(', ')[0]} loses ${r.headline.value} a year under SLM, or ${r.figures[0]!.value} in year 1 under WDV. Compare both methods year by year.`,
-  capsule: (r, v) => `Depreciation spreads the cost of an asset over its useful life. For an asset costing ${short(v.cost!)} with a life of ${yrs(v.life!)} and ${v.scrap! > 0 ? `a scrap value of ${short(v.scrap!)}` : 'no scrap value'}, the straight-line method (SLM) gives ${r.headline.value} a year. The written-down value method (WDV) at ${pct(v.rate!)} gives ${r.figures[0]!.value} in ${v.life === 1 ? 'that year' : v.rate! >= 100 ? 'the first year, which is the full cost' : 'the first year and a lower amount every year after that'}.`,
+  title: (r) => `Depreciation Calculator: ${short(+r.headline.value.replace(/[^0-9]/g, ''))} per year SLM, ${short(+r.figures[0]!.value.replace(/[^0-9]/g, ''))} WDV`,
+  description: (r) => `A ${r.caseLine.split(', ')[0]} loses ${r.headline.value} per year under SLM, or ${r.figures[0]!.value} in year 1 under WDV. Compare both methods year by year.`,
   quick(v: Values) {
     // With a scrap value, one written-down rate lands on it at the end of each life. With none, no rate ever reaches
     // nothing, so the last column shows what the reader's own rate leaves instead.
     const scrap = v.scrap! > 0;
     return {
       caption: `Depreciation on ${short(v.cost!)} by useful life, ${scrap ? `scrap value ${short(v.scrap!)}` : 'no scrap value'}`,
-      head: ['Useful life', 'SLM depreciation a year (₹)', scrap ? 'WDV rate for the same scrap value (%)' : `WDV book value at ${pct(v.rate!)} (₹)`],
+      head: ['Useful life', 'Annual SLM depreciation (₹)', scrap ? 'WDV rate for the same scrap value (%)' : `WDV book value at ${pct(v.rate!)} (₹)`],
       rows: [3, 5, 8, 10, 15].flatMap((life) => {
         const d = depreciation(v.cost!, v.scrap!, life, v.rate!);
         return d ? [{ cells: [yrs(life), rs(d.lineYearly).slice(1), d.matchRatePct === undefined ? rs(d.wdvEnd).slice(1) : pct(d.matchRatePct).slice(0, -1)], set: { life } }] : [];
@@ -86,6 +85,6 @@ const spec: Spec = {
     'WDV depreciation does not stop at the scrap value.',
   ],
   related: ['profit-margin-calculator', 'percentage-calculator', 'present-value-calculator', 'compound-interest-calculator'],
-  card: (r) => `${r.caseLine.split(', ')[0]}: ${r.headline.value} a year (SLM)`,
+  card: (r) => `${r.caseLine.split(', ')[0]}: ${r.headline.value} per year (SLM)`,
 };
 export default spec;

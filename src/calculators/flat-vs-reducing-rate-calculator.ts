@@ -16,7 +16,7 @@ const spec: Spec = {
   lede: 'A flat rate as the reducing rate banks quote.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 100000000, 10000, [100000, 300000, 500000, 1000000]),
-    percent('flat', 'Flat interest rate a year', D.flat, 0.5, 30, 0.25, [8, 10, 12, 15], { half: true }),
+    percent('flat', 'Flat interest rate p.a.', D.flat, 0.5, 30, 0.25, [8, 10, 12, 15], { half: true }),
     years('years', 'Loan tenure', D.years, 1, 10, [2, 3, 5, 7], { half: true }),
   ],
   compute(v) {
@@ -31,7 +31,7 @@ const spec: Spec = {
     const yearRows = repaid.map((p, i) => { owed -= p; return { repaid: p, interest: interest[i]!, owed }; });
     return {
       caseLine,
-      headline: { label: 'Equivalent reducing-balance rate', brief: 'Reducing rate', value: pct(f.truePct), unit: 'a year' },
+      headline: { label: 'Equivalent reducing-balance rate', brief: 'Reducing rate', value: pct(f.truePct), unit: 'p.a.' },
       figures: [
         { label: 'Monthly EMI', value: rs(f.instalment) },
         { label: 'Flat-rate interest', value: rs(f.interest) },
@@ -71,8 +71,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Flat to Reducing Rate Calculator: ${r.caseLine.split(' at ')[1]!.split(' over ')[0]} = ${r.headline.value} reducing`,
-  description: (r) => `${r.caseLine} equals ${r.headline.value} a year on a reducing balance. Check the EMI, the extra interest and the step-by-step conversion.`,
-  capsule: (r, v) => `A flat rate charges interest on the original loan for the full tenure, even as you repay it. On ${short(v.amount!)} at ${pct(v.flat!)} flat over ${yrs(v.years!)}, the interest is ${r.figures[1]!.value} and the EMI ${r.figures[0]!.value}. On a reducing balance, where interest is charged only on the outstanding amount, the same EMI works out to ${r.headline.value} a year.`,
+  description: (r) => `${r.caseLine} equals ${r.headline.value} per year on a reducing balance. Check the EMI, the extra interest and the step-by-step conversion.`,
   quick(v) {
     return {
       caption: `Flat rate vs reducing rate on ${short(v.amount!)} over ${yrs(v.years!)}`,

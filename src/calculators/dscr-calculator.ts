@@ -16,17 +16,17 @@ const spec: Spec = {
   h1: 'DSCR calculator for a business loan',
   lede: 'A one-year check of cash against loan payments.',
   fields: [
-    rupees('profit', 'Net profit after tax a year', 1800000, 0, 10000000000, 100000, [1000000, 1800000, 3000000, 5000000]),
-    rupees('depreciation', 'Depreciation a year', 300000, 0, 10000000000, 50000, undefined, { slim: 'list' }),
-    rupees('interest', 'Term loan interest a year', 250000, 0, 10000000000, 10000, undefined, { slim: 'list' }),
-    rupees('repay', 'Existing repayments a year', 600000, 0, 10000000000, 10000, undefined, { slim: 'list' }),
+    rupees('profit', 'Annual net profit after tax', 1800000, 0, 10000000000, 100000, [1000000, 1800000, 3000000, 5000000]),
+    rupees('depreciation', 'Annual depreciation', 300000, 0, 10000000000, 50000, undefined, { slim: 'list' }),
+    rupees('interest', 'Annual term loan interest', 250000, 0, 10000000000, 10000, undefined, { slim: 'list' }),
+    rupees('repay', 'Existing annual repayments', 600000, 0, 10000000000, 10000, undefined, { slim: 'list' }),
     rupees('loan', 'Proposed new loan', 4000000, 0, 10000000000, 100000, [2000000, 4000000, 6000000, 10000000]),
     percent('rate', 'Proposed loan rate', 11.5, 1, 30, 0.25, [10, 11.5, 13, 15], { more: true, half: true }),
     years('years', 'Proposed tenure', 7, 1, 20, [3, 5, 7, 10], { more: true, half: true }),
     number('target', 'Target DSCR', T.value, T.min, T.max, 0.05, '×', [1.15, 1.25, 1.35, 1.5], { more: true, hint: 'The lender\'s benchmark. 1.25× is common; ask your bank for its own.' }),
   ],
   compute(v): Result {
-    const caseLine = `${short(v.profit! + v.depreciation! + v.interest!)} of cash a year, ${short(v.loan!)} new loan over ${yrs(v.years!)}`, d = at(v);
+    const caseLine = `${short(v.profit! + v.depreciation! + v.interest!)} of cash per year, ${short(v.loan!)} new loan over ${yrs(v.years!)}`, d = at(v);
     if (!d) return none(caseLine, 'These figures do not make a case. Check the loan and its tenure.');
     if (d.ratio === undefined) return none(caseLine, 'DSCR needs a loan payment to compare with. Enter existing repayments or a new loan.');
     const status = d.status!, meets = d.ratio >= v.target! - 1e-9, aim = `${v.target!.toFixed(2)}×`;
@@ -35,7 +35,7 @@ const spec: Spec = {
       headline: { label: 'DSCR for the year', brief: 'DSCR', value: x2(d.ratio) },
       figures: [
         { label: 'Usual bank reading', value: status, ...(status === 'Shortfall' || status === 'Tight' ? { tone: 'bad' as const } : { tone: 'good' as const }) },
-        { label: 'Cash available for debt', value: short(d.cash) }, { label: 'Loan payments a year', value: short(d.due) },
+        { label: 'Cash available for debt', value: short(d.cash) }, { label: 'Annual loan payments', value: short(d.due) },
         { label: `Largest loan at ${aim}`, value: d.most > 0 ? short(d.most) : 'None' },
       ],
       insight: v.interest! > v.repay! ? 'Existing repayments are lower than the interest on those loans. Check both figures.'
@@ -47,12 +47,12 @@ const spec: Spec = {
           { op: '=', label: 'Cash available', value: rs(d.cash) },
         ] },
         { title: 'Loan payments in the year', lines: [
-          { label: 'New loan, 12 EMIs', note: v.loan! > 0 ? `${rs(d.emi)} a month at ${pct(v.rate!)}` : undefined, value: rs(d.newYearly) }, { op: '+', label: 'Existing repayments', value: rs(v.repay!) }, { op: '=', label: 'Total loan payments', value: rs(d.due) },
+          { label: 'New loan, 12 EMIs', note: v.loan! > 0 ? `${rs(d.emi)} per month at ${pct(v.rate!)}` : undefined, value: rs(d.newYearly) }, { op: '+', label: 'Existing repayments', value: rs(v.repay!) }, { op: '=', label: 'Total loan payments', value: rs(d.due) },
         ] },
         { title: 'DSCR', lines: [{ label: 'Cash available', value: rs(d.cash) }, { op: '÷', label: 'Total loan payments', value: rs(d.due) }, { op: '=', label: 'DSCR', note: 'rounded down to two decimals', value: x2(d.ratio) }] },
         ...(d.room > 0 ? [{ title: `Largest new loan at ${aim}`, lines: [
           { label: 'Cash available', value: rs(d.cash) }, { op: '÷' as const, label: 'Target DSCR', value: aim }, { op: '=' as const, label: 'Payments that cash can cover', value: rs(d.cash / v.target!) },
-          { op: '−' as const, label: 'Existing repayments', value: rs(v.repay!) }, { op: '=' as const, label: 'Room for new EMIs a year', value: rs(Math.round(d.cash / v.target!) - v.repay!) },
+          { op: '−' as const, label: 'Existing repayments', value: rs(v.repay!) }, { op: '=' as const, label: 'Annual room for new EMIs', value: rs(Math.round(d.cash / v.target!) - v.repay!) },
           { op: '=' as const, label: 'Largest new loan', note: `${pct(v.rate!)} over ${yrs(v.years!)}, rounded down`, value: rs(d.most) },
         ] }] : []),
       ],
@@ -66,7 +66,6 @@ const spec: Spec = {
   },
   title: () => 'DSCR Calculator: Formula, Ratio & Business Loan Size',
   description: (r) => `${r.caseLine}: a DSCR of ${r.headline.value}, read as ${r.figures[0]!.value.toLowerCase()}. See the largest loan your cash supports.`,
-  capsule: (r, v) => `DSCR, the debt service coverage ratio, is a year's cash divided by the loan payments due in that year. With ${short(at(v)!.cash)} of cash and ${short(at(v)!.due)} of payments, including a new ${short(v.loan!)} loan, the DSCR is ${r.headline.value}. Banks usually look for ${v.target!.toFixed(2)}× or more. ${at(v)!.most > 0 ? `At that level, this business can support a new loan of ${r.figures[3]!.value}.` : 'Existing repayments leave no room for a new loan at that level.'}`,
   quick(v) {
     const names = READING.bands, floor = (ratio: number) => at(v, { target: ratio, loan: 0 })?.most ?? 0;
     const levels: [string, number, string][] = [['2.00× and above', 2, 'Comfortable'], ['1.50× to 1.99×', names[3]!.from, names[3]!.name], ['1.25× to 1.49×', names[2]!.from, names[2]!.name], ['1.00× to 1.24×', names[1]!.from, names[1]!.name]];

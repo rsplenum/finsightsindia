@@ -38,7 +38,7 @@ const spec: Spec = {
       headline: { label: 'CAGR', brief: 'CAGR', value: said },
       figures: [
         { label: 'Total return', value: signed(total, 1), tone: total >= 0 ? 'good' : 'bad' },
-        { label: 'Simple average a year', value: signed(average, 1) },
+        { label: 'Simple average per year', value: signed(average, 1) },
         { label: 'Growth multiple', value: times(v.to! / v.from!) },
       ],
       split: v.to! > v.from! ? [{ label: 'Initial value', value: v.from!, shown: short(v.from!) }, { label: 'Growth', value: v.to! - v.from!, shown: short(v.to! - v.from!) }] : undefined,
@@ -47,7 +47,7 @@ const spec: Spec = {
         : v.years === 1 ? 'Over one year, CAGR is the same as the total return.'
         : c >= 0
         ? `The simple average of ${pct(average, 1)} overstates the return because it ignores compounding.`
-        : `The investment lost ${pct(-c)} a year on average.`,
+        : `The investment lost ${pct(-c)} per year on average.`,
       working: [
         { title: 'CAGR calculation', lines: [
           { label: 'Final value', value: rs(v.to!) },
@@ -62,17 +62,8 @@ const spec: Spec = {
         ledger: { balance: 2, [fell ? 'minus' : 'plus']: [1], open: rs(v.from!).slice(1) }, rows } : undefined,
     };
   },
-  title: (r) => `CAGR Calculator: ${r.caseLine} is ${r.headline.value} a year`,
-  description: (r) => `${r.caseLine} is a CAGR of ${r.headline.value}, against a simple average of ${r.figures[1]!.value} a year. See the formula and the CAGR needed to double money.`,
-  capsule: (r, v) => {
-    const open = `CAGR, or compound annual growth rate, is the steady yearly rate at which an investment grows from its initial value to its final value. ${short(v.from!)} growing to ${short(v.to!)} in ${yrs(v.years!)} is a CAGR of ${r.headline.value}.`;
-    const total = ((v.to! - v.from!) / v.from!) * 100, average = total / v.years!;
-    if (v.to === v.from) return `${open} There was no growth.`;
-    if (slight(v)) return `${open} ${SLIGHT}`;
-    if (v.years === 1) return `${open} Over one year, CAGR is the same as the total return.`;
-    if (v.to! < v.from!) return `${open} The simple average is a fall of ${pct(-average, 1)} a year, which understates the yearly loss.`;
-    return `${open} The simple average of ${r.figures[1]!.value} a year overstates the return because it ignores compounding.`;
-  },
+  title: (r) => `CAGR Calculator: ${r.caseLine} is ${r.headline.value} p.a.`,
+  description: (r) => `${r.caseLine} is a CAGR of ${r.headline.value}, against a simple average of ${r.figures[1]!.value} per year. See the formula and the CAGR needed to double money.`,
   quick(v) {
     // The years in the box take their place among the fixed ones, so the row tapped and the answer it leads to can be read together.
     const spans = [...new Set([...SPANS, v.years!])].sort((a, b) => a - b), most = spec.fields.find((f) => f.id === 'to')!.max;
@@ -93,6 +84,6 @@ const spec: Spec = {
     'The period is in whole years.',
   ],
   related: ['lumpsum-calculator', 'compound-interest-calculator', 'inflation-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a year`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per year`,
 };
 export default spec;

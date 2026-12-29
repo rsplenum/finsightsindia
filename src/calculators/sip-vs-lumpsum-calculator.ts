@@ -15,12 +15,12 @@ const spec: Spec = {
   fields: [
     rupees('total', 'Total amount to invest', D.total, 12000, 10000000000, 100000, [600000, 1200000, 2400000, 6000000]),
     years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Expected return a year', D.rate, 0, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    percent('rate', 'Expected return p.a.', D.rate, 0, 30, 0.5, [8, 10, 12, 15], { half: true }),
   ],
   compute(v) {
     const x = lumpOrSip(v.total!, v.rate!, v.years!), months = v.years! * 12;
     return {
-      caseLine: `${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
+      caseLine: `${short(v.total!)} at ${pct(v.rate!)} per year for ${yrs(v.years!)}`,
       headline: { label: 'Lump sum ends ahead by', brief: 'Lump sum ahead by', value: short(x.ahead) },
       figures: [
         { label: 'Lump sum value', value: short(x.lump.value) },
@@ -34,14 +34,14 @@ const spec: Spec = {
       working: [
         { title: 'Lump sum', lines: [
           { label: 'Total amount', value: rs(x.total) },
-          { op: '×', label: `Growth over ${yrs(v.years!)}`, note: `${pct(v.rate!)} a year, on the whole amount`, value: times(x.lump.value / x.total) },
+          { op: '×', label: `Growth over ${yrs(v.years!)}`, note: `${pct(v.rate!)} per year, on the whole amount`, value: times(x.lump.value / x.total) },
           { op: '=', label: 'Lump sum value', value: rs(x.lump.value) },
         ] },
         { title: 'Monthly SIP', lines: [
           { label: 'Total amount', value: rs(x.total) },
           { op: '÷', label: 'Months', note: `${v.years} × 12`, value: String(months) },
           { op: '=', label: 'Monthly SIP', value: rs(x.monthly) },
-          { op: '×', label: `Value of ₹1 a month for ${yrs(v.years!)}`, note: `${months} instalments at ${pct(v.rate!)} a year`, value: sipFactor(v.rate!, months).toFixed(4) },
+          { op: '×', label: `Value of ₹1 per month for ${yrs(v.years!)}`, note: `${months} instalments at ${pct(v.rate!)} per year`, value: sipFactor(v.rate!, months).toFixed(4) },
           { op: '=', label: 'SIP value', value: rs(x.sip.value) },
         ] },
         { title: 'Difference', lines: [
@@ -60,12 +60,9 @@ const spec: Spec = {
   title: (r) => `SIP vs Lump Sum Calculator: lump sum ahead by ${r.headline.value}`,
   description: (r) => `${r.caseLine}: ${r.figures[0]!.value} as a lump sum, ${r.figures[1]!.value} as a monthly SIP. See the difference year by year and when a SIP does better.`,
   // The bar is drawn only when the lump sum ends ahead; at no return the two end level and the words say so.
-  capsule: (r, v) => (r.split
-    ? `At a steady return, a lump sum beats a SIP of the same total, because the full amount is invested from day one. ${short(v.total!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)} grows to ${r.figures[0]!.value} as a lump sum and ${r.figures[1]!.value} as a SIP, a difference of ${r.headline.value}. A SIP can win when the market falls first.`
-    : `At a steady return, a lump sum beats a SIP of the same total because the full amount is invested from day one. At a 0% return there is no growth, so the timing makes no difference: ${short(v.total!)} is still ${r.figures[0]!.value} after ${yrs(v.years!)}, as a lump sum or as a SIP.`),
   quick(v) {
     return {
-      caption: `Lump sum vs SIP: ${short(v.total!)} at ${pct(v.rate!)} a year`,
+      caption: `Lump sum vs SIP: ${short(v.total!)} at ${pct(v.rate!)} per year`,
       head: ['Period', 'Lump sum value (₹)', 'SIP value (₹)', 'Lump sum ahead by (₹)'],
       rows: [1, 3, 5, 10, 15, 20].map((y) => {
         const x = lumpOrSip(v.total!, v.rate!, y);

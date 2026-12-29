@@ -88,13 +88,6 @@ const spec: Spec = {
   },
   title: () => 'Income Tax Calculator FY 2026-27: Old vs New Regime',
   description: (r) => `${r.caseLine.split(',')[0]} in FY 2026-27: ${r.headline.value} tax in the new regime, ${r.figures[0]!.value} in the old with ₹1.5 lakh of deductions. Slabs, rebate and break-even.`,
-  capsule: (r, v) => {
-    const c = compare(input(v));
-    const tips = c.breakEven === undefined ? 'The new regime charges no tax at this income, so the old regime cannot be cheaper.'
-      : c.breakEven === 0 ? 'The old regime is cheaper here even without deductions.'
-      : `The new regime is cheaper unless your deductions reach ${rs(c.breakEven)}.`;
-    return `For the tax year 2026-27, a salary of ${short(v.salary!)}${v.other ? ` with ${short(v.other)} of other income` : ''} attracts income tax of ${rs(c.new.tax)} in the new regime and ${rs(c.old.tax)} in the old regime with ${deducted(v.deductions!)}. ${tips} A salary of up to ${short(NIL_NEW)} is tax-free in the new regime.`;
-  },
   quick: (v) => ({
     caption: `Income tax by salary, FY 2026-27, with ${deducted(v.deductions!)} in the old regime${v.other ? `, with ${short(v.other)} of other income` : ''}`,
     head: ['Yearly salary', 'New regime tax (₹)', 'Old regime tax (₹)', 'New regime, monthly (₹)', 'Break-even deductions (₹)'],
@@ -123,11 +116,8 @@ const TAX_CASES = [7, 8, 10, 12, 12.75, 13, 15, 18, 20, 25, 30, 40, 50, 75, 100]
 const lakh = (salary: number) => short(salary).replace('₹', '');
 const caseSlug = (salary: number) => `income-tax-on-${lakh(salary).replace('.', '-').replace(' ', '-')}-salary`;
 function caseSpec(salary: number): Spec {
-  const isOpening = (v: Record<string, number>) => v.salary === salary && !v.deductions && !v.other && !v.age;
   const c = compare(plain(salary)), t = c.new, o = c.old;
   const i = TAX_CASES.indexOf(salary), near = TAX_CASES.slice(Math.max(0, Math.min(i - 2, TAX_CASES.length - 5)), Math.max(5, i + 3));
-  const verdict = t.tax === 0 ? (o.tax === 0 ? '' : ' Since the new regime charges nothing, old regime deductions cannot give a lower tax.')
-    : c.breakEven !== undefined ? ` The old regime becomes cheaper only if deductions other than the standard deduction exceed ${rs(c.breakEven)}.` : '';
   return {
     slug: caseSlug(salary), under: 'income-tax-calculator', group: 'tax', name: lakh(salary),
     h1: `Income tax on ${short(salary)} salary, FY 2026-27`,
@@ -136,8 +126,6 @@ function caseSpec(salary: number): Spec {
     compute: spec.compute,
     title: () => `Income tax on ${short(salary)} salary: ${t.tax === 0 ? 'nil' : rs(t.tax)}, FY 2026-27`,
     description: () => `A salary of ${short(salary)} pays ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime in FY 2026-27 (AY 2027-28), and ${rs(o.tax)} in the old regime before deductions.`,
-    // The page's own words while its boxes hold its own case; once the reader changes a figure, the words follow the boxes.
-    capsule: (r, v) => !isOpening(v) ? spec.capsule(r, v) : `For the tax year 2026-27, a salary of ${short(salary)} attracts ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax, ${rs(t.tax / 12)} a month,`} in the new regime. In the old regime the tax is ${rs(o.tax)} before any deductions other than the standard deduction.${verdict}`,
     quick: () => ({
       caption: `Income tax on salaries near ${short(salary)}`,
       head: ['Yearly salary', 'New regime tax (₹)', 'Old regime tax (₹)', 'New regime, monthly (₹)'],

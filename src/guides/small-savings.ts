@@ -28,17 +28,23 @@ export const SMALL_SAVINGS: Guide = {
   title: 'Post Office Interest Rates 2026: PPF, NSC, SCSS, KVP, SSY',
   description: `Post office small savings rates for ${QUARTER}: SCSS and SSY ${pct(SCSS.ratePct)}, NSC ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, POMIS ${pct(MIS.ratePct)}, PPF ${pct(PPF.ratePct)}. Limits, lock-in and tax.`,
   lede: `Rates for ${QUARTER}, with limits, lock-in and tax for each scheme.`,
-  summary: `For ${QUARTER}, the Senior Citizens’ Savings Scheme and Sukanya Samriddhi pay the most, ${pct(SCSS.ratePct)}. NSC pays ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, the Monthly Income Scheme ${pct(MIS.ratePct)} and PPF ${pct(PPF.ratePct)}. The Government reviews the rates every quarter. Your rate stays fixed for the term in NSC, KVP, SCSS, POMIS and time deposits, but not in PPF or Sukanya Samriddhi.`,
+  summary: `For ${QUARTER}, the highest post office rate is ${pct(SCSS.ratePct)}, paid by the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi. The right scheme depends on how you want your money back:
+
+- Regular income: SCSS pays every quarter, and the Monthly Income Scheme pays ${pct(MIS.ratePct)} in monthly payments.
+- One payment at the end: National Savings Certificates (NSC) pay ${pct(NSC.ratePct)} and Kisan Vikas Patra ${pct(KVP.ratePct)}.
+- Yearly saving for many years: Sukanya Samriddhi is for a daughter, and PPF, at ${pct(PPF.ratePct)}, is open to everyone.
+
+The Government reviews the rates every quarter. A new rate applies to money already in PPF and Sukanya Samriddhi. In the other schemes, including time deposits, your rate stays fixed for the term.`,
   sections: [
     { id: 'rates', jump: 'Rates and limits', h2: 'Interest rates, terms and limits', blocks: [
       { table: { caption: `Post office schemes, ${QUARTER}`, head: ['Scheme', 'Rate', 'Term', 'Interest', 'Minimum', 'Maximum'], rows: [
         ['Senior Citizens’ (SCSS)', pct(SCSS.ratePct), y(SCSS.termMonths), 'Paid quarterly', rs(SCSS.min), short(SCSS.max)],
-        ['Sukanya Samriddhi (SSY)', pct(SSA.ratePct), `${SSA.termYears} years`, 'Added yearly', `${rs(SSA.minYear)} a year`, `${short(SSA.maxYear)} a year`],
+        ['Sukanya Samriddhi (SSY)', pct(SSA.ratePct), `${SSA.termYears} years`, 'Added yearly', `${rs(SSA.minYear)} per year`, `${short(SSA.maxYear)} per year`],
         ['NSC', pct(NSC.ratePct), y(NSC.termMonths), 'Added yearly', rs(NSC.min), 'No limit'],
         ['KVP', pct(KVP.ratePct), span(KVP.termMonths), 'Added yearly', rs(KVP.min), 'No limit'],
         ['5-year time deposit', pct(td5!.ratePct), `${td5!.years} years`, 'Paid yearly', rs(TD.min), 'No limit'],
         ['Monthly Income (POMIS)', pct(MIS.ratePct), y(MIS.termMonths), 'Paid monthly', rs(MIS.min), `${short(MIS.maxSingle)}, joint ${short(MIS.maxJoint)}`],
-        ['PPF', pct(PPF.ratePct), `${PPF.termYears} years`, 'Added yearly', `${rs(PPF.minYear)} a year`, `${short(PPF.maxYear)} a year`]],
+        ['PPF', pct(PPF.ratePct), `${PPF.termYears} years`, 'Added yearly', `${rs(PPF.minYear)} per year`, `${short(PPF.maxYear)} per year`]],
         note: `The 1, 2 and 3-year time deposits pay ${TD.terms.slice(0, 3).map((t) => pct(t.ratePct)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The savings account pays ${pct(SAVINGS.schemes.savings.ratePct)} and the 5-year recurring deposit ${pct(SAVINGS.schemes.rd.ratePct)}.` } },
       `The Department of Posts confirmed these rates in SB Order 12/2026 on 30 September 2026. The next review applies from 1 January 2027, and no rates for that quarter had been notified when this page was checked.`,
       `A review affects the schemes differently. A certificate or deposit bought today keeps its rate to maturity. A PPF or Sukanya account earns whatever rate is notified for each quarter, on the whole balance.`,
@@ -47,12 +53,12 @@ export const SMALL_SAVINGS: Guide = {
       { table: { caption: `One deposit of ${short(LAKH)} at current rates`, head: ['Scheme', 'You receive', 'At maturity (₹)', 'Total interest (₹)'], rows: [
         ['NSC', 'Nothing until maturity', rs(wait.nsc.maturity).slice(1), rs(wait.nsc.interest).slice(1)],
         ['KVP', 'Nothing until maturity', rs(wait.kvp.maturity).slice(1), rs(wait.kvp.interest).slice(1)],
-        ['SCSS', each(paid.scss, 'a quarter'), rs(paid.scss.maturity).slice(1), rs(paid.scss.interest).slice(1)],
-        ['5-year time deposit', each(paid.td, 'a year'), rs(paid.td.maturity).slice(1), rs(paid.td.interest).slice(1)],
-        ['POMIS', each(paid.mis, 'a month'), rs(paid.mis.maturity).slice(1), rs(paid.mis.interest).slice(1)]],
+        ['SCSS', each(paid.scss, 'per quarter'), rs(paid.scss.maturity).slice(1), rs(paid.scss.interest).slice(1)],
+        ['5-year time deposit', each(paid.td, 'per year'), rs(paid.td.maturity).slice(1), rs(paid.td.interest).slice(1)],
+        ['POMIS', each(paid.mis, 'per month'), rs(paid.mis.maturity).slice(1), rs(paid.mis.interest).slice(1)]],
         note: `Before tax. KVP runs for ${span(KVP.termMonths)}, the others for 5 years.` } },
       `The totals are not a ranking. NSC ends higher than SCSS because its interest stays invested, while SCSS pays you every quarter. Interest you do not collect from SCSS or POMIS earns nothing more, so move it to another deposit if you do not need it.`,
-      `The two long-term accounts take yearly deposits. The full ${short(PPF.maxYear)} a year in ${open('ppf-calculator', { yearly: PPF.maxYear }, 'PPF')} grows to about ${short(ppfFull.maturity)} in ${PPF.termYears} years if the rate stays at ${pct(PPF.ratePct)}. In a ${open('sukanya-samriddhi-calculator', { yearly: SSA.maxYear }, 'Sukanya Samriddhi account')}, it grows to about ${short(ssaFull.maturity)}: you deposit for ${SSA.depositYears} years and the account matures after ${SSA.termYears}. For both, deposit by the 5th of the month to earn interest for that month.`,
+      `The two long-term accounts take yearly deposits. The full ${short(PPF.maxYear)} per year in ${open('ppf-calculator', { yearly: PPF.maxYear }, 'PPF')} grows to about ${short(ppfFull.maturity)} in ${PPF.termYears} years if the rate stays at ${pct(PPF.ratePct)}. In a ${open('sukanya-samriddhi-calculator', { yearly: SSA.maxYear }, 'Sukanya Samriddhi account')}, it grows to about ${short(ssaFull.maturity)}: you deposit for ${SSA.depositYears} years and the account matures after ${SSA.termYears}. For both, deposit by the 5th of the month to earn interest for that month.`,
     ] },
     { id: 'lock-in', jump: 'Lock-in', h2: 'When you can take money out early', blocks: [
       { table: { caption: 'Early withdrawal rules', head: ['Scheme', 'Earliest exit', 'Cost or condition'], rows: [
@@ -70,14 +76,14 @@ export const SMALL_SAVINGS: Guide = {
     { id: 'tax', jump: 'Tax', h2: 'Tax on deposits and interest', blocks: [
       { table: { caption: 'Tax treatment, FY 2026-27', head: ['Scheme', 'Deposit deductible, old regime', 'Interest'], rows: [
         ['PPF', 'Yes', 'Exempt'], ['Sukanya Samriddhi', 'Yes', 'Exempt'], ['NSC', 'Yes', 'Taxable, no TDS'], ['SCSS', 'Yes', 'Taxable, TDS above the limit'], ['5-year time deposit', 'Yes', 'Taxable'], ['KVP', 'No', 'Taxable, no TDS'], ['POMIS', 'No', 'Taxable']],
-        note: `The deduction is up to ${CAP} a year for all eligible investments together, under section 123 of the Income-tax Act, 2025, earlier section 80C.` } },
+        note: `The deduction is up to ${CAP} per year for all eligible investments together, under section 123 of the Income-tax Act, 2025, earlier section 80C.` } },
       `The new regime gives no deduction for any of these deposits, but PPF and Sukanya interest remains exempt in it. For someone taxed at 30%, NSC’s ${pct(NSC.ratePct)} is worth about ${pct(NSC.ratePct * (1 - 0.3 * 1.04), 1)} after tax and cess, below PPF’s ${pct(PPF.ratePct)}.`,
-      `NSC interest is taxed each year as it builds up. In the old regime, the interest of the first ${TAX.nscInterest.creditedYears} years is treated as reinvested and also qualifies for the deduction. SCSS interest bears TDS above ${rs(TAX.tds.aboveSenior)} a year for a senior citizen and ${rs(TAX.tds.above)} for others. No TDS does not mean no tax: report the interest in your return.`,
+      `NSC interest is taxed each year as it builds up. In the old regime, the interest of the first ${TAX.nscInterest.creditedYears} years is treated as reinvested and also qualifies for the deduction. TDS is deducted from SCSS interest above ${rs(TAX.tds.aboveSenior)} per year for a senior citizen and ${rs(TAX.tds.above)} for others. No TDS does not mean no tax: report the interest in your return.`,
     ] },
     { id: 'choosing', jump: 'Choosing', h2: 'Which scheme suits which need', blocks: [
       { list: [
-        `<b>Regular income after 60:</b> ${to('scss-calculator', 'SCSS')} first. The full ${short(SCSS.max)} pays ${rs(couple.eachPayout)} a quarter. A retired person of 55 to 60 can also join within one month of receiving retirement benefits.`,
-        `<b>Monthly income at any age:</b> ${open('post-office-monthly-income-scheme-calculator', { amount: MIS.maxJoint, joint: 1 }, 'POMIS')}. A joint account at the ${short(MIS.maxJoint)} limit pays ${rs(joint.eachPayout)} a month.`,
+        `<b>Regular income after 60:</b> ${to('scss-calculator', 'SCSS')} first. The full ${short(SCSS.max)} pays ${rs(couple.eachPayout)} per quarter. A retired person of 55 to 60 can also join within one month of receiving retirement benefits.`,
+        `<b>Monthly income at any age:</b> ${open('post-office-monthly-income-scheme-calculator', { amount: MIS.maxJoint, joint: 1 }, 'POMIS')}. A joint account at the ${short(MIS.maxJoint)} limit pays ${rs(joint.eachPayout)} per month.`,
         `<b>A sum needed in five years:</b> ${to('nsc-calculator', 'NSC')} if it can stay locked, or a ${to('post-office-fd-calculator', 'post office time deposit')} if you may need it earlier.`,
         `<b>A daughter below ${SSA.maxAgeAtOpening}:</b> Sukanya Samriddhi pays more than PPF, but the money is hers and is tied to her education and marriage.`,
         `<b>Long-term savings free of tax:</b> PPF. It can be extended in blocks of ${PPF.extendBlockYears} years.`,
@@ -89,7 +95,7 @@ export const SMALL_SAVINGS: Guide = {
     { q: 'Which post office scheme gives the highest interest in 2026?', a: `SCSS and Sukanya Samriddhi, both at ${pct(SCSS.ratePct)} for ${QUARTER}. SCSS is for people aged 60 or above, with some retired people admitted earlier. Sukanya is for a girl below ${SSA.maxAgeAtOpening} when the account is opened. Among schemes open to every adult, NSC pays the most, ${pct(NSC.ratePct)}.` },
     { q: 'Will post office interest rates change in January 2027?', a: `They may. The Government reviews them every quarter, and the rates for January to March 2027 had not been notified when this page was checked. A new rate applies to new certificates and deposits. In PPF and Sukanya Samriddhi, it applies to your existing balance too.` },
     { q: 'Are post office schemes safer than bank deposits?', a: 'These schemes are run by the Government of India, so repayment does not depend on a bank. Bank deposits are insured by DICGC only up to a limit for each depositor in each bank. The post office is stronger on safety, while a bank deposit is usually easier to close early.' },
-    { q: 'Can I hold PPF, NSC and SCSS together?', a: `Yes. Each scheme has its own limit, so you can invest up to ${short(PPF.maxYear)} a year in PPF, up to ${short(SCSS.max)} in SCSS if you meet its age rule, and any amount in NSC. The tax deduction is shared: ${CAP} a year across all of them, in the old regime.` },
+    { q: 'Can I hold PPF, NSC and SCSS together?', a: `Yes. Each scheme has its own limit, so you can invest up to ${short(PPF.maxYear)} per year in PPF, up to ${short(SCSS.max)} in SCSS if you meet its age rule, and any amount in NSC. The tax deduction is shared: ${CAP} per year across all of them, in the old regime.` },
     { q: 'Which post office schemes have tax-free interest?', a: `Only PPF and Sukanya Samriddhi, among the schemes on this page. Their interest is exempt in both tax regimes. Interest from NSC, KVP, SCSS, POMIS and time deposits is added to your income and taxed at your slab rate, even when no TDS is deducted.` },
   ],
   related: ['nsc-calculator', 'kisan-vikas-patra-calculator', 'post-office-monthly-income-scheme-calculator', 'ppf-calculator', 'scss-calculator', 'sukanya-samriddhi-calculator', 'post-office-fd-calculator'],

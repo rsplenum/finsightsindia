@@ -6,7 +6,7 @@ export interface GuideTable { caption: string; head: string[]; rows: string[][];
 /** The words of a rule as its source prints them, with where they stand (engine/data/guide-rules.json). */
 export interface Quoted { words: string; where: string; doc: string }
 /** A plain string is a paragraph, and may hold links made with `to` and `open` (src/guides/kit.ts). */
-export type Block = string | { list: string[] } | { table: GuideTable } | { quote: Quoted };
+export type Block = string | { list: string[] } | { /** Steps in order, numbered. */ steps: string[] } | { table: GuideTable } | { quote: Quoted };
 export interface Section { id: string; /** Its name in the strip "On this page". */ jump: string; h2: string; blocks: Block[] }
 
 export interface Guide {
@@ -18,7 +18,7 @@ export interface Guide {
   description: string;
   /** The line under the heading, and the line on its card on the hub. */
   lede: string;
-  /** The answer in 45 to 65 words. */
+  /** The answer: one paragraph, or two or three short ones, or a lead and bullets (src/kit/summary.ts). */
   summary: string;
   sections: Section[];
   faqs: { q: string; a: string }[];

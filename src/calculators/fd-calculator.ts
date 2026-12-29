@@ -14,7 +14,7 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a bank fixed deposit.',
   fields: [
     rupees('amount', 'Deposit amount', 100000, 1000, 1000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 7, 1, 15, 0.05, [6.5, 7, 7.5, 8], { half: true }),
+    percent('rate', 'Interest rate p.a.', 7, 1, 15, 0.05, [6.5, 7, 7.5, 8], { half: true }),
     months('months', 'Tenure', 60, 1, 120, [12, 24, 36, 60], { half: true }),
     { id: 'per', label: 'Compounding frequency', kind: 'choice', value: 4, min: 1, max: 12, step: 1, more: true,
       options: [{ value: 4, label: 'Quarterly' }, { value: 12, label: 'Monthly' }, { value: 2, label: 'Half-yearly' }, { value: 1, label: 'Yearly' }],
@@ -26,7 +26,7 @@ const spec: Spec = {
     // A term shorter than one step earns a part of a step, which comes to a little less than simple interest for the same days.
     const extra = d.interest - simple, steps = (v.per! * v.months!) / 12;
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)}`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year for ${span(v.months!)}`,
       headline: { label: 'Maturity value', value: rs(d.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(d.interest), tone: 'good' },
@@ -34,7 +34,7 @@ const spec: Spec = {
         extra >= 0 ? { label: 'Interest on interest', value: rs(extra) } : { label: 'Below simple interest by', value: rs(-extra) },
       ],
       split: [{ label: 'Deposit', value: d.principal, shown: short(d.principal) }, { label: 'Interest', value: d.interest, shown: short(d.interest) }],
-      insight: `With ${HOW[v.per!]} compounding, a ${pct(v.rate!)} rate gives an effective yield of ${pct(d.effectivePct)} a year.`,
+      insight: `With ${HOW[v.per!]} compounding, a ${pct(v.rate!)} rate gives an effective yield of ${pct(d.effectivePct)} per year.`,
       working: [
         { title: 'Maturity value', lines: [
           { label: 'Deposit', value: rs(v.amount!) },
@@ -56,7 +56,6 @@ const spec: Spec = {
   },
   title: (r) => `FD Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
   description: (r) => `An FD of ${r.caseLine} pays ${r.headline.value} at maturity, ${r.figures[0]!.value} of it interest. See interest by deposit, TDS limits and the FD formula.`,
-  capsule: (r, v) => `A fixed deposit (FD) earns a fixed rate of interest for a chosen tenure. ${short(v.amount!)} at ${pct(v.rate!)} a year for ${span(v.months!)} grows to ${r.headline.value} at maturity, including ${r.figures[0]!.value} of interest. Interest is compounded ${HOW[v.per!]}, so the effective yearly rate is ${r.figures[1]!.value}. Tax and TDS are not deducted.`,
   quick(v) {
     return {
       caption: `FD maturity value at ${pct(v.rate!)} for ${span(v.months!)}, compounded ${HOW[v.per!]}`,

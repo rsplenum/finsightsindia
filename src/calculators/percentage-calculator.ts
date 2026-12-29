@@ -111,12 +111,6 @@ const spec: Spec = {
   compute: work,
   title: (r) => `Percentage Calculator: ${r.headline.label} ${r.headline.value}`,
   description: (r) => `${r.headline.label} ${r.headline.value}. Calculate X% of Y, X as a percentage of Y, or the percentage increase or decrease from X to Y.`,
-  capsule: (r, v) => {
-    const x = num(v.x!), y = num(v.y!), lead = 'A percentage expresses a number as a part of 100.';
-    if (v.ask === 2) return `${lead} ${r.headline.label} ${r.headline.value}: divide ${x} by ${y} and multiply by 100. You can also calculate a percentage of any number, or the percentage increase or decrease between two values such as prices, marks or salaries.`;
-    if (v.ask === 3) return `${lead} The ${r.headline.label.split(' ')[0]!.toLowerCase()} from ${x} to ${y} is ${r.headline.value}: divide the difference of ${r.figures[0]!.value} by the initial value of ${x} and multiply by 100. You can also calculate a percentage of any number, or one number as a percentage of another.`;
-    return `${lead} ${r.headline.label} ${r.headline.value}: 1% of ${y} is ${r.figures.at(-1)!.value}, and multiplying it by ${x} gives the answer. You can also find what percentage one number is of another, or the percentage increase or decrease between two values such as prices, marks or salaries.`;
-  },
   quick(v: Values) {
     const ask = v.ask === 2 || v.ask === 3 ? v.ask : 1, ready = READY[ask]!;
     return {

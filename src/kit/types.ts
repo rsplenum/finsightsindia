@@ -110,8 +110,6 @@ export interface Spec {
   /** Page title and description, written from the worked default case. */
   title(r: Result): string;
   description(r: Result): string;
-  /** 40 to 60 plain words that answer the search, with the figures of the case in the boxes. */
-  capsule(r: Result, v: Values): string;
   /** A table of ready cases around the figures in the boxes; a tap on a row sets the one figure that row changes. */
   quick?(v: Values): QuickTable;
   /** A block under the calculator for a case that falls short of what the reader asked, worked from the boxes; HTML of our own making, or nothing

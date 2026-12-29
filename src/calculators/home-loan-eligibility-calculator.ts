@@ -37,11 +37,11 @@ const spec: Spec = {
   h1: 'Home loan eligibility calculator, based on salary',
   lede: 'Loan by income, RBI limit and down payment.',
   fields: [
-    rupees('salary', 'In-hand salary a month', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000]),
+    rupees('salary', 'Monthly in-hand salary', 50000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000]),
     rupees('value', 'Home price', 6000000, 500000, 500000000, 100000, [5000000, 6000000, 7500000, 10000000], { hint: 'Excluding stamp duty and registration.' }),
     rupees('down', 'Down payment', 1200000, 0, 500000000, 50000, [1000000, 1200000, 1500000, 2000000], { hint: 'The cash you have ready for the home, apart from stamp duty and registration.' }),
-    rupees('other', 'Existing EMIs a month', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000], slim: true }),
-    percent('rate', 'Interest rate a year', BASE.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { more: true, half: true, hint: 'Opens at the average rate on new bank loans in October 2026. Enter the rate you are offered.' }),
+    rupees('other', 'Existing monthly EMIs', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000], slim: true }),
+    percent('rate', 'Interest rate p.a.', BASE.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { more: true, half: true, hint: 'Opens at the average rate on new bank loans in October 2026. Enter the rate you are offered.' }),
     years('years', 'Loan tenure', BASE.years, 1, MAX_YEARS, [15, 20, 25, 30], { more: true, half: true }),
     percent('foir', 'FOIR: share of income for all EMIs', BASE.foir, FOIR.min, FOIR.max, 5, [40, 50, 60, 70], { more: true, hint: 'Fixed obligation to income ratio. Each lender sets its own, often lower on smaller salaries.' }),
     rupees('rent', 'Expected monthly rent from this property', 0, 0, 5000000, 1000, undefined, { more: true, hint: 'Only if you, or a co-applicant (spouse, father or mother), already own a house, so this one can be let out.' }),
@@ -49,7 +49,7 @@ const spec: Spec = {
     number('age', 'Your age', 30, 18, 70, 1, 'years', undefined, { more: true, hint: 'Used only to show your age at the last EMI.' }),
   ],
   compute(v) {
-    const caseLine = `${rs(v.salary!)} a month in hand, a ${short(v.value!)} home, ${cashOf(v)}`;
+    const caseLine = `${rs(v.salary!)} per month in hand, a ${short(v.value!)} home, ${cashOf(v)}`;
     const a = at(v);
     if (!a) return none(caseLine, 'These figures do not make a case. Check the salary and the home price.');
     if (a.loan <= 0 || !a.schedule) {
@@ -71,7 +71,7 @@ const spec: Spec = {
       figures: gap ? [
         { label: 'Loan required', value: short(gap.loanNeeded) },
         { label: 'Eligibility shortfall', value: short(gap.shortfall), tone: 'bad' },
-        ...(gap.emiGap > 0 ? [{ label: 'EMI gap a month', value: rs(gap.emiGap) }, { label: 'Extra income needed', value: `${rs(gap.extraIncomeNeeded)}/mo` }]
+        ...(gap.emiGap > 0 ? [{ label: 'Monthly EMI gap', value: rs(gap.emiGap) }, { label: 'Extra income needed', value: `${rs(gap.extraIncomeNeeded)}/month` }]
           : [{ label: 'More cash needed', value: short(gap.moreCash) }, { label: 'EMI', value: rs(a.emi) }]),
       ] : [
         { label: 'EMI', value: rs(a.emi) },
@@ -85,13 +85,13 @@ const spec: Spec = {
       insight: old ?? says,
       working: [
         { title: 'Income limit (FOIR)', lines: [
-          { label: 'In-hand salary a month', value: rs(v.salary!) },
+          { label: 'Monthly in-hand salary', value: rs(v.salary!) },
           ...(counted > 0 ? [{ op: '+' as const, label: 'Expected rent counted', note: `${pct(v.rentPct!)} of ${rs(v.rent!)}`, value: rs(counted) }, { op: '=' as const, label: 'Income considered', value: rs(income) }] : []),
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
           { op: '=', label: 'Max monthly EMI', value: rs(a.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
           { op: '=', label: 'Available EMI capacity', value: rs(a.room) },
-          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} a year over ${yrs(v.years!)}`, value: a.perRupee.toFixed(4) },
+          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: a.perRupee.toFixed(4) },
           { op: '=', label: 'Income limit (FOIR)', note: 'rounded down to the thousand', value: rs(a.bySalary) },
         ] },
         { title: 'RBI LTV limit', lines: [
@@ -124,7 +124,7 @@ const spec: Spec = {
           { op: '−' as const, label: 'Available EMI capacity', value: rs(gap.emiNeeded - gap.emiGap) },
           { op: '=' as const, label: 'EMI gap', value: rs(gap.emiGap) },
           { op: '÷' as const, label: 'FOIR', value: pct(v.foir!) },
-          { op: '=' as const, label: 'Extra income needed a month', value: rs(gap.extraIncomeNeeded) },
+          { op: '=' as const, label: 'Extra monthly income needed', value: rs(gap.extraIncomeNeeded) },
         ] }] : []),
       ],
       years: {
@@ -152,16 +152,15 @@ const spec: Spec = {
       + '</ol>';
   },
   title: () => 'Home Loan Eligibility Calculator Based on Salary (RBI LTV)',
-  description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for a ${r.headline.value} home loan. Check your loan by FOIR and RBI LTV, the shortfall, and 4 ways to bridge it.`,
-  capsule: (r, v) => `Your home loan eligibility is the lowest of three limits: your income at the lender's FOIR, RBI's loan-to-value cap, and your down payment. On ${rs(v.salary!)} a month in hand, for a ${short(v.value!)} home with ${cashOf(v)}, you are eligible for ${r.headline.value}${/shortfall/.test(r.figures[1]!.label) ? `, against ${r.figures[0]!.value} required: a shortfall of ${r.figures[1]!.value}` : ''}.`,
+  description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for a ${r.headline.value} home loan. Check all three limits: income, RBI's LTV and down payment.`,
   quick(v) {
     // Each row is a whole case: the salary, the home and the cash it needs, so a tap sets all three.
     return {
       caption: `Home loan eligibility by salary at ${pct(v.foir!)} FOIR`,
-      head: ['In-hand salary a month', 'Eligible loan (₹)', 'RBI LTV (%)', 'Home price (₹)', 'Down payment (₹)'],
+      head: ['Monthly in-hand salary', 'Eligible loan (₹)', 'RBI LTV (%)', 'Home price (₹)', 'Down payment (₹)'],
       rows: READY(v).map(({ x, a }) => ({ cells: [rs(x.salary), rs(a.loan).slice(1), String(a.rbiPct), rs(x.value).slice(1), rs(x.down).slice(1)], set: { salary: x.salary, value: x.value, down: x.down } })),
       bar: 0,
-      note: `At ${pct(v.rate!)} over ${yrs(v.years!)}${v.other! > 0 ? `, with existing EMIs of ${rs(v.other!)} a month` : ', with no existing EMIs'}. RBI caps the loan at ${BANDS}. The home price is the lowest on which a bank can lend the full loan. Tap a salary to load that case.`,
+      note: `At ${pct(v.rate!)} over ${yrs(v.years!)}${v.other! > 0 ? `, with existing EMIs of ${rs(v.other!)} per month` : ', with no existing EMIs'}. RBI caps the loan at ${BANDS}. The home price is the lowest on which a bank can lend the full loan. Tap a salary to load that case.`,
     };
   },
   conventions: [

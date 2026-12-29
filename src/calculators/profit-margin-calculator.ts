@@ -62,12 +62,6 @@ const spec: Spec = {
   },
   title: (r) => `Profit Margin Calculator: ${r.headline.value} margin, ${r.figures[1]!.value} markup`,
   description: (r) => `${r.caseLine}: profit ${r.figures[0]!.value}, a ${r.headline.value} margin and a ${r.figures[1]!.value} markup. Enter a cost and selling price, or find the price for a target margin.`,
-  capsule: (r, v) => {
-    const lead = 'Profit margin is profit as a percentage of the selling price, while markup is profit as a percentage of cost.', profit = margin(v.cost!, v.price!)?.profit ?? 0;
-    if (profit > 0) return `${lead} An item that costs ${money(v.cost!)} and sells for ${money(v.price!)} earns a profit of ${r.figures[0]!.value}. That is a margin of ${r.headline.value} and a markup of ${r.figures[1]!.value}. When you make a profit, markup is always higher than margin, so do not use one in place of the other when setting prices.`;
-    if (profit < 0) return `${lead} An item that costs ${money(v.cost!)} and sells for ${money(v.price!)} loses ${r.figures[0]!.value} on each sale. The loss is ${r.headline.value} of the selling price and ${r.figures[1]!.value} of the cost. You need a selling price above the cost to make a profit.`;
-    return `${lead} An item that costs ${money(v.cost!)} and sells for the same ${money(v.price!)} makes no profit or loss, so both margin and markup are zero. You need a selling price above the cost to make a profit.`;
-  },
   quick(v: Values) {
     // Each row is a selling price: the cost with a markup added, to the paisa. A price past what its box takes is left
     // out; where none fits, the one row left is the price that only covers the cost.

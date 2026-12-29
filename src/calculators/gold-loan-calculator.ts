@@ -13,7 +13,7 @@ const weight = (g: number) => (g >= 1000 && g % 100 === 0 ? `${g / 1000} kg` : `
 const BAND = (share: number) => { const bands: { upTo?: number; pct: number }[] = GOLD.ltv.bands, i = bands.findIndex((b) => b.pct === share), to = bands[i]?.upTo; return to ? `loans up to ${short(to)}` : `loans above ${short(bands[i - 1]!.upTo!)}`; };
 const term = (m: number) => `${m} month${m === 1 ? '' : 's'}`;
 /** What is paid each month, or at the end where nothing is. */
-const pays = (g: NonNullable<ReturnType<typeof at>>, repay: number) => (repay === 0 ? { label: 'Monthly EMI', value: rs(g.monthly) } : repay === 1 ? { label: 'Interest a month', value: rs(g.monthly) } : { label: 'Payable at maturity', value: rs(g.atEnd) });
+const pays = (g: NonNullable<ReturnType<typeof at>>, repay: number) => (repay === 0 ? { label: 'Monthly EMI', value: rs(g.monthly) } : repay === 1 ? { label: 'Monthly interest', value: rs(g.monthly) } : { label: 'Payable at maturity', value: rs(g.atEnd) });
 
 const spec: Spec = {
   slug: 'gold-loan-calculator',
@@ -72,7 +72,7 @@ const spec: Spec = {
         ] },
         { title: 'Repayment', lines: [
           { label: 'Loan', value: rs(g.loan) },
-          { op: '+', label: 'Interest', note: v.repay === 0 ? `${term(g.months)} of EMIs at ${rs(g.monthly)}` : v.repay === 1 ? `${rs(g.monthly)} a month for ${term(g.months)}` : `${pct(v.rate!)} for ${term(g.months)}`, value: rs(g.interest) },
+          { op: '+', label: 'Interest', note: v.repay === 0 ? `${term(g.months)} of EMIs at ${rs(g.monthly)}` : v.repay === 1 ? `${rs(g.monthly)} per month for ${term(g.months)}` : `${pct(v.rate!)} for ${term(g.months)}`, value: rs(g.interest) },
           ...(g.fee ? [{ op: '+' as const, label: 'Processing fee', value: rs(g.fee) }] : []),
           { op: '=', label: 'Total paid', value: rs(g.paid + g.fee) },
         ] },
@@ -87,9 +87,8 @@ const spec: Spec = {
   },
   title: () => 'Gold Loan Calculator: Loan Per Gram, EMI and RBI LTV 2026',
   description: (r) => `${r.caseLine.split(' at ')[0]} gives a gold loan of up to ${r.headline.value}, or ${r.figures[0]!.value} a gram. Check the EMI, the interest and RBI's 85%, 80% and 75% LTV limits.`,
-  capsule: (r, v) => `A gold loan is a share of your gold's value, and RBI caps that share by loan size: 85%, 80% or 75%. ${weight(v.grams!)} of ${v.karat}K gold, with 24K gold at ${rs(v.price!)} a gram, supports a loan of up to ${r.headline.value}, or ${r.figures[0]!.value} a gram. At ${pct(v.rate!)}, the interest is ${r.figures[3]!.value}.`,
   quick(v) {
-    const list = v.kind === 1 ? [5, 10, 20, 30, 40, 50] : [10, 20, 50, 100, 200, 500], last = ['EMI (₹)', 'Interest a month (₹)', 'Payable at maturity (₹)'][v.repay!]!;
+    const list = v.kind === 1 ? [5, 10, 20, 30, 40, 50] : [10, 20, 50, 100, 200, 500], last = ['EMI (₹)', 'Monthly interest (₹)', 'Payable at maturity (₹)'][v.repay!]!;
     return {
       caption: `Gold loan by weight for ${v.karat}K gold`,
       head: ['Gold weight', 'Gold value (₹)', v.ltv! > 0 ? 'LTV limit (%)' : 'RBI LTV (%)', 'Maximum loan (₹)', 'Loan per gram (₹)', last],

@@ -50,7 +50,7 @@ describe('"Continue with these figures"', () => {
       // The second working: 6% of the corpus in a year, over twelve months, to the ₹100.
       expect(there.monthly).toBe(Math.round((there.corpus! * 0.06) / 12 / 100) * 100);
       expect([a.label, a.value, a.unit]).toEqual(['Monthly SWP income', short(there.monthly!), '/month']);
-      expect(a.note).toBe(`Lasts ${swp.compute(there).headline.value.replace(' years', ' yrs').replace(/ months?/, ' mos')} (rising 6%/yr)`);
+      expect(a.note).toBe(`Lasts ${swp.compute(there).headline.value.replace(' years', ' yrs').replace(/ months?/, ' mos')} (rising 6% p.a.)`);
       seen.push(a.value);
     }
     expect(new Set(seen).size, seen.join()).toBe(seen.length);

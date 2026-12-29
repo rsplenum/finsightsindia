@@ -18,17 +18,17 @@ const spec: Spec = {
   h1: 'Car loan eligibility and down payment calculator',
   lede: 'Loan by salary, on-road price and lender LTV.',
   fields: [
-    rupees('salary', 'In-hand salary a month', 85000, 10000, 10000000, 5000, [40000, 60000, 85000, 125000]),
+    rupees('salary', 'Monthly in-hand salary', 85000, 10000, 10000000, 5000, [40000, 60000, 85000, 125000]),
     rupees('price', 'On-road car price', 1200000, 100000, 100000000, 50000, [600000, 1000000, 1200000, 2000000], { hint: 'Ex-showroom price with registration, road tax and insurance.' }),
     rupees('cash', 'Cash for the down payment', 200000, 0, 100000000, 10000, [100000, 200000, 300000, 500000]),
-    rupees('other', 'Existing EMIs a month', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000], slim: 'list' }),
+    rupees('other', 'Existing monthly EMIs', 0, 0, 5000000, 1000, undefined, { slide: [0, 200000], slim: 'list' }),
     percent('rate', 'Interest rate', 9.2, 1, 30, 0.05, [8.5, 9.2, 10, 12], { more: true, half: true }),
     years('years', 'Loan tenure', 5, 1, 8, [3, 5, 7, 8], { more: true, half: true }),
     percent('ltv', 'Share of the on-road price financed (LTV)', L.pct, L.min, L.max, 1, [80, 85, 90, 100], { more: true, hint: 'Lender policy. Some lend up to 100% of the ex-showroom price, which excludes tax and insurance.' }),
     percent('foir', 'FOIR: share of income for all EMIs', F.value, F.min, F.max, 5, [40, 50, 60], { more: true, hint: 'Fixed obligation to income ratio. Each lender sets its own.' }),
   ],
   compute(v): Result {
-    const caseLine = `${rs(v.salary!)} a month in hand, a ${short(v.price!)} car, ${cashOf(v)}`, c = carLoan(asked(v));
+    const caseLine = `${rs(v.salary!)} per month in hand, a ${short(v.price!)} car, ${cashOf(v)}`, c = carLoan(asked(v));
     if (!c) return none(caseLine, 'These figures do not make a case. Check the salary and the car price.');
     if (c.room <= 0) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
     if (c.eligible <= 0) return none(caseLine, 'The EMI capacity left is too small for a car loan. Check the salary and existing EMIs.');
@@ -38,7 +38,7 @@ const spec: Spec = {
       headline: { label: `Eligible car loan (limited by ${byIncomeOnly ? 'income' : 'LTV'})`, brief: 'Eligible loan', value: short(c.eligible) },
       figures: g ? [
         { label: 'Loan required', value: short(g.needed) }, { label: 'Eligibility shortfall', value: short(g.shortfall), tone: 'bad' },
-        ...(g.emiGap > 0 ? [{ label: 'EMI gap a month', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/mo` }]
+        ...(g.emiGap > 0 ? [{ label: 'Monthly EMI gap', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/month` }]
           : [{ label: 'More cash needed', value: short(c.moreCash) }, { label: 'EMI', value: rs(s?.first ?? 0) }]),
       ] : [
         { label: 'Loan required', value: short(c.needed) }, { label: 'EMI', value: rs(s?.first ?? 0) },
@@ -52,12 +52,12 @@ const spec: Spec = {
         : `The lender finances ${pct(v.ltv!)} of the price. You need ${short(c.moreCash)} more cash.`,
       working: [
         { title: 'Income limit (FOIR)', lines: [
-          { label: 'In-hand salary a month', value: rs(v.salary!) },
+          { label: 'Monthly in-hand salary', value: rs(v.salary!) },
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
           { op: '=', label: 'Room for all EMIs', value: rs(c.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
           { op: '=', label: 'Room for a new EMI', value: rs(c.room) },
-          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} a year over ${yrs(v.years!)}`, value: c.perRupee.toFixed(4) },
+          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: c.perRupee.toFixed(4) },
           { op: '=', label: 'Income limit (FOIR)', note: 'rounded down to the thousand', value: rs(c.loan) },
         ] },
         { title: 'LTV limit', lines: [
@@ -77,7 +77,7 @@ const spec: Spec = {
           { op: '−' as const, label: 'Room for a new EMI', value: rs(g.emiNeeded - g.emiGap) },
           { op: '=' as const, label: 'EMI gap', value: rs(g.emiGap) },
           { op: '÷' as const, label: 'FOIR', value: pct(v.foir!) },
-          { op: '=' as const, label: 'Extra income needed a month', value: rs(g.extraIncome) },
+          { op: '=' as const, label: 'Extra monthly income needed', value: rs(g.extraIncome) },
         ] }] : []),
       ],
       years: s ? loanYears(c.taken, s) : undefined,
@@ -96,7 +96,6 @@ const spec: Spec = {
   },
   title: () => 'Car Loan Eligibility & Down Payment Calculator by Salary',
   description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for a car loan of up to ${r.headline.value}. Check the down payment, the EMI and any shortfall on your on-road price.`,
-  capsule: (r, v) => `Car loan eligibility is the lower of two limits: the EMI your salary supports, and the share of the on-road price the lender finances. On ${rs(v.salary!)} a month in hand, for a ${short(v.price!)} car with ${cashOf(v)}, you are eligible for ${r.headline.value}${r.figures[1]!.tone ? `, against ${r.figures[0]!.value} required: a shortfall of ${r.figures[1]!.value}` : `, and need a loan of ${r.figures[0]!.value}`}.`,
   quick(v) {
     return {
       caption: `Down payment, EMI and salary needed by car price`,

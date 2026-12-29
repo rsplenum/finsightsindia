@@ -63,7 +63,7 @@ const spec: Spec = {
       { when: (v) => assetOf(v) !== 'equity' && !long(v), hint: 'Your highest slab rate. This gain is added to your other income.' }),
     rupees('expenses', 'Selling expenses', D.expenses, 0, 1000000000, 5000, undefined, { more: true, hint: 'Brokerage, commission or legal fees for this sale. STT is not deductible.' }),
     rupees('used', `${short(FREE)} exemption already used`, D.used, 0, FREE, 5000, undefined,
-      { more: true, when: (v) => assetOf(v) === 'equity' && long(v), hint: `Long-term equity gains of up to ${rs(FREE)} a year are exempt. Enter the amount used by your other sales this year.` }),
+      { more: true, when: (v) => assetOf(v) === 'equity' && long(v), hint: `Long-term equity gains of up to ${rs(FREE)} per year are exempt. Enter the amount used by your other sales this year.` }),
   ],
   compute(v) {
     const x = capitalGain(input(v)), asset = assetOf(v), c = x.choice;
@@ -77,7 +77,7 @@ const spec: Spec = {
     ];
     if (x.gain > 0 && x.basis === 'equityLong') working.push({ title: 'Taxable gain', lines: [
       { label: 'Capital gain', value: rs(x.gain) },
-      { op: '−', label: 'Yearly exemption', note: v.used! > 0 ? `${rs(FREE)}, less ${rs(Math.min(v.used!, FREE))} already used` : `up to ${rs(FREE)} a year`, value: rs(x.exempt) },
+      { op: '−', label: 'Yearly exemption', note: v.used! > 0 ? `${rs(FREE)}, less ${rs(Math.min(v.used!, FREE))} already used` : `up to ${rs(FREE)} per year`, value: rs(x.exempt) },
       { op: '=', label: 'Taxable gain', value: rs(x.taxable) },
     ] });
     if (x.gain > 0 && c) {
@@ -136,16 +136,6 @@ const spec: Spec = {
   },
   title: () => 'Capital Gains Tax Calculator FY 2026-27: LTCG and STCG',
   description: (r) => `${r.caseLine}: ${r.headline.value} of tax in FY 2026-27. LTCG and STCG rates for shares, property, gold and debt funds.`,
-  capsule: (r, v) => {
-    const x = capitalGain(input(v));
-    const how = x.basis === 'loss' ? 'There is no gain, so no tax is due on this sale'
-      : x.basis === 'equityLong' ? `This is a long-term gain: up to ${rs(FREE)} a year is exempt and the rest is taxed at ${x.ratePct}%`
-      : x.basis === 'equityShort' ? `This is a short-term gain taxed at ${x.ratePct}%`
-      : x.basis === 'slab' ? `This gain is taxed with your other income at the slab rate, ${v.slab}% here`
-      : x.basis === 'propertyChoice' ? `Because the property was bought before 23 July 2024, tax is the lower of ${LONG} without indexation and ${INDEXED} with indexation`
-      : `This is a long-term gain taxed at ${x.ratePct}% without indexation`;
-    return `Capital gain is the sale value less the purchase cost and selling expenses: ${rs(x.gain)} here. ${how}. Including ${CESS_PCT}% cess, the tax is ${r.headline.value} for the tax year ${RULES.taxYear}, leaving ${rs(x.kept)} after tax. Rates depend on the asset, the holding period and the date of purchase.`;
-  },
   quick(v) {
     const x = input(v), cost = Math.round(x.cost);
     const sales = cost > 0 ? [0.9, 1.1, 1.25, 1.5, 2, 3, 5].map((m) => Math.round(cost * m)) : [100000, 500000, 1000000, 2500000, 5000000, 10000000];
