@@ -49,7 +49,7 @@ If your rate rises and your budget allows it, raise the EMI instead of the tenur
 
 A car loses value quickly, while a long loan is repaid slowly. With a small down payment and a long tenure, you may owe more than the car would sell for. To sell it early, you would then have to pay the difference yourself.
 
-A larger down payment helps with both: the EMI falls, and what you owe stays below what the car is worth.`,
+A larger down payment helps in two ways. It lowers the EMI, and it makes it far less likely that you owe more than the car is worth.`,
   'personal-loan-emi-calculator': `A personal loan costs more than its interest rate suggests, because the lender also charges a processing fee.
 
 The fee is usually deducted before the money reaches your account. So you receive less than you borrowed, but your EMIs still repay the full amount with interest.
@@ -362,7 +362,7 @@ With compounding, the balance is larger every year, so the same rate adds more r
 Time is on your side when you save: the longer the money stays, the more of its growth is interest earned on earlier interest. On an unpaid loan or credit card, the same effect works against you.`,
   'simple-interest-calculator': `Simple interest is charged only on the original principal: principal × rate × years ÷ 100. Interest already due earns nothing further, so the interest is the same every year.
 
-It is common in private and short-term loans. Before you agree to one, ask whether the rate is per month or per year. A rate quoted per month costs twelve times as much over a year.
+It is common in private and short-term loans. Before you agree to one, ask whether the rate is per month or per year. A rate of 2% per month is 24% per year.
 
 Most bank deposits use compound interest instead. Each year's interest is added to the balance and earns interest too, so over several years they earn more at the same rate.`,
   'effective-annual-rate-calculator': `The effective annual rate is the yearly rate you actually earn or pay. It is higher than the quoted rate whenever interest is added more than once a year, because each addition earns interest for the rest of that year.

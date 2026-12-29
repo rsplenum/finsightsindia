@@ -84,7 +84,7 @@ const LIMITS: Record<string, string[]> = {
   'epf-calculator': ['12%', '8.33%', '₹25,000', '8.25%'], 'nps-calculator': ['60', '₹12 lakh', '80%', '20%', '40%'], 'gratuity-calculator': ['15', '26', '15', '5', '6', '₹20 lakh'],
   'income-tax-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh', '4%', '80'], 'salary-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh'], 'hra-calculator': ['10%', '50%', '40%'],
   'capital-gains-tax-calculator': ['12', '12.5%', '₹1.25 lakh', '20%', '24', '12.5%'], 'gst-calculator': ['5%', '18%', '40%', '18%', '1.18', '100', '118', '18%'],
-  'percentage-calculator': ['100', '100', '100', '100'], 'profit-margin-calculator': ['20%', '80%', '0.80', '20%'], 'doubling-time-calculator': ['72', '6%', '12', '72', '6', '72', '6%', '10%'], 'simple-interest-calculator': ['100'], 'daily-interest-calculator': ['365'],
+  'percentage-calculator': ['100', '100', '100', '100'], 'profit-margin-calculator': ['20%', '80%', '0.80', '20%'], 'doubling-time-calculator': ['72', '6%', '12', '72', '6', '72', '6%', '10%'], 'simple-interest-calculator': ['100', '2%', '24%'], 'daily-interest-calculator': ['365'],
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
   'new-vs-old-tax-regime-fy-2026-27': ['2026', '27', '80', '₹12.75 lakh', '₹75,000', '₹12.75 lakh', '₹12 lakh', '₹12.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
