@@ -26,7 +26,15 @@ export const HRA_RULES: Guide = {
   title: 'HRA Exemption Rules FY 2026-27: 8 Cities and Rent to Parents',
   description: `How HRA exemption is calculated in FY 2026-27: the three limits, the ${HRA_CITIES.length} cities at ${cityPct(true)}%, rent paid to parents, landlord PAN and old-regime break-even.`,
   lede: 'The three limits, the eight cities, and what you need when you pay rent to your parents.',
-  summary: `House rent allowance (HRA) is tax-free only in the old tax regime, up to the lowest of three amounts: the HRA you receive, your rent less ${TENTH} of salary, and ${cityPct(true)}% of salary in eight named cities or ${cityPct(false)}% elsewhere. Salary here means basic pay, plus dearness allowance if your job terms count it. Since 1 April 2026, the ${cityPct(true)}% list also includes ${list(added)}.`,
+  summary: `House rent allowance (HRA) is tax-free only in the old tax regime, and only up to the lowest of three amounts:
+
+- The HRA you receive
+- Your rent, less ${TENTH} of your salary
+- ${cityPct(true)}% of your salary in eight named cities, or ${cityPct(false)}% elsewhere
+
+Salary here means basic pay, plus dearness allowance if your job terms count it. Whatever HRA is left over is taxed as salary.
+
+The list of cities grew on 1 April 2026. ${list(added)} now get the ${cityPct(true)}% limit too, so a tenant there whose rent and HRA are both high can claim more than before.`,
   sections: [
     { id: 'calculation', jump: 'Calculation', h2: 'The three limits, worked through', blocks: [
       `Salary here means basic pay, plus dearness allowance only if your terms of employment count it. Take yearly basic pay of ${short(C.salary)}, HRA of ${short(C.received)} and rent of ${rs(RENT)} per month in Pune.`,

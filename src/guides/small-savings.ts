@@ -28,7 +28,13 @@ export const SMALL_SAVINGS: Guide = {
   title: 'Post Office Interest Rates 2026: PPF, NSC, SCSS, KVP, SSY',
   description: `Post office small savings rates for ${QUARTER}: SCSS and SSY ${pct(SCSS.ratePct)}, NSC ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, POMIS ${pct(MIS.ratePct)}, PPF ${pct(PPF.ratePct)}. Limits, lock-in and tax.`,
   lede: `Rates for ${QUARTER}, with limits, lock-in and tax for each scheme.`,
-  summary: `For ${QUARTER}, the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi pay the most, ${pct(SCSS.ratePct)}. National Savings Certificates (NSC) pay ${pct(NSC.ratePct)}, Kisan Vikas Patra ${pct(KVP.ratePct)}, the Monthly Income Scheme ${pct(MIS.ratePct)} and PPF ${pct(PPF.ratePct)}. The Government reviews the rates every quarter. A new rate applies to money already in PPF and Sukanya Samriddhi. In the other schemes, including time deposits, your rate stays fixed for the term.`,
+  summary: `For ${QUARTER}, the highest post office rate is ${pct(SCSS.ratePct)}, paid by the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi. The right scheme depends on how you want your money back:
+
+- Regular income: SCSS pays every quarter, and the Monthly Income Scheme pays ${pct(MIS.ratePct)} in monthly payments.
+- One payment at the end: National Savings Certificates (NSC) pay ${pct(NSC.ratePct)} and Kisan Vikas Patra ${pct(KVP.ratePct)}.
+- Yearly saving for many years: Sukanya Samriddhi is for a daughter, and PPF, at ${pct(PPF.ratePct)}, is open to everyone.
+
+The Government reviews the rates every quarter. A new rate applies to money already in PPF and Sukanya Samriddhi. In the other schemes, including time deposits, your rate stays fixed for the term.`,
   sections: [
     { id: 'rates', jump: 'Rates and limits', h2: 'Interest rates, terms and limits', blocks: [
       { table: { caption: `Post office schemes, ${QUARTER}`, head: ['Scheme', 'Rate', 'Term', 'Interest', 'Minimum', 'Maximum'], rows: [

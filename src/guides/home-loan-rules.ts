@@ -25,7 +25,12 @@ export const HOME_RULES: Guide = {
   title: 'Home Loan Eligibility in India: RBI LTV Limits and FOIR',
   description: `RBI caps a home loan at ${low.pct}%, ${mid.pct}% or ${high.pct}% of the home’s value. How FOIR, a co-applicant, rent and a balance transfer change the loan you can get.`,
   lede: 'The two limits on every home loan, and what raises or lowers each one.',
-  summary: `Two limits decide your home loan, and you get the lower of the two. The first is the home’s value: RBI allows a loan of up to ${low.pct}% of it for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that. The second is income: lenders allow a share of it, often about ${F}%, for all your EMIs together. You pay the rest, plus stamp duty and registration, yourself.`,
+  summary: `Two limits decide your home loan, and you get the lower of the two. RBI sets the first, and your lender sets the second.
+
+- Value of the home: RBI allows a loan of up to ${low.pct}% of it for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that. The percentage depends on the size of the loan, not on the price of the home.
+- Income: Lenders allow a share of your income, often about ${F}%, for all your EMIs together. No RBI rule fixes this share, so it differs from one lender to another.
+
+You pay the rest of the price yourself, plus stamp duty and registration.`,
   sections: [
     { id: 'ltv', jump: 'RBI LTV', h2: 'RBI’s limit on the home’s value', blocks: [
       `Loan to value (LTV) is the loan as a share of the home’s value. The percentage depends on the size of the loan, not the price of the home.`,

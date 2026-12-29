@@ -89,7 +89,7 @@ export function variantFaqs(c: Ctx): QA[] {
     const a = pay(1400000).tax, b = pay(1500000).tax, over = (t: typeof a) => rs(t.taxable - LINE), cap: QA[] = ctc === 1400000 ? [
       { q: 'Why is income tax so low at 14 LPA?', a: `Because the law caps it (marginal relief). Taxable income is ${rs(a.taxable)}, which is ${over(a)} above the ${short(LINE)} tax-free limit. The slabs would charge ${rs(a.slabTax)}, but the tax cannot be more than that extra ${over(a)}. With 4% cess, the year's tax is ${rs(a.tax)}, or ${rs(a.tax / 12)} per month.` },
     ] : ctc === 1500000 ? [
-      { q: 'Why is income tax so much higher at 15 LPA than at 14 LPA?', a: `Just above ${short(LINE)} of taxable income, tax cannot be more than the income above that limit. At 14 LPA that extra income is ${over(a)}, so tax is capped at ${over(a)}. At 15 LPA it is ${over(b)}, more than the slab tax of ${rs(b.slabTax)}, so the cap no longer helps. Cess of 4% is added to both.` },
+      { q: 'Why is income tax so much higher at 15 LPA than at 14 LPA?', a: `Because a cap on tax helps at 14 LPA but not at 15. Just above ${short(LINE)} of taxable income, base tax cannot be more than the part above ${short(LINE)}. At 14 LPA that part is ${over(a)}, so base tax stops there: ${rs(a.tax)} for the year with 4% cess. At 15 LPA it is ${over(b)}, more than the slab tax of ${rs(b.slabTax)}. So you pay the slab tax, ${rs(b.tax)} for the year with cess.` },
     ] : [];
     return [
       ...cap,

@@ -31,19 +31,20 @@ Settled by the owner on 29-12-2026. Rules 1 to 6 bind every page. This file is t
 A Summary answers the reader's main question, honestly, with no riddles. It does not have to hold every edge case or a four-step proof. Every number in it must be one of two things:
 
 1. **A headline rule or answer:** the ₹75,000 standard deduction, the ₹12 lakh rebate limit, RBI's 90%/80%/75%, ₹1,00,309 per month in hand.
-2. **A figure with its plain arithmetic right beside it:** "you are just ₹7,350 above ₹12 lakh, so the year's tax stops at ₹7,350, or ₹637 per month with 4% cess".
+2. **A figure with its plain arithmetic right beside it:** "you are just ₹7,350 above ₹12 lakh, so your base tax for the year is ₹7,350, which becomes ₹7,640 with 4% cess".
 
 If a figure takes three or four steps to prove, **leave it out of the Summary** and prove it in a numbered section of its own (the ₹8 lakh of deductions in the tax regime guide). If you take a figure out, check that the page really proves it further down.
 
 - **Never open with a vague pronoun:** "That is ₹X", "It comes to ₹X". Name the thing: "Income tax is ₹6,486 per month".
 - **Compare like with like:** monthly tax with monthly tax, never monthly tax with taxable income.
 - **Never say what the tax "would have been"** in a Summary. That sum belongs in the working or a question.
+- **Make the monthly and yearly tax agree.** Whenever a base annual tax (before 4% cess) becomes a monthly tax (with cess), print the annual figure with cess beside it, so that annual ÷ 12 = monthly on a calculator: "your base tax for the year is ₹7,350, which becomes ₹7,640 with 4% cess, or ₹637 per month". `tests/summaries.test.ts` holds this on every salary page.
 
 ## 4. Rupees forward, never algebra backward
 
 Explain a ratio the way a person would work it out with money in hand.
 
-- **Forward:** "Without extra deductions, the old regime starts ₹2.40 lakh behind. At a 30% tax rate, every ₹1 lakh of deductions saves ₹30,000 in tax. So it takes ₹8 lakh of deductions (8 × ₹30,000) just to catch up."
+- **Forward:** "Without extra deductions, the old regime starts ₹2.40 lakh behind. At a 30% tax rate, every ₹1 lakh of deductions saves ₹30,000 in tax. So it takes ₹8 lakh of deductions (8 × ₹30,000 = ₹2.40 lakh) just to catch up. Say "₹8 lakh", never "8 lots of ₹1 lakh"."
 - **Backward (never):** "Dividing ₹2.40 lakh by 30% gives ₹8 lakh."
 
 A proof of this kind stands in short numbered steps. Each step opens with its conclusion in bold, then shows the money.
@@ -53,6 +54,7 @@ A proof of this kind stands in short numbered steps. Each step opens with its co
 - **No template cadence.** Sibling pages (14 LPA and 15 LPA) share facts, never sentences. Read two siblings side by side: if only the numbers differ, rewrite one.
 - **General topic page** (no amount in the search): the universal rule, why it works, and the official thresholds. Never a rupee figure from the page's demo case.
 - **Specific-amount page** (`15-lpa-in-hand-salary`, `40-lakh-home-loan`): the first sentence gives the calculated answer for that amount, with its assumptions in the same breath. Then the one rule that drives it.
+- **Stay on the page's own topic.** On a specific-amount page, explain that amount's own numbers first: its taxable income, its annual tax, its monthly tax. A neighbouring bracket's exception gets one sentence of contrast at most, never half the Summary. The full comparison goes in a question.
 - **No made-up person or business,** on a page, in a table or in a sample: *a salaried borrower, a dairy farm, a 25-room hotel*. The one exception is a downloadable specimen bank paper, whose sample borrower stays as issued.
 - **A Summary stands alone** when a search engine lifts it: no "below", "above" or "calculator" pointing at the page.
 - **No hype or throat-clearing:** *delve, foster, leverage, utilize, facilitate, empower, streamline, robust, seamless, unlock, navigate, comprehensive, game changer, realm, paramount, "in today's", "when it comes to"*. Never print the phrase "first principles".
@@ -83,10 +85,12 @@ A proof of this kind stands in short numbered steps. Each step opens with its co
 4. **Every list:** closed?
 5. **Every ratio:** told forward in rupees?
 6. **Every paragraph:** 75 words or fewer?
-7. **Lifted off the page:** still whole, with nothing pointing "above" or "below"?
-8. **Beside its sibling:** different sentences, or only different numbers?
-9. **Out loud:** would a person actually say this?
-10. **Rates and labels:** `p.a.`, `per month`, `Monthly …`?
+7. **On a calculator:** does each annual figure ÷ 12 give the monthly one beside it?
+8. **On an amount's page:** is this mostly about its own numbers, and not its neighbour's?
+9. **Lifted off the page:** still whole, with nothing pointing "above" or "below"?
+10. **Beside its sibling:** different sentences, or only different numbers?
+11. **Out loud:** would a person actually say this?
+12. **Rates and labels:** `p.a.`, `per month`, `Monthly …`?
 
 ### Calibrate before a batch
 
@@ -110,7 +114,8 @@ If the owner flags one page of a batch, the pattern failed: go back to step 1.
 
 - **Bad:** "There, taxable income sits just above the ₹12 lakh tax-free limit, so tax is capped to protect your extra pay. At 15 LPA, full slab rates apply."
 - **Why it fails:** capped at what? How does a ₹14 lakh CTC come to sit just above ₹12 lakh? And why does the cap stop at 15 LPA?
-- **Good:** "When your taxable income (CTC minus employer PF, gratuity and the ₹75,000 standard deduction) is just above ₹12 lakh, the year's tax cannot be more than the part above ₹12 lakh. At 14 LPA, you have ₹12,07,350 of taxable income. The part above ₹12 lakh is only ₹7,350, so the year's tax stops at ₹7,350. At 15 LPA, that part is bigger than the tax at normal slab rates, so the rule no longer helps."
+- **Better, and still wrong:** two of the three paragraphs explained the rule at 14 LPA, and 15 LPA's own taxable income was missing.
+- **Good:** "After employer PF, gratuity and the ₹75,000 standard deduction, your taxable income is ₹12,98,940. Because the ₹98,940 above the ₹12 lakh tax-free limit is higher than the normal slab tax (₹74,841), full slab rates apply. They bring annual tax to ₹77,830 with 4% cess, or ₹6,486 per month." Then one sentence of contrast with 14 LPA. The side-by-side sum is in a question.
 
 **3. A list packed into one block** (home loan eligibility)
 

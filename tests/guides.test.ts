@@ -106,7 +106,7 @@ describe('new vs old tax regime', () => {
     // ₹24.75 lakh less ₹75,000 is ₹24 lakh: 20,000 + 40,000 + 60,000 + 80,000 + 1,00,000. Less ₹50,000 it is ₹24.25 lakh: 12,500 + 1,00,000 + 30% of 14.25 lakh.
     const said = body(g), fresh = 20000 + 40000 + 60000 + 80000 + 100000, old = 12500 + 100000 + 0.3 * 1425000, two = (n: number) => `₹${(n / 1e5).toFixed(2)} lakh`;
     expect([two(fresh), two(old), two(old - fresh), (old - fresh) / 30000]).toEqual(['₹3.00 lakh', '₹5.40 lakh', '₹2.40 lakh', 8]);
-    for (const x of ['The old regime starts ₹2.40 lakh behind. Take a salary of ₹24.75 lakh.', 'the tax is ₹3.00 lakh. In the old regime, with no extra deductions, the tax is ₹5.40 lakh, which is ₹2.40 lakh more', 'Every ₹1 lakh of deductions saves ₹30,000.', 'you need 8 lots of ₹1 lakh (8 × ₹30,000 = ₹2.40 lakh)', 'The gap stays at ₹2.40 lakh until the surcharge begins, above ₹50 lakh of taxable income']) expect(said).toContain(x);
+    for (const x of ['The old regime starts ₹2.40 lakh behind. Take a salary of ₹24.75 lakh.', 'the tax is ₹3.00 lakh. In the old regime, with no extra deductions (after its ₹50,000 standard deduction), the tax is ₹5.40 lakh, which is ₹2.40 lakh more', 'Every ₹1 lakh of deductions saves ₹30,000.', 'you need deductions of ₹8 lakh (8 × ₹30,000 = ₹2.40 lakh)', 'The gap stays at ₹2.40 lakh until the surcharge begins, above ₹50 lakh of taxable income']) expect(said).toContain(x);
     for (const s of [24.75e5, 30e5, 40e5, 50e5]) expect(tax('old', s) - tax('new', s)).toBe(249600); // ₹2.40 lakh and 4% cess
     // The question on marginal relief: ₹13 lakh less ₹75,000, taxed on the slabs and then held to the part above ₹12 lakh.
     const relief = g.faqs.find((f) => /marginal relief/.test(f.q))!.a;
