@@ -277,11 +277,11 @@ It is the one authority on voice in this repo; where anything else here, or a sk
 What it asks of this site, and what holds it:
 
 - **An answer box** (the paragraph under "Summary" on a calculator, a salary page or a guide) answers the question in its first sentence, then says what decides it and what to do about it. 50 to 75 words, whole when lifted off
-  the page: no "above" or "below", no figure of an example. **No step is skipped** (the owner, 29-12-2026): it is written for a smart beginner, every number and term has its cause or meaning beside it, a list that is opened is closed, and clarity beats the word count. Its only figures are limits and rates set by
+  the page: no "above" or "below", no figure of an example. **No step is skipped** (the owner, 29-12-2026): it is written for a smart beginner, every number and term has its cause or meaning beside it, a list that is opened is closed, and clarity beats the word count. **One layer deep, no orphan figure** (the same day): the answer and its one plain reason, never a rule worked out in rupees (that goes in the working, a table or a question of the page), and no "That is ₹X". Its only figures are limits and rates set by
   law, a regulator or a scheme, read from `engine/data/`, what follows from them (₹12.75 lakh; the ₹8 lakh of extra deductions), and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the
   figures each may hold and the bridge some must say; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
 - **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence, with what was deducted and assumed. What follows explains the one rule that makes that salary different (a slab's edge, the rebate, the cap on tax just above it, the surcharge, the
-  PF ceiling), and no two pages may give the same reason. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
+  PF ceiling), and no two pages may give the same reason. The cap itself is worked in rupees in a question of the 13 lakh, 14 LPA and 15 LPA pages (`variantFaqs` in `src/words/tax.ts`). A pattern for many pages is written on 3 to 5 unlike ones first and read as printed. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
 - **No invented person or firm**, in sample figures either: "a salaried borrower", "a ₹40 lakh home loan" (`tests/copy.test.ts`).
 
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,

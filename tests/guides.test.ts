@@ -100,6 +100,21 @@ describe('new vs old tax regime', () => {
       expect(tax('old', s, d)).toBeLessThanOrEqual(tax('new', s) + 10); expect(tax('old', s, d - 200)).toBeGreaterThan(tax('new', s));
     }
   });
+  it('the surcharge: fewer deductions just above ₹50 lakh, ₹1 crore and ₹2 crore of taxable income, far more above ₹5 crore', () => {
+    // By hand: 30% slabs from the top down, then the surcharge, held at each line to the tax there and the income above it (Finance Bill, 2026, First Schedule, Paragraph F).
+    const LINES = { new: [[5e6, 10], [1e7, 15], [2e7, 25]], old: [[5e6, 10], [1e7, 15], [2e7, 25], [5e7, 37]] } as const, base = (r: 'new' | 'old', x: number) => (r === 'new' ? 300000 + (x - 24e5) * 0.3 : 112500 + (x - 10e5) * 0.3);
+    const full = (r: 'new' | 'old', x: number): number => {
+      const i = LINES[r].filter(([at]) => x > at).length - 1; if (i < 0) return base(r, x);
+      const [at, p] = LINES[r][i]!, before = i ? LINES[r][i - 1]![1] : 0;
+      return Math.min(base(r, x) * (1 + p / 100), base(r, at) * (1 + before / 100) + x - at);
+    };
+    const need = (s: number) => { let d = 0; while (full('old', s - 50000 - d) > full('new', s - 75000)) d += 500; return d; }, said = body(g);
+    for (const line of [5e6, 1e7, 2e7]) { near('₹8 lakh', need(line)); expect(need(line + 275000)).toBeLessThan(700000); near('₹8 lakh', need(line * 1.25)); }
+    expect(need(5e7)).toBeLessThan(801000); expect(need(5.2e7)).toBeGreaterThan(1500000);
+    expect(said).toContain('Just above ₹50 lakh, ₹1 crore and ₹2 crore of taxable income, you need less.'); expect(said).toContain('jumps to 37%, against 25% in the new');
+    const [, low, , high] = [...said.match(/At a (₹54 lakh) salary, about (₹[\d.]+ lakh) is enough/)!.slice(1), ...said.match(/At a (₹6 crore) salary, it takes about (₹\d+ lakh)/)!.slice(1)];
+    near(low!, need(54e5), 1e4); near(high!, need(6e7), 1e5);
+  });
   it('the worked ₹15 lakh case and the flat stretch of CTC', () => {
     const said = body(g);
     for (const n of [tax('old', 15e5, 425000), tax('old', 15e5, 605000), tax('new', 15e5)]) expect(said).toContain(`₹${n.toLocaleString('en-IN')}`);

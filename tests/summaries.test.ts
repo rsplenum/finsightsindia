@@ -36,13 +36,18 @@ describe('every answer box stands alone', () => {
 
 // No step skipped (the owner, 29-12-2026). A figure or a term in the first column is said only with its cause or its meaning, the second, in the same box.
 const BRIDGE: [RegExp, RegExp][] = [
-  [/₹12\.75 lakh/, /₹75,000 standard deduction[^.]*₹12 lakh|₹75,000 standard deduction plus the ₹12 lakh rebate|₹12\.75 lakh\./], [/₹8 lakh in|₹8 lakh of/, /extra deductions/], [/marginal relief/i, /law caps the tax/],
-  [/\bFOIR\b/, /income/], [/surcharge/, /added to the tax|addition to the tax|% of the tax and not of the income/], [/\bAPR\b/, /yearly (?:rate|cost)/], [/moratorium/, /repayment holiday/], [/\bXIRR\b/, /date/], [/\bTDS\b/, /tax at source/], [/annuity/, /regular pension for life/],
-  [/break-even/i, /(?!)/], [/specified premises/i, /(?!)/], [/\bbears?\b/, /(?!)/],
+  [/₹12\.75 lakh/, /₹75,000 standard deduction(?:[^.]|\.\d)*₹12 lakh|₹75,000 standard deduction plus the ₹12 lakh rebate|₹12\.75 lakh\./], [/₹8 lakh in|₹8 lakh of/, /extra deductions/], [/marginal relief/i, /law caps the tax.*marginal relief/],
+  [/\bFOIR\b/, /income/], [/surcharge/, /added to the tax|addition to the tax|% of the tax and not of the income/], [/\bAPR\b/, /yearly (?:rate|cost)/], [/moratorium/, /repayment holiday/], [/\bXIRR\b/, /yearly return.*date|date.*yearly return/], [/\bIRR\b/, /yearly (?:return|rate)/], [/\bCAGR\b/, /compound annual growth rate/], [/\bcess\b/, /tax/], [/\bTDS\b/, /tax at source/], [/annuity/, /regular pension for life/],
+  [/break-even/i, /(?!)/], [/specified premises/i, /(?!)/], [/\bLTV\b/, /(?!)/], [/\b87A\b/, /(?!)/], [/\bbears?\b/, /(?!)/],
 ];
 describe('no step is skipped', () => {
   it('a limit or a banking term has its cause or its meaning in the same box', () => {
     expect(all.flatMap(({ name, text }) => BRIDGE.filter(([said, why]) => said.test(text) && !why.test(text)).map(([x]) => `${name}: ${x}`))).toEqual([]);
+  });
+  it('no figure is an orphan: none hangs on "that is" or "it comes to", and none is a step of a sum worked inside the box', () => {
+    const ORPHAN = /\b(?:that|this|it|which) (?:is|was|comes to|works out (?:to|at)|amounts to) (?:only |just |about |nearly |exactly )?(?:₹|\d)/i, NESTED = /slabs (?:would |will )?charge|without (?:this|the|that) (?:cap|relief|rebate)|is charged ₹|instead of ₹/i;
+    expect(all.flatMap(({ name, text }) => [ORPHAN, NESTED].flatMap((x) => text.match(x)?.[0] ?? []).map((x) => `${name}: ${x}`))).toEqual([]);
+    expect('That is only ₹7,350 at 14 LPA').toMatch(ORPHAN); expect('Without the cap, you would pay').toMatch(NESTED);
   });
   it('a list that is opened is closed: as many limits or amounts are told as were promised', () => {
     const N: Record<string, number> = { two: 2, three: 3, four: 4 }, promised = all.filter(({ text }) => /\b(?:two|three|four) (?:limits|amounts)\b/i.test(text));
@@ -70,7 +75,7 @@ const LIMITS: Record<string, string[]> = {
   'percentage-calculator': ['100', '100'], 'doubling-time-calculator': ['72', '72', '6%', '10%'], 'simple-interest-calculator': ['100'], 'daily-interest-calculator': ['365'],
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
-  'new-vs-old-tax-regime-fy-2026-27': ['₹12.75 lakh', '2026', '27', '₹75,000', '₹12 lakh', '80', '₹8 lakh', '₹24.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
+  'new-vs-old-tax-regime-fy-2026-27': ['₹12.75 lakh', '2026', '27', '₹75,000', '₹12 lakh', '₹12.75 lakh', '80', '₹8 lakh', '₹24.75 lakh', '30%'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
   'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': ['2026', '8.2%', '7.7%', '7.5%', '7.4%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [],
 };
 describe('no figure of an example is in an answer box', () => {
@@ -99,7 +104,7 @@ function worked(gross: number) {
   const before = { 'nil slab': 0, rebate: 0, relief: x - 1200000, slabs: slab, surcharge: slab * 1.1 }[rule];
   return { x, slab, top, rule, tax: Math.round((before * 1.04) / 10) * 10 };
 }
-const SAYS = { 'nil slab': /tax starts above|at which tax starts|taxes only income above/, rebate: /rebate/, relief: /law caps the tax at that extra/, slabs: /slab|taxed at (?:2[05]|30)%|30% rate|no surcharge/i, surcharge: /10% surcharge/ };
+const SAYS = { 'nil slab': /tax starts above|at which tax starts|taxes only income above/, rebate: /rebate/, relief: /law caps the tax (?:at that extra|to protect your extra pay)/, slabs: /slab|taxed at (?:2[05]|30)%|30% rate|rate of 30%|no surcharge/i, surcharge: /10% surcharge/ };
 
 describe('a worked salary page names the rule its own salary meets', () => {
   for (const { s, text } of said.filter((x) => x.s.under)) it(s.slug, () => {
@@ -108,15 +113,24 @@ describe('a worked salary page names the rule its own salary meets', () => {
     if (ctc === undefined) expect(text).toContain(w.tax ? `salary is ${inr(w.tax)} in the new regime` : 'pays zero income tax in the new regime');
     else expect(text).toContain(`${inr((ctc - 2 * pf - (basic / 12 / 26) * 15 - 2400 - w.tax) / 12)} per month in hand`);
     expect(text).toMatch(SAYS[w.rule as keyof typeof SAYS]);
-    if (w.rule !== 'relief') expect(text).not.toMatch(/marginal relief|caps the tax at that extra/);
-    // The step between a salary and its taxable income, and what the CTC lost on the way to the bank, are always said.
-    if (/taxable income|charged on gross/i.test(text)) expect(text).toMatch(/standard deduction/);
+    if (w.rule !== 'relief') expect(text).not.toMatch(/marginal relief|law caps the tax/);
+    // Where the page gives its own taxable income, it says what came off the salary to reach it; and what the CTC lost on the way to the bank is always said.
+    if (new RegExp(`(?<![\\d.])${lakh(w.x)}`).test(text)) expect(text).toMatch(/standard deduction/);
     if (ctc !== undefined) expect(text).toContain(w.tax ? 'after PF, gratuity, professional tax and income tax' : 'after PF, gratuity and professional tax');
     if (w.rule !== 'surcharge') expect(text).not.toMatch(/including a 10% surcharge|surcharge is added/);
     // Where the page names the taxable income, it is this one.
     const named = [...text.matchAll(/[Tt]axable income (?:of|is|at|to exactly) (₹[\d,.]+(?: lakh)?)/g)].map((m) => m[1]);
     const old = lakh(Math.round((w.x + 25000) / 10) * 10);
     for (const n of named) expect([lakh(w.x), old, inr(w.x - 1200000)], `${text}`).toContain(n);
+  });
+  it('and the cap just above ₹12 lakh is worked in rupees in a question of the page, since its summary only says what the cap does', () => {
+    const gross = (ctc: number) => { const basic = ctc / 2; return ctc - Math.round((basic / 12) * 0.12) * 12 - (basic / 12 / 26) * 15; }, a = worked(gross(1400000)), b = worked(gross(1500000));
+    const told = (slug: string, q: RegExp) => { const f = wordsOf(SPECS.find((s) => s.slug === slug)!).faqs.find((x) => q.test(x.q)); expect(f, slug).toBeDefined(); return f!.a; };
+    for (const n of [a.x, a.x - 1200000, a.slab, a.tax, a.tax / 12]) expect(told('14-lpa-in-hand-salary', /so low at 14 LPA/)).toContain(inr(n));
+    for (const n of [a.x - 1200000, b.x - 1200000, b.slab]) expect(told('15-lpa-in-hand-salary', /higher at 15 LPA than at 14 LPA/)).toContain(inr(n));
+    expect(b.slab).toBeLessThan(b.x - 1200000);
+    const c = worked(1300000);
+    for (const n of [c.x, c.x - 1200000, c.slab, c.tax, c.slab * 1.04, c.slab * 1.04 - c.tax]) expect(told('income-tax-on-13-lakh-salary', /marginal relief save/)).toContain(inr(n));
   });
   it('and no two give the same reason: with the figures out, fewer than half their runs of four words are shared', () => {
     const runs = (t: string) => { const w = t.replace(/^[^.]*(?:\.\d+[^.]*)*\. /, '').replace(/₹[\d,.]+(?: lakh| crore)?|\d[\d,.]*%?/g, '#').split(/\s+/); return new Set(w.slice(3).map((_, i) => w.slice(i, i + 4).join(' '))); };
