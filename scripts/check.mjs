@@ -30,6 +30,7 @@
 // the words as drawn, in light and in dark, from the pixels behind them (4.5 to 1; 3 to 1 for large letters).
 // Pages are opened several at a time (CHECK_WORKERS, 6 unless set); CHECK_BROWSER=webkit runs the same in WebKit, and
 // CHECK_ONLY=<parts of addresses, with commas between> opens only the pages that fit; "/" alone is the home page.
+// CHECK_PART=1/2 opens every other page, and 2/2 the rest, so that two machines share the work; between them they open every page once.
 // CHECK_WIDER=4 draws every word 4% wider and CHECK_HINTING=full fits letters to whole pixels: the room-to-spare runs.
 // It also reports the script each page loads. Usage: npm run build && npm run check
 import { createRequire } from 'node:module';
@@ -60,6 +61,12 @@ const sandboxes = pages.filter((p) => p.startsWith(SANDBOX));
 pages.splice(0, pages.length, ...pages.filter((p) => !p.startsWith(SANDBOX)));
 const everyPage = [...pages];
 if (process.env.CHECK_ONLY) { const only = process.env.CHECK_ONLY.split(','), fits = (p) => only.some((o) => (o === '/' ? p === '/' : p.includes(o))); pages.splice(0, pages.length, ...pages.filter(fits)); sandboxes.splice(0, sandboxes.length, ...sandboxes.filter(fits)); }
+if (process.env.CHECK_PART) {
+  const [part, of] = process.env.CHECK_PART.split('/').map(Number);
+  if (!(Number.isInteger(part) && Number.isInteger(of) && part >= 1 && part <= of)) throw new Error(`CHECK_PART is "${process.env.CHECK_PART}"; it reads like 1/2`);
+  const mine = (_, i) => i % of === part - 1;
+  pages.splice(0, pages.length, ...pages.filter(mine)); sandboxes.splice(0, sandboxes.length, ...sandboxes.filter(mine));
+}
 
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);

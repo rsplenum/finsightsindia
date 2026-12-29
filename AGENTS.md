@@ -93,7 +93,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
 - `npm run verify`: tests, build, the audit, then the page check. Run it before every push. GitHub runs the same four on every pull
-  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in another.
+  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 
 ## Adding a calculator
