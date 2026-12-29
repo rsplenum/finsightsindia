@@ -34,11 +34,11 @@ function compute(v: Values): Result {
   if (!s) return { caseLine, headline: { label: 'Monthly in-hand salary', value: '' }, figures: [], working: [], problem: 'No monthly salary is left after these deductions. Reduce the variable pay or increase the CTC.' };
   const t = s.tax, saved = s.employeePf + s.employerPf + s.gratuity, taxes = t.tax + s.profTax, kept = s.inHandYear + s.variableInHand;
   // A label is short enough to stand on one line of a 360 px phone beside its amount; the rate and its base go in the note.
-  const pfOn = x.pf === 1 ? `${rs(PF_CEILING_MONTH)} a month` : 'basic pay';
+  const pfOn = x.pf === 1 ? `${rs(PF_CEILING_MONTH)} per month` : 'basic pay';
   // Every block is a paper sum that adds up as printed: amounts that are not whole rupees are cast line by line.
   const toSalary = paperSum().start('Yearly CTC', x.ctc), aside: string[] = [];
-  if (s.employerPf > 0) { toSalary.less("Employer PF contribution", s.employerPf, `${EMPLOYER_PF_PCT}% of ${pfOn}${x.pf === 1 ? '' : `, which is ${rs(s.basic / 12)} a month`}`); aside.push(`provident fund ${toSalary.lines.at(-1)!.value}`); }
-  if (s.gratuity > 0) { toSalary.less('Gratuity', s.gratuity, '15 days of basic pay, at 26 days a month'); aside.push(`gratuity ${toSalary.lines.at(-1)!.value}`); }
+  if (s.employerPf > 0) { toSalary.less("Employer PF contribution", s.employerPf, `${EMPLOYER_PF_PCT}% of ${pfOn}${x.pf === 1 ? '' : `, which is ${rs(s.basic / 12)} per month`}`); aside.push(`provident fund ${toSalary.lines.at(-1)!.value}`); }
+  if (s.gratuity > 0) { toSalary.less('Gratuity', s.gratuity, '15 days of basic pay, at 26 days per month'); aside.push(`gratuity ${toSalary.lines.at(-1)!.value}`); }
   toSalary.total('Yearly gross salary');
   if (s.variable > 0) toSalary.less('Variable pay', s.variable).total('Fixed gross salary');
   const taxedOn = paperSum().start('Yearly gross salary', s.gross).less('Standard deduction', t.standard);
@@ -50,8 +50,8 @@ function compute(v: Values): Result {
   if (aside.length) reaches.less('Employer PF and gratuity', s.employerPf + s.gratuity, aside.join(', '));
   if (s.variable > 0) reaches.less('Variable pay', s.variable, 'paid separately');
   if (aside.length || s.variable > 0) reaches.total(s.variable > 0 ? 'Fixed gross salary' : 'Yearly gross salary');
-  if (s.employeePf > 0) reaches.less('Your PF contribution', s.employeePf, `${EMPLOYEE_PF_PCT}% of ${pfOn}, ${rs(s.employeePfMonth)} a month`);
-  if (s.profTax > 0) reaches.less('Professional tax', s.profTax, `${rs(x.profTaxMonth)} a month`);
+  if (s.employeePf > 0) reaches.less('Your PF contribution', s.employeePf, `${EMPLOYEE_PF_PCT}% of ${pfOn}, ${rs(s.employeePfMonth)} per month`);
+  if (s.profTax > 0) reaches.less('Professional tax', s.profTax, `${rs(x.profTaxMonth)} per month`);
   reaches.less('Income tax', s.taxOnFixed, s.variable > 0 ? 'on fixed pay' : undefined).total('Yearly in-hand salary');
   const inHandLines: Line[] = [...reaches.lines, { op: '÷', label: 'Months', value: '12' }, { op: '=', label: 'Monthly in-hand salary', note: 'to the nearest rupee', value: rs(s.inHandMonth) }];
   const Name = x.regime === 'new' ? 'New regime' : 'Old regime';
@@ -75,7 +75,7 @@ function compute(v: Values): Result {
       : `You take home ${pct((kept / x.ctc) * 100, 1)} of your CTC. Another ${pct((saved / x.ctc) * 100, 1)} goes to PF${s.gratuity > 0 ? ' and gratuity' : ''}.`,
     bars: { title: 'Where your CTC goes', rows: [{ name: 'In-hand salary', value: kept, shown: short(kept), lit: true }, ...(s.employeePf + s.employerPf > 0 ? [{ name: 'PF, both shares', value: s.employeePf + s.employerPf, shown: short(s.employeePf + s.employerPf) }] : []), ...(s.gratuity > 0 ? [{ name: 'Gratuity', value: s.gratuity, shown: rs(s.gratuity) }] : []), { name: 'Income tax', value: t.tax, shown: rs(t.tax) }, ...(s.profTax > 0 ? [{ name: 'Professional tax', value: s.profTax, shown: rs(s.profTax) }] : [])],
       ledger: { title: 'Share of your CTC', rows: [['In hand', kept], [s.gratuity > 0 ? 'PF and gratuity' : 'PF', saved], ['Taxes', taxes]].map(([name, x]) => ({ name: name as string, shown: pct(((x as number) / v.ctc!) * 100, 1) })) } },
-    facts: { title: 'Assumed, change under More options', rows: [['Basic pay', `${v.basic}% of CTC`], ['Provident fund', x.pf === 2 ? 'None' : x.pf === 1 ? `${EMPLOYEE_PF_PCT}% of ${rs(PF_CEILING_MONTH)} a month` : `${EMPLOYEE_PF_PCT}% of basic from each side`], ['Gratuity', x.gratuityInCtc ? 'Included in CTC' : 'Not included in CTC'], ['Professional tax', x.profTaxMonth ? `${rs(x.profTaxMonth)} a month` : 'None'], ['Tax regime', Name]] },
+    facts: { title: 'Assumed, change under More options', rows: [['Basic pay', `${v.basic}% of CTC`], ['Provident fund', x.pf === 2 ? 'None' : x.pf === 1 ? `${EMPLOYEE_PF_PCT}% of ${rs(PF_CEILING_MONTH)} per month` : `${EMPLOYEE_PF_PCT}% of basic from each side`], ['Gratuity', x.gratuityInCtc ? 'Included in CTC' : 'Not included in CTC'], ['Professional tax', x.profTaxMonth ? `${rs(x.profTaxMonth)} per month` : 'None'], ['Tax regime', Name]] },
     working: [
       { title: 'CTC to gross salary', lines: toSalary.lines },
       { title: `${Name}: taxable income`, lines: taxed(taxedOn, t.taxable, 'Taxable income').lines },
@@ -87,7 +87,7 @@ function compute(v: Values): Result {
   };
 }
 
-const NOTE = `New regime, basic pay at ${A.basicPctOfCtc.value}% of CTC, PF on full basic, gratuity included in CTC, professional tax of ${rs(A.profTaxMonth.value)} a month.`;
+const NOTE = `New regime, basic pay at ${A.basicPctOfCtc.value}% of CTC, PF on full basic, gratuity included in CTC, professional tax of ${rs(A.profTaxMonth.value)} per month.`;
 const row = (ctc: number, link = true) => {
   const s = inHand(usual(ctc))!;
   return { cells: [lpa(ctc), rs(s.inHandMonth).slice(1), rs(s.gross / 12).slice(1), rs(s.tax.tax).slice(1), rs(s.employeePfMonth).slice(1)], href: link ? `/${slugOf(ctc)}/` : undefined };
@@ -98,14 +98,14 @@ const conventions = [
   `For a resident employee below 60, tax year ${TAX.taxYear} (${TAX.period}).`,
   `Basic pay is ${A.basicPctOfCtc.value}% of CTC. The rest of gross salary is treated as fully taxable allowances.`,
   `You and your employer each contribute ${EMPLOYEE_PF_PCT}% of basic pay to PF. The employer's share is part of CTC.`,
-  'Gratuity is 15 days of basic pay for the year, at 26 days a month, and is part of CTC.',
-  `Professional tax is ${rs(A.profTaxMonth.value)} a month and is not deducted from taxable income here.`,
+  'Gratuity is 15 days of basic pay for the year, at 26 days per month, and is part of CTC.',
+  `Professional tax is ${rs(A.profTaxMonth.value)} per month and is not deducted from taxable income here.`,
   'Yearly income tax is spread evenly over 12 months.',
 ];
 const sources = [
   ...TAX.sources.slice(0, 4).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
   { label: `Provident fund at ${EMPLOYEE_PF_PCT}% from each side: Ministry of Labour and Employment`, href: EPF.employeePct.url, date: EPF.readOn },
-  { label: `Provident fund wage ceiling of ${rs(PF_CEILING_MONTH)} a month from 17 September 2026: Press Information Bureau`, href: EPF.wageCeilingMonth.url, date: EPF.readOn },
+  { label: `Provident fund wage ceiling of ${rs(PF_CEILING_MONTH)} per month from 17 September 2026: Press Information Bureau`, href: EPF.wageCeilingMonth.url, date: EPF.readOn },
   { label: 'Gratuity at 15 days of pay for each year, a month taken as 26 days: Code on Social Security, 2020, section 53', href: GRATUITY.daysPerYear.url, date: GRATUITY.readOn },
 ];
 
@@ -118,7 +118,7 @@ const spec: Spec = {
   fields: fields(1200000),
   compute,
   title: () => 'CTC to In-Hand Salary Calculator FY 2026-27',
-  description: (r) => `${r.caseLine.split(',')[0]} gives ${r.headline.value} a month in hand in FY 2026-27, after PF, gratuity and income tax. Compare the new and old regimes.`,
+  description: (r) => `${r.caseLine.split(',')[0]} gives ${r.headline.value} per month in hand in FY 2026-27, after PF, gratuity and income tax. Compare the new and old regimes.`,
   quick(v) {
     // Both regimes on the reader's own split of pay. The old one is worked on the deductions in the box; while that says none and the
     // page is in the new regime, on the most section 80C allows, and the note says so.
@@ -141,7 +141,7 @@ const spec: Spec = {
   sources,
   rank: 2,
   related: ['income-tax-calculator', 'epf-calculator', 'gratuity-calculator', 'home-loan-eligibility-calculator', 'sip-calculator', 'emi-calculator'],
-  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} a month in hand`,
+  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} per month in hand`,
 };
 export default spec;
 
@@ -152,15 +152,15 @@ function caseSpec(ctc: number): Spec {
   const opens = fields(ctc);
   return {
     slug: slugOf(ctc), under: 'salary-calculator', group: 'tax', name: n,
-    h1: `${n} in-hand salary a month, FY 2026-27`,
+    h1: `${n} in-hand salary per month, FY 2026-27`,
     lede: `Monthly take-home pay on a CTC of ${short(ctc)}, after PF, gratuity and tax.`,
     fields: opens, compute,
-    title: (r) => `${n} in-hand salary: ${r.headline.value} a month in FY 2026-27`,
-    description: (r) => `A CTC of ${short(ctc)} (${n}) gives ${r.headline.value} a month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime and ${rs(s.employeePfMonth)} a month to your PF.`,
+    title: (r) => `${n} in-hand salary: ${r.headline.value} per month in FY 2026-27`,
+    description: (r) => `A CTC of ${short(ctc)} (${n}) gives ${r.headline.value} per month in hand in FY 2026-27: ${t.tax === 0 ? 'no income tax' : `${rs(t.tax)} of income tax`} in the new regime and ${rs(s.employeePfMonth)} per month to your PF.`,
     quick: () => ({ caption: `In-hand salary near ${n}`, head: HEAD, rows: near.map((c) => row(c, c !== ctc)), note: NOTE }),
     conventions, sources,
     related: ['salary-calculator', 'income-tax-calculator', 'epf-calculator', 'home-loan-eligibility-calculator', 'sip-calculator', 'emi-calculator'],
-    card: (r) => `${r.headline.value} a month in hand`,
+    card: (r) => `${r.headline.value} per month in hand`,
   };
 }
 export const variants: Spec[] = CASES.map(caseSpec);

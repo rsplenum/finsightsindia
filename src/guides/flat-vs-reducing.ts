@@ -28,7 +28,7 @@ export const FLAT_REDUCING: Guide = {
   title: 'Flat Rate vs Reducing Balance Loans: KFS and APR Explained',
   description: `A ${FLAT}% flat rate is about ${two(f.truePct)} on a reducing balance over ${M / 12} years. How fees and GST raise the APR, and what RBI’s Key Facts Statement must show.`,
   lede: 'Why a low flat rate can be the costlier loan, and the one figure to compare.',
-  summary: `A flat rate charges interest on the full loan until the last EMI. A reducing rate charges it only on what you still owe. So the same EMI shows a much lower rate when it is quoted flat. Fees and GST raise the cost further. The APR in the Key Facts Statement includes them all, so compare loans on that.`,
+  summary: `A flat rate charges interest on the full loan until the last EMI. A reducing rate charges it only on what you still owe. So the same EMI shows a much lower rate when it is quoted flat. The annual percentage rate (APR) puts the interest, the fees and the GST on them into one yearly rate. Lenders must show it in the Key Facts Statement, so compare loans on the APR.`,
   sections: [
     { id: 'difference', jump: 'The difference', h2: 'Same rate, two different loans', blocks: [
       `Every EMI repays part of the loan, so you owe less each month. A reducing rate charges interest on that smaller balance. A flat rate ignores your repayments and charges interest on the original amount throughout.`,

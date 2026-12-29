@@ -54,10 +54,10 @@ const spec: Spec = {
     const rate = r.found.ratePct, up = r.gain >= 0, cash = times(r.multiple);
     return {
       caseLine,
-      headline: { label: `${name} a year`, value: pct(rate) },
+      headline: { label: `${name} p.a.`, value: pct(rate) },
       figures: [{ label: 'Total invested', value: short(r.paid) }, { label: 'Total received', value: short(r.received) }, { label: up ? 'Net gain' : 'Net loss', value: short(Math.abs(r.gain)), tone: up ? 'good' : 'bad' }, { label: 'Cash multiple', value: `${r.multiple.toFixed(2)}×` }],
       split: up ? [{ label: 'Invested', value: r.paid, shown: short(r.paid) }, { label: 'Gain', value: r.gain, shown: short(r.gain) }] : undefined,
-      insight: up ? `You get back ${cash} what you paid, which is ${pct(rate)} a year for the time it was invested.` : `You get back less than you paid, a loss of ${pct(-rate)} a year.`,
+      insight: up ? `You get back ${cash} what you paid, which is ${pct(rate)} per year for the time it was invested.` : `You get back less than you paid, a loss of ${pct(-rate)} per year.`,
       working: [
         { title: 'Money paid and received', lines: up ? [
           { label: 'Total received', value: rs(r.received) }, { op: '−', label: 'Total invested', value: rs(r.paid) }, { op: '=', label: 'Net gain', value: rs(r.gain) },
@@ -65,7 +65,7 @@ const spec: Spec = {
         { title: 'Cash multiple', lines: [{ label: 'Total received', value: rs(r.received) }, { op: '÷', label: 'Total invested', value: rs(r.paid) }, { op: '=', label: 'Cash multiple', note: 'takes no account of time', value: `${r.multiple.toFixed(2)}×` }] },
         { title: `${name}, proved`, lines: [
           { label: 'Total invested', value: rs(r.paid) },
-          { op: up ? '+' : '−', label: up ? 'Growth' : 'Loss', note: `at ${pct(rate)} a year on the balance`, value: rs(Math.abs(r.gain)) },
+          { op: up ? '+' : '−', label: up ? 'Growth' : 'Loss', note: `at ${pct(rate)} per year on the balance`, value: rs(Math.abs(r.gain)) },
           { op: '−', label: 'Total received', value: rs(r.received) },
           { op: '=', label: 'Balance left at the end', note: `the ${name} is the rate that leaves nothing`, value: rs(0) },
         ] },
@@ -81,7 +81,7 @@ const spec: Spec = {
     };
   },
   title: () => 'IRR and XIRR Calculator: Yearly Return on Any Cash Flow',
-  description: (r) => `${r.caseLine} is ${r.headline.label.startsWith('X') ? 'an XIRR' : 'an IRR'} of ${r.headline.value} a year. Work out the return on a policy, a flat, a business or an irregular SIP.`,
+  description: (r) => `${r.caseLine} is ${r.headline.label.startsWith('X') ? 'an XIRR' : 'an IRR'} of ${r.headline.value} per year. Work out the return on a policy, a flat, a business or an irregular SIP.`,
   quick() {
     const row = (name: string, set: Values) => { const v = { ...START, ...set }, r = at(v); return { cells: [name, plain(r.paid), plain(r.received), r.multiple.toFixed(2), r.found!.ratePct.toFixed(2)], set }; };
     return {
@@ -103,7 +103,7 @@ const spec: Spec = {
   ],
   checked: '2026-12-28',
   related: ['insurance-policy-return-calculator', 'cagr-calculator', 'sip-calculator', 'real-return-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a year`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per year`,
 };
 const START: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
 export default spec;

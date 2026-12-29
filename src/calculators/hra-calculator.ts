@@ -31,7 +31,7 @@ const spec: Spec = {
       { slide: [0, 10000000], hint: 'Include dearness allowance only if it forms part of your retirement benefits.' }),
     rupees('hra', 'Yearly HRA received', D.hra, 0, 1000000000, 10000, [240000, 400000, 600000, 800000], { slide: [0, 5000000] }),
     rupees('rent', 'Yearly rent paid', D.rent, 0, 1000000000, 12000, [180000, 240000, 360000, 600000],
-      { slide: [0, 5000000], hint: `${rs(D.rent / 12)} a month is ${rs(D.rent)} a year.` }),
+      { slide: [0, 5000000], hint: `${rs(D.rent / 12)} per month is ${rs(D.rent)} per year.` }),
     choice('city', 'Work location', D.city, [{ value: 1, label: `Metro, 8 cities (${DATA.namedCitiesPct}%)` }, { value: 0, label: `Non-metro (${DATA.otherPlacesPct}%)` }],
       { words: CITY_WORDS, hint: `Metro: ${CITIES}.` }),
     choice('slab', 'Old regime slab rate, to see tax saved', D.slab, [{ value: 0, label: 'Skip' }, ...SLABS.map((r) => ({ value: r, label: `${r}%` }))],
@@ -51,7 +51,7 @@ const spec: Spec = {
       : x.rent === 0 ? 'You pay no rent, so your full HRA is taxable.'
       : x.exempt === 0 ? `Your rent is within ${TENTH} of salary (${rs(x.tenth)}), so your full HRA is taxable.`
       : x.taxable === 0 ? 'Your full HRA is exempt.'
-      : x.limit === 'rent' ? `Your rent sets the limit. A rent of ${rs(rentThatFillsIt(input(v)))} a year would give the maximum exemption.`
+      : x.limit === 'rent' ? `Your rent sets the limit. A rent of ${rs(rentThatFillsIt(input(v)))} per year would give the maximum exemption.`
       : `The ${x.cityPct}% of salary limit applies, so a higher rent will not increase the exemption.`;
     return {
       caseLine: `${short(x.salary)} salary, ${short(x.received)} HRA, ${short(x.rent)} rent, ${named ? 'metro' : 'non-metro'}`,
@@ -106,6 +106,6 @@ const spec: Spec = {
   sources: DATA.sources.filter((s) => s.sure === 'verified').map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
   related: ['income-tax-calculator', 'salary-calculator', 'capital-gains-tax-calculator', 'rent-vs-buy-calculator', 'epf-calculator', 'home-loan-emi-calculator'],
   // The opening case, said short for the home page: the card is only ever drawn for it.
-  card: (r) => `${short(D.salary)} basic, ${rs(D.rent / 12)} rent a month: ${r.headline.value} exempt`,
+  card: (r) => `${short(D.salary)} basic, ${rs(D.rent / 12)} rent per month: ${r.headline.value} exempt`,
 };
 export default spec;

@@ -17,17 +17,17 @@ const spec: Spec = {
   lede: 'Your actual return after tax and inflation.',
   fields: [
     rupees('amount', 'Amount invested', D.amount, 1000, 10000000000, 10000, [100000, 500000, 1000000, 2500000]),
-    percent('rate', 'Return a year, before tax', 7, 0, 30, 0.25, [6, 7, 8, 10], { half: true }),
+    percent('rate', 'Return p.a., before tax', 7, 0, 30, 0.25, [6, 7, 8, 10], { half: true }),
     percent('tax', 'Tax rate on the gain', D.tax, 0, 50, 1, [5, 10, 20, 30], { half: true, hint: 'Your tax slab for this income.' }),
-    percent('inflation', 'Inflation a year', D.inflation, 0, 20, 0.5, [4, 5, 6, 7]),
+    percent('inflation', 'Inflation p.a.', D.inflation, 0, 20, 0.5, [4, 5, 6, 7]),
     years('years', 'Investment period', D.years, 1, 40, [1, 5, 10, 20], { more: true }),
   ],
   compute(v) {
     const x = run(v);
     const behind = x.realPct < -0.005, level = Math.abs(x.realPct) <= 0.005;
-    const label = behind ? 'Purchasing power lost each year' : 'Real return a year';
+    const label = behind ? 'Purchasing power lost each year' : 'Real return p.a.';
     return {
-      caseLine: `${pct(v.rate!)} a year, ${pct(v.tax!)} tax, ${pct(v.inflation!)} inflation`,
+      caseLine: `${pct(v.rate!)} per year, ${pct(v.tax!)} tax, ${pct(v.inflation!)} inflation`,
       headline: { label, brief: behind ? 'Lost each year' : undefined, value: level ? '0%' : pct(Math.abs(x.realPct)) },
       figures: [
         { label: 'After tax', value: pct(x.afterTaxPct) },
@@ -37,12 +37,12 @@ const spec: Spec = {
       ],
       split: [{ label: 'Value in today\'s money', value: x.buys, shown: short(x.buys) }, { label: 'Lost to inflation', value: x.value - x.buys, shown: short(x.value - x.buys) }],
       insight: behind
-        ? `The balance grows but buys less. ${x.keepUpPct === undefined ? 'With the whole gain taxed away, no return can match inflation.' : `You need ${pct(x.keepUpPct)} a year before tax to match inflation.`}`
-        : `In today's money, ${short(v.amount!)} becomes ${short(x.buys)}: a real ${pct(Math.abs(x.realPct))} a year, not ${pct(v.rate!)}.`,
+        ? `The balance grows but buys less. ${x.keepUpPct === undefined ? 'With the whole gain taxed away, no return can match inflation.' : `You need ${pct(x.keepUpPct)} per year before tax to match inflation.`}`
+        : `In today's money, ${short(v.amount!)} becomes ${short(x.buys)}: a real ${pct(Math.abs(x.realPct))} per year, not ${pct(v.rate!)}.`,
       working: [
         // Printed to as many places as the two boxes can give (two each), so the three lines add up as printed.
         { title: 'Return after tax', lines: [
-          { label: 'Return a year, before tax', value: pct(v.rate!) },
+          { label: 'Return p.a., before tax', value: pct(v.rate!) },
           { op: '−', label: 'Tax', note: `${pct(v.tax!)} of ${pct(v.rate!)}`, value: pct(percentOf(v.tax!, v.rate!), 6) },
           { op: '=', label: 'Return after tax', value: pct(x.afterTaxPct, 6) },
         ] },
@@ -60,8 +60,8 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Real Return Calculator: ${r.caseLine.split(' ')[0]} is really ${r.headline.label.startsWith('Purchasing') ? '−' : ''}${r.headline.value} a year`,
-  description: (r) => `${r.caseLine}: ${r.figures[0]!.value} after tax and a real ${r.headline.label.startsWith('Purchasing') ? 'loss' : 'gain'} of ${r.headline.value} a year. Compare returns from 5% to 15%.`,
+  title: (r) => `Real Return Calculator: ${r.caseLine.split(' ')[0]} is really ${r.headline.label.startsWith('Purchasing') ? '−' : ''}${r.headline.value} per year`,
+  description: (r) => `${r.caseLine}: ${r.figures[0]!.value} after tax and a real ${r.headline.label.startsWith('Purchasing') ? 'loss' : 'gain'} of ${r.headline.value} per year. Compare returns from 5% to 15%.`,
   quick(v) {
     return {
       caption: `Real return at ${pct(v.tax!)} tax and ${pct(v.inflation!)} inflation`,
@@ -79,6 +79,6 @@ const spec: Spec = {
     'The 7% return, 30% tax and 6% inflation are example assumptions. Enter your own.',
   ],
   related: ['inflation-calculator', 'fd-calculator', 'income-tax-calculator', 'cagr-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.label.startsWith('Purchasing') ? 'loses' : 'gains'} ${r.headline.value} a year`,
+  card: (r) => `${r.caseLine}: ${r.headline.label.startsWith('Purchasing') ? 'loses' : 'gains'} ${r.headline.value} per year`,
 };
 export default spec;

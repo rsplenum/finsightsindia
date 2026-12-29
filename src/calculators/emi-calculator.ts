@@ -15,7 +15,7 @@ const spec: Spec = {
   lede: 'Monthly EMI and total interest on any loan.',
   fields: [
     rupees('amount', 'Loan amount', 5000000, 10000, 500000000, 100000, [2500000, 5000000, 7500000, 10000000]),
-    percent('rate', 'Interest rate a year', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
+    percent('rate', 'Interest rate p.a.', 8.5, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
     years('years', 'Loan tenure', 20, 1, 30, [10, 15, 20, 30], { half: true }),
   ],
   compute(v) {
@@ -40,7 +40,7 @@ const spec: Spec = {
       working: [
         { title: 'EMI split in month 1', lines: [
           { label: 'Loan balance', value: rs(first.opening) },
-          { op: '×', label: 'Monthly interest rate', note: `${pct(v.rate!)} a year ÷ 12`, value: pct(v.rate! / 12, 4) },
+          { op: '×', label: 'Monthly interest rate', note: `${pct(v.rate!)} per year ÷ 12`, value: pct(v.rate! / 12, 4) },
           { op: '=', label: 'Interest in month 1', value: rs(first.interest) },
           { label: 'EMI', value: rs(s.first) },
           { op: '−', label: 'Interest in month 1', value: rs(first.interest) },
@@ -63,11 +63,11 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `EMI Calculator: ${r.headline.value} a month on ${r.caseLine.replace(' over ', ' for ')}`,
-  description: (r) => `A loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. The EMI for other loans and years, and the working.`,
+  title: (r) => `EMI Calculator: ${r.headline.value}/month on ${r.caseLine.replace(' over ', ' for ')}`,
+  description: (r) => `A loan of ${r.caseLine} costs ${r.headline.value} per month and ${r.figures[0]!.value} in interest. The EMI for other loans and years, and the working.`,
   quick(v) {
     return {
-      caption: `EMI a month by loan and tenure, at ${pct(v.rate!)}`,
+      caption: `Monthly EMI by loan and tenure, at ${pct(v.rate!)}`,
       head: ['Loan', ...TENURES.map((y) => `${yrs(y)} (₹)`)],
       rows: AMOUNTS.map((amount) => ({
         cells: [short(amount), ...TENURES.map((y) => rs(emiLoan({ amount, ratePct: v.rate!, months: y * 12 })!.first).slice(1))],
@@ -83,6 +83,6 @@ const spec: Spec = {
     'Processing fees and insurance are not included.',
   ],
   related: ['loan-prepayment-calculator', 'sip-calculator', 'fd-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a month`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per month`,
 };
 export default spec;

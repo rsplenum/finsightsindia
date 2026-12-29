@@ -1,5 +1,5 @@
 // The answer box of every page: the paragraph under "Summary" on a calculator, a worked salary page and a guide. It must make whole sense lifted off
-// the page by a search engine: 45 to 60 words, no word pointing at another part of the page, and no figure of an example. The standard is
+// the page by a search engine: 50 to 75 words, no step skipped, no word pointing at another part of the page, and no figure of an example. The standard is
 // .claude/skills/plain-finance-copy/SKILL.md.
 import { describe, expect, it } from 'vitest';
 import { GUIDES } from '../src/guides';
@@ -19,8 +19,8 @@ describe('every answer box stands alone', () => {
     expect(Object.keys(SUMMARIES).sort()).toEqual(TOOLS.map((s) => s.slug).sort());
     expect(new Set(all.map((x) => x.text)).size).toBe(SPECS.length + GUIDES.length);
   });
-  it('is 45 to 60 words', () => {
-    expect(all.map(({ name, text }) => [name, text.split(/\s+/).length] as const).filter(([, n]) => n < 45 || n > 60)).toEqual([]);
+  it('is 50 to 75 words', () => {
+    expect(all.map(({ name, text }) => [name, text.split(/\s+/).length] as const).filter(([, n]) => n < 50 || n > 75)).toEqual([]);
   });
   it('points at nothing else on its page', () => {
     // "Above ₹75 lakh" and "below 10 years" are limits; "the loan below" and "shown above." are places on a page.
@@ -34,22 +34,43 @@ describe('every answer box stands alone', () => {
   });
 });
 
+// No step skipped (the owner, 29-12-2026). A figure or a term in the first column is said only with its cause or its meaning, the second, in the same box.
+const BRIDGE: [RegExp, RegExp][] = [
+  [/₹12\.75 lakh/, /₹75,000 standard deduction[^.]*₹12 lakh|₹75,000 standard deduction plus the ₹12 lakh rebate|₹12\.75 lakh\./], [/₹8 lakh in|₹8 lakh of/, /extra deductions/], [/marginal relief/i, /law caps the tax/],
+  [/\bFOIR\b/, /income/], [/surcharge/, /added to the tax|addition to the tax|% of the tax and not of the income/], [/\bAPR\b/, /yearly (?:rate|cost)/], [/moratorium/, /repayment holiday/], [/\bXIRR\b/, /date/], [/\bTDS\b/, /tax at source/], [/annuity/, /regular pension for life/],
+  [/break-even/i, /(?!)/], [/specified premises/i, /(?!)/], [/\bbears?\b/, /(?!)/],
+];
+describe('no step is skipped', () => {
+  it('a limit or a banking term has its cause or its meaning in the same box', () => {
+    expect(all.flatMap(({ name, text }) => BRIDGE.filter(([said, why]) => said.test(text) && !why.test(text)).map(([x]) => `${name}: ${x}`))).toEqual([]);
+  });
+  it('a list that is opened is closed: as many limits or amounts are told as were promised', () => {
+    const N: Record<string, number> = { two: 2, three: 3, four: 4 }, promised = all.filter(({ text }) => /\b(?:two|three|four) (?:limits|amounts)\b/i.test(text));
+    expect(promised.length).toBeGreaterThanOrEqual(6);
+    for (const { name, text } of promised) {
+      const n = N[text.match(/\b(two|three|four) (?:limits|amounts)\b/i)![1]!.toLowerCase()]!;
+      const ordinals = ['The first is', 'The second is', 'The third is'].filter((x) => text.includes(x)).length, listed = text.match(/amounts: ([^.]*)\./)?.[1]!.split(/, (?:and )?/).length ?? 0;
+      expect(ordinals || listed, name).toBe(n);
+    }
+  });
+});
+
 // Every figure a calculator's answer box may print, typed here by hand from the rule it comes from (the second reading of the dated files). A page that
 // is not named holds none at all. So an example's figure cannot come back unseen, and a rate that changes at its source is met here too.
 const BANDS_HOME = ['90%', '₹30 lakh', '80%', '₹75 lakh', '75%'], BANDS_GOLD = ['85%', '₹2.5 lakh', '80%', '₹5 lakh', '75%'], QUARTER = '2026';
 const LIMITS: Record<string, string[]> = {
-  'home-loan-eligibility-calculator': ['40%', '60%', ...BANDS_HOME], 'personal-loan-eligibility-calculator': ['40%', '60%'], 'car-loan-eligibility-calculator': ['85%'],
+  'home-loan-eligibility-calculator': ['40%', '60%', ...BANDS_HOME, '10%', '25%'], 'personal-loan-eligibility-calculator': ['40%', '60%'], 'car-loan-eligibility-calculator': ['85%'],
   'gold-loan-calculator': [...BANDS_GOLD, '22', '24'], 'dscr-calculator': ['1.00', '1.25'], 'flat-vs-reducing-rate-calculator': ['1.7', '1.9'],
-  'fd-calculator': ['₹50,000', '₹1 lakh'], 'ppf-calculator': ['15', '₹1.5 lakh', '7.1%', QUARTER, '5', '5'], 'sukanya-samriddhi-calculator': ['10', '8.2%', QUARTER, '₹1.5 lakh', '15', '21', '6'],
+  'fd-calculator': ['₹50,000', '₹1 lakh'], 'ppf-calculator': ['15', '₹1.5 lakh', '7.1%', QUARTER, '5', '5', '5'], 'sukanya-samriddhi-calculator': ['10', '8.2%', QUARTER, '₹1.5 lakh', '15', '21', '6'],
   'nsc-calculator': ['5', '7.7%', QUARTER, '80'], 'kisan-vikas-patra-calculator': ['115', '9', '7', '7.5%', QUARTER, '80'], 'scss-calculator': ['8.2%', QUARTER, '60', '₹30 lakh', '5'],
   'post-office-fd-calculator': ['1', '2', '3', '5', '6.9%', '7.5%', QUARTER, '5', '80'], 'post-office-monthly-income-scheme-calculator': ['7.4%', QUARTER, '5', '₹9 lakh', '₹15 lakh'],
-  'epf-calculator': ['12%', '8.33%', '₹25,000', '8.25%'], 'nps-calculator': ['60', '₹12 lakh', '80%', '20%', '40%'], 'gratuity-calculator': ['15', '26', '5', '6', '₹20 lakh'],
-  'income-tax-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '80'], 'salary-calculator': ['2026', '27', '₹12.75 lakh'], 'hra-calculator': ['10%', '50%', '40%'],
+  'epf-calculator': ['12%', '8.33%', '₹25,000', '8.25%'], 'nps-calculator': ['60', '₹12 lakh', '80%', '20%', '40%'], 'gratuity-calculator': ['15', '26', '15', '5', '6', '₹20 lakh'],
+  'income-tax-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh', '80'], 'salary-calculator': ['2026', '27', '₹12.75 lakh', '₹75,000', '₹12 lakh'], 'hra-calculator': ['10%', '50%', '40%'],
   'capital-gains-tax-calculator': ['12', '12.5%', '₹1.25 lakh', '20%', '24', '12.5%'], 'gst-calculator': ['5%', '18%', '40%', '18%', '1.18', '18%'],
   'percentage-calculator': ['100', '100'], 'doubling-time-calculator': ['72', '72', '6%', '10%'], 'simple-interest-calculator': ['100'], 'daily-interest-calculator': ['365'],
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
-  'new-vs-old-tax-regime-fy-2026-27': ['₹12.75 lakh', '2026', '27', '80', '₹8 lakh', '30%'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
+  'new-vs-old-tax-regime-fy-2026-27': ['₹12.75 lakh', '2026', '27', '₹75,000', '₹12 lakh', '80', '₹8 lakh', '₹24.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
   'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': ['2026', '8.2%', '7.7%', '7.5%', '7.4%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [],
 };
 describe('no figure of an example is in an answer box', () => {
@@ -78,16 +99,19 @@ function worked(gross: number) {
   const before = { 'nil slab': 0, rebate: 0, relief: x - 1200000, slabs: slab, surcharge: slab * 1.1 }[rule];
   return { x, slab, top, rule, tax: Math.round((before * 1.04) / 10) * 10 };
 }
-const SAYS = { 'nil slab': /nil slab|starts to tax/, rebate: /rebate|tax is nil|No income tax is payable/, relief: /marginal relief/, slabs: /slab|taxed at 30%|rebate and marginal relief have both ended|no surcharge/i, surcharge: /10% surcharge|surcharge still at 10%/ };
+const SAYS = { 'nil slab': /tax starts above|at which tax starts|taxes only income above/, rebate: /rebate/, relief: /law caps the tax at that extra/, slabs: /slab|taxed at (?:2[05]|30)%|30% rate|no surcharge/i, surcharge: /10% surcharge/ };
 
 describe('a worked salary page names the rule its own salary meets', () => {
   for (const { s, text } of said.filter((x) => x.s.under)) it(s.slug, () => {
     const v = defaults(s), ctc = v.ctc, basic = (ctc ?? 0) / 2, pf = Math.round((basic / 12) * 0.12) * 12;
     const w = worked(ctc === undefined ? v.salary! : ctc - pf - (basic / 12 / 26) * 15);
-    if (ctc === undefined) expect(text).toContain(w.tax ? `salary is ${inr(w.tax)} in the new regime` : 'o income tax');
-    else expect(text).toContain(`${inr((ctc - 2 * pf - (basic / 12 / 26) * 15 - 2400 - w.tax) / 12)} a month in hand`);
+    if (ctc === undefined) expect(text).toContain(w.tax ? `salary is ${inr(w.tax)} in the new regime` : 'pays zero income tax in the new regime');
+    else expect(text).toContain(`${inr((ctc - 2 * pf - (basic / 12 / 26) * 15 - 2400 - w.tax) / 12)} per month in hand`);
     expect(text).toMatch(SAYS[w.rule as keyof typeof SAYS]);
-    if (w.rule !== 'relief') expect(text).not.toMatch(/because marginal relief limits it|marginal relief applies/);
+    if (w.rule !== 'relief') expect(text).not.toMatch(/marginal relief|caps the tax at that extra/);
+    // The step between a salary and its taxable income, and what the CTC lost on the way to the bank, are always said.
+    if (/taxable income|charged on gross/i.test(text)) expect(text).toMatch(/standard deduction/);
+    if (ctc !== undefined) expect(text).toContain(w.tax ? 'after PF, gratuity, professional tax and income tax' : 'after PF, gratuity and professional tax');
     if (w.rule !== 'surcharge') expect(text).not.toMatch(/including a 10% surcharge|surcharge is added/);
     // Where the page names the taxable income, it is this one.
     const named = [...text.matchAll(/[Tt]axable income (?:of|is|at|to exactly) (₹[\d,.]+(?: lakh)?)/g)].map((m) => m[1]);

@@ -237,7 +237,7 @@ Six reference guides, and `/guides/` which lists them. A calculator answers "how
 
 - **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
   document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
-- **Order.** Title; summary of 45 to 60 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,300 words in all.
+- **Order.** Title; summary of 50 to 75 words with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four or five questions; related calculators; sources. 1,000 to 1,400 words in all.
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
 - **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The footer, the sitemap, `llms.txt` and the search find it.
@@ -276,10 +276,11 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 It is the one authority on voice in this repo; where anything else here, or a skill under `.agents/skills/` (written for the old site's articles), says otherwise about wording, it wins. Do not add a second.
 What it asks of this site, and what holds it:
 
-- **An answer box** (the paragraph under "Summary" on a calculator, a salary page or a guide) answers the question in its first sentence, says what decides it in the second and what to do about it in the third. 45 to 60 words, whole when lifted off
-  the page: no "above" or "below", no figure of an example. Its only figures are limits and rates set by law, a regulator or a scheme, read from `engine/data/`, and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the
-  figures each may hold; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
-- **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence. The second names the one rule that makes that salary different (a slab's edge, the rebate, marginal relief, the surcharge, the
+- **An answer box** (the paragraph under "Summary" on a calculator, a salary page or a guide) answers the question in its first sentence, then says what decides it and what to do about it. 50 to 75 words, whole when lifted off
+  the page: no "above" or "below", no figure of an example. **No step is skipped** (the owner, 29-12-2026): it is written for a smart beginner, every number and term has its cause or meaning beside it, a list that is opened is closed, and clarity beats the word count. Its only figures are limits and rates set by
+  law, a regulator or a scheme, read from `engine/data/`, what follows from them (₹12.75 lakh; the ₹8 lakh of extra deductions), and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the
+  figures each may hold and the bridge some must say; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
+- **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence, with what was deducted and assumed. What follows explains the one rule that makes that salary different (a slab's edge, the rebate, the cap on tax just above it, the surcharge, the
   PF ceiling), and no two pages may give the same reason. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
 - **No invented person or firm**, in sample figures either: "a salaried borrower", "a ₹40 lakh home loan" (`tests/copy.test.ts`).
 
@@ -288,6 +289,8 @@ Eligible loan amount. Phrases taken off the site for good are listed in `scripts
 The maker is named on About alone; every calculator says one of two things with its date, linked to "How we check": "Verified against
 primary sources" where the page cites a law, a scheme's rules or a regulator (31 of them), "Formula verified" where it is arithmetic alone (31). Which one follows from the
 sources the page cites (`src/components/Rules.astro`), and `scripts/audit-aio.mjs` holds the two together.
+
+**Rates and periods.** A rate is "p.a." or "per year"; a label says "Monthly in-hand salary" or "Annual fee"; everywhere else "per month" and "per year". Never "8.5% a year" or "EMI a month"; "once a year" is fine. `tests/copy.test.ts` reads every page for it.
 
 Plain and short. Amounts as "₹50 lakh" and "₹1.28 crore". A unit once, in a table's heading; rupees once, over the table. No "first
 principles", no sales talk, no promise of returns. Explanations say "a borrower", "an investor".

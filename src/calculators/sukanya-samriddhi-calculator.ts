@@ -18,13 +18,13 @@ const spec: Spec = {
   lede: 'Maturity value of a Sukanya Samriddhi account for your daughter.',
   fields: [
     rupees('yearly', 'Yearly deposit', 100000, S.minYear, 10000000, 500, [12000, 60000, 100000, 150000], { slide: [5000, S.maxYear] }),
-    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, [7.6, 8, 8.2, 8.5], { half: true, hint: notified(S.ratePct) }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 1, 15, 0.1, [7.6, 8, 8.2, 8.5], { half: true, hint: notified(S.ratePct) }),
     number('age', 'Daughter\'s age at opening', 1, 0, S.maxAgeAtOpening - 1, 1, 'years', [0, 1, 5, 9], { half: true }),
     choice('when', 'Deposit timing', 1, [{ value: 1, label: 'Yearly, by 5 April' }, { value: 2, label: 'Monthly, by the 5th' }, { value: 3, label: 'Yearly, in March' }], { more: true }),
   ],
   compute(v) {
-    const caseLine = `${short(v.yearly!)} a year at ${pct(v.rate!)}, opened at age ${v.age}`;
-    if (v.yearly! > S.maxYear) return noAnswer(caseLine, `The Sukanya Samriddhi limit is ${rs(S.maxYear)} a year. Enter ${rs(S.maxYear)} or less.`);
+    const caseLine = `${short(v.yearly!)} per year at ${pct(v.rate!)}, opened at age ${v.age}`;
+    if (v.yearly! > S.maxYear) return noAnswer(caseLine, `The Sukanya Samriddhi limit is ${rs(S.maxYear)} per year. Enter ${rs(S.maxYear)} or less.`);
     const p = sukanya(v.yearly!, v.rate!, HABITS[v.when!] ?? HABITS[1]);
     const atStop = p.years[PAY - 1]!.value, at18 = p.years[18 - v.age! - 1]!.value;
     const endAge = v.age! + TERM;
@@ -43,12 +43,12 @@ const spec: Spec = {
           { label: 'Deposit each year', value: rs(v.yearly!) },
           { op: '×', label: 'Years of deposits', value: String(PAY) },
           { op: '=', label: 'Total deposits', value: rs(p.deposited) },
-          { op: '+', label: `Interest over ${yrs(PAY)}`, note: `${pct(v.rate!)} a year, credited on 31 March`, value: rs(atStop - p.deposited) },
+          { op: '+', label: `Interest over ${yrs(PAY)}`, note: `${pct(v.rate!)} per year, credited on 31 March`, value: rs(atStop - p.deposited) },
           { op: '=', label: `Balance at age ${v.age! + PAY}`, value: rs(atStop) },
         ] },
         { title: `Last ${yrs(TERM - PAY)}, no deposits`, lines: [
           { label: `Balance at age ${v.age! + PAY}`, value: rs(atStop) },
-          { op: '+', label: `Interest over ${yrs(TERM - PAY)}`, note: `${pct(v.rate!)} a year on the full balance`, value: rs(p.maturity - atStop) },
+          { op: '+', label: `Interest over ${yrs(TERM - PAY)}`, note: `${pct(v.rate!)} per year on the full balance`, value: rs(p.maturity - atStop) },
           { op: '=', label: `Maturity value at age ${endAge}`, value: rs(p.maturity) },
         ] },
       ],
@@ -56,7 +56,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Sukanya Samriddhi Calculator: ${r.caseLine.split(' at ')[0]}, ${r.headline.value}`,
-  description: (r) => `Sukanya Samriddhi at ${r.caseLine}: ${r.headline.value} after 21 years, from ${r.figures[0]!.value} of deposits. Limits, tax and year-by-year balance.`,
+  description: (r) => `Sukanya Samriddhi at ${r.caseLine}: ${r.headline.value} after 21 years, from ${r.figures[0]!.value} of deposits. Limits, tax and yearly balance.`,
   quick(v) {
     return {
       caption: `Sukanya Samriddhi maturity value at ${pct(v.rate!)}`,

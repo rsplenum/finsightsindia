@@ -22,7 +22,7 @@ const spec: Spec = {
   lede: 'Your EMI, total interest, and the effect of a rate hike on a floating-rate loan.',
   fields: [
     rupees('amount', 'Home loan amount', D.amount, 100000, 500000000, 100000, [2500000, 4000000, 5000000, 10000000]),
-    percent('rate', 'Interest rate a year', D.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { half: true }),
+    percent('rate', 'Interest rate p.a.', D.rate, 5, 20, 0.05, [8, 8.45, 9, 9.5], { half: true }),
     years('years', 'Loan tenure', D.years, 1, 30, [15, 20, 25, 30], { half: true }),
     percent('rise', 'Rate hike to test', 0.5, 0, 5, 0.25, [0.25, 0.5, 1, 2], { more: true, half: true, hint: 'In percentage points: 0.5 takes 8.45% to 8.95%.' }),
     years('after', 'Hike happens after', 2, 1, 29, [1, 2, 5, 10], { more: true, half: true }),
@@ -88,8 +88,8 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Home Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
-  description: (r) => `A home loan of ${r.caseLine} costs ${r.headline.value} a month and ${r.figures[0]!.value} in interest. Compare EMIs by tenure and test a rate hike.`,
+  title: (r) => `Home Loan EMI Calculator: ${r.headline.value} per month on ${r.caseLine.split(' at ')[0]}`,
+  description: (r) => `A home loan of ${r.caseLine} costs ${r.headline.value} per month and ${r.figures[0]!.value} in interest. Compare EMIs by tenure and test a rate hike.`,
   quick(v) {
     return {
       caption: `Home loan EMI by amount and tenure, at ${pct(v.rate!)}`,
@@ -112,6 +112,6 @@ const spec: Spec = {
     { label: 'RBI press release, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026 (the rate the page opens at)', href: OPENING_RATE.url, date: OPENING_RATE.read },
   ],
   related: ['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'home-loan-balance-transfer-calculator', 'prepay-or-invest-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a month`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per month`,
 };
 export default spec;

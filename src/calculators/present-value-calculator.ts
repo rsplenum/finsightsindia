@@ -13,7 +13,7 @@ const spec: Spec = {
   fields: [
     rupees('amount', 'Future amount', 1000000, 100, 100000000000, 50000, [100000, 500000, 1000000, 10000000]),
     years('years', 'Years from now', 10, 1, 50, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Discount rate a year', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Discount rate p.a.', 8, 0, 30, 0.5, [6, 8, 10, 12], { half: true }),
     choice('kind', 'Payment type', 1, [{ value: 1, label: 'One time' }, { value: 2, label: 'Every year' }]),
   ],
   compute(v) {
@@ -23,7 +23,7 @@ const spec: Spec = {
     const first = w.rows[0]!, last = w.rows[n - 1]!;
     const back = grow({ start: w.today, annualPct: v.rate!, years: n }).years;
     return {
-      caseLine: once ? `${short(v.amount!)} due in ${yrs(n)}, at ${pct(v.rate!)} a year` : `${short(v.amount!)} a year for ${yrs(n)}, at ${pct(v.rate!)}`,
+      caseLine: once ? `${short(v.amount!)} due in ${yrs(n)}, at ${pct(v.rate!)} per year` : `${short(v.amount!)} per year for ${yrs(n)}, at ${pct(v.rate!)}`,
       headline: { label: 'Present value', value: rs(w.today) },
       figures: once
         ? [
@@ -40,8 +40,8 @@ const spec: Spec = {
       insight: v.rate === 0
         ? 'At a 0% discount rate, future money is worth the same as money today.'
         : once
-          ? `At ${pct(v.rate!)} a year, any amount above ${short(w.today)} today is better than waiting.`
-          : `A lump sum of ${short(w.today)} today equals ${short(v.amount!)} a year for ${yrs(n)}.`,
+          ? `At ${pct(v.rate!)} per year, any amount above ${short(w.today)} today is better than waiting.`
+          : `A lump sum of ${short(w.today)} today equals ${short(v.amount!)} per year for ${yrs(n)}.`,
       working: once
         ? [
           { title: 'Discount factor', lines: [
@@ -82,7 +82,7 @@ const spec: Spec = {
   quick(v: Values) {
     const once = v.kind !== 2;
     return {
-      caption: `Present value of ${short(v.amount!)}${once ? '' : ' a year'} at ${pct(v.rate!)}`,
+      caption: `Present value of ${short(v.amount!)}${once ? '' : ' per year'} at ${pct(v.rate!)}`,
       head: once ? ['Due in', 'Present value (₹)', 'Discount for time (₹)'] : ['Paid for', 'Total payments (₹)', 'Present value (₹)', 'Discount for time (₹)'],
       rows: [1, 3, 5, 10, 15, 20, 30].map((y) => {
         const w = worthToday(v.amount!, v.rate!, y, once);

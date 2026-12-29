@@ -19,7 +19,7 @@ const spec: Spec = {
   fields: [
     rupees('price', 'On-road price', D.price, 50000, 100000000, 50000, [700000, 1000000, 1200000, 2000000], { hint: 'Including registration, road tax and insurance, as in the dealer\'s quote.' }),
     rupees('down', 'Down payment', D.down, 0, 100000000, 25000, [100000, 200000, 300000, 500000]),
-    percent('rate', 'Interest rate a year', D.rate, 5, 25, 0.05, [8.5, 9, 9.5, 10.5], { half: true }),
+    percent('rate', 'Interest rate p.a.', D.rate, 5, 25, 0.05, [8.5, 9, 9.5, 10.5], { half: true }),
     years('years', 'Loan tenure', D.years, 1, 8, [3, 4, 5, 7], { half: true }),
   ],
   compute(v) {
@@ -73,7 +73,7 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Car Loan EMI Calculator: ${r.headline.value} a month on ${r.figures[0]!.value}`,
+  title: (r) => `Car Loan EMI Calculator: ${r.headline.value} per month on ${r.figures[0]!.value}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value} and the interest ${r.figures[1]!.value}. EMI by tenure, the balance year by year and the working.`,
   quick(v) {
     return {
@@ -93,6 +93,6 @@ const spec: Spec = {
     'Processing fees, foreclosure charges and running costs are not included.',
   ],
   related: ['flat-vs-reducing-rate-calculator', 'emi-calculator', 'loan-amount-calculator', 'personal-loan-emi-calculator'],
-  card: (r) => `${r.figures[0]!.value} at ${r.caseLine.split(', at ')[1]}: ${r.headline.value} a month`,
+  card: (r) => `${r.figures[0]!.value} at ${r.caseLine.split(', at ')[1]}: ${r.headline.value} per month`,
 };
 export default spec;

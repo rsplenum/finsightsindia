@@ -1,5 +1,5 @@
 // Reads every calculator's page as it is built, with no script run, and fails if a search engine's crawler would find less than it
-// should. On all of them: the short answer in 45 to 60 words that point at nothing else on the page, with the figure the answer card shows only where the page is for one salary; one table that compares
+// should. On all of them: the short answer in 50 to 75 words that point at nothing else on the page, with the figure the answer card shows only where the page is for one salary; one table that compares
 // real cases, with its name, its headings and four rows or more; the formula with the opening case in it; four questions or more, each
 // a heading with its answer straight after it, word for word what the page's FAQPage data says; the strip "On this page", whose every
 // link lands on a part that is there; three calculators to go on to, each on an address that carries figures; a title of 65 letters or
@@ -51,7 +51,7 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) say('has not one main heading');
 
   const capsule = inside(html, /<p\b[^>]*data-summary[^>]*>/), said = capsule && text(capsule), n = capsule ? words(capsule) : 0;
-  if (n < 45 || n > 60) say(`gives its short answer in ${n} words`);
+  if (n < 50 || n > 75) say(`gives its short answer in ${n} words`);
   alone(said ?? '', say);
   if (said) own(answers, said, path, 'short answer', say);
   const headline = text(inside(inside(html, /<div\b[^>]*data-out="answer"[^>]*>/) ?? '', /<\w+\b[^>]*class="headline-value"[^>]*>/) ?? '');
@@ -59,7 +59,7 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   // The words may round a figure the card prints in full, or the other way: what must be there is the figure itself in one of the two.
   const digits = (s) => (s.match(/\d[\d,.]*\d|\d/g) ?? []).map((x) => x.replace(/,/g, ''));
   if (!headline) say('has no answer in its answer card');
-  else if (worked && !(digits(headline).every((d) => digits(said ?? '').includes(d)) || (headline === '₹0' && /\bno (income )?tax\b/i.test(said ?? '')))) say(`does not say its answer, ${headline}, in the short answer`);
+  else if (worked && !(digits(headline).every((d) => digits(said ?? '').includes(d)) || (headline === '₹0' && /\b(?:no|zero) (?:income )?tax\b/i.test(said ?? '')))) say(`does not say its answer, ${headline}, in the short answer`);
 
   const compare = inside(html, /<section\b[^>]*id="comparison-table"[^>]*>/), table = compare && inside(compare, /<table\b[^>]*>/);
   if (!table) say('has no table of cases');
@@ -101,7 +101,7 @@ function alone(said, say) {
   const place = said.match(/\b(?:shown|given|listed|calculator|table|chart|formula|page|example|figures?|box(?:es)?) (?:above|below)\b|\bthis (?:page|calculator|tool|table|example)\b|\bsee the\b/i);
   if (place) say(`points at another part of the page in its short answer: "${place[0]}"`);
 }
-/** The guides: the answer first in 45 to 60 words, 1,000 to 1,300 words in all, two tables of rules or more, four or five questions as told to
+/** The guides: the answer first in 50 to 75 words, 1,000 to 1,400 words in all, two tables of rules or more, four or five questions as told to
  * search engines, an Article by the site and never by a person, its sources on the page, its links on into calculators that are built. */
 let guides = 0;
 const GUIDES = join(DIST, 'guides');
@@ -118,7 +118,7 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   const h1 = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => text(m[1]));
   if (h1.length !== 1) say('has not one main heading');
   const capsule = inside(main, /<p\b[^>]*class="capsule"[^>]*>/) ?? '', n = words(capsule);
-  if (n < 45 || n > 60) say(`gives its summary in ${n} words`);
+  if (n < 50 || n > 75) say(`gives its summary in ${n} words`);
   alone(text(capsule), say);
   if (main.indexOf('class="capsule"') > main.indexOf('class="tbl"')) say('has a table before its summary');
   own(answers, text(capsule), path, 'short answer', say);
@@ -146,7 +146,7 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
   // All a reader reads: the summary, the parts and the questions, without the strip, the cards, the sources and any advertisement.
   const total = words(main.slice(main.indexOf('class="capsule"') + 16, main.indexOf('class="block related"')).replace(/<(nav|aside)\b[\s\S]*?<\/\1>/g, ' ').replace(/<p class="by[\s\S]*?<\/p>/g, ' '));
-  if (total < 1000 || total > 1300) say(`has ${total} words, not 1,000 to 1,300`);
+  if (total < 1000 || total > 1400) say(`has ${total} words, not 1,000 to 1,400`);
 }
 if (guides !== 6) faults.push(`${guides} guides were read: the site has 6`);
 const labels = {};

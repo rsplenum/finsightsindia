@@ -19,13 +19,13 @@ const spec: Spec = {
   lede: 'Maturity value of a Public Provident Fund (PPF) account.',
   fields: [
     rupees('yearly', 'Yearly deposit', S.maxYear, S.minYear, 10000000, 500, [12000, 50000, 100000, 150000], { slide: [5000, S.maxYear] }),
-    percent('rate', 'Interest rate a year', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 1, 15, 0.1, undefined, { hint: notified(S.ratePct) }),
     choice('years', 'Tenure', TERMS[0]!, TERMS.map((y) => ({ value: y, label: yrs(y) }))),
     choice('when', 'Deposit timing', 1, [{ value: 1, label: 'Yearly, by 5 April' }, { value: 2, label: 'Monthly, by the 5th' }, { value: 3, label: 'Yearly, in March' }], { more: true }),
   ],
   compute(v) {
-    const caseLine = `${short(v.yearly!)} a year at ${pct(v.rate!)} for ${yrs(v.years!)}`;
-    if (v.yearly! > S.maxYear) return noAnswer(caseLine, `The PPF limit is ${rs(S.maxYear)} a year. Enter ${rs(S.maxYear)} or less.`);
+    const caseLine = `${short(v.yearly!)} per year at ${pct(v.rate!)} for ${yrs(v.years!)}`;
+    if (v.yearly! > S.maxYear) return noAnswer(caseLine, `The PPF limit is ${rs(S.maxYear)} per year. Enter ${rs(S.maxYear)} or less.`);
     if (!TERMS.includes(v.years!) || !HABITS[v.when!]) return noAnswer(caseLine, `PPF runs for ${S.termYears} years and can be extended in blocks of ${S.extendBlockYears} years. Choose one of the options shown.`);
     const p = ppf(v.yearly!, v.rate!, v.years!, HABITS[v.when!]);
     const best = ppf(v.yearly!, v.rate!, v.years!, 'aprilBy5'), march = ppf(v.yearly!, v.rate!, v.years!, 'marchEnd');
@@ -45,7 +45,7 @@ const spec: Spec = {
       working: [
         { title: 'Year 1', lines: [
           { label: 'Deposit', note: HOW[v.when!], value: rs(first.paidIn) },
-          { op: '+', label: 'Interest for the year', note: v.when === 1 ? `${pct(v.rate!)} on the deposit for all 12 months` : v.when === 2 ? `${pct(v.rate!)} a year, from the month of each deposit` : 'a March deposit earns nothing until April', value: rs(first.growth) },
+          { op: '+', label: 'Interest for the year', note: v.when === 1 ? `${pct(v.rate!)} on the deposit for all 12 months` : v.when === 2 ? `${pct(v.rate!)} per year, from the month of each deposit` : 'a March deposit earns nothing until April', value: rs(first.growth) },
           { op: '=', label: 'Balance on 31 March', value: rs(first.value) },
         ] },
         { title: `Full ${yrs(v.years!)}`, lines: [
@@ -60,7 +60,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `PPF Calculator: ${r.caseLine.split(' at ')[0]} becomes ${r.headline.value}`,
-  description: (r) => `PPF of ${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. See the effect of the deposit date.`,
+  description: (r) => `PPF of ${r.caseLine} grows to ${r.headline.value}: ${r.figures[0]!.value} of deposits and ${r.figures[1]!.value} of interest. See how the deposit date matters.`,
   quick(v) {
     return {
       caption: `PPF maturity after ${yrs(v.years!)} at ${pct(v.rate!)}`,

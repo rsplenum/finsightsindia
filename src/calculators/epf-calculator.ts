@@ -21,7 +21,7 @@ const spec: Spec = {
     years('years', 'Years to retirement', 25, 1, 40, [15, 20, 25, 30], { half: true }),
     percent('rise', 'Yearly salary increase', 5, 0, 20, 0.5, [0, 5, 8, 10], { half: true }),
     rupees('opening', 'Current EPF balance', 0, 0, 1000000000, 10000, undefined, { slide: [0, 5000000] }),
-    percent('rate', 'EPF interest rate a year', D.interestPct.value, 1, 15, 0.05, undefined, { more: true,
+    percent('rate', 'EPF interest rate p.a.', D.interestPct.value, 1, 15, 0.05, undefined, { more: true,
       hint: `EPFO board recommended ${pct(D.interestPct.value)} for ${D.interestPct.year}, the same as ${D.interestPct.yearBefore.year}.` }),
     percent('own', 'Your PF contribution', D.employeePct.value, D.employeePct.value, 100, 1, [12, 15, 20], { more: true,
       hint: `Statutory rate is ${pct(D.employeePct.value)}. Anything above it is voluntary (VPF); the employer still pays ${pct(D.employerPct.value)}.` }),
@@ -38,7 +38,7 @@ const spec: Spec = {
       { label: 'Interest', value: e.interest, shown: short(e.interest) },
     ];
     return {
-      caseLine: `${rs(v.wage!)} basic pay, rising ${pct(v.rise!)} a year, for ${yrs(v.years!)} at ${pct(v.rate!)}`,
+      caseLine: `${rs(v.wage!)} basic pay, rising ${pct(v.rise!)} per year, for ${yrs(v.years!)} at ${pct(v.rate!)}`,
       headline: { label: `EPF balance after ${yrs(v.years!)}`, brief: 'EPF balance', value: short(e.maturity) },
       figures: [
         { label: 'Monthly EPF deposit', value: rs(monthly) },
@@ -47,7 +47,7 @@ const spec: Spec = {
       ],
       split,
       insight: m.pension > 0
-        ? `${rs(m.pension)} a month of the employer's share goes to pension (EPS), not to this balance.`
+        ? `${rs(m.pension)} per month of the employer's share goes to pension (EPS), not to this balance.`
         : `With no pension deduction, the employer's full ${pct(D.employerPct.value)} goes to EPF.`,
       working: [
         { title: 'Monthly contribution, year 1', lines: [
@@ -61,9 +61,9 @@ const spec: Spec = {
         ] },
         { title: `Full ${yrs(v.years!)}`, lines: [
           { label: 'Current balance', value: rs(e.opening) },
-          { op: '+', label: 'Your contributions', note: v.rise! > 0 ? `rising ${pct(v.rise!)} a year with pay` : undefined, value: rs(e.employee) },
+          { op: '+', label: 'Your contributions', note: v.rise! > 0 ? `rising ${pct(v.rise!)} per year with pay` : undefined, value: rs(e.employee) },
           { op: '+', label: 'Employer contributions', note: 'after the EPS share', value: rs(e.employer) },
-          { op: '+', label: 'Interest', note: `${pct(v.rate!)} a year on monthly balances`, value: rs(e.interest) },
+          { op: '+', label: 'Interest', note: `${pct(v.rate!)} per year on monthly balances`, value: rs(e.interest) },
           { op: '=', label: `EPF balance after ${yrs(v.years!)}`, value: rs(e.maturity) },
         ] },
       ],
@@ -80,12 +80,12 @@ const spec: Spec = {
         const e = run(v, wage);
         return { cells: [rs(wage), rs(e.first.employee + e.first.employer).slice(1), rs(e.first.pension).slice(1), rs(e.maturity).slice(1)], set: { wage } };
       }),
-      note: `At ${pct(v.rate!)} interest with ${v.rise ? `salary rising ${pct(v.rise)} a year` : 'no salary increase'}, on ${v.capped === 1 ? `wages up to ${rs(CEILING)}` : 'full basic pay'}. Tap a row to load it. Other inputs stay the same.`,
+      note: `At ${pct(v.rate!)} interest with ${v.rise ? `salary rising ${pct(v.rise)} per year` : 'no salary increase'}, on ${v.capped === 1 ? `wages up to ${rs(CEILING)}` : 'full basic pay'}. Tap a row to load it. Other inputs stay the same.`,
     };
   },
   conventions: [
     `You and your employer each contribute ${pct(D.employeePct.value)} of basic pay and DA, unless you enter a higher share for yourself.`,
-    `The EPS share is ${pct(D.epsPctOfEmployer.value)} of wages up to ${rs(CEILING)} a month, taken from the employer's contribution.`,
+    `The EPS share is ${pct(D.epsPctOfEmployer.value)} of wages up to ${rs(CEILING)} per month, taken from the employer's contribution.`,
     'Each contribution earns interest from the next month. Interest is credited once a year.',
     'Salary rises once a year, and one interest rate is used throughout.',
     'Withdrawals, breaks in service and tax on interest are not included.',

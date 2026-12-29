@@ -13,7 +13,7 @@ const spec: Spec = {
   fields: [
     rupees('monthly', 'Monthly SIP in year 1', 10000, 100, 10000000, 500, [5000, 10000, 25000, 50000]),
     percent('step', 'Yearly step-up', 10, 0, 50, 1, [5, 10, 15, 20], { half: true }),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    percent('rate', 'Expected return p.a.', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
     years('years', 'Investment period', 15, 1, 40, [10, 15, 20, 25]),
   ],
   compute(v) {
@@ -21,7 +21,7 @@ const spec: Spec = {
     const flat = grow({ monthly: v.monthly!, annualPct: v.rate!, years: v.years! });
     const lastMonthly = Math.round(g.years.at(-1)!.paidIn / 12);
     return {
-      caseLine: `${rs(v.monthly!)} a month, rising ${pct(v.step!)} a year, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
+      caseLine: `${rs(v.monthly!)} per month, rising ${pct(v.step!)} per year, at ${pct(v.rate!)} for ${yrs(v.years!)}`,
       headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
         { label: 'Total invested', value: short(g.invested) },
@@ -29,7 +29,7 @@ const spec: Spec = {
         { label: 'Without step-up', value: short(flat.value) },
       ],
       split: [{ label: 'Total invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
-      insight: `The step-up adds ${short(g.value - flat.value)}. Your SIP reaches ${rs(lastMonthly)} a month in the last year.`,
+      insight: `The step-up adds ${short(g.value - flat.value)}. Your SIP reaches ${rs(lastMonthly)} per month in the last year.`,
       working: [
         { title: 'Monthly SIP by year', lines: [
           { label: 'Year 1', value: rs(v.monthly!) },
@@ -52,7 +52,7 @@ const spec: Spec = {
   // With no rise typed, or one year only (the first rise comes after 12 instalments), there is no flat SIP to set it against.
   quick(v) {
     return {
-      caption: `Step-up SIP value: ${rs(v.monthly!)} a month, ${pct(v.step!)} step-up, ${pct(v.rate!)} return`,
+      caption: `Step-up SIP value: ${rs(v.monthly!)} per month, ${pct(v.step!)} step-up, ${pct(v.rate!)} return`,
       head: ['Period', 'Total invested (₹)', 'Growth (₹)', 'Value (₹)', 'Monthly SIP in last year (₹)'],
       rows: [5, 10, 15, 20, 25].map((y) => {
         const g = grow({ monthly: v.monthly!, stepUpPct: v.step!, annualPct: v.rate!, years: y });

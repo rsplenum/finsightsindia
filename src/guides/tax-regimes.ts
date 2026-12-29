@@ -23,6 +23,13 @@ const slice = (regime: Regime, rate: number) => {
 };
 const rates = [...new Set([...slabsOf('new', 0), ...slabsOf('old', 0)].map(([, p]) => p!))].sort((a, b) => a - b);
 const usualClaims = OLD.savings.value + OLD.homeInterest.value + OLD.health.value + OLD.npsMore.value, rentClaim = 180000;
+/** Where the break-even stops rising: from the salary at which the new regime's last slab starts, both regimes tax each extra rupee at the same rate. */
+const TOP_RATE = N.slabs.at(-1)![1]!, topFrom = N.slabs.at(-1)![0]!, top = topFrom + N.standardDeduction, before = { new: tax('new', top).slabTax, old: tax('old', top).slabTax };
+const gap = before.old - before.new, limit = (gap / TOP_RATE) * 100;
+if (slabsOf('old', 0).at(-1)![1] !== TOP_RATE || [top, 3000000, 5000000].some((s) => Math.abs(needed(s) - limit) > 100)) throw new Error('The break-even no longer settles where the three steps say');
+/** The surcharge moves it again: the salaries, to the ₹5,000, at which it first falls and is back; and the one from which it rises. */
+const surFrom = N.surcharge[0]![0]! + N.standardDeduction; let surTo = surFrom + 5000; while (Math.abs(needed(surTo) - limit) > 100) surTo += 5000;
+const hundred = (n: number) => rs(Math.round(n / 100) * 100).slice(1);
 const at = 1500000, caseNew = tax('new', at).tax, caseOld = tax('old', at, usualClaims).tax, caseRent = tax('old', at, usualClaims + rentClaim).tax;
 if (!(caseOld > caseNew && caseRent < caseNew)) throw new Error('The worked case no longer turns on the rent claim');
 
@@ -31,9 +38,9 @@ export const TAX_REGIMES: Guide = {
   name: 'New vs old tax regime',
   h1: 'New vs old tax regime, FY 2026-27',
   title: 'New vs Old Tax Regime FY 2026-27: Slabs and Break-Even',
-  description: `No tax up to a ${short(free)} salary in the new regime. Slabs, rebate, marginal relief and the deductions at which the old regime costs less in FY 2026-27.`,
+  description: `FY 2026-27: zero tax up to a ${short(free)} salary in the new regime, and why the old regime needs ${short(limit)} in extra deductions above ${short(top)}.`,
   lede: `Slabs, the ${short(N.rebate.incomeUpTo)} rebate, and the deductions at which the old regime costs less.`,
-  summary: `In the new regime, a salary of up to ${short(free)} bears no income tax in FY 2026-27. Above that, the old regime costs less only with large deductions, such as 80C, HRA and home loan interest. The break-even rises with salary and settles near ${short(Math.round(needed(3000000) / 1000) * 1000)} once both regimes tax you at 30%. The new regime is the default.`,
+  summary: `In the new tax regime, a salary of up to ${short(free)} pays zero income tax in FY 2026-27: the ${rs(N.standardDeduction)} standard deduction brings it down to ${short(N.rebate.incomeUpTo)}, and a rebate cancels the tax on that. On a higher salary, the old regime costs less only with large extra deductions, such as 80C, HRA and home loan interest: usually more than ${short(limit)} of them once salary crosses ${short(top)}.`,
   sections: [
     { id: 'slabs', jump: 'Slabs', h2: 'Tax slabs in both regimes', blocks: [
       `The Income-tax Act, 2025 replaced the 1961 Act on 1 April 2026. It calls FY 2026-27 the “tax year ${TAX_YEAR}”. The new regime moved from section 115BAC to section 202, and it is the default.`,
@@ -51,8 +58,8 @@ export const TAX_REGIMES: Guide = {
     ] },
     { id: 'flat-zone', jump: 'CTC flat zone', h2: 'Where a higher CTC pays less in hand', blocks: [
       `Marginal relief takes nearly every extra rupee just above the limit. Provident fund and gratuity also rise with pay. So between a CTC of about ${short(flat.from)} and ${short(flat.to)}, a raise can lower the amount credited each month.`,
-      { table: { caption: 'In-hand pay around the rebate limit, new regime', head: ['CTC', 'Income tax a year (₹)', 'In-hand a month (₹)'], rows: [flat.from, 1400000, 1440000, flat.to, 1500000].map((c) => { const p = pay(c); return [rs(c), p.tax.tax ? rs(p.tax.tax).slice(1) : '0', rs(p.inHandMonth).slice(1)]; }),
-        note: `Assumes basic pay at ${SALARY.assumptions.basicPctOfCtc.value}% of CTC, provident fund on full basic pay, gratuity within the CTC and professional tax of ${rs(SALARY.assumptions.profTaxMonth.value)} a month.` } },
+      { table: { caption: 'In-hand pay around the rebate limit, new regime', head: ['CTC', 'Annual income tax (₹)', 'Monthly in-hand (₹)'], rows: [flat.from, 1400000, 1440000, flat.to, 1500000].map((c) => { const p = pay(c); return [rs(c), p.tax.tax ? rs(p.tax.tax).slice(1) : '0', rs(p.inHandMonth).slice(1)]; }),
+        note: `Assumes basic pay at ${SALARY.assumptions.basicPctOfCtc.value}% of CTC, provident fund on full basic pay, gratuity within the CTC and professional tax of ${rs(SALARY.assumptions.profTaxMonth.value)} per month.` } },
       `If an offer falls in this range, check it in the ${open('salary-calculator', { ctc: 1440000 }, 'in-hand salary calculator')} before you negotiate.`,
     ] },
     { id: 'deductions', jump: 'Deductions', h2: 'Deductions each regime allows', blocks: [
@@ -64,13 +71,21 @@ export const TAX_REGIMES: Guide = {
         ['Education loan interest', `No limit, for ${OLD.studyYears.value} years`, OLD.studyYears.where.replace('section ', ''), OLD.studyYears.was],
         ['House rent allowance', 'Lowest of three amounts', 'Schedule III', '10(13A)'],
       ] } },
-      `The new regime allows none of these. It keeps the higher standard deduction, ${rs(N.standardDeduction)} against ${rs(O.standardDeduction)}, and the deduction for your employer’s NPS contribution.`,
+      `The new regime allows none of these. It keeps a higher standard deduction, ${rs(N.standardDeduction)} against ${rs(O.standardDeduction)}, and the deduction for your employer’s NPS contribution.`,
     ] },
     { id: 'break-even', jump: 'Break-even', h2: 'Deductions needed for the old regime', blocks: [
-      { table: { caption: 'Break-even deductions by salary, below age 60', head: ['Salary', 'New-regime tax (₹)', 'Old-regime tax, no deductions (₹)', 'Deductions needed (₹)'], rows: [1300000, 1350000, 1500000, 1800000, 2000000, 2500000].map((s) => [short(s), rs(tax('new', s).tax).slice(1), rs(tax('old', s).tax).slice(1), rs(needed(s)).slice(1)]),
-        note: 'Deductions needed are in addition to the standard deduction. A salary only, no other income.' } },
-      `Take a ₹15 lakh salary with the full ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest, ${rs(OLD.health.value)} of health insurance and ${rs(OLD.npsMore.value)} in NPS: ${short(usualClaims)} in all. Old-regime tax is ${rs(caseOld)} against ${rs(caseNew)} in the new. Add an ${guide('hra-exemption-rules-fy-2026-27', 'HRA exemption')} of ${short(rentClaim)} and it falls to ${rs(caseRent)}. At this salary, rent often decides the answer.`,
-      `Enter your own figures in the ${open('income-tax-calculator', { salary: at, deductions: usualClaims }, 'income tax calculator')}, which works out both regimes together.`,
+      `The old regime costs less only above a certain amount of extra deductions. “Extra” means on top of its ${rs(O.standardDeduction)} standard deduction.`,
+      { table: { caption: 'Break-even deductions by salary, below age 60', head: ['Salary', 'New-regime tax (₹)', 'Old-regime tax, no deductions (₹)', 'Extra deductions needed (₹)'], rows: [1300000, 1500000, 1800000, 2000000, top, 3000000].map((s) => [short(s), rs(tax('new', s).tax).slice(1), rs(tax('old', s).tax).slice(1), hundred(needed(s))]),
+        note: 'Extra deductions are to the nearest ₹100. For a salary with no other income.' } },
+      `The amount rises with salary and stops at about ${short(limit)} from ${short(top)}. Three steps show why:`,
+      { steps: [
+        `<b>Both regimes now tax extra income at ${TOP_RATE}%.</b> The new regime’s ${TOP_RATE}% slab starts at ${short(topFrom)} of taxable income, which is a salary of ${short(top)} after the ${rs(N.standardDeduction)} standard deduction. The old regime’s starts at ${short(slabsOf('old', 0).at(-1)![0]!)}. So a raise adds the same tax in both, and the gap stops growing.`,
+        `<b>The gap is ${rs(gap)}.</b> At ${short(top)}, tax before ${pct(CESS_PCT)} cess is ${rs(before.old)} in the old regime and ${rs(before.new)} in the new, because the new regime has lower slabs and a larger standard deduction.`,
+        `<b>Deductions must close that gap.</b> Each ₹100 of extra deductions saves ₹${TOP_RATE} in the old regime. So you need ${rs(gap)} ÷ ${TOP_RATE}% = ${rs(limit)}, on top of the ${rs(O.standardDeduction)} standard deduction. Cess is ${pct(CESS_PCT)} in both, so it does not change the answer.`,
+      ] },
+      `The surcharge on high incomes shifts this amount. It is lower for salaries between ${short(surFrom)} and about ${short(surTo)}, and higher above ₹5 crore.`,
+      `Take a ₹15 lakh salary with the full ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest, ${rs(OLD.health.value)} of health insurance and ${rs(OLD.npsMore.value)} in NPS: ${short(usualClaims)} in all. Old-regime tax is ${rs(caseOld)} against ${rs(caseNew)} in the new. Add an ${guide('hra-exemption-rules-fy-2026-27', 'HRA exemption')} of ${short(rentClaim)} and it falls to ${rs(caseRent)}. Here, rent often decides the answer.`,
+      `Enter your own figures in the ${open('income-tax-calculator', { salary: at, deductions: usualClaims }, 'income tax calculator')}, which works out both regimes.`,
     ] },
     { id: 'choosing', jump: 'Choosing', h2: 'How and when to choose', blocks: [
       { list: [
@@ -82,7 +97,7 @@ export const TAX_REGIMES: Guide = {
     ] },
   ],
   faqs: [
-    { q: `Is a salary of ${short(free)} tax-free in FY 2026-27?`, a: `Yes, in the new regime, for a resident with no other income. The ${rs(N.standardDeduction)} standard deduction brings taxable income to ${short(N.rebate.incomeUpTo)}, and the section 156 rebate cancels the ${rs(tax('new', free).slabTax)} of slab tax. In the old regime the same salary bears ${rs(tax('old', free).tax)} without deductions.` },
+    { q: `Is a salary of ${short(free)} tax-free in FY 2026-27?`, a: `Yes, in the new regime, for a resident with no other income. The ${rs(N.standardDeduction)} standard deduction brings taxable income to ${short(N.rebate.incomeUpTo)}, and the section 156 rebate cancels the ${rs(tax('new', free).slabTax)} of slab tax. In the old regime the same salary pays ${rs(tax('old', free).tax)} without deductions.` },
     { q: 'Which tax regime is better on a ₹15 lakh salary?', a: `The new regime, unless your old-regime deductions are above about ${short(needed(at))}, apart from the standard deduction. New-regime tax is ${rs(caseNew)}. Old-regime tax is ${rs(tax('old', at).tax)} with no deductions, so rent, home loan interest and savings together must close that gap.` },
     { q: 'Can I switch between the tax regimes every year?', a: 'Yes, if you have no income from a business or profession. You make the choice in each year’s return, filed by the due date. With business income, you can opt for the old regime and withdraw that choice only once.' },
     { q: 'Is the section 80C deduction available in the new regime?', a: `No. The ${short(OLD.savings.value)} deduction, now section 123, is allowed only in the old regime. You can still invest in PPF or NSC for the return, but the deposit does not reduce new-regime tax. The employer’s contribution to your NPS account remains deductible.` },

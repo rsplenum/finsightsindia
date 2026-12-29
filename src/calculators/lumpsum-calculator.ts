@@ -12,14 +12,14 @@ const spec: Spec = {
   lede: 'Estimate the future value of a one-time investment.',
   fields: [
     rupees('amount', 'Investment amount', 500000, 1000, 1000000000, 50000, [100000, 500000, 1000000, 2500000]),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    percent('rate', 'Expected return p.a.', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
     years('years', 'Investment period', 10, 1, 40, [5, 10, 15, 20], { half: true }),
   ],
   compute(v) {
     const g = grow({ start: v.amount!, annualPct: v.rate!, years: v.years! });
     const double = Math.log(2) / Math.log(1 + v.rate! / 100);
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year for ${yrs(v.years!)}`,
       headline: { label: `Value after ${yrs(v.years!)}`, brief: `After ${yrs(v.years!)}`, value: short(g.value) },
       figures: [
         { label: 'Amount invested', value: short(g.invested) },
@@ -27,7 +27,7 @@ const spec: Spec = {
         { label: 'Growth multiple', value: times(g.value / g.invested) },
       ],
       split: [{ label: 'Amount invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
-      insight: `At ${pct(v.rate!)} a year, money doubles about every ${double.toFixed(1)} years.`,
+      insight: `At ${pct(v.rate!)} per year, money doubles about every ${double.toFixed(1)} years.`,
       working: [
         { title: 'Yearly compounding', lines: [
           { label: 'Amount invested', value: rs(v.amount!) },
@@ -44,7 +44,7 @@ const spec: Spec = {
   description: (r) => `${r.caseLine} grows to ${r.headline.value}, ${r.figures[2]!.value} the amount invested. Year-by-year schedule, formula and calculation.`,
   quick(v) {
     return {
-      caption: `Lump sum value of ${short(v.amount!)} at ${pct(v.rate!)} a year`,
+      caption: `Lump sum value of ${short(v.amount!)} at ${pct(v.rate!)} per year`,
       head: ['Period', 'Growth (₹)', 'Value (₹)', 'Growth multiple'],
       rows: [5, 10, 15, 20, 25].map((y) => {
         const g = grow({ start: v.amount!, annualPct: v.rate!, years: y });

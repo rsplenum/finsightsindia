@@ -63,7 +63,7 @@ const spec: Spec = {
       { when: (v) => assetOf(v) !== 'equity' && !long(v), hint: 'Your highest slab rate. This gain is added to your other income.' }),
     rupees('expenses', 'Selling expenses', D.expenses, 0, 1000000000, 5000, undefined, { more: true, hint: 'Brokerage, commission or legal fees for this sale. STT is not deductible.' }),
     rupees('used', `${short(FREE)} exemption already used`, D.used, 0, FREE, 5000, undefined,
-      { more: true, when: (v) => assetOf(v) === 'equity' && long(v), hint: `Long-term equity gains of up to ${rs(FREE)} a year are exempt. Enter the amount used by your other sales this year.` }),
+      { more: true, when: (v) => assetOf(v) === 'equity' && long(v), hint: `Long-term equity gains of up to ${rs(FREE)} per year are exempt. Enter the amount used by your other sales this year.` }),
   ],
   compute(v) {
     const x = capitalGain(input(v)), asset = assetOf(v), c = x.choice;
@@ -77,7 +77,7 @@ const spec: Spec = {
     ];
     if (x.gain > 0 && x.basis === 'equityLong') working.push({ title: 'Taxable gain', lines: [
       { label: 'Capital gain', value: rs(x.gain) },
-      { op: '−', label: 'Yearly exemption', note: v.used! > 0 ? `${rs(FREE)}, less ${rs(Math.min(v.used!, FREE))} already used` : `up to ${rs(FREE)} a year`, value: rs(x.exempt) },
+      { op: '−', label: 'Yearly exemption', note: v.used! > 0 ? `${rs(FREE)}, less ${rs(Math.min(v.used!, FREE))} already used` : `up to ${rs(FREE)} per year`, value: rs(x.exempt) },
       { op: '=', label: 'Taxable gain', value: rs(x.taxable) },
     ] });
     if (x.gain > 0 && c) {

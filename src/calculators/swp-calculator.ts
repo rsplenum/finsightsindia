@@ -8,7 +8,7 @@ const WITHDRAWALS = (corpus: number) => {
   const round = (x: number) => { const unit = Math.pow(10, Math.max(2, Math.floor(Math.log10(x)) - 1)); return Math.min(50000000, Math.max(500, Math.round(x / unit) * unit)); };
   return [...new Set([3.6, 4.8, 6, 7.2, 9.6, 12].map((share) => round((corpus * share) / 1200)))];
 };
-const rising = (v: Values) => (v.rise ? `withdrawals rising ${pct(v.rise)} a year` : 'fixed withdrawals');
+const rising = (v: Values) => (v.rise ? `withdrawals rising ${pct(v.rise)} per year` : 'fixed withdrawals');
 
 const spec: Spec = {
   slug: 'swp-calculator',
@@ -20,13 +20,13 @@ const spec: Spec = {
   fields: [
     rupees('corpus', 'Total investment', 10000000, 100000, 5000000000, 500000, [5000000, 7500000, 10000000, 20000000]),
     rupees('monthly', 'Monthly withdrawal', 50000, 500, 50000000, 5000, [25000, 50000, 75000, 100000]),
-    percent('rate', 'Expected return a year', 8, 0, 20, 0.5, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Expected return p.a.', 8, 0, 20, 0.5, [6, 8, 10, 12], { half: true }),
     years('years', 'Withdrawal period', 25, 1, 50, [15, 20, 25, 30], { half: true }),
     percent('rise', 'Yearly increase in withdrawal', 6, 0, 15, 0.5, [0, 4, 6, 8], { more: true, hint: 'Helps your income keep up with inflation. Set 0 for a fixed withdrawal.' }),
   ],
   compute(v) {
     const w = withdraw(v.corpus!, v.monthly!, v.rate!, v.years!, v.rise!);
-    const caseLine = `${rs(v.monthly!)} a month${v.rise ? `, rising ${pct(v.rise)} a year,` : ''} from ${short(v.corpus!)} at ${pct(v.rate!)} for ${yrs(v.years!)}`;
+    const caseLine = `${rs(v.monthly!)} per month${v.rise ? `, rising ${pct(v.rise)} per year,` : ''} from ${short(v.corpus!)} at ${pct(v.rate!)} for ${yrs(v.years!)}`;
     const firstYear = w.rows[0]!;
     const rate = (v.monthly! * 12 * 100) / v.corpus!;
     const ranOut = w.lastsMonths !== undefined;
@@ -52,7 +52,7 @@ const spec: Spec = {
         { title: 'Year 1', lines: [
           { label: 'Amount invested', value: rs(firstYear.open) },
           { op: '−', label: 'Withdrawn', note: `${rs(v.monthly!)} × 12`, value: rs(firstYear.withdrawn) },
-          { op: '+', label: 'Growth on the balance', note: `${pct(v.rate! / 12, 4)} a month`, value: rs(firstYear.growth) },
+          { op: '+', label: 'Growth on the balance', note: `${pct(v.rate! / 12, 4)} per month`, value: rs(firstYear.growth) },
           { op: '=', label: 'Balance after year 1', value: rs(firstYear.close) },
         ] },
         { title: 'Full period', lines: [
@@ -93,6 +93,6 @@ const spec: Spec = {
     'Tax on gains, exit load and expense ratio are not deducted.',
   ],
   related: ['sip-calculator', 'inflation-calculator', 'lumpsum-calculator'],
-  card: (r) => `${r.caseLine.split(' at ')[0]!.replace(/^(.*? a month)(?:, (rising [^ ]+) a year,)? from (.*)$/, (_, pay: string, rise: string | undefined, pot: string) => `${pot}, ${pay}${rise ? ` ${rise}` : ''}`)}: ${r.headline.label.startsWith('Balance') ? `${r.headline.value} left` : `lasts ${r.headline.value}`}`,
+  card: (r) => `${r.caseLine.split(' at ')[0]!.replace(/^(.*? per month)(?:, (rising [^ ]+) per year,)? from (.*)$/, (_, pay: string, rise: string | undefined, pot: string) => `${pot}, ${pay}${rise ? ` ${rise}` : ''}`)}: ${r.headline.label.startsWith('Balance') ? `${r.headline.value} left` : `lasts ${r.headline.value}`}`,
 };
 export default spec;

@@ -26,10 +26,10 @@ export const HRA_RULES: Guide = {
   title: 'HRA Exemption Rules FY 2026-27: 8 Cities and Rent to Parents',
   description: `How HRA exemption is calculated in FY 2026-27: the three limits, the ${HRA_CITIES.length} cities at ${cityPct(true)}%, rent paid to parents, landlord PAN and old-regime break-even.`,
   lede: 'The three limits, the eight cities, and what you need when you pay rent to your parents.',
-  summary: `HRA is exempt only in the old tax regime. The exempt part is the lowest of three amounts: the HRA you receive, your rent less ${TENTH} of salary, and ${cityPct(true)}% of salary in eight named cities or ${cityPct(false)}% elsewhere. Since 1 April 2026, the ${cityPct(true)}% list includes ${list(added)}.`,
+  summary: `House rent allowance (HRA) is tax-free only in the old tax regime, up to the lowest of three amounts: the HRA you receive, your rent less ${TENTH} of salary, and ${cityPct(true)}% of salary in eight named cities or ${cityPct(false)}% elsewhere. Salary here means basic pay, plus dearness allowance if your job terms count it. Since 1 April 2026, the ${cityPct(true)}% list also includes ${list(added)}.`,
   sections: [
     { id: 'calculation', jump: 'Calculation', h2: 'The three limits, worked through', blocks: [
-      `Salary here means basic pay, plus dearness allowance only if your terms of employment count it. Take yearly basic pay of ${short(C.salary)}, HRA of ${short(C.received)} and rent of ${rs(RENT)} a month in Pune.`,
+      `Salary here means basic pay, plus dearness allowance only if your terms of employment count it. Take yearly basic pay of ${short(C.salary)}, HRA of ${short(C.received)} and rent of ${rs(RENT)} per month in Pune.`,
       { table: { caption: 'Exempt HRA is the lowest of these', head: ['Limit', 'How it is worked', 'Amount (₹)'], rows: [
         ['HRA received', 'As in your payslips', plain(x.received)], [`Rent less ${TENTH} of salary`, `${rs(RENT * 12)} − ${rs(x.tenth)}`, plain(x.rentOver)], [`${x.cityPct}% of salary`, `${x.cityPct}% × ${rs(C.salary)}`, plain(x.cityLimit)]] } },
       `The lowest is ${rs(x.exempt)}, so that much is exempt and the other ${rs(x.taxable)} is taxed as salary. Rule 279 of the Income-tax Rules, 2026 sets these limits. If you changed home, job or rent during the year, work out each period separately and add the results.`,
@@ -43,7 +43,7 @@ export const HRA_RULES: Guide = {
     ] },
     { id: 'rent', jump: 'Rent and exemption', h2: 'How rent changes the exemption', blocks: [
       { table: { caption: `Yearly exemption on ${short(C.salary)} basic pay and ${short(C.received)} HRA`, head: ['Monthly rent', 'In the eight cities (₹)', 'Any other place (₹)'], rows: [10000, 15000, 20000, 25000, 30000].map((m) => [rs(m), plain(at(m, true).exempt), plain(at(m, false).exempt)]) } },
-      `Up to ${rs(25000)} of rent, the city makes no difference, because rent less ${TENTH} of salary is the lowest amount. The higher percentage helps only when both rent and HRA are high. In the eight cities, the full HRA is exempt at a rent of ${rs(full)} a month. Check your own figures in the ${open('hra-calculator', { salary: C.salary, hra: C.received, rent: RENT * 12, city: 1 }, 'HRA calculator')}.`,
+      `Up to ${rs(25000)} of rent, the city makes no difference, because rent less ${TENTH} of salary is the lowest amount. The higher percentage helps only when both rent and HRA are high. In the eight cities, the full HRA is exempt at a rent of ${rs(full)} per month. Check your own figures in the ${open('hra-calculator', { salary: C.salary, hra: C.received, rent: RENT * 12, city: 1 }, 'HRA calculator')}.`,
     ] },
     { id: 'parents', jump: 'Rent to parents', h2: 'Paying rent to your parents', blocks: [
       `You can claim HRA for rent paid to your parents if they own the home and you actually pay them. You cannot claim it for a home you own. Keep these in order:`,
@@ -52,7 +52,7 @@ export const HRA_RULES: Guide = {
         'Payment by bank transfer each month, with receipts.',
         `The landlord’s name, address and PAN in Form ${DATA.declaration.form}, if the year’s rent is above ${rs(DATA.declaration.landlordPanWhereRentAbove)}. The form now also asks for your ${R.landlord.words.replace(', if any', '')}.`,
         'The rent in your parents’ own tax return. They can deduct 30% of it, after municipal taxes, before tax.',
-        `TDS of ${DATA.tdsOnRent.ratePct}% if you pay more than ${rs(DATA.tdsOnRent.rentAMonthAbove)} a month in rent.`,
+        `TDS of ${DATA.tdsOnRent.ratePct}% if you pay more than ${rs(DATA.tdsOnRent.rentAMonthAbove)} per month in rent.`,
       ] },
       `The family saves tax when the parent’s tax rate is below yours. A parent with little other income may pay nothing on the rent.`,
     ] },
@@ -60,7 +60,7 @@ export const HRA_RULES: Guide = {
       `HRA alone rarely makes the old regime cheaper. It has to work with your other deductions.`,
       { table: { caption: 'Old-regime deductions needed to beat the new regime', head: ['Gross salary', 'Total needed (₹)', `Still needed after ${short(x.exempt)} of HRA (₹)`], rows: [1350000, 1500000, 1800000, 2000000].map((s) => [short(s), plain(needed(s)), plain(needed(s) - x.exempt)]), note: `The total is in addition to the standard deduction of ${rs(rules('old').standardDeduction)}.` } },
       `On a gross salary of ${short(gross)}, ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest and ${rs(OLD.health.value)} of health insurance leave old-regime tax at ${rs(tax(others))}, above the new regime’s ${rs(newTax)}. Adding ${short(x.exempt)} of exempt HRA brings it to ${rs(tax(others + x.exempt))}, and the old regime becomes cheaper. Our ${guide('new-vs-old-tax-regime-fy-2026-27', 'guide to the two regimes')} explains the comparison, and the ${to('income-tax-calculator', 'income tax calculator')} works it out for your pay.`,
-      `If your salary has no HRA, section 134 (earlier section 80GG) allows a smaller old-regime deduction for rent, of up to ${rs(DATA.noAllowance.capAMonth)} a month.`,
+      `If your salary has no HRA, section 134 (earlier section 80GG) allows a smaller old-regime deduction for rent, of up to ${rs(DATA.noAllowance.capAMonth)} per month.`,
     ] },
   ],
   faqs: [

@@ -18,6 +18,12 @@ describe('the voice', () => {
     const guides = GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) }));
     expect([...said.map(({ s, text }) => ({ name: s.slug, text })), ...guides].filter((x) => NAMED.test(x.text)).map((x) => `${x.name}: ${x.text.match(NAMED)![0]}`)).toEqual([]);
   });
+  // A rate is "p.a." or "per year" and a label "per month" or "Monthly …" (the owner, 29-12-2026). "Once a year", "in a month" and the like are plain speech.
+  it('says a rate and a period one way: never "8.5% a year", "₹6,486 a month" or "Fee a year"', () => {
+    const PLAIN = /\b(?:once|twice|more than|less than|differ by|within|over|in|for|of|service,) a (?:month|year|quarter|day)\b|\b(?:In the dated tab, a year|each year, a month taken|a (?:year-by-year|month-by-month|day later|year later))\b/gi, OFF = /\ba (?:month|year|quarter|day)\b|\/(?:mo|yr)\b|\bper [a-z ]+ a (?:month|year)\b|\bper annum\b/i;
+    const guides = GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) }));
+    expect([...said.map(({ s, text }) => ({ name: s.slug, text })), ...guides].map(({ name, text }) => { const t = text.replace(PLAIN, ''), m = t.match(OFF); return m ? `${name}: ${t.slice(Math.max(0, m.index! - 40), m.index! + 20)}` : ''; }).filter(Boolean)).toEqual([]);
+  });
   it('names the maker on the About page alone', () => {
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);

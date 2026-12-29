@@ -19,7 +19,7 @@ const spec: Spec = {
   lede: 'EMI after the moratorium and total interest.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 50000, 200000000, 50000, [500000, 1000000, 1500000, 2500000]),
-    percent('rate', 'Interest rate a year', D.rate, 4, 20, 0.05, [8.5, 9.5, 10, 11.5]),
+    percent('rate', 'Interest rate p.a.', D.rate, 4, 20, 0.05, [8.5, 9.5, 10, 11.5]),
     years('course', 'Course duration', D.course, 1, 7, [2, 3, 4, 5], { half: true }),
     years('repay', 'Repayment period', D.repay, 1, 15, [5, 7, 10, 15], { half: true }),
     months('grace', 'Moratorium after the course', D.grace, 0, 24, [0, 6, 12], { more: true, hint: 'As stated in the sanction letter.' }),
@@ -82,14 +82,14 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Education Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
+  title: (r) => `Education Loan EMI Calculator: ${r.headline.value} per month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `${r.caseLine}: the EMI is ${r.headline.value}, ${r.figures[1]!.label.includes('paid') ? `with ${r.figures[1]!.value} of interest paid during the course` : `on ${r.figures[0]!.value} once the moratorium interest is added`}.`,
   quick(v) {
     const paidOut = v.drawn === 1 && v.course! > 1 ? 'Disbursed in yearly parts' : 'Disbursed at once';
     const charged = { simple: 'simple interest during the course', paid: 'interest paid monthly during the course', compound: 'interest compounded monthly during the course' }[HOW[v.how!] ?? 'simple'];
     return {
       caption: `Education loan EMI by amount, at ${pct(v.rate!)}, a ${v.course}-year course and ${yrs(v.repay!)} of EMIs`,
-      head: ['Loan', 'Loan when EMIs start (₹)', 'EMI a month (₹)', 'Total interest (₹)'],
+      head: ['Loan', 'Loan when EMIs start (₹)', 'Monthly EMI (₹)', 'Total interest (₹)'],
       rows: [500000, 750000, 1000000, 1500000, 2000000, 3000000, 4000000].flatMap((amount) => {
         const s = work({ ...v, amount });
         return s ? [{ cells: [short(amount), rs(s.base).slice(1), rs(s.emi).slice(1), rs(s.interest).slice(1)], set: { amount } }] : [];
@@ -104,6 +104,6 @@ const spec: Spec = {
     'Interest subsidy schemes, rate concessions, processing fees and tax benefits are not included.',
   ],
   related: ['emi-calculator', 'loan-prepayment-calculator', 'loan-amount-calculator', 'sip-goal-calculator'],
-  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} a month after the course`,
+  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} per month after the course`,
 };
 export default spec;

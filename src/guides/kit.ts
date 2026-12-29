@@ -56,6 +56,7 @@ export const blockHtml = (b: Block) => kept(drawn(b));
 function drawn(b: Block): string {
   if (typeof b === 'string') return `<p>${b}</p>`;
   if ('list' in b) return `<ul class="list">${b.list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  if ('steps' in b) return `<ol class="list">${b.steps.map((x) => `<li>${x}</li>`).join('')}</ol>`;
   if ('table' in b) return tableHtml(b.table);
   return quoteHtml(b.quote);
 }

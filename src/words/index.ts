@@ -38,7 +38,7 @@ function ofExample(spec: Spec, w: Words, drawn: Visual): boolean {
   }));
 }
 
-export interface Read { /** The paragraph under "Summary": the answer in 45 to 60 words, whole when lifted off the page. */ summary: string; formula: string[]; where: [string, string][]; proof: string; rule: Visual; example: boolean; faqs: QA[]; sources: Source[] }
+export interface Read { /** The paragraph under "Summary": the answer in 50 to 75 words, whole when lifted off the page. */ summary: string; formula: string[]; where: [string, string][]; proof: string; rule: Visual; example: boolean; faqs: QA[]; sources: Source[] }
 /** A worked page answers for one salary; every other page answers its question for anyone. */
 function summaryOf(spec: Spec): string {
   if (spec.under === 'income-tax-calculator') return taxSummary(defaults(spec).salary!);

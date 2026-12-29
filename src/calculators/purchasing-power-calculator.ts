@@ -19,9 +19,9 @@ const spec: Spec = {
   lede: 'What your money will be worth in the future after inflation.',
   fields: [
     rupees('amount', 'Amount today', A, 1, 100000000000, 10000, [100000, 500000, 1000000, 5000000]),
-    percent('rate', 'Inflation rate a year', P, 0.1, 30, 0.5, [4, 5, 6, 8], { half: true }),
+    percent('rate', 'Inflation rate p.a.', P, 0.1, 30, 0.5, [4, 5, 6, 8], { half: true }),
     years('years', 'Years from now', N, 1, 60, [10, 15, 20, 30], { half: true }),
-    percent('earn', 'Return earned a year, after tax', 0, 0, 30, 0.5, [0, 3, 5, 7], { hint: 'Use 0 for cash that earns nothing.' }),
+    percent('earn', 'Return earned p.a., after tax', 0, 0, 30, 0.5, [0, 3, 5, 7], { hint: 'Use 0 for cash that earns nothing.' }),
   ],
   compute(v) {
     const x = run(v), n = v.years!, idle = v.earn === 0;
@@ -44,7 +44,7 @@ const spec: Spec = {
       split: [{ label: 'Value in today\'s money', value: x.buys, shown: short(x.buys) }, { label: 'Lost to inflation', value: x.value - x.buys, shown: short(x.value - x.buys) }],
       insight: !behind && !ahead ? `The return matches inflation, so the money keeps its value.`
         : ahead ? `The return is above inflation, so the money gains real value every year.`
-        : idle ? `To keep its value, the money must earn at least ${pct(v.rate!)} a year after tax.`
+        : idle ? `To keep its value, the money must earn at least ${pct(v.rate!)} per year after tax.`
         : `The balance grows, but ${pct(v.earn!)} is below inflation of ${pct(v.rate!)}, so it buys less each year.`,
       working: [
         { title: 'Price increase', lines: [
@@ -83,7 +83,7 @@ const spec: Spec = {
         const x = run(v, n);
         return { cells: [yrs(n), rs(x.buys).slice(1), rs(x.needs).slice(1), pct(x.keptPct, 1).slice(0, -1)], set: { years: n } };
       }),
-      note: `${v.earn ? `Return of ${pct(v.earn)} a year after tax.` : 'Cash earning nothing.'} Tap a row to load it. Other inputs stay the same.`,
+      note: `${v.earn ? `Return of ${pct(v.earn)} per year after tax.` : 'Cash earning nothing.'} Tap a row to load it. Other inputs stay the same.`,
     };
   },
   conventions: [
@@ -92,6 +92,6 @@ const spec: Spec = {
     'The return is after tax and compounds yearly.',
   ],
   related: ['inflation-calculator', 'real-return-calculator', 'fd-calculator', 'sip-goal-calculator', 'retirement-calculator', 'present-value-calculator'],
-  card: (r) => `${r.caseLine.replace(' a year', '')}: worth ${r.headline.value} today`,
+  card: (r) => `${r.caseLine.replace(' per year', '')}: worth ${r.headline.value} today`,
 };
 export default spec;

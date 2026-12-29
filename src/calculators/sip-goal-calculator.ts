@@ -23,20 +23,20 @@ const spec: Spec = {
   fields: [
     rupees('target', 'Target amount', 10000000, 10000, 1000000000, 100000, [2500000, 5000000, 10000000, 20000000]),
     years('years', 'Time to goal', 15, 1, 40, [10, 15, 20, 25], { half: true }),
-    percent('rate', 'Expected return a year', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
+    percent('rate', 'Expected return p.a.', 12, 1, 30, 0.5, [8, 10, 12, 15], { half: true }),
     rupees('start', 'Already invested for this goal', 0, 0, 1000000000, 50000, undefined, { more: true }),
     percent('step', 'Yearly step-up', 0, 0, 50, 1, [0, 5, 10], { more: true }),
   ],
   compute(v) {
     const g = goal(v);
-    const caseLine = `${short(v.target!)} in ${yrs(v.years!)} at ${pct(v.rate!)} a year`;
+    const caseLine = `${short(v.target!)} in ${yrs(v.years!)} at ${pct(v.rate!)} per year`;
     if (g.alreadyThere) {
       return { caseLine, headline: { label: 'Monthly SIP needed', value: '₹0' },
         figures: [{ label: 'Existing investment grows to', value: short(g.fromStart), tone: 'good' }, { label: 'Target amount', value: short(v.target!) }],
         insight: `Your existing ${short(v.start!)} reaches the target at this return. No SIP is needed.`,
         working: [{ title: 'Existing investment', lines: [
           { label: 'Already invested', value: rs(v.start!) },
-          { op: '×', label: `Growth over ${yrs(v.years!)}`, note: `${pct(v.rate!)} a year`, value: Math.pow(1 + v.rate! / 100, v.years!).toFixed(4) },
+          { op: '×', label: `Growth over ${yrs(v.years!)}`, note: `${pct(v.rate!)} per year`, value: Math.pow(1 + v.rate! / 100, v.years!).toFixed(4) },
           { op: '=', label: 'Existing investment grows to', value: rs(g.fromStart) }] }] };
     }
     const run = grow({ start: v.start!, monthly: g.monthly, stepUpPct: v.step!, annualPct: v.rate!, years: v.years! });
@@ -47,39 +47,39 @@ const spec: Spec = {
       figures: [
         { label: 'Total invested', value: short(g.invested) },
         { label: 'Growth', value: short(growth), tone: 'good' },
-        ...(v.years! > 5 ? [{ label: 'If you start 5 years late', value: `${rs(late.monthly)} a month`, tone: 'bad' as const }] : []),
+        ...(v.years! > 5 ? [{ label: 'If you start 5 years late', value: `${rs(late.monthly)} per month`, tone: 'bad' as const }] : []),
       ],
       split: [{ label: 'Total invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: growth, shown: short(growth) }],
       insight: v.years! > 5
-        ? `Starting 5 years later raises the SIP needed from ${rs(g.monthly)} to ${rs(late.monthly)} a month.`
+        ? `Starting 5 years later raises the SIP needed from ${rs(g.monthly)} to ${rs(late.monthly)} per month.`
         : growth < g.invested
           ? `Over ${yrs(v.years!)}, most of the target comes from your own investment, not growth.`
-          : `At ${pct(v.rate!)} a year, growth contributes more to the target than your own investment.`,
+          : `At ${pct(v.rate!)} per year, growth contributes more to the target than your own investment.`,
       working: [
         { title: 'Amount the SIP must build', lines: [
           { label: 'Target amount', value: rs(v.target!) },
-          { op: '−', label: 'Existing investment grows to', note: v.start! ? `${rs(v.start!)} at ${pct(v.rate!)} a year` : 'nothing invested yet', value: rs(g.fromStart) },
+          { op: '−', label: 'Existing investment grows to', note: v.start! ? `${rs(v.start!)} at ${pct(v.rate!)} per year` : 'nothing invested yet', value: rs(g.fromStart) },
           { op: '=', label: 'Amount the SIP must build', value: rs(v.target! - g.fromStart) },
         ] },
         { title: 'Monthly SIP', lines: v.step! ? [
           { label: 'Amount the SIP must build', value: rs(v.target! - g.fromStart) },
-          { op: '÷', label: 'Value of ₹1 a month', note: `${pct(v.step!)} yearly step-up, ${n} months`, value: ((v.target! - g.fromStart) / g.monthly).toFixed(2) },
+          { op: '÷', label: 'Value of ₹1 per month', note: `${pct(v.step!)} yearly step-up, ${n} months`, value: ((v.target! - g.fromStart) / g.monthly).toFixed(2) },
           { op: '=', label: 'Monthly SIP in the first year', note: 'rounded up to the next rupee', value: rs(g.monthly) },
         ] : [
           { label: 'Amount the SIP must build', value: rs(v.target! - g.fromStart) },
-          { op: '÷', label: 'Value of ₹1 a month', note: `${n} instalments at ${pct(v.rate! / 12, 4)} a month`, value: sipFactor(v.rate!, n).toFixed(4) },
+          { op: '÷', label: 'Value of ₹1 per month', note: `${n} instalments at ${pct(v.rate! / 12, 4)} per month`, value: sipFactor(v.rate!, n).toFixed(4) },
           { op: '=', label: 'Monthly SIP needed', note: 'rounded up to the next rupee', value: rs(g.monthly) },
         ] },
       ],
       years: growthYears(run.years, 'Total invested'),
     };
   },
-  title: (r) => `SIP for ${r.caseLine.replace(' at ', ': ').replace(/: .*/, '')}: ${r.headline.value} a month`,
-  description: (r) => `To reach ${r.caseLine}, you need a SIP of ${r.headline.value} a month: ${r.figures[0]!.value} invested, the rest from growth. Compare targets and time periods.`,
+  title: (r) => `SIP for ${r.caseLine.replace(' at ', ': ').replace(/: .*/, '')}: ${r.headline.value} per month`,
+  description: (r) => `To reach ${r.caseLine}, you need a SIP of ${r.headline.value} per month: ${r.figures[0]!.value} invested, the rest from growth. Compare targets and years.`,
   quick(v) {
     const periods = PERIODS(v.years!);
     return {
-      caption: `${v.step ? 'Monthly SIP in year 1' : 'Monthly SIP needed'} by target and period, at ${pct(v.rate!)} a year${v.step ? `, ${pct(v.step)} yearly step-up` : ''}${v.start ? `, with ${short(v.start)} already invested` : ''}`,
+      caption: `${v.step ? 'Monthly SIP in year 1' : 'Monthly SIP needed'} by target and period, at ${pct(v.rate!)} per year${v.step ? `, ${pct(v.step)} yearly step-up` : ''}${v.start ? `, with ${short(v.start)} already invested` : ''}`,
       head: ['Target', ...periods.map((y) => `In ${yrs(y)} (₹)`)],
       rows: [2500000, 5000000, 10000000, 20000000, 50000000].map((target) => ({
         cells: [short(target), ...periods.map((y) => rs(goal(v, target, y).monthly).slice(1))],
@@ -95,6 +95,6 @@ const spec: Spec = {
     'The return is an assumption. Expense ratio, exit load and tax on gains are not deducted.',
   ],
   related: ['sip-calculator', 'step-up-sip-calculator', 'inflation-calculator'],
-  card: (r) => `${r.caseLine.split(' at ')[0]}: ${r.headline.value} a month`,
+  card: (r) => `${r.caseLine.split(' at ')[0]}: ${r.headline.value} per month`,
 };
 export default spec;

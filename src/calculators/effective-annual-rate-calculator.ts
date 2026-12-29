@@ -14,7 +14,7 @@ const spec: Spec = {
   h1: 'Effective annual rate calculator',
   lede: 'The actual yearly rate after compounding.',
   fields: [
-    percent('rate', 'Quoted rate a year', 12, 0.1, 100, 0.25, [7, 9, 12, 36]),
+    percent('rate', 'Quoted rate p.a.', 12, 0.1, 100, 0.25, [7, 9, 12, 36]),
     choice('per', 'Compounding frequency', 12, [{ value: 12, label: 'Monthly' }, { value: 4, label: 'Quarterly' }, { value: 2, label: 'Half-yearly' }, { value: 365, label: 'Daily' }]),
     rupees('amount', 'Principal', 100000, 100, 1000000000, 10000, [10000, 100000, 500000, 1000000]),
   ],
@@ -22,7 +22,7 @@ const spec: Spec = {
     const t = trueRate(v.rate!, v.per!, v.amount!);
     const other = v.per === 4 ? 12 : 4;
     return {
-      caseLine: `${pct(v.rate!)} a year, compounded ${HOW[v.per!]}`,
+      caseLine: `${pct(v.rate!)} per year, compounded ${HOW[v.per!]}`,
       headline: { label: 'Effective annual rate', brief: 'Effective rate', value: pct(t.effectivePct) },
       figures: [
         { label: 'Above the quoted rate', value: `${pct(t.extraPct).slice(0, -1)} points` },
@@ -32,7 +32,7 @@ const spec: Spec = {
       insight: `Compare offers on this figure: ${pct(quotedFor(t.effectivePct, other))} compounded ${HOW[other]} works out the same.`,
       working: [
         { title: 'Rate per period', lines: [
-          { label: 'Quoted rate a year', value: pct(v.rate!) },
+          { label: 'Quoted rate p.a.', value: pct(v.rate!) },
           { op: '÷', label: `${STEPS[v.per!]![0]!.toUpperCase()}${STEPS[v.per!]!.slice(1)} in a year`, value: String(v.per) },
           { op: '=', label: 'Rate per period', value: pct(t.stepPct, 4) },
         ] },
@@ -64,7 +64,7 @@ const spec: Spec = {
     };
   },
   conventions: [
-    'Effective annual rate = (1 + quoted rate ÷ periods a year)^(periods a year) − 1.',
+    'Effective annual rate = (1 + quoted rate ÷ periods per year)^(periods per year) − 1.',
     'Daily compounding uses 365 days.',
     'Fees and charges are not included. For a loan, check the APR as well.',
   ],

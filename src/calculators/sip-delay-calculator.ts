@@ -16,10 +16,10 @@ const spec: Spec = {
     rupees('monthly', 'Monthly SIP', D.monthly, 500, 10000000, 500, [5000, 10000, 25000, 50000]),
     years('delay', 'Delay before starting', 1, 1, 30, [1, 2, 3, 5], { half: true, slide: [1, 10] }),
     years('years', 'Years to your goal', D.years, 2, 40, [10, 15, 20, 25], { half: true }),
-    percent('rate', 'Expected return a year', D.rate, 1, 30, 0.5, [8, 10, 12, 15]),
+    percent('rate', 'Expected return p.a.', D.rate, 1, 30, 0.5, [8, 10, 12, 15]),
   ],
   compute(v): Result {
-    const caseLine = `${rs(v.monthly!)} a month at ${pct(v.rate!)} for ${yrs(v.years!)}, starting ${yrs(v.delay!)} late`;
+    const caseLine = `${rs(v.monthly!)} per month at ${pct(v.rate!)} for ${yrs(v.years!)}, starting ${yrs(v.delay!)} late`;
     const d = sipDelay(v.monthly!, v.rate!, v.years!, v.delay!);
     if (!d) return { caseLine, problem: `A delay of ${yrs(v.delay!)} leaves no time to invest before your goal in ${yrs(v.years!)}. Reduce the delay or extend the goal.`, headline: { label: '', value: '' }, figures: [], working: [] };
     const left = v.years! - v.delay!;
@@ -37,12 +37,12 @@ const spec: Spec = {
       working: [
         { title: 'If you start today', lines: [
           { label: 'Monthly SIP', value: rs(v.monthly!) },
-          { op: '×', label: `Value of ₹1 a month for ${yrs(v.years!)}`, note: `${v.years! * 12} instalments at ${pct(v.rate!)} a year`, value: sipFactor(v.rate!, v.years! * 12).toFixed(4) },
+          { op: '×', label: `Value of ₹1 per month for ${yrs(v.years!)}`, note: `${v.years! * 12} instalments at ${pct(v.rate!)} per year`, value: sipFactor(v.rate!, v.years! * 12).toFixed(4) },
           { op: '=', label: 'Value at the end', value: rs(d.now.value) },
         ] },
         { title: `If you start ${yrs(v.delay!)} late`, lines: [
           { label: 'Monthly SIP', value: rs(v.monthly!) },
-          { op: '×', label: `Value of ₹1 a month for ${yrs(left)}`, note: `${left * 12} instalments at ${pct(v.rate!)} a year`, value: sipFactor(v.rate!, left * 12).toFixed(4) },
+          { op: '×', label: `Value of ₹1 per month for ${yrs(left)}`, note: `${left * 12} instalments at ${pct(v.rate!)} per year`, value: sipFactor(v.rate!, left * 12).toFixed(4) },
           { op: '=', label: 'Value at the end', value: rs(d.later.value) },
         ] },
         { title: 'Cost of the delay', lines: [

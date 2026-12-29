@@ -21,7 +21,7 @@ const spec: Spec = {
   lede: 'EMI, amount credited after the processing fee, and the true annual cost (APR).',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 10000000, 10000, [100000, 300000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', D.rate, 5, 40, 0.05, [10.5, 13, 15, 18]),
+    percent('rate', 'Interest rate p.a.', D.rate, 5, 40, 0.05, [10.5, 13, 15, 18]),
     years('years', 'Loan tenure', D.years, 1, 7, [1, 2, 3, 5], { half: true }),
     percent('fee', 'Processing fee', D.fee, 0, 10, 0.25, [0, 1, 2, 3], { half: true, hint: 'Deducted from the loan before it is credited. Include GST on the fee if you know it.' }),
   ],
@@ -77,7 +77,7 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Personal Loan EMI Calculator: ${r.headline.value} a month on ${r.caseLine.split(' at ')[0]}`,
+  title: (r) => `Personal Loan EMI Calculator: ${r.headline.value} per month on ${r.caseLine.split(' at ')[0]}`,
   description: (r) => `A personal loan of ${r.caseLine}: EMI ${r.headline.value}, ${r.figures[0]!.value} credited and an APR of ${r.figures[2]!.value} with the fee included.`,
   quick(v) {
     return {
@@ -100,6 +100,6 @@ const spec: Spec = {
     { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the Key Facts Statement and the annual percentage rate, with a worked illustration)', href: RULES.apr.url, date: RULES.apr.read },
   ],
   related: ['flat-vs-reducing-rate-calculator', 'credit-card-interest-calculator', 'loan-amount-calculator', 'emi-calculator'],
-  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} a month`,
+  card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} per month`,
 };
 export default spec;

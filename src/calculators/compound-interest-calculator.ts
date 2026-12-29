@@ -14,7 +14,7 @@ const spec: Spec = {
   lede: 'Maturity value with interest earned on interest.',
   fields: [
     rupees('amount', 'Principal', 100000, 1, 100000000000, 10000, [50000, 100000, 500000, 1000000]),
-    percent('rate', 'Interest rate a year', 8, 0.1, 50, 0.25, [6, 8, 10, 12], { half: true }),
+    percent('rate', 'Interest rate p.a.', 8, 0.1, 50, 0.25, [6, 8, 10, 12], { half: true }),
     years('years', 'Tenure', 10, 1, 50, [5, 10, 15, 20], { half: true }),
     { id: 'per', label: 'Compounding frequency', kind: 'choice', value: 1, min: 1, max: 12, step: 1,
       options: [{ value: 1, label: 'Yearly' }, { value: 2, label: 'Half-yearly' }, { value: 4, label: 'Quarterly' }, { value: 12, label: 'Monthly' }] },
@@ -27,7 +27,7 @@ const spec: Spec = {
       return { label: String(i + 1), cells: [rs(at(i + 1) - at(i)).slice(1), rs(at(i + 1)).slice(1), rs(v.amount! + simpleSoFar).slice(1)], parts: [v.amount!, simpleSoFar, Math.max(0, at(i + 1) - v.amount! - simpleSoFar)] };
     });
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year for ${yrs(v.years!)}, compounded ${HOW[v.per!]}`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year for ${yrs(v.years!)}, compounded ${HOW[v.per!]}`,
       headline: { label: `Maturity value after ${yrs(v.years!)}`, brief: 'Maturity value', value: rs(c.total) },
       figures: [
         { label: 'Compound interest', value: rs(c.interest), tone: 'good' },
@@ -67,7 +67,7 @@ const spec: Spec = {
     };
   },
   conventions: [
-    'Maturity value = principal × (1 + rate ÷ periods a year)^(periods a year × years).',
+    'Maturity value = principal × (1 + rate ÷ periods per year)^(periods per year × years).',
     'No deposits or withdrawals are made during the tenure.',
     'Tax on the interest is not deducted.',
   ],

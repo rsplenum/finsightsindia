@@ -15,11 +15,11 @@ const spec: Spec = {
   lede: 'The maximum loan for the EMI you can afford, at any rate and tenure.',
   fields: [
     rupees('emi', 'EMI you can afford', D.emi, 500, 10000000, 1000, [10000, 20000, 30000, 50000]),
-    percent('rate', 'Interest rate a year', D.rate, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
+    percent('rate', 'Interest rate p.a.', D.rate, 1, 36, 0.05, [7.5, 8.5, 9.5, 11], { half: true }),
     years('years', 'Loan tenure', D.years, 1, 30, [10, 15, 20, 30], { half: true }),
   ],
   compute(v) {
-    const caseLine = `${rs(v.emi!)} a month at ${pct(v.rate!)} over ${yrs(v.years!)}`;
+    const caseLine = `${rs(v.emi!)} per month at ${pct(v.rate!)} over ${yrs(v.years!)}`;
     const months = v.years! * 12, loan = carry(v.emi!, v.rate!, v.years!);
     const s = loan > 0 ? emiLoan({ amount: loan, ratePct: v.rate!, months }) : undefined;
     if (!s) return none(caseLine, 'This EMI is too small to repay any loan at this rate and tenure.');
@@ -39,7 +39,7 @@ const spec: Spec = {
       working: [
         { title: 'Loan from the EMI', lines: [
           { label: 'EMI each month', value: rs(v.emi!) },
-          { op: '×', label: 'Loan per ₹1 of EMI', note: `${months} months at ${pct(v.rate! / 12, 4)} a month`, value: loanPerRupee(v.rate!, months).toFixed(4) },
+          { op: '×', label: 'Loan per ₹1 of EMI', note: `${months} months at ${pct(v.rate! / 12, 4)} per month`, value: loanPerRupee(v.rate!, months).toFixed(4) },
           { op: '=', label: 'Maximum loan amount', note: 'rounded down to the rupee', value: rs(loan) },
         ] },
         { title: 'Cross-check: EMI split in month 1', lines: [
@@ -67,7 +67,7 @@ const spec: Spec = {
   quick(v) {
     return {
       caption: `Loan by EMI, at ${pct(v.rate!)} over ${yrs(v.years!)}`,
-      head: ['EMI a month', 'Loan (₹)', 'Total interest (₹)'],
+      head: ['Monthly EMI', 'Loan (₹)', 'Total interest (₹)'],
       rows: [10000, 20000, 30000, 40000, 50000, 75000, 100000].flatMap((emi) => {
         const loan = carry(emi, v.rate!, v.years!), s = loan > 0 ? emiLoan({ amount: loan, ratePct: v.rate!, months: v.years! * 12 }) : undefined;
         return s ? [{ cells: [rs(emi), rs(loan).slice(1), rs(s.interest).slice(1)], set: { emi } }] : [];

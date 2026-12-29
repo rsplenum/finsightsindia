@@ -23,13 +23,13 @@ const spec: Spec = {
     rupees('income', 'Net monthly income', 150000, 10000, 50000000, 5000, [75000, 100000, 150000, 250000]),
     years('years', 'Loan tenure', 15, 1, 20, [5, 10, 15, 20]),
     percent('rate', 'Interest rate', 9.75, 1, 30, 0.05, [9, 9.75, 10.5, 12], { more: true }),
-    rupees('other', 'Existing EMIs a month', 0, 0, 5000000, 1000, undefined, { more: true }),
+    rupees('other', 'Existing monthly EMIs', 0, 0, 5000000, 1000, undefined, { more: true }),
     percent('ltv', 'Your lender\'s LTV limit', 0, 0, 90, 1, undefined, { more: true, hint: `Leave at 0 to use ${LENDING.propertyLtv.home}% for a home, ${LENDING.propertyLtv.shop}% for commercial property and ${LENDING.propertyLtv.plot}% for a plot.` }),
     percent('foir', 'FOIR: share of income for all EMIs', F.value, F.min, F.max, 5, [40, 50, 60], { more: true, hint: 'Fixed obligation to income ratio. Each lender sets its own.' }),
     rupees('want', 'Loan you need', 0, 0, 1000000000, 100000, undefined, { more: true, hint: 'Optional. Enter it to see the shortfall and how to close it.' }),
   ],
   compute(v): Result {
-    const x = asked(v), what = NAMES[v.kind!]!, caseLine = `${short(v.value!)} ${what}, ${rs(v.income!)} a month income, ${yrs(v.years!)}`, p = propertyLoan(x);
+    const x = asked(v), what = NAMES[v.kind!]!, caseLine = `${short(v.value!)} ${what}, ${rs(v.income!)} per month income, ${yrs(v.years!)}`, p = propertyLoan(x);
     if (!p) return none(caseLine, 'These figures do not make a case. Check the property value and the income.');
     if (p.room <= 0) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
     if (p.eligible <= 0 || !p.schedule) return none(caseLine, 'The limits are too small for a loan. Check the LTV limit, the income and existing EMIs.');
@@ -39,7 +39,7 @@ const spec: Spec = {
       headline: { label: `Eligible loan (limited by ${income ? 'income' : 'LTV'})`, brief: 'Eligible loan', value: short(p.eligible) },
       figures: g ? [
         { label: 'Loan required', value: short(g.needed) }, { label: 'Eligibility shortfall', value: short(g.shortfall), tone: 'bad' },
-        ...(g.emiGap > 0 ? [{ label: 'EMI gap a month', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/mo` }]
+        ...(g.emiGap > 0 ? [{ label: 'Monthly EMI gap', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/month` }]
           : [{ label: 'Property value needed', value: short(p.valueNeeded ?? v.value!) }, { label: 'Monthly EMI', value: rs(s.first) }]),
       ] : [
         { label: 'Monthly EMI', value: rs(s.first) }, { label: 'Total interest', value: short(s.interest) }, { label: 'Total payable', value: short(p.eligible + s.interest) },
@@ -61,7 +61,7 @@ const spec: Spec = {
           { op: '=', label: 'Room for all EMIs', value: rs(p.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
           { op: '=', label: 'Room for a new EMI', value: rs(p.room) },
-          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} a year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
+          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
           { op: '=', label: 'Income limit (FOIR)', note: 'rounded down to the thousand', value: rs(p.loan) },
         ] },
         { title: 'Eligible loan amount', lines: [

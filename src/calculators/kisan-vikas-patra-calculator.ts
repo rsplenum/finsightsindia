@@ -18,13 +18,13 @@ const spec: Spec = {
   lede: 'When your KVP investment doubles and its value each year.',
   fields: [
     rupees('amount', 'Investment amount', 50000, S.min, 1000000000, 1000, [10000, 50000, 100000, 500000]),
-    percent('rate', 'Interest rate a year', S.ratePct, 3, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Doubles in ${span(S.termMonths)}.` }),
+    percent('rate', 'Interest rate p.a.', S.ratePct, 3, 15, 0.1, undefined, { hint: `${notified(S.ratePct)} Doubles in ${span(S.termMonths)}.` }),
   ],
   compute(v) {
     const months = monthsFor(v.rate!), k = kisanVikasPatra(v.amount!, v.rate!, months);
     const own = !isNotified(v.rate!);
     return {
-      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} a year`,
+      caseLine: `${short(v.amount!)} at ${pct(v.rate!)} per year`,
       headline: { label: `Maturity value after ${span(months)}`, brief: 'Maturity value', value: rs(k.maturity) },
       figures: [
         { label: 'Interest earned', value: rs(k.interest), tone: 'good' },

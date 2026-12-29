@@ -32,7 +32,7 @@ const spec: Spec = {
     const rolled = fixedDeposit(v.amount!, rate, v.years! * 12, 4), oneYear = fixedDeposit(v.amount!, rate, 12, 4);
     const all = p.paidOut + p.maturity;
     return {
-      caseLine: `${short(v.amount!)} at ${pct(rate)} a year for ${yrs(v.years!)}`,
+      caseLine: `${short(v.amount!)} at ${pct(rate)} per year for ${yrs(v.years!)}`,
       headline: { label: 'Yearly interest', value: rs(p.eachPayout) },
       figures: [
         { label: `Interest over ${yrs(v.years!)}`, value: rs(p.paidOut), tone: 'good' },
@@ -48,7 +48,7 @@ const spec: Spec = {
       working: [
         { title: 'Yearly interest', lines: [
           { label: 'Deposit', value: rs(v.amount!) },
-          { op: '×', label: 'Growth of ₹1 in a year', note: `${pct(rate / 4, 4)} a quarter (${pct(rate)} ÷ 4), compounded 4 times`, value: (1 + oneYear.effectivePct / 100).toFixed(5) },
+          { op: '×', label: 'Growth of ₹1 in a year', note: `${pct(rate / 4, 4)} per quarter (${pct(rate)} ÷ 4), compounded 4 times`, value: (1 + oneYear.effectivePct / 100).toFixed(5) },
           { op: '=', label: 'Value at year end', value: rs(v.amount! + p.eachPayout) },
           { op: '−', label: 'Deposit', value: rs(v.amount!) },
           { op: '=', label: 'Yearly interest', note: 'to the nearest rupee', value: rs(p.eachPayout) },
@@ -63,8 +63,8 @@ const spec: Spec = {
       ],
     };
   },
-  title: (r) => `Post Office FD Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} a year`,
-  description: (r) => `Post office time deposit of ${r.caseLine}: ${r.headline.value} interest a year, ${r.figures[2]!.value} in total. See rates, tax and early closure rules.`,
+  title: (r) => `Post Office FD Calculator: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} per year`,
+  description: (r) => `Post office time deposit of ${r.caseLine}: ${r.headline.value} interest per year, ${r.figures[2]!.value} in total. See rates, tax and early closure rules.`,
   quick(v) {
     const amount = v.amount!, own = v.own! > 0;
     return {
@@ -77,7 +77,7 @@ const spec: Spec = {
       }),
       note: `${own
         ? `Every row uses your rate, ${pct(v.own!)}. Set it to 0 under More options for the notified rates.`
-        : `Notified rates for ${QUARTER}. India Post's own figure for ${LONG.years} years is ${rs(LONG.worked.eachPayout)} a year for ${rs(LONG.worked.deposit)}.`} Tap a row to load it.`,
+        : `Notified rates for ${QUARTER}. India Post's own figure for ${LONG.years} years is ${rs(LONG.worked.eachPayout)} per year for ${rs(LONG.worked.deposit)}.`} Tap a row to load it.`,
     };
   },
   conventions: [
@@ -88,6 +88,6 @@ const spec: Spec = {
   ],
   sources: postOfficeSources(S, 'India Post: National Savings Time Deposit Scheme, 2019 (interest in paragraph 7, early closure in paragraph 8)'),
   related: ['fd-calculator', 'nsc-calculator', 'post-office-monthly-income-scheme-calculator', 'rd-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a year`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per year`,
 };
 export default spec;

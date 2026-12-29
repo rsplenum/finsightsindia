@@ -42,13 +42,13 @@ const spec: Spec = {
       insight: daily ? `Compounding adds ${paise(Math.max(0, d.interest - simple))} over simple interest for the same days.` : `Repaying ten days early saves ${paise(interestFor(v.amount!, v.rate!, 10, m))}.`,
       working: [
         { title: daily ? 'Interest on the first day' : 'Interest per day', lines: [
-          { label: 'Principal', value: paise(v.amount!) }, { op: '×', label: 'Interest rate a year', value: pct(v.rate!) }, { op: '÷', label: 'Days in the year', value: String(year) },
+          { label: 'Principal', value: paise(v.amount!) }, { op: '×', label: 'Interest rate p.a.', value: pct(v.rate!) }, { op: '÷', label: 'Days in the year', value: String(year) },
           { op: '=', label: daily ? 'Interest on the first day' : 'Interest per day', note: 'rounded to the paisa', value: paise(d.perDay) },
         ] },
         { title: `Interest for ${days(n)}`, lines: daily ? [
           { label: 'Principal', value: paise(v.amount!) }, { op: '×', label: `(1 + rate ÷ 365) for ${days(n)}, less 1`, value: (d.interest / v.amount!).toFixed(6) }, { op: '=', label: 'Interest', value: paise(d.interest) },
         ] : [
-          { label: 'Interest rate a year on the principal', value: paise((v.amount! * v.rate!) / 100) }, { op: '×', label: 'Days', value: String(n) }, { op: '÷', label: 'Days in the year', value: String(year) }, { op: '=', label: 'Interest', value: paise(d.interest) },
+          { label: 'One year of interest', value: paise((v.amount! * v.rate!) / 100) }, { op: '×', label: 'Days', value: String(n) }, { op: '÷', label: 'Days in the year', value: String(year) }, { op: '=', label: 'Interest', value: paise(d.interest) },
         ] },
         { title: 'Total payable', lines: [{ label: 'Principal', value: paise(v.amount!) }, { op: '+', label: 'Interest', value: paise(d.interest) }, { op: '=', label: 'Total payable', value: paise(d.total) }] },
       ],
@@ -60,25 +60,25 @@ const spec: Spec = {
     };
   },
   title: () => 'Daily Interest Calculator: Per Day Interest on a Loan',
-  description: (r) => `${r.caseLine}: interest is ${r.headline.value} a day and ${r.figures[0]!.value} in all. Use Actual/365, Actual/366 or daily compounding, by days or by dates.`,
+  description: (r) => `${r.caseLine}: interest is ${r.headline.value} per day and ${r.figures[0]!.value} in all. Use Actual/365, Actual/366 or daily compounding, by days or by dates.`,
   quick(v) {
     const m = methodOf(v), cell = (x: number) => inr(x, 2);
     return {
-      caption: `Interest at ${pct(v.rate!)} a year, by principal`,
-      head: ['Principal', 'A day (₹)', '30 days (₹)', '90 days (₹)', '180 days (₹)'],
+      caption: `Interest at ${pct(v.rate!)} per year, by principal`,
+      head: ['Principal', 'Per day (₹)', '30 days (₹)', '90 days (₹)', '180 days (₹)'],
       rows: [50000, 100000, 200000, 500000, 1000000].map((p) => ({ cells: [short(p), ...[1, 30, 90, 180].map((k) => cell(interestFor(p, v.rate!, k, m)))], set: { amount: p } })),
       bar: -1,
       note: `Using ${SAID[v.method!]}. Tap a principal to load it with your own period.`,
     };
   },
   conventions: [
-    'The first day bears interest and the day of repayment does not, so 1 October to 30 December is 90 days.',
+    'Interest is charged for the first day but not for the day of repayment, so 1 October to 30 December is 90 days.',
     'Actual/365 divides by 365 in every year. Actual/366 suits a lender that divides by 366 in a leap year.',
     'With daily compounding, each day\'s interest is added to the balance for the next day, on a 365-day year.',
     'The rate and the principal stay the same for the whole period. Part-payments, late fees and tax are not included.',
   ],
   checked: '2026-12-28',
   related: ['simple-interest-calculator', 'compound-interest-calculator', 'gold-loan-calculator', 'apr-calculator'],
-  card: (r) => `${r.caseLine}: ${r.headline.value} a day`,
+  card: (r) => `${r.caseLine}: ${r.headline.value} per day`,
 };
 export default spec;

@@ -43,7 +43,7 @@ const spec: Spec = {
       headline: up ? { label: 'Net savings after costs', brief: 'Net savings', value: short(t.net) } : { label: 'Net loss after costs', brief: 'Net loss', value: short(-t.net) },
       figures: [
         { label: kept ? 'EMI, unchanged' : 'New EMI', value: rs(t.emi) },
-        kept ? { label: 'Loan ends sooner by', value: span(t.monthsLess), tone: 'good' } : { label: 'EMI reduction', value: `${rs(t.emiLess)}/mo`, tone: 'good' },
+        kept ? { label: 'Loan ends sooner by', value: span(t.monthsLess), tone: 'good' } : { label: 'EMI reduction', value: `${rs(t.emiLess)}/month`, tone: 'good' },
         { label: 'Gross interest saved', value: short(t.saved) },
         { label: 'Break-even month', value: costs <= 0 ? 'Month 1' : even ? `Month ${even}` : 'Never', ...(costs > 0 && !even ? { tone: 'bad' as const } : {}) },
       ],
@@ -75,7 +75,7 @@ const spec: Spec = {
         ] },
         // With no costs there is nothing to earn back, so the block is not shown.
         ...(costs <= 0 ? [] : [{ title: 'Break-even', lines: even ? [
-          { label: `Saved by the end of month ${even}`, note: kept ? 'interest no longer charged' : `${rs(t.emiLess)} a month`, value: rs(t.sofar[even - 1]!) },
+          { label: `Saved by the end of month ${even}`, note: kept ? 'interest no longer charged' : `${rs(t.emiLess)} per month`, value: rs(t.sofar[even - 1]!) },
           { op: '−' as const, label: 'Switching costs', value: rs(costs) },
           { op: '=' as const, label: 'Ahead by', value: rs(t.sofar[even - 1]! - costs) },
         ] : [

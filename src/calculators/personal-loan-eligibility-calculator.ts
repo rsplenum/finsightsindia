@@ -18,16 +18,16 @@ const spec: Spec = {
   h1: 'Personal loan eligibility calculator, based on salary',
   lede: 'Maximum loan by salary, existing EMIs and FOIR.',
   fields: [
-    rupees('salary', 'In-hand salary a month', 75000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000]),
-    rupees('other', 'Existing EMIs a month', 0, 0, 5000000, 1000, [0, 5000, 10000, 15000], { slide: [0, 200000] }),
+    rupees('salary', 'Monthly in-hand salary', 75000, 10000, 10000000, 5000, [30000, 50000, 75000, 100000]),
+    rupees('other', 'Existing monthly EMIs', 0, 0, 5000000, 1000, [0, 5000, 10000, 15000], { slide: [0, 200000] }),
     percent('rate', 'Interest rate', 11.5, 1, 36, 0.25, [10.5, 11.5, 13, 16], { half: true }),
     years('years', 'Loan tenure', 5, 1, LONGEST, [2, 3, 5, 7], { half: true }),
     percent('foir', 'FOIR: share of income for all EMIs', F.value, F.min, F.max, 5, [40, 50, 60], { more: true, hint: 'Fixed obligation to income ratio. Each lender sets its own.' }),
-    rupees('co', 'Co-applicant\'s in-hand salary a month', 0, 0, 10000000, 5000, undefined, { more: true, hint: 'Counted in full, if the lender accepts a co-applicant.' }),
+    rupees('co', 'Co-applicant\'s monthly in-hand salary', 0, 0, 10000000, 5000, undefined, { more: true, hint: 'Counted in full, if the lender accepts a co-applicant.' }),
     rupees('want', 'Loan you need', 0, 0, 100000000, 50000, undefined, { more: true, hint: 'Optional. Enter it to see the shortfall and how to close it.' }),
   ],
   compute(v): Result {
-    const x = asked(v), caseLine = `${rs(x.income)} a month in hand at ${pct(v.rate!)} over ${yrs(v.years!)}${withEmis(v)}`, b = byIncome(x), p = personalLoan(x);
+    const x = asked(v), caseLine = `${rs(x.income)} per month in hand at ${pct(v.rate!)} over ${yrs(v.years!)}${withEmis(v)}`, b = byIncome(x), p = personalLoan(x);
     if (!b) return none(caseLine, 'These figures do not make a case. Check the salary.');
     if (!p) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
     const g = v.want! > 0 ? gapOf(x, v.want!, p.loan) : undefined;
@@ -36,7 +36,7 @@ const spec: Spec = {
       headline: { label: 'Eligible personal loan', value: short(p.loan) },
       figures: g ? [
         { label: 'Loan required', value: short(g.needed) }, { label: 'Eligibility shortfall', value: short(g.shortfall), tone: 'bad' },
-        { label: 'EMI gap a month', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/mo` },
+        { label: 'Monthly EMI gap', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/month` },
       ] : [
         { label: 'Maximum monthly EMI', value: rs(p.emi) }, { label: 'Multiple of monthly income', value: multiple(p.timesPay) },
         { label: 'Loan lost per ₹1,000 of EMI', value: rs(p.perThousand) }, { label: 'Total interest', value: short(p.interest) },
@@ -48,7 +48,7 @@ const spec: Spec = {
         : v.other! > 0 ? `Closing your existing EMIs would raise the loan by about ${short(v.other! * p.perRupee)}.` : `Every ₹1,000 of existing EMI would lower this loan by ${rs(p.perThousand)}.`,
       working: [
         { title: 'Income limit (FOIR)', lines: [
-          { label: 'In-hand salary a month', value: rs(v.salary!) },
+          { label: 'Monthly in-hand salary', value: rs(v.salary!) },
           ...(v.co! > 0 ? [{ op: '+' as const, label: 'Co-applicant\'s salary', value: rs(v.co!) }, { op: '=' as const, label: 'Income considered', value: rs(x.income) }] : []),
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
           { op: '=', label: 'Room for all EMIs', value: rs(p.share) },
@@ -57,7 +57,7 @@ const spec: Spec = {
         ] },
         { title: 'Eligible personal loan', lines: [
           { label: 'Room for a new EMI', value: rs(p.room) },
-          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} a year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
+          { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
           { op: '=', label: 'Eligible personal loan', note: 'rounded down to the thousand', value: rs(p.loan) },
         ] },
         { title: 'Total repayment', lines: [
@@ -68,7 +68,7 @@ const spec: Spec = {
           { op: '−' as const, label: 'Room for a new EMI', value: rs(g.emiNeeded - g.emiGap) },
           { op: '=' as const, label: 'EMI gap', value: rs(g.emiGap) },
           { op: '÷' as const, label: 'FOIR', value: pct(v.foir!) },
-          { op: '=' as const, label: 'Extra income needed a month', value: rs(g.extraIncome) },
+          { op: '=' as const, label: 'Extra monthly income needed', value: rs(g.extraIncome) },
         ] }] : []),
       ],
       years: loanYears(p.loan, p.schedule),
@@ -91,10 +91,10 @@ const spec: Spec = {
     const loan = (salary: number, otherEmi: number) => byIncome({ ...asked(v), income: salary + v.co!, otherEmi })?.loan ?? 0;
     return {
       caption: `Personal loan by salary at ${pct(v.foir!)} FOIR`,
-      head: ['In-hand salary a month', 'No existing EMI (₹)', '₹15,000 existing EMI (₹)'],
+      head: ['Monthly in-hand salary', 'No existing EMI (₹)', '₹15,000 existing EMI (₹)'],
       rows: [30000, 50000, 75000, 100000, 150000, 200000].map((salary) => ({ cells: [rs(salary), plain(loan(salary, 0)), plain(loan(salary, 15000))], ...(byIncome({ ...asked(v), income: salary + v.co! })!.loan > 0 ? { set: { salary } } : {}) })),
       bar: 0,
-      note: `Loan at ${pct(v.rate!)} over ${yrs(v.years!)}${v.co! > 0 ? `, with a co-applicant earning ${rs(v.co!)} a month` : ''}. Tap a salary to load it with your own existing EMIs.`,
+      note: `Loan at ${pct(v.rate!)} over ${yrs(v.years!)}${v.co! > 0 ? `, with a co-applicant earning ${rs(v.co!)} per month` : ''}. Tap a salary to load it with your own existing EMIs.`,
     };
   },
   conventions: [

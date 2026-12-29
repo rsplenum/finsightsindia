@@ -30,8 +30,8 @@ describe('what every guide keeps to', () => {
   it.each(GUIDES.map((g) => [g.slug, g] as const))('%s', (_, g) => {
     expect(g.title.length).toBeLessThanOrEqual(65);
     expect(g.description.length).toBeGreaterThanOrEqual(90); expect(g.description.length).toBeLessThanOrEqual(160);
-    expect(count(g.summary)).toBeGreaterThanOrEqual(45); expect(count(g.summary)).toBeLessThanOrEqual(60);
-    expect(count(body(g))).toBeGreaterThanOrEqual(1000); expect(count(body(g))).toBeLessThanOrEqual(1300);
+    expect(count(g.summary)).toBeGreaterThanOrEqual(50); expect(count(g.summary)).toBeLessThanOrEqual(75);
+    expect(count(body(g))).toBeGreaterThanOrEqual(1000); expect(count(body(g))).toBeLessThanOrEqual(1400);
     expect(tables(g).length).toBeGreaterThanOrEqual(2);
     expect(g.faqs.length).toBeGreaterThanOrEqual(4); expect(g.faqs.length).toBeLessThanOrEqual(5);
     for (const f of g.faqs) { const n = plain(f.a).split(' ').length; expect(n >= 30 && n <= 60, `${f.q}: ${n} words`).toBe(true); }

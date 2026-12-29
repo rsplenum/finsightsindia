@@ -73,7 +73,7 @@ const spec: Spec = {
     // A fixed-term contract is short, so its rows are; a row with too little service to be paid is left out.
     const rows = (v.fixed === 1 ? [1, 2, 3, 4, 5, 7, 10] : [5, 7, 10, 15, 20, 25, 30]).map((y) => ({ y, g: worked({ ...v, years: y }) })).filter((x) => x.g.eligible);
     return {
-      caption: `Gratuity by years of service${v.fixed === 1 ? ' on a fixed-term contract' : ''}, on ${raised ? `wages of ${rs(rows[0]!.g.wages)} a month` : `${rs(v.wage!)} basic + DA`}`,
+      caption: `Gratuity by years of service${v.fixed === 1 ? ' on a fixed-term contract' : ''}, on ${raised ? `wages of ${rs(rows[0]!.g.wages)} per month` : `${rs(v.wage!)} basic + DA`}`,
       head: [m ? `Years of service, plus ${span(m)}` : 'Years of service', 'Gratuity (₹)'],
       rows: rows.map(({ y, g }) => ({ cells: [yrs(y), rs(g.payable).slice(1)], set: { years: y } })),
       note: `${rows.some((x) => x.g.capped) ? `${short(CEILING)} is the statutory maximum. ` : ''}Tap a row to load it. Other inputs stay the same.`,
