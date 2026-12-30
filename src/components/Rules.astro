@@ -2,12 +2,10 @@
 // "Key assumptions": what the sum takes as given. The documents behind it stand with the formula. Who makes the site is said on About alone.
 import { wordsOf } from '../words';
 import type { Spec } from '../kit/types';
-import { SITE, showDate } from '../kit/site';
+import { SITE, showDate, stampOf } from '../kit/site';
 interface Props { of: Spec }
 const { of } = Astro.props;
-// A page that rests on a law, a scheme's rules or a regulator's limit was read against those documents; one that is arithmetic alone was not,
-// and says only that its formula was verified. Which it is follows from what the page cites, never from a list.
-const said = wordsOf(of).sources.length ? 'Verified against primary sources' : 'Formula verified';
+const said = stampOf(wordsOf(of).sources.length > 0);
 ---
 <section class="worked">
   <h2>Key assumptions</h2>

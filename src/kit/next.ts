@@ -1,7 +1,7 @@
 /** The browser side of "Continue with these figures", fetched when a reader first touches a box, never with the page. The links and
  * their words follow every figure at once. Each card's answer is worked by that calculator's own sum, whose file comes in behind;
  * until it has, the card shows no figure rather than an old one. */
-import { answerOf, hrefOf, stepsFor, type Shown } from '../data/next-steps';
+import { answerOf, hrefOf, stepsFor, trailFor, type Shown } from '../data/next-steps';
 import { held } from './render';
 import type { Result, Spec, Values } from './types';
 
@@ -14,7 +14,8 @@ let last: [string, Values, Result] | undefined;
 
 export function follow(slug: string, v: Values, r: Result, load: Load) {
   last = [slug, v, r];
-  const steps = stepsFor(slug, v, r);
+  const steps = stepsFor(slug, v, r), trail = trailFor(slug, v, r);
+  document.querySelectorAll<HTMLAnchorElement>('[data-trail]').forEach((a) => { const s = trail.find((x) => x.to === a.dataset.trail); if (s) a.href = hrefOf(s); });
   document.querySelectorAll<HTMLAnchorElement>('[data-next]').forEach((card) => {
     const s = steps[+card.dataset.next!];
     if (!s) return;

@@ -5,10 +5,11 @@
  * once, and every slot on the page (`data-out`) is filled from that one result. A slot named here must be on the page, and
  * a slot on the page must be named here; `scripts/check.mjs` fails the build if they part. */
 import type { Field, Result, Spec, Values } from './types';
-import { SLIDE, answerHtml, assumed, barHtml, barsHtml, chartHtml, factsHtml, fromPos, quickHtml, readoutHtml, saidOf, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
+import { SLIDE, answerHtml, assumed, barHtml, chartHtml, factsHtml, fromPos, hintOf, inputsHtml, quickHtml, readoutHtml, saidOf, sayValue, toPos, track, workingHtml, yearsHtml } from './render';
 import { IN_LOCALE, type LocaleConfig } from './locale';
-import { readParams, writeParams } from './params';
+import { writeParams } from './params';
 import { place } from './place';
+import { summaryText } from './share';
 import { markStrip } from './strip';
 
 type File = { default: Spec; variants?: Spec[] };
@@ -23,7 +24,9 @@ async function boot() {
   const root = document.querySelector<HTMLElement>('[data-calc]');
   if (!root) return;
   // A built page names its calculator's file; the site as it is being worked on asks the list.
-  const { src, calc } = root.dataset, mod: File | undefined = src ? await import(/* @vite-ignore */ src) : await listed(calc!);
+  const { src, calc } = root.dataset, get: Promise<File | undefined> = src ? import(/* @vite-ignore */ src) : listed(calc!);
+  // Two parts few visits need: the bars of a page with no years, and the figures of an address that has some.
+  const [mod, bars, sent] = await Promise.all([get, document.querySelector('[data-out="bars"]') ? import('./bars') : undefined, location.search.length > 1 ? import('./params-read') : undefined]);
   if (!mod) return;
   const spec = [mod.default, ...(mod.variants ?? [])].find((s) => s.slug === root.dataset.slug) ?? mod.default;
   // The country whose money the page writes: India's unless the page's own Spec names another.
@@ -41,7 +44,7 @@ async function boot() {
   const query = () => writeParams(spec, values);
   /** The address the copy button hands over: this page with every main figure in it, no tracking words, no place on the page. */
   const link = () => `${location.origin}${location.pathname}?${writeParams(spec, values, true)}`;
-  const relink = () => document.querySelectorAll<HTMLElement>('[data-copy]').forEach((b) => { b.dataset.link = link(); });
+  const relink = () => document.querySelectorAll<HTMLElement>('[data-copy="link"]').forEach((b) => { b.dataset.link = link(); });
 
   /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
    * only reads the page never fetches them. */
@@ -71,7 +74,12 @@ async function boot() {
   function show() {
     const r = (now = spec.compute(values));
     // A box the answers no longer call for is put away, and one they now call for is brought out.
-    for (const f of spec.fields) if (f.when) root!.querySelector<HTMLElement>(`[data-field="${f.id}"]`)!.hidden = !f.when(values);
+    for (const f of spec.fields) if (f.when || f.says || typeof f.hint === 'function') {
+      const el = root!.querySelector<HTMLElement>(`[data-field="${f.id}"]`)!, says = f.says?.(values);
+      if (f.when) el.hidden = !f.when(values);
+      if (typeof f.hint === 'function') el.querySelector('.hint > span')!.textContent = hintOf(f, values)!;
+      if (says) { const line = el.querySelector<HTMLElement>('[data-says]')!; if (line.textContent !== says.text) line.textContent = says.text; line.toggleAttribute('data-on', !!says.applied); }
+    }
     // A table the reader has moved sideways stays where they left it when its figures are redrawn.
     const put = (name: string, html: string) => {
       const el = out(name);
@@ -81,11 +89,12 @@ async function boot() {
       el.querySelectorAll('.scroller').forEach((s, i) => { if (at[i]) s.scrollLeft = at[i]!; });
     };
     put('answer', answerHtml(r));
+    put('inputs', inputsHtml(spec.fields, values, L));
     put('working', workingHtml(r, L));
     put('chart', chartHtml(r, L));
-    put('bars', barsHtml(r));
+    if (bars) put('bars', bars.barsHtml(r));
     put('facts', factsHtml(r.facts ? r : { ...r, facts: assumed(spec.fields, values, L) }));
-    const named = root!.querySelector('[data-chart-name]'); if (named) named.textContent = r.years?.title ?? 'Year by year';
+    document.querySelectorAll('[data-chart-name]').forEach((e) => { e.textContent = r.years?.title ?? 'Year by year'; });
     if (spec.gap) put('gap', r.problem ? '' : spec.gap(values));
     put('years', yearsHtml(r, L));
     if (allRows) rows();
@@ -127,20 +136,21 @@ async function boot() {
     }
   }
 
-  function set(id: string, v: number, typing = false, sliding = false) {
+  /** `byHand`: a reader changed this box. A figure from a link, or one that follows another box, is only put in its place. */
+  function set(id: string, v: number, typing = false, sliding = false, byHand = true) {
     const f = fields.get(id);
     if (!f || !Number.isFinite(v)) return;
     // A choice takes only one of its own answers: a link cannot put the page in a state its boxes could not.
     if (f.kind === 'choice' && !f.options!.some((o) => o.value === v)) return;
     values[id] = f.kind === 'choice' ? v : clamp(f, +v.toFixed(Math.max(places(f.step), 2)));
     paint(f, typing, sliding);
-    const also = spec.follow?.(values, id);
-    for (const k in also) if (values[k] !== also[k]) set(k, also[k]!);
+    const also = spec.follow?.(values, id, byHand);
+    for (const k in also) if (values[k] !== also[k]) set(k, also[k]!, false, false, false);
   }
 
   // Figures carried in the link: a shared case, or the reader's own from another calculator (src/kit/params.ts).
   relink();
-  for (const [id, x] of Object.entries(readParams(location.search, spec))) set(id, x);
+  for (const [id, x] of Object.entries(sent?.readParams(location.search, spec) ?? {})) set(id, x, false, false, false);
   if (query()) {
     show();
     // A figure the link changed inside "More options" is shown, not left working unseen. The page opens it before it is first drawn
@@ -194,6 +204,17 @@ async function boot() {
       panel.querySelectorAll<HTMLElement>('[data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
       return;
     }
+    // A longer way of answering a box, under "More options": set, opened and brought to the reader.
+    if (t?.dataset.opens) {
+      const to = JSON.parse(t.dataset.opens) as Values, id = Object.keys(to)[0]!;
+      for (const k in to) set(k, to[k]!);
+      show();
+      root.querySelector<HTMLDetailsElement>('details.more')!.open = true;
+      const at = root.querySelector<HTMLElement>(`[data-field="${id}"]`)!;
+      at.scrollIntoView({ behavior: calm(), block: 'start' });
+      at.querySelector<HTMLElement>('input:checked')!.focus({ preventScroll: true });
+      return;
+    }
     const el = t?.closest<HTMLElement>('[data-field]');
     if (!t || !el) return;
     const f = fields.get(el.dataset.field!)!;
@@ -214,8 +235,22 @@ async function boot() {
     return ok;
   }
 
+  /** Says in one calm line what a button did. The line lies over the page, so nothing moves for it. */
+  const toast = document.querySelector<HTMLElement>('[data-toast]')!;
+  let gone = 0;
+  function tell(words: string, btn: HTMLElement, ok: boolean) {
+    toast.textContent = words; toast.toggleAttribute('data-on', true); btn.toggleAttribute('data-done', ok);
+    clearTimeout(gone); gone = window.setTimeout(() => { toast.textContent = ''; toast.removeAttribute('data-on'); document.querySelectorAll('[data-done]').forEach((b) => b.removeAttribute('data-done')); }, 5000);
+  }
+  // A printed page's edge carries its name and address as the browser has them. The reader's figures are on the sheet and are kept out of the address.
+  const page = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href, titled = document.title;
+  addEventListener('beforeprint', () => { history.replaceState(null, '', location.pathname); document.title = `${spec.h1} - ArthaMetic`; });
+  addEventListener('afterprint', () => { const s = query(); history.replaceState(null, '', s ? `?${s}` : location.pathname); document.title = titled; });
+
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
+    const t = e.target as HTMLElement, share = document.querySelector<HTMLDetailsElement>('details.share');
+    // On a phone the three actions wait behind "Share"; a tap on one of them, or anywhere else, puts them away.
+    if (share?.open && !t.closest('details.share > summary')) share.open = false;
     // A ready case, tapped anywhere on its row (or on its figure, where two are crossed), sets the figures it is a case of; the rest
     // stay as the reader left them. The page goes back up to the answer, which is lit for a moment and takes the focus: the button
     // that was pressed is redrawn with the table.
@@ -230,13 +265,10 @@ async function boot() {
     }
     const btn = t.closest<HTMLButtonElement>('[data-copy]');
     if (btn) {
-      const says = btn.parentElement!.querySelector<HTMLElement>('[data-copied]')!, name = btn.querySelector('span')!, was = (name.dataset.was ??= name.innerHTML);
-      copy(link()).then((ok) => {
-        says.textContent = ok ? 'Link copied' : 'Could not copy. The link is in the address bar.';
-        name.textContent = ok ? 'Link copied' : 'Copy it from the address bar'; btn.toggleAttribute('data-done', ok);
-        setTimeout(() => { says.textContent = ''; name.innerHTML = was; btn.removeAttribute('data-done'); }, 2200);
-      });
+      const whole = btn.dataset.copy === 'link';
+      copy(whole ? link() : summaryText(spec.h1, result(), page)).then((ok) => tell(!ok ? `Could not copy. ${whole ? 'The link is in the address bar.' : 'Select the figures on the page instead.'}` : whole ? 'Link copied — anyone with this link can see your entered figures.' : 'Summary copied.', btn, ok));
     }
+    if (t.closest('[data-print]')) print();
     // The long table opens in full and closes again.
     if (t.closest('[data-rows]')) { allRows = !allRows; rows(); drawn(); }
     // A tap on a year of the chart reads that year out.
@@ -268,6 +300,7 @@ async function boot() {
     pick(to);
   });
 
+  document.addEventListener('keydown', (e) => { const share = document.querySelector<HTMLDetailsElement>('details.share[open]'); if (e.key === 'Escape' && share) { share.open = false; share.querySelector('summary')!.focus(); } });
   markStrip(calm);
   // A first touch of the boxes fetches what the three cards need, so they are ready by the time a figure changes.
   root.addEventListener('pointerdown', follow, { once: true, passive: true });

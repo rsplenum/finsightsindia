@@ -2,7 +2,7 @@
 // sets the scale against the page's own answer, so both are held to that here, with no knowledge of how a page works its sum.
 import { describe, expect, it } from 'vitest';
 import { bySlug, defaults, TOOLS } from '../src/kit/registry';
-import { barsHtml } from '../src/kit/render';
+import { barsHtml } from '../src/kit/bars';
 import type { Values } from '../src/kit/types';
 
 const amount = (s: string) => Number(s.replace(/[₹,]/g, '').replace('−', '-'));

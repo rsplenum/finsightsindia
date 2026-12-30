@@ -1,6 +1,7 @@
 import CG from '../../engine/data/capital-gains.json';
 import TAXDATA from '../../engine/data/income-tax.json';
 import SAVINGS from '../../engine/data/savings-tax.json';
+import { LIMITS } from '../../engine/deductions';
 import { fy } from '../../engine/capital-gains';
 import { HRA_CITIES, cityPct, rentThatFillsIt } from '../../engine/hra';
 import { breakEven, nilUpTo, taxFor } from '../../engine/income-tax';
@@ -41,6 +42,7 @@ export const TAX: Record<string, Words> = {
     faqs: () => [
       { q: 'How much salary is tax-free in FY 2026-27?', a: `Up to ${short(NIL)} in the new regime. The ${rs(N.standardDeduction)} standard deduction reduces it to ${short(LINE)}, and the rebate covers the tax up to that level. In the old regime, a person below 60 pays no tax up to ${short(Math.floor(nilUpTo('old') / 1000) * 1000)}, or more with deductions.` },
       { q: 'What is the income tax on a ₹20 lakh salary?', a: `${rs(newTax(2000000).tax)} per year in the new regime including cess, or ${rs(newTax(2000000).tax / 12)} per month. In the old regime it is ${rs(oldTax(2000000, CAP).tax)} with ${short(CAP)} of deductions. On ₹30 lakh, the new regime tax is ${rs(newTax(3000000).tax)}. These figures are for a person below 60 with only salary income.` },
+      { q: 'What are the old regime deduction limits for FY 2026-27?', a: `${short(LIMITS.savings)} for 80C investments, ${short(LIMITS.nps)} more for your own NPS deposits, and ${short(LIMITS.homeInterest)} for interest on the loan for a home you live in. Health insurance has two limits of ${short(LIMITS.health)} each, one for your family and one for your parents. Each rises to ${short(LIMITS.healthSenior)} when a person insured is 60 or older. Exempt HRA is counted apart from all of these.` },
       { q: 'What is marginal relief under section 87A?', a: `It prevents a small raise from costing you more in tax than you earn. Just above ${short(LINE)} of taxable income, tax cannot exceed the income above that limit, plus cess. A salary ₹10,000 above ${short(NIL)} pays ${rs(newTax(NIL + 10000).tax)} instead of ${rs(newTax(NIL + 10000).slabTax * 1.04)}.` },
       { q: 'Is section 80C available in the new regime?', a: `No. The deduction of up to ${short(CAP)} per year for PF, life insurance and similar payments, now under section 123 of the Income-tax Act, 2025, is available only in the old regime. At a salary of ₹15 lakh, the old regime is cheaper only if your total deductions exceed ${rs(breakEven(plain(1500000))!)}.` },
       { q: 'Can I switch tax regimes every year?', a: `Yes, if you have salary and no business income. You can choose each year when filing your return, and the new regime applies by default. If you have business or professional income, switching is restricted. The choice you give your employer only decides how much TDS is deducted each month.` },

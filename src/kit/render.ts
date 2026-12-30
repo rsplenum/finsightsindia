@@ -7,7 +7,7 @@
 import type { Field, QuickTable, Result, Values } from './types';
 import { IN_LOCALE, moneyHead, type LocaleConfig } from './locale';
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function answerHtml(r: Result): string {
   if (r.problem) return `<p class="problem">${esc(r.problem)}</p>`;
@@ -106,20 +106,12 @@ export function chartHtml(r: Result, L: LocaleConfig = IN_LOCALE): string {
     `<figcaption class="readout" data-readout aria-live="polite">${readoutHtml(y, at, L)}</figcaption></figure>`;
 }
 
-/** The chart of a page with no years: one row for each figure, the longest filling the width; then, where the page has them, the reader's
- * figure on the way to the one that would change the answer, and a short ledger. */
-export function barsHtml(r: Result): string {
-  if (r.problem || !r.bars) return '';
-  const { scale: s, ledger: l } = r.bars, top = Math.max(...r.bars.rows.map((x) => x.value), 1), end = s ? s.end ?? Math.max(s.at.value, s.to.value ?? 0, 1) : 1;
-  const place = (x: number) => (Math.min(1, x / end) * 100).toFixed(1);
-  const pair = (x: { name: string; shown: string; total?: boolean }) => `<div${x.total ? ' class="total"' : ''}><dt>${esc(held(x.name))}</dt><dd>${esc(x.shown)}</dd></div>`;
-  return `<h2>${esc(r.bars.title)}</h2><dl class="rows-chart">` + r.bars.rows.map((x) => `<div${x.lit ? ' class="lit"' : ''}><dt>${esc(x.name)}</dt><dd>${x.value > 0 ? `<i style="width:${Math.max(0.6, (x.value / top) * 100).toFixed(1)}%"></i>` : ''}</dd><dd class="fig">${esc(x.shown)}</dd></div>`).join('') + '</dl>' +
-    (s ? `<div class="scale"><h3>${esc(s.title)}</h3><p aria-hidden="true"><i style="width:${s.to.value === undefined ? 0 : place(s.at.value)}%"></i>${s.to.value === undefined ? '' : `<b style="left:${place(s.to.value)}%"></b>`}</p><dl class="slip">${pair(s.at)}${pair(s.to)}</dl></div>` : '') +
-    (l ? `<div class="scale"><h3>${esc(l.title)}</h3><dl class="slip">${l.rows.map(pair).join('')}</dl></div>` : '');
-}
 /** What the boxes under "More options" stand at, for a page whose main boxes leave room to say it: nothing the sum takes is out of sight. */
+const chosen = (f: Field, v: Values) => f.options?.find((o) => o.value === v[f.id])?.label;
 export const assumed = (fields: Field[], v: Values, L: LocaleConfig = IN_LOCALE): NonNullable<Result['facts']> => ({ title: 'Assumed, change under More options',
-  rows: fields.filter((f) => f.more && (!f.when || f.when(v))).slice(0, 4).map((f) => [f.label, f.options?.find((o) => o.value === v[f.id])?.label ?? sayValue(f, v[f.id]!, L)]) });
+  rows: fields.filter((f) => f.more && (!f.when || f.when(v))).slice(0, 4).map((f) => [f.label, chosen(f, v) ?? sayValue(f, v[f.id]!, L)]) });
+/** Every box a reader can see and its figure in full, for the printed sheet: the case the answer on the paper is for. */
+export const inputsHtml = (fields: Field[], v: Values, L: LocaleConfig = IN_LOCALE) => fields.filter((f) => !f.when || f.when(v)).map((f) => `<tr><th scope="row">${esc(f.label)}</th><td>${esc(chosen(f, v) ?? (f.kind === 'rupees' ? L.money(v[f.id]!) : sayValue(f, v[f.id]!, L)))}</td></tr>`).join('');
 /** The short facts under the boxes. */
 export const factsHtml = (r: Pick<Result, 'facts' | 'problem'>) => (r.facts && !r.problem ? `<h3>${esc(r.facts.title)}</h3><dl>` + r.facts.rows.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') + '</dl>' : '');
 
@@ -198,7 +190,8 @@ export function quickHtml(q: QuickTable, v: Values, L: LocaleConfig = IN_LOCALE)
   return `<h2>${esc(q.caption)}</h2>` + (taps ? `<p class="tap">${crossed ? 'Tap any figure' : 'Tap any row'} to load it into the calculator <i aria-hidden="true">↑</i></p>` : '') + tableHtml(L, 'Ready cases', `grid quick${crossed ? ' crossed' : ''}`, q.head, q.rows.map((row) => row.cells),
     q.rows.map((row) => `<tr${row.href || !row.set ? '' : ` data-set="${esc(JSON.stringify(row.set))}"${on(row.set) ? ' aria-current="true"' : ''}`}><th scope="row">${first(row)}</th>` +
       row.cells.slice(1).map((c, j) => figure(row, c, j)).join('') + `</tr>`).join(''), '', q.caption) +
-    (q.note ? `<p class="fine">${esc(q.note)}</p>` : '');
+    // What only a screen can do is parted from what the table means, so that a printed one does not ask to be tapped.
+    (q.note ? `<p class="fine">${esc(q.note).replace(/Tap .*?\.(?: Other inputs stay the same\.)?(?= |$)/, '<span class="touch-only">$&</span>')}</p>` : '');
 }
 
 /** The summary as the page prints it: the same words, with each amount and rate set a shade stronger so the eye finds them. */
@@ -315,12 +308,14 @@ export const saidOf = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => { co
 /** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons. */
 export const slides = (f: Field) => f.kind !== 'choice' && !f.day && !f.more && f.max > f.min;
 
-export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true): string {
+/** The line under a box, worked from the boxes where it turns on them. */
+export const hintOf = (f: Field, v: Values) => (typeof f.hint === 'function' ? f.hint(v) : f.hint);
+export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, called = true, v: Values = { [f.id]: value }): string {
   // A box the opening answers do not call for is written all the same, put away, so the page's script can bring it out.
   const away = (f.half ? ' data-half' : '') + (f.slim ? ` data-slim${f.slim === 'list' ? '="list"' : ''}` : '') + (called ? '' : ' hidden');
   const id = `f-${f.id}`;
   // On a desk with three rows of boxes or more the hint waits behind a small "i" beside the box's name; a phone prints it.
-  const hint = f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint">${esc(f.hint)}</p>` : '';
+  const says = f.says?.(v), hint = (says ? `<p class="note" data-says role="status"${says.applied ? ' data-on' : ''}>${esc(says.text)}</p>` : '') + (f.hint ? `<button type="button" class="tip" aria-label="About: ${esc(f.label)}" aria-describedby="${id}-hint">i</button><p class="hint" id="${id}-hint"><span>${esc(hintOf(f, v)!)}</span>${f.opens ? ` <button type="button" class="opens" data-opens="${esc(JSON.stringify(f.opens.set))}">${esc(f.opens.label)}</button>` : ''}</p>` : '');
   if (f.kind === 'choice') {
     return `<fieldset class="field" data-field="${f.id}" data-kind="choice"${away}><legend>${esc(f.label)}</legend><div class="chips" style="--cols:${chipCols(f.options!.map((o) => o.label))}">` +
       f.options!.map((o) => `<label class="chip"><input type="radio" name="${id}" value="${o.value}"${o.value === value ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('') +

@@ -382,6 +382,18 @@ html:not(.js) .fams { display: none; }
   .board .pv { grid-column: auto; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; } .board .ans { text-align: right; }
   .board a > i { grid-column: auto; grid-row: auto; text-align: right; }
 }
+/* ── Start with a decision: one row of four on a desk, two by two under it. White sheets, so the dark cards above keep the eye. ── */
+.start { padding-block: clamp(20px, 3vw, 32px) clamp(8px, 2vw, 24px); } .start h2 { margin-bottom: clamp(14px, 2vw, 22px); font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.12; letter-spacing: -.032em; }
+.start ul { margin: 0; padding: 0; list-style: none; } .start > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.start > ul > li { min-width: 0; padding: 14px 6px 6px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-1); }
+.start h3 { --ico: 30px; display: grid; gap: 10px; min-height: 5.25rem; align-content: start; margin: 0; padding-inline: 8px; font-size: .9375rem; font-weight: 640; line-height: 1.25; letter-spacing: -.014em; }
+.start a { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding-inline: 8px; border-radius: 12px; color: var(--ink-2); font-size: .875rem; font-weight: 540; text-decoration: none; transition: background-color .2s, color .2s; }
+.start a i { color: var(--ink-3); font-style: normal; } .start a:hover { background: var(--wash); color: var(--ink); } .start a:focus-visible { outline-offset: -2px; } .start > ul > li > ul > li + li { border-top: 1px solid var(--edge); }
+@media (min-width: 900px) {
+  .start > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .start > ul > li { padding: 18px 10px 8px; border-radius: 24px; }
+  .start h3 { --ico: 36px; grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 0; padding: 0 10px 12px; font-size: 1rem; } .start a { min-height: 40px; padding-inline: 10px; font-size: .9375rem; }
+}
+
 /* On a desk each calculator is a tile in a ruled grid, three to a row: its picture, and beside it its name, its case and
    its answer. A tile under the pointer lifts off the sheet. */
 @media (min-width: 900px) {

@@ -82,10 +82,10 @@ const spec: Spec = {
     };
   },
   conventions: [
-    'One year is checked, with a full 12 EMIs on the new loan. A moratorium or a part-year is not considered.',
-    'Existing repayments are principal and interest together, so the interest on those loans is added back to the cash. Interest on cash credit is not added back.',
-    `The benchmarks are indicative. Banks commonly look for ${T.value.toFixed(2)}×, and each sets its own.`,
-    'Profit after tax is used as entered. The interest on the new loan would lower it in the first year, so test a lower profit too.',
+    'This is a one-year check, with 12 full EMIs on the new loan. A moratorium, or a loan drawn part-way through the year, is not considered.',
+    'Existing repayments are principal and interest together, so interest on those term loans is added back to the profit. Interest on working capital, such as cash credit, is not added back separately.',
+    'Profit after tax is used as entered, and is taken to be before any interest on the proposed loan. That interest will lower the profit once the loan is drawn, so test a lower profit too.',
+    `${T.value.toFixed(2)}× is an indicative bank norm, not a guarantee of sanction. Each bank sets its own benchmark.`,
   ],
   aside: { says: 'Need a year-by-year DSCR statement with moratorium, existing loan schedules, and lowest-year bank checks?', does: 'Build a bank-ready DSCR statement at ArthaGanit', href: 'https://arthaganit.com/dscr/' },
   checked: '2026-12-28',

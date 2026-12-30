@@ -1,21 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/reference.css';
+import '../styles/print.css';
 import AdSlot from '../components/AdSlot.astro';
 import AdTags from '../components/AdTags.astro';
 import { SPECS, bySlug, defaults, fileOf, under } from '../kit/registry';
 import type { Spec } from '../kit/types';
 import { summaryHtml } from '../kit/summary';
-import { answerHtml, assumed, barHtml, barsHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
+import { barsHtml } from '../kit/bars';
+import { answerHtml, assumed, barHtml, capsuleHtml, chartHtml, factsHtml, fieldHtml, inputsHtml, quickHtml, workingHtml, yearsHtml } from '../kit/render';
 import { IN_LOCALE } from '../kit/locale';
-import CopyLink from '../components/CopyLink.astro';
+import Share from '../components/Share.astro';
+import Logo from '../components/ArthaMeticLogo.astro';
 import Icon from '../components/Icon.astro';
 import NextSteps from '../components/NextSteps.astro';
 import Rules from '../components/Rules.astro';
 import { toneOf } from '../kit/icons';
 import { deskOf, hintsShow, readsDown } from '../kit/balance';
 import { ADS } from '../kit/build';
-import { showDate } from '../kit/site';
+import { SITE, showDate, stampOf } from '../kit/site';
 import { above as stepsTo, calculatorPage } from '../kit/schema';
 import { writeParams } from '../kit/params';
 import { wordsOf } from '../words';
@@ -30,7 +33,7 @@ const quick = spec.quick?.(v), guides = guidesFor(spec.under ?? spec.slug);
 const words = wordsOf(spec);
 const main = spec.fields.filter((f) => !f.more), more = spec.fields.filter((f) => f.more);
 const drawn = !!r.years, answer = answerHtml(r), working = workingHtml(r, L), gap = spec.gap?.(v);
-const boxOf = (f: (typeof main)[number]) => fieldHtml(f, f.value, L, !f.when || f.when(v));
+const boxOf = (f: (typeof main)[number]) => fieldHtml(f, f.value, L, !f.when || f.when(v), v);
 const back = `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`;
 const tone = toneOf(spec);
 // What is lit in the answer's bar and the chart: on a loan the loan itself, unless the page is about what is saved.
@@ -48,6 +51,8 @@ const OPEN = `(function(d){var q=new URLSearchParams(location.search);d.querySel
 const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['comparison-table', 'Compare'], ['formula', 'Formula'], ['faq', 'Questions']];
 ---
 <Base title={spec.title(r)} description={description} group={spec.group} jsonLd={calculatorPage(spec, description, words.faqs, parent)} lang={L.tag} waitFor="after">
+  {/* The printed sheet alone (src/styles/print.css): whose it is over the title, and under it when it was checked, its clean address and the figures it is worked on. */}
+  <p class="paper paper-top"><Logo /><span>{SITE.url.replace('https://', '')}</span></p>
   <div class="title">
   <nav class="crumbs" aria-label="You are here">{above.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
   <header class="page-head pic">
@@ -55,7 +60,12 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <h1>{spec.h1}</h1>
     <p>{spec.lede}</p>
   </header>
-  <CopyLink link={link} place="head" />
+  <Share link={link} place="head" />
+  </div>
+  <div class="paper paper-case">
+    <p>{stampOf(words.sources.length > 0)} · Checked {showDate(spec.checked ?? SITE.checked)}<br />{SITE.url}/{spec.slug}/</p>
+    <h2>Your figures</h2>
+    <table><tbody data-out="inputs" set:html={inputsHtml(spec.fields, v, L)} /></table>
   </div>
 
   {/* A phone only: while the boxes are in use the answer in one line takes the header's place. A desk has the whole calculator on one screen. */}
@@ -65,7 +75,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
         over the boxes: the answer stays at its head, and "Breakdown" and "Chart" take turns in the same place under it. */}
     <div class="dark out" data-tone={tone} data-out-card data-view="breakdown" tabindex="-1">
     <section class="dark answer" data-tone={tone} data-lit={lit} aria-label="The answer" tabindex="-1">
-      <CopyLink link={link} place="card" />
+      <Share link={link} place="card" />
       <div data-out="answer" aria-live="polite" set:html={answer} />
     </section>
     {(r.years || r.bars) && (
@@ -150,7 +160,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
   <div class:list={['block', { pair: drawn }]}>
     {drawn && (
       <section data-part="years">
-        <h2>Year-by-year schedule</h2>
+        <h2>Year-by-year schedule</h2><p class="paper paper-name" data-chart-name>{r.years?.title ?? 'Year by year'}</p>
         <div data-out="years" set:html={yearsHtml(r, L)} />
       </section>
     )}
@@ -173,6 +183,8 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
   </div>
   <AdSlot slot="desktop-rail" />
   </div>
+  <p class="paper paper-foot">Generated in your browser on arthametic.com — indicative calculation for personal reference.</p>
+  <p class="toast" data-toast role="status"></p>
   <script>import '../kit/client.ts';</script>
   <AdTags />
 </Base>

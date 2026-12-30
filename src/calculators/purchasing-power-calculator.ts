@@ -87,7 +87,7 @@ const spec: Spec = {
     };
   },
   conventions: [
-    'Value in today\'s money = future balance ÷ (1 + inflation)^years.',
+    'Value in today\'s money is the buying power of the future amount: that amount divided by the rise in prices over the same years.',
     'The same inflation rate applies every year. The 6% default is an assumption, not a forecast.',
     'The return is after tax and compounds yearly.',
   ],

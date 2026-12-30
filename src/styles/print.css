@@ -1,0 +1,38 @@
+/* The page on paper ("Print / PDF"): one calculation sheet in black on white, for a bank file or a reader's own. What prints is whose sheet it is, the
+   calculator, when it was checked, the page's address with no figures in it, what was entered, the answer, the year-by-year schedule (the ready cases
+   where a page has none) and the key assumptions. All else belongs to a screen and is left off. Nothing here is read by a screen. */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { background: #fff !important; min-height: 0; }
+  body { font-size: 10pt; line-height: 1.4; }
+  *, *::before, *::after { background: none !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; border-color: #bbb !important; animation: none !important; transition: none !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
+  .logo-ink { fill: #0f172a !important; } .logo-teal { fill: #0f766e !important; }
+
+  /* What a screen needs and a sheet does not. */
+  .skip, .top, .cats, .foot, dialog, .toast, .crumbs, .title .ico, .title .page-head p, .share, .bar, .views, .years-sheet, .inputs, .bridge, .ad, .here, .now, #summary, #next, #formula, #faq, .related, .cases-h, .cases, .tap, .split, .split-key, .insight, .tbl-note .swipe,
+  .worked .by, .touch-only, .grid caption, [data-part='years'] > h2 { display: none !important; }
+  #main > :not(.title, .paper, .calc, .under), .under-main > :not(#comparison-table, .block:has(.worked)) { display: none !important; }
+  /* One table, not two: a page with a schedule of years prints that, and any other its ready cases. */
+  .under-main:has([data-part='years']:not([hidden])) > #comparison-table { display: none !important; }
+
+  .wrap { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .title, .title .page-head, .calc, .out, .answer, .answer > div, .under, .under-main, .pair, .block { display: block !important; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 0 !important; columns: auto; visibility: visible !important; }
+  .paper { display: block !important; } .paper-top { display: flex !important; align-items: center; gap: 6pt; margin: 0 0 12pt; padding-bottom: 8pt; border-bottom: 1px solid #000 !important; } .paper-top span { margin-left: auto; font-size: 9pt; }
+  .title h1 { margin: 0; font-size: 18pt !important; line-height: 1.2; letter-spacing: -0.02em; } .paper-case > p { margin: 3pt 0 10pt; font-size: 9pt; line-height: 1.5; }
+  .paper-case h2, .under h2, .under h3 { margin: 12pt 0 4pt !important; font-size: 11pt !important; font-weight: 650; line-height: 1.3; letter-spacing: 0; break-after: avoid; }
+  .paper table { width: 100%; border-collapse: collapse; } .paper :is(th, td) { padding: 3pt 0; border-bottom: 1px solid #ddd !important; font-size: 9.5pt; font-weight: 400; text-align: left; } .paper td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+
+  /* The answer: the figure, then its parts as lines. */
+  .out { margin: 12pt 0 !important; padding: 9pt 10pt !important; border: 1.5px solid #000 !important; border-radius: 0 !important; break-inside: avoid; overflow: visible !important; }
+  .case { display: none !important; } .headline { margin: 0 !important; } .headline-label { display: block; font-size: 10pt !important; white-space: normal !important; } .headline-value { font-size: 21pt !important; line-height: 1.25 !important; } .brief { display: none !important; } .whole { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  .answer .figures { display: block !important; visibility: visible !important; margin: 4pt 0 0 !important; max-height: none !important; } .figures > div { display: flex !important; justify-content: space-between; min-height: 0 !important; padding: 3pt 0 !important; border-top: 1px solid #ddd !important; } .figures :is(dt, dd) { font-size: 9.5pt !important; line-height: 1.4 !important; } .figures dd { font-weight: 600; }
+
+  /* A table runs on whole rows, its heading again at the head of each sheet, and every year of it. */
+  .paper-name { margin: 12pt 0 4pt; font-size: 11pt; font-weight: 650; break-after: avoid; } .fine { margin: 4pt 0 0; padding: 0; font-size: 8.5pt; } .tbl-note { margin: 0 0 3pt !important; padding: 0 !important; font-size: 8.5pt; }
+  .tbl, .tbl-box, .scroller, .worked { overflow: visible !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; } .tbl-box::before, .tbl-box::after, .rows { display: none !important; }
+  .grid { width: 100% !important; min-width: 0 !important; border-collapse: collapse; table-layout: auto; } .grid thead { display: table-header-group; } .grid tfoot { display: table-row-group; } .grid tr.gap > * { border-top: 0 !important; } .grid tr { break-inside: avoid; } .grid tr.rest { display: table-row !important; }
+  .grid :is(th, td) { position: static !important; min-width: 0 !important; padding: 2.5pt 4pt !important; border-bottom: 1px solid #ddd !important; font-size: 8.5pt !important; line-height: 1.35; white-space: normal; } .grid :is(th, td):first-child { padding-left: 0 !important; } .grid td button { padding: 0 !important; min-height: 0 !important; font: inherit; text-decoration: none !important; }
+  .grid.quick :is(th, td) :is(button, a) { font-size: 8.5pt !important; line-height: 1.35 !important; }
+  .worked .list, .worked ul { columns: 1 !important; max-width: none !important; padding-left: 12pt !important; margin: 0 !important; } .worked li { padding: 1.5pt 0 !important; font-size: 9pt; line-height: 1.4; break-inside: avoid; }
+  .paper-foot { margin: 14pt 0 0; padding-top: 6pt; border-top: 1px solid #000 !important; font-size: 8.5pt; }
+}

@@ -4,7 +4,7 @@
 import '../home/home.css';
 import { THEME_TOGGLE } from '../kit/theme';
 import { SITE } from '../kit/site';
-import { asked, count, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../home/data';
+import { asked, count, decisions, families, forScript, gates, hero, home, hra, sip, swp, tax, year } from '../home/data';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
@@ -245,6 +245,16 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
           <footer class="card-foot"><p>{hra.moved}</p><a class="go" data-go href={hraOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
       </div>
+    </section>
+
+    <!-- For a reader who has a decision and not yet a calculator: four of them, each to the four pages it takes. -->
+    <section class="start wrap" aria-labelledby="start">
+      <h2 id="start">Start with a decision</h2>
+      <ul>
+        {decisions.map((d) => (
+          <li><h3><Fragment set:html={d.icon} />{d.name}</h3><ul>{d.to.map((t) => <li><a href={t.href}>{t.name}<i aria-hidden="true">→</i></a></li>)}</ul></li>
+        ))}
+      </ul>
     </section>
 
     <!-- Act 3: every calculator. On a desk all of them at once, family by family; on a phone one family at a time. -->

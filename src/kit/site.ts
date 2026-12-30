@@ -14,4 +14,6 @@ export const SITE = {
   /** The day the privacy page and the terms last changed. */
   policies: '2026-12-26',
 };
+/** What a calculator may say of how it was checked: against documents where it cites any, else that its formula was. It follows from what the page cites, never from a list. */
+export const stampOf = (cited: boolean) => (cited ? 'Verified against primary sources' : 'Formula verified');
 export const showDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

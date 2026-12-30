@@ -9,6 +9,9 @@
 import { rateFromPayment } from './loan-rate';
 import { emiLoan, loanPerRupee } from './loans';
 
+/** GST on a lender's processing fee, per cent: a stated assumption on every page that adds it, and one figure for all of them, so the same loan has the same APR wherever it is worked. */
+export const FEE_GST_PCT = 18;
+
 /** The yearly rate at which `payment` a month for `months` repays `amount`, by Newton's method on the present value. */
 export function aprBySteps(x: { amount: number; payment: number; months: number }): number | undefined {
   const { amount: P, payment: A, months: n } = x;

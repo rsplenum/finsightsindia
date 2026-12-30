@@ -1,22 +1,41 @@
-import type { Line, Result, Spec } from '../kit/types';
+import type { Field, Line, Result, Spec, Values } from '../kit/types';
 import DATA from '../../engine/data/income-tax.json';
 import { compare, nilUpTo, type Age, type RegimeTax, type TaxIn } from '../../engine/income-tax';
+import { LIMITS, claimsOf, type Section } from '../../engine/deductions';
+import { sources as DEDUCTIONS_READ } from '../../engine/data/old-regime-deductions.json';
 import { pct, rs, short } from '../kit/format';
 import { choice, rupees } from '../kit/parts';
 import { REGIME as NAME, taxLines, taxed } from '../kit/tax-parts';
 import { paperSum } from '../kit/parts';
 
-const input = (v: Record<string, number>): TaxIn => ({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions: v.deductions! });
+/** The boxes of the guided way, one for each section of the Act: its box, and its name on a line of the sum. */
+const BOXES: [Section, string, string][] = [['savings', 'c80', '80C / Sec 123'], ['nps', 'nps', '80CCD(1B) / Sec 124(3)'], ['health', 'health', '80D / Sec 126, own family'], ['parents', 'parents', '80D / Sec 126, parents'], ['homeInterest', 'home', '24(b) / Sec 22'], ['rest', 'rest', 'Exempt HRA and others']];
+const guided = (v: Values) => v.by === 1;
+/** What the sections come to. A taxpayer of 60 or more has the higher health limit without being asked again. */
+const claims = (v: Values) => claimsOf({ ...(Object.fromEntries(BOXES.map(([s, id]) => [s, v[id]!])) as Record<Section, number>), selfSenior: v.self60 === 1 || v.age! > 0, parentsSenior: v.parents60 === 1 });
+/** The old regime's deductions, whichever way they are entered. */
+const taken = (v: Values) => (guided(v) ? claims(v).allowed : v.deductions!);
+const input = (v: Values): TaxIn => ({ salary: v.salary!, other: v.other!, age: v.age as Age, deductions: taken(v) });
+
+/** A section's box. A figure over the limit stays in the box as typed; the line under it says what the tax was worked on. */
+const section = (s: Section, label: string, hint: string): Field => rupees(BOXES.find((b) => b[0] === s)![1], label, 0, 0, 90000000, 10000, undefined, { more: true, when: guided, hint, says: (v) => {
+  const c = claims(v).claims.find((x) => x.section === s)!, over = c.limit !== undefined && c.entered > c.limit;
+  return c.limit === undefined ? { text: 'Not section-capped here. Used as entered.' } : { text: `Statutory limit: ${rs(c.limit)}${over ? ' applied' : ''}.`, applied: over };
+} });
+const older = (id: string, label: string, when: (v: Values) => boolean): Field => choice(id, label, 0, [{ value: 0, label: 'No' }, { value: 1, label: 'Yes' }], { more: true, when });
 
 /** One regime's sum as two paper blocks: income down to taxable income, then the tax on it. */
-function blocks(t: RegimeTax, x: TaxIn): { title: string; lines: Line[] }[] {
+function blocks(t: RegimeTax, x: TaxIn, v: Values): { title: string; lines: Line[] }[] {
   const Name = t.regime === 'new' ? 'New regime' : 'Old regime';
   return [
     { title: `${Name}: taxable income`, lines: taxed((() => {
       const sum = paperSum().start('Yearly gross salary', x.salary);
       if (x.other > 0) sum.plus('Other income', x.other);
       sum.less('Standard deduction', t.standard, 'from salary');
-      if (t.regime === 'old') sum.less('Deductions claimed', t.deductions);
+      // By section, each has a line of its own with the limit that cut it, unless they come to more than the income there is.
+      const by = guided(v) ? claims(v) : undefined;
+      if (t.regime === 'old' && by && by.allowed > 0 && by.allowed === t.deductions) for (const c of by.claims) { if (c.allowed > 0) sum.less(BOXES.find((b) => b[0] === c.section)![2], c.allowed, c.entered > c.allowed ? `${rs(c.entered)} entered` : undefined); }
+      else if (t.regime === 'old') sum.less('Deductions claimed', t.deductions);
       return sum;
     })(), t.taxable, 'Taxable income').lines },
     { title: `${Name}: income tax`, lines: taxLines(t) },
@@ -53,10 +72,27 @@ const spec: Spec = {
     rupees('salary', 'Yearly gross salary', 1500000, 0, 1000000000, 50000, [700000, 1000000, 1500000, 3000000],
       { slide: [0, 20000000], hint: 'Gross salary for April to March, before any deduction.' }),
     rupees('deductions', 'Old regime deductions', 150000, 0, 100000000, 10000, [0, 150000, 200000, 400000],
-      { hint: 'Total of 80C, 80D, exempt HRA, home loan interest and so on. The standard deduction is added automatically.' }),
+      { hint: (v) => (guided(v) ? 'Total of the sections below, with each limit applied. Type here to use one total instead.' : 'One total for 80C, 80D, exempt HRA and so on, not capped by section. The standard deduction is added.'), opens: { label: 'Break down by section', set: { by: 1 } } }),
     rupees('other', 'Other income taxed at slab rates', 0, 0, 1000000000, 10000, undefined, { more: true, hint: 'Interest, pension or net rental income. Exclude capital gains.' }),
     choice('age', 'Age group', 0, [{ value: 0, label: 'Below 60' }, { value: 1, label: '60 to 79' }, { value: 2, label: '80 and above' }], { more: true, hint: 'Affects the old regime only.' }),
+    choice('by', 'Enter deductions', 0, [{ value: 0, label: 'As one total' }, { value: 1, label: 'By section' }], { more: true, hint: 'By section, each limit in the Income-tax Act is applied for you.' }),
+    section('savings', '80C / Sec 123', 'PPF, EPF, ELSS, life insurance and home loan principal.'),
+    section('nps', 'NPS self, 80CCD(1B) / Sec 124(3)', 'Your own NPS deposits, not counted again under 80C.'),
+    section('health', 'Health insurance, 80D / Sec 126', 'Premiums for you, your spouse and dependent children.'),
+    older('self60', 'Self or spouse 60+', (v) => guided(v) && v.age === 0),
+    section('parents', 'Parents\' health insurance, 80D / Sec 126', 'Premiums you pay for your parents. This limit is separate from yours.'),
+    older('parents60', 'Either parent 60+', guided),
+    section('homeInterest', 'Home loan interest, 24(b) / Sec 22', 'For a home you live in.'),
+    section('rest', 'Exempt HRA and other deductions', 'Exempt HRA, education loan interest, donations and so on.'),
   ],
+  // The sections and the one total are the same money, so the main box always shows what the tax is worked on. A total typed there puts the sections
+  // away; opening the sections parts the total between 80C and the rest, so nothing entered is lost and the tax does not move until a figure does.
+  follow(v, id, byHand): Values | undefined {
+    if (!guided(v)) return undefined;
+    if (id === 'deductions' && byHand) return { by: 0 };
+    if (id === 'by' && byHand && BOXES.every((b) => !v[b[1]])) { const c80 = Math.min(v.deductions!, LIMITS.savings); return { rest: v.deductions! - c80, c80 }; }
+    return id === 'salary' || id === 'other' ? undefined : { deductions: taken(v) };
+  },
   compute(v) {
     const x = input(v), c = compare(x);
     const low = c.lower === 'old' ? c.old : c.new, high = c.lower === 'old' ? c.new : c.old;
@@ -66,7 +102,7 @@ const spec: Spec = {
       c.new.tax === 0 && c.old.tax === 0 ? 'No income tax is payable in either regime.'
       : c.new.tax === 0 ? `No tax in the new regime: the rebate covers taxable income up to ${short(DATA.new.rebate.incomeUpTo)}.`
       : c.lower === 'old' ? `The old regime saves ${rs(c.saving)} and stays cheaper from ${short(c.breakEven ?? 0)} of deductions.`
-      : c.breakEven !== undefined ? `The old regime is cheaper only if deductions reach ${rs(c.breakEven)}. You entered ${rs(x.deductions)}.`
+      : c.breakEven !== undefined ? `The old regime is cheaper only if deductions reach ${rs(c.breakEven)}. ${guided(v) ? 'Yours are' : 'You entered'} ${rs(x.deductions)}.`
       : 'Tax is the same in both regimes.';
     return {
       caseLine,
@@ -80,16 +116,16 @@ const spec: Spec = {
       split: gross > 0 ? [{ label: 'Income after tax', value: gross - low.tax, shown: short(gross - low.tax) }, { label: 'Income tax', value: low.tax, shown: short(low.tax) }] : undefined,
       bars: { title: 'Tax by regime', rows: [{ name: 'New regime', value: c.new.tax, shown: rs(c.new.tax), lit: c.lower !== 'old' }, { name: 'Old regime', value: c.old.tax, shown: rs(c.old.tax), lit: c.lower !== 'new' }],
         // Where the new regime charges nothing no deduction can beat it: the scale stays, and says so.
-        scale: { title: 'When the old regime becomes cheaper', at: { name: 'Deductions entered', value: x.deductions, shown: rs(x.deductions) }, to: { name: 'Deductions needed', value: c.breakEven, shown: c.breakEven === undefined ? 'Never cheaper' : rs(c.breakEven) } },
+        scale: { title: 'When the old regime becomes cheaper', at: { name: guided(v) ? 'Deductions allowed' : 'Deductions entered', value: x.deductions, shown: rs(x.deductions) }, to: { name: 'Deductions needed', value: c.breakEven, shown: c.breakEven === undefined ? 'Never cheaper' : rs(c.breakEven) } },
         ledger: slip(low) },
       insight,
-      working: [...blocks(c.new, x), ...blocks(c.old, x)],
+      working: [...blocks(c.new, x, v), ...blocks(c.old, x, v)],
     };
   },
   title: () => 'Income Tax Calculator FY 2026-27: Old vs New Regime',
   description: (r) => `${r.caseLine.split(',')[0]} in FY 2026-27: ${r.headline.value} tax in the new regime, ${r.figures[0]!.value} in the old with ₹1.5 lakh of deductions. Slabs, rebate and break-even.`,
   quick: (v) => ({
-    caption: `Income tax by salary, FY 2026-27, with ${deducted(v.deductions!)} in the old regime${v.other ? `, with ${short(v.other)} of other income` : ''}`,
+    caption: `Income tax by salary, FY 2026-27, with ${deducted(taken(v))} in the old regime${v.other ? `, with ${short(v.other)} of other income` : ''}`,
     head: ['Yearly salary', 'New regime tax (₹)', 'Old regime tax (₹)', 'New regime, monthly (₹)', 'Break-even deductions (₹)'],
     rows: [700000, 1000000, NIL_NEW, 1500000, 2000000, 2500000, 3000000, 5000000].map((salary) => {
       const c = compare(input({ ...v, salary }));
@@ -100,11 +136,11 @@ const spec: Spec = {
   conventions: [
     `For a resident individual, tax year ${DATA.taxYear} (${DATA.period}).`,
     `Standard deduction from salary: ${rs(DATA.new.standardDeduction)} in the new regime and ${rs(DATA.old.standardDeduction)} in the old.`,
-    'Deductions are used as entered. Individual limits, such as ₹1.5 lakh under section 80C, are not checked.',
+    'Deductions entered as one total are used as they are, with no limit by section. Entered by section, each is held to its limit in the Income-tax Act, 2025, except exempt HRA and other deductions.',
     'Taxable income and final tax are rounded to the nearest ₹10.',
     'Monthly tax is yearly tax ÷ 12. Your employer\'s deduction may vary from month to month.',
   ],
-  sources: DATA.sources.slice(0, 6).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })),
+  sources: [...DATA.sources.slice(0, 6).map((s) => ({ label: `${s.what}: ${s.label}`, href: s.url, date: s.read })), { label: `Limits on old-regime deductions: ${DEDUCTIONS_READ.act.label}`, href: DEDUCTIONS_READ.act.url, date: DEDUCTIONS_READ.act.read }],
   rank: 1,
   related: ['salary-calculator', 'epf-calculator', 'ppf-calculator', 'home-loan-emi-calculator', 'sip-calculator', 'fd-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} tax in the new regime`,

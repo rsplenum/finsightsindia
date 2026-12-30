@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { answerOf, hrefOf, stepsFor, valuesFor, ROUTES } from '../src/data/next-steps';
 import { short } from '../src/kit/format';
-import { readParams, writeParams } from '../src/kit/params';
+import { writeParams } from '../src/kit/params';
+import { readParams } from '../src/kit/params-read';
 import { TOOLS, SPECS, bySlug, defaults } from '../src/kit/registry';
 import type { Field, Spec, Values } from '../src/kit/types';
 
@@ -63,8 +64,10 @@ describe('"Continue with these figures"', () => {
   });
   it('sends the cheap families to the pages the owner named', () => {
     const leads = (slug: string) => { const s = bySlug(slug)!, v = defaults(s); return stepsFor(slug, v, s.compute(v)).map((x) => x.to); };
-    for (const slug of ['income-tax-calculator', 'hra-calculator']) expect(leads(slug)).toEqual(['salary-calculator', 'home-loan-eligibility-calculator', 'retirement-calculator']);
-    expect(leads('home-loan-emi-calculator')).toEqual(['home-loan-balance-transfer-calculator', 'home-loan-eligibility-calculator', 'loan-prepayment-calculator']);
+    // The three on a journey lead first to the steps after them (tests/journeys.test.ts; the owner, 30-12-2026).
+    expect(leads('income-tax-calculator')).toEqual(['capital-gains-tax-calculator', 'salary-calculator', 'home-loan-eligibility-calculator']);
+    expect(leads('hra-calculator')).toEqual(['income-tax-calculator', 'capital-gains-tax-calculator', 'salary-calculator']);
+    expect(leads('home-loan-emi-calculator')).toEqual(['loan-prepayment-calculator', 'home-loan-balance-transfer-calculator', 'home-loan-eligibility-calculator']);
     for (const slug of ['emi-calculator', 'car-loan-emi-calculator']) expect(leads(slug)).toEqual(['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'personal-loan-emi-calculator']);
     for (const slug of ['sip-calculator', 'step-up-sip-calculator', 'lumpsum-calculator', 'epf-calculator', 'ppf-calculator']) expect(leads(slug)).toEqual(['retirement-calculator', 'swp-calculator', 'purchasing-power-calculator']);
   });

@@ -1,85 +1,34 @@
 /** The script every page but the home page loads (that one has its own, src/home/home.ts): the search across all calculators, the header's row of families, the edges of a table
- * wider than its frame, and the list on "How we check". It holds no figures; a calculator's own script is `client.ts`. The search list is fetched from this site the
- * first time a reader reaches for the search, so a page that is only read pays nothing for it. */
-import { find, type Entry } from './search';
+ * wider than its frame, and the list on "How we check". It holds no figures; a calculator's own script is `client.ts`. The search box's script and its list
+ * are fetched from this site the first time a reader reaches for the search (src/kit/finder.ts), so a page that is only read pays nothing for them. */
 import './menus';
-
-let list: Promise<Entry[]> | undefined;
-const load = () => (list ??= fetch('/search.json').then((r) => r.json() as Promise<Entry[]>).catch(() => { list = undefined; return [] as Entry[]; }));
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const some = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`, count = (n: number) => some(n, 'calculator');
-/** A guide is found by the search over any page; the lists a filter narrows hold calculators alone. */
-const isGuide = (e: Entry) => e.s.startsWith('guides/');
-const found = (hits: Entry[]) => { const g = hits.filter(isGuide).length, c = hits.length - g; return [c && count(c), g && some(g, 'guide')].filter(Boolean).join(' and '); };
-
-/** One search box and what it drives. `results` boxes list the pages that fit; `filter` boxes hide what does not fit in a
- * list the page already holds (every element with `data-slug`, inside sections marked `data-family`). */
-function finder(root: HTMLElement) {
-  const input = root.querySelector<HTMLInputElement>('[data-find]')!;
-  const status = root.querySelector<HTMLElement>('[data-find-status]')!;
-  const out = root.querySelector<HTMLElement>('[data-find-list]');
-  const scope = root.dataset.finder === 'filter' ? document : null, most = Number(root.dataset.most) || 99;
-  const idle = status.textContent ?? '';
-  let turn = 0;
-  root.removeAttribute('data-waiting');
-
-  async function run() {
-    const typed = input.value.trim(), mine = ++turn;
-    const all = typed ? find(await load(), typed) : [], hits = scope ? all.filter((e) => !isGuide(e)) : all;
-    if (mine !== turn) return; // a later keystroke has already asked again
-    const none = typed && !hits.length ? `No calculator for “${typed}” yet.` : '';
-    if (scope) {
-      const fit = new Set(hits.map((e) => e.s));
-      let shown = 0, all = 0;
-      scope.querySelectorAll<HTMLElement>('[data-family] [data-item]').forEach((el) => {
-        const on = !typed || [el, ...el.querySelectorAll<HTMLElement>('[data-slug]')].some((x) => fit.has(x.dataset.slug ?? ''));
-        el.hidden = !on; all++; if (on) shown++;
-      });
-      scope.querySelectorAll<HTMLElement>('[data-family]').forEach((sec) => { sec.hidden = !sec.querySelector('[data-item]:not([hidden])'); });
-      status.textContent = none || (typed ? `${shown} of ${count(all)}` : idle);
-    } else if (out) {
-      out.innerHTML = hits.slice(0, most).map((e) => `<li><a href="/${esc(e.s)}/"><b>${esc(e.t)}</b><span>${esc(e.g)}</span></a></li>`).join('');
-      out.hidden = !hits.length;
-      status.textContent = none || (typed ? found(hits) + (hits.length > most ? `, the first ${most} shown` : '') : idle);
-    }
-    root.toggleAttribute('data-none', !!none);
-  }
-
-  input.addEventListener('input', run);
-  input.addEventListener('focus', load, { once: true });
-  root.addEventListener('keydown', (e) => {
-    const links = out ? [...out.querySelectorAll<HTMLAnchorElement>('a')] : [];
-    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
-    if (e.key === 'ArrowDown' && links.length) { e.preventDefault(); links[Math.min(at + 1, links.length - 1)]!.focus(); }
-    else if (e.key === 'ArrowUp' && at >= 0) { e.preventDefault(); (at === 0 ? input : links[at - 1]!).focus(); }
-    else if (e.key === 'Enter' && e.target === input && links[0]) { e.preventDefault(); location.href = links[0].href; }
-    else if (e.key === 'Escape' && input.value && !root.closest('dialog')) { e.preventDefault(); input.value = ''; run(); }
-  });
-  return { input, run };
-}
 
 // The list of all calculators opens narrowed to what follows "?q=" in its address: the search a search engine is told of
 // (src/kit/schema.ts), and a link to a search that can be sent to someone.
 const asked = new URLSearchParams(location.search).get('q');
-document.querySelectorAll<HTMLElement>('[data-finder]').forEach((el) => {
-  if (el.closest('dialog')) return;
+const lists = [...document.querySelectorAll<HTMLElement>('[data-finder]')].filter((el) => !el.closest('dialog'));
+const searching = () => import('./finder');
+const narrowed = lists.length ? searching().then(({ finder }) => lists.forEach((el) => {
   const box = finder(el);
   if (asked) { box.input.value = asked.slice(0, 80); box.run(); }
-});
+})) : Promise.resolve();
 
 // The search box that opens over any page: from the header's button, Ctrl K or ⌘K, or "/" when no box is being typed in.
 const dialog = document.querySelector<HTMLDialogElement>('dialog[data-search]');
 const opener = document.querySelector<HTMLElement>('[data-search-open]');
 if (dialog && opener && typeof dialog.showModal === 'function') {
-  const box = finder(dialog.querySelector<HTMLElement>('[data-finder]')!);
+  const at = dialog.querySelector<HTMLElement>('[data-finder]')!, input = at.querySelector<HTMLInputElement>('[data-find]')!;
+  let box: ReturnType<typeof import('./finder').finder> | undefined;
+  // The box opens at once; what is typed before its script is in is answered as soon as it is.
+  const ready = () => searching().then((m) => { m.load(); box ??= m.finder(at); }, () => {});
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   opener.setAttribute('role', 'button');
   opener.setAttribute('aria-haspopup', 'dialog');
   const key = opener.querySelector('kbd'); if (key) key.textContent = mac ? '⌘K' : 'Ctrl K';
-  const open = () => { if (dialog.open) return; load(); box.input.value = ''; box.run(); dialog.showModal(); box.input.focus(); };
+  const open = () => { if (dialog.open) return; input.value = ''; dialog.showModal(); input.focus(); ready().then(() => box?.run()); };
   opener.addEventListener('click', (e) => { e.preventDefault(); open(); });
   opener.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); open(); } });
-  opener.addEventListener('pointerenter', load, { once: true });
+  opener.addEventListener('pointerenter', ready, { once: true });
   document.addEventListener('keydown', (e) => {
     const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]');
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.altKey) { e.preventDefault(); open(); }
@@ -169,4 +118,4 @@ addEventListener('hashchange', openRules);
 openRules();
 
 // Every part above now answers: the page check waits for this before it reads the page.
-document.documentElement.setAttribute('data-shell', '');
+narrowed.finally(() => document.documentElement.setAttribute('data-shell', ''));
