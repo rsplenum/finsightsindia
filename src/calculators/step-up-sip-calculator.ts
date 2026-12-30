@@ -29,7 +29,7 @@ const spec: Spec = {
         { label: 'Without step-up', value: short(flat.value) },
       ],
       split: [{ label: 'Total invested', value: g.invested, shown: short(g.invested) }, { label: 'Growth', value: g.gain, shown: short(g.gain) }],
-      insight: `The step-up adds ${short(g.value - flat.value)}. Your SIP reaches ${rs(lastMonthly)} per month in the last year.`,
+      insight: v.step === 0 ? `With no step-up, the SIP stays at ${rs(lastMonthly)} per month throughout.` : g.value === flat.value ? 'A SIP of one year has no step-up, as the first increase comes after 12 instalments.' : `The step-up adds ${short(g.value - flat.value)}. Your SIP reaches ${rs(lastMonthly)} per month in the last year.`,
       working: [
         { title: 'Monthly SIP by year', lines: [
           { label: 'Year 1', value: rs(v.monthly!) },

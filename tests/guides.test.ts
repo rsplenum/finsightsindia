@@ -106,7 +106,7 @@ describe('how to compare loan offers', () => {
     const rise = Math.ceil(emiOf(L + 100000, 8.45)) - Math.ceil(emiOf(L, 8.45)), more = (emiOf(100000, 8.45) * n) - 100000, said = body(g);
     expect(said).toContain(`the EMI rises by ₹${rise} per month`);
     const printed = num(said.match(/that is (₹[\d,]+) of interest on top/)![1]!); expect(Math.abs(printed - more)).toBeLessThan(200);
-    expect(said).toContain(`about ${((100000 + more) / 100000).toFixed(1)} times as much`);
+    expect(num(said.match(/policy costs (₹[\d,]+) in all/)![1]!)).toBe(100000 + printed);
   });
   it('the cost by the year the loan is closed, the cheaper offer, and where the two meet', () => {
     for (const r of table(g, 'year the loan is closed').rows) {
@@ -135,7 +135,7 @@ describe('working capital and the cash cycle', () => {
   it('what ten days are worth, the shorter cycle and the price of a discount', () => {
     const t = table(g, '10-day change').rows.map((r) => num(r[1]!)); near(String(t[0]), S * 10 / 365, 4); near(String(t[1]), C * 10 / 365, 4); expect(t[2]).toBe(t[1]);
     const now = (40 * C + 50 * S - 35 * C) / 365, said = body(g); expect(said).toContain('from 75 days to 55'); near(said.match(/working capital from ₹[\d,]+ to (₹[\d,]+)\./)![1]!, now, 4);
-    expect(said).toContain(`costs about ${Math.round((1 / 99) * (365 / 30) * 100)}% per year`);
+    expect(said).toContain(`Over a year that comes to about ${Math.round((1 / 99) * (365 / 30) * 100)}%`);
   });
 });
 /** Income tax by hand: the slabs of section 202 and of the Finance Act for the old regime, typed out here and not read from the data. */

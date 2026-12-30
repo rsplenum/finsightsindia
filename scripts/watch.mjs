@@ -25,11 +25,13 @@ export function watcher({ limit, grace = 5000, file = 'check.mjs' }) {
     let failed; const job = Promise.resolve().then(() => work(own)), ended = job.then(() => {}, (e) => { failed = e; });
     try {
       if ((await Promise.race([ended, w.over])) !== 'over') { if (failed) throw failed; return; }
+      // Whether the page itself still answers tells a page that hangs from a browser that lost one reply.
+      const heard = mine.length > 0 && typeof mine.at(-1).evaluate === 'function' && await endsWithin(Math.min(grace, 2000), mine.at(-1).evaluate('1'));
       // Closing the pages ends whatever was being waited for, and its error names the line that waited.
       const shut = await endsWithin(grace, Promise.all(mine.map((p) => p.close())));
       await endsWithin(grace, ended);
       const line = new RegExp(`${file.replace('.', '\\.')}:(\\d+)`).exec(failed?.stack ?? '')?.[1];
-      throw new Stalled(`stalled: not done after ${Math.round(most / 1000)} s, ${line ? `waiting at ${file} line ${line}` : mine.length ? 'and it does not say where' : 'before its page opened'}${shut ? '' : '; its page would not close'}`);
+      throw Object.assign(new Stalled(`stalled: not done after ${Math.round(most / 1000)} s, ${line ? `waiting at ${file} line ${line}` : mine.length ? 'and it does not say where' : 'before its page opened'}${shut ? '' : '; its page would not close'}`), { heard });
     } finally {
       w.stop(); open.delete(key); done++;
       const ms = Date.now() - began; if (ms > longest.ms) Object.assign(longest, { name, ms });

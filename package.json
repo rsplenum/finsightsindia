@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "copy": "node scripts/copy-deck.mjs tests/copy-cases.ts docs/copy-deck.txt --write",
     "audit": "node scripts/audit-aio.mjs",
     "check": "node scripts/check.mjs",
     "check:ads": "PUBLIC_ADSENSE_ENABLED=true astro build --outDir dist-ads && AUDIT_DIST=dist-ads node scripts/audit-aio.mjs && CHECK_DIST=dist-ads CHECK_PORT=4390 node scripts/check.mjs",

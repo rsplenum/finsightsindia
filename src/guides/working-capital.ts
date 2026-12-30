@@ -35,7 +35,7 @@ Inventory days plus debtor days, less creditor days, is the cash conversion cycl
 A bank uses its own method to fix a cash credit limit, and the owner must fund part of the need. Collecting sooner or holding less stock reduces the amount to be borrowed.`,
   sections: [
     { id: 'three-counts', jump: 'Day counts', h2: 'How to calculate inventory, debtor and creditor days', blocks: [
-      `Consider a small factory with annual sales of ${short(X.sales)}. The goods it sold cost ${short(X.cogs)} to buy and make. Each day count is a balance in its accounts divided by one day of the related yearly figure.`,
+      `Consider a small factory with annual sales of ${short(X.sales)}. The goods it sold cost ${short(X.cogs)} to buy and make. To find the inventory days, divide the stock in the accounts by one day’s cost of goods: ${rs(c.stock)} ÷ ${rs(Math.round(X.cogs / YEAR))} = ${X.stockDays} days. The other two are worked out in the same way.`,
       { table: { caption: 'How each day count is worked out', head: ['Day count', 'Balance in the accounts', 'One day of', 'Working', 'Days'], rows: [
         ['Inventory days', 'Closing stock', 'Cost of goods sold', `${rs(c.stock)} ÷ ${rs(X.cogs / YEAR)}`, String(X.stockDays)], ['Debtor days', 'Trade receivables', 'Sales', `${rs(c.receivables)} ÷ ${rs(X.sales / YEAR)}`, String(X.debtorDays)], ['Creditor days', 'Trade payables', 'Cost of goods sold', `${rs(c.payables)} ÷ ${rs(X.cogs / YEAR)}`, String(X.creditorDays)],
       ], note: `One day is the yearly figure ÷ ${YEAR}. Take all figures without GST, or all with it.` } },
@@ -60,22 +60,22 @@ A bank uses its own method to fix a cash credit limit, and the owner must fund p
       { quote: K.turnover },
       `SSI is the older name for small-scale units. The norm takes the need as ${NORM.needPct}% of projected sales. The bank gives at least ${NORM.bankPct}% and the owner brings ${NORM.ownPct}%. It is based on sales alone and does not consider the length of the cycle.`,
       { table: { caption: 'Working capital of the same factory under four methods', head: ['Method', 'Basis', 'Result (₹)'], rows: [
-        ['Cash cycle', 'Stock and receivables, less suppliers', plain(c.net)], [`Turnover norm (${NORM.bankPct}%)`, 'Projected yearly sales', plain(bank.bank)], [`Drawing power (${MARGIN}% margin)`, 'Paid stock and receivables this month, less the margin', plain(bank.drawing)], [`MPBF, second method`, `${100 - K.mpbf.ownPct}% of current assets, less suppliers`, plain(mpbf)],
+        ['Cash cycle', 'Stock and receivables, less suppliers', plain(c.net)], [`Turnover norm (${NORM.bankPct}%)`, 'Projected yearly sales', plain(bank.bank)], [`Drawing power (${MARGIN}% margin)`, 'Stock and receivables this month, less suppliers and the margin', plain(bank.drawing)], [`MPBF, second method`, `${100 - K.mpbf.ownPct}% of current assets, less suppliers`, plain(mpbf)],
       ], note: `The ${MARGIN}% margin is an example of lender practice. No RBI rule fixes it. The MPBF row counts only stock and receivables as current assets, and only suppliers as current liabilities.` } },
       `The amount you can draw may be lower than the sanctioned limit. Here the turnover norm gives ${short(bank.bank)}, but drawing power allows only ${rs(bank.drawing)} on the current stock and receivables. RBI’s Directions for urban co-operative banks state:`,
       { quote: K.drawing },
       `Stock you have not paid for is excluded, because the supplier is already funding it. The bank asks for a stock and receivables statement every month to work out this figure.`,
-      `The fourth row, Maximum Permissible Bank Finance (MPBF), is an older method. RBI no longer prescribes it, but banks may still use a version of it. Above ${short(NORM.limitUpTo)}, the turnover norm does not apply to a small enterprise and the bank chooses its method. A CMA file presents these figures over several years; <a href="https://arthaganit.com" target="_blank" rel="noopener">ArthaGanit</a> prepares one.`,
+      `The fourth row, Maximum Permissible Bank Finance (MPBF), is an older method. RBI no longer prescribes it, but banks may still use a version of it. For a limit above ${short(NORM.limitUpTo)}, the turnover norm does not apply and the bank chooses its method. A CMA file presents these figures over several years; <a href="https://arthaganit.com" target="_blank" rel="noopener">ArthaGanit</a> prepares one.`,
       `If you also need a term loan for machinery, the bank assesses its repayment separately, using the ${to('dscr-calculator', 'debt service coverage ratio')}.`,
     ] },
     { id: 'levers', jump: 'Reduce the need', h2: 'How to reduce working capital', blocks: [
       { table: { caption: `Effect of a ${TEN}-day change for this factory`, head: ['Change', 'Working capital falls by', 'How to do it'], rows: [
         [`Collect ${TEN} days sooner`, rs(debtors), 'Raise the invoice on the day of dispatch and follow up before the due date'], [`Hold ${TEN} days less stock`, rs(stock), 'Clear slow-moving stock and order fast-moving items more often'], [`Pay suppliers ${TEN} days later`, rs(stock), 'Agree longer credit in writing and check that you do not lose a discount'],
       ] } },
-      `Collecting sooner has the largest effect, because one day of sales is worth more than one day of costs. An early-payment discount also has a cost. A 1% discount to be paid 30 days sooner costs about ${Math.round((1 / 99) * (YEAR / 30) * 100)}% per year, which may be more than the bank’s interest rate.`,
+      `Collecting sooner has the largest effect, because one day of sales is worth more than one day of costs. A discount for early payment also has a cost. If you give a customer 1% off to pay 30 days sooner, you give up 1% to have the money one month early. Over a year that comes to about ${Math.round((1 / 99) * (YEAR / 30) * 100)}%, which may be more than the bank’s interest rate.`,
       `Take care when you delay payment to a small supplier. If the supplier is a registered micro or small enterprise, the law limits the credit period. RBI’s FAQs state:`,
       { quote: K.supplierDays },
-      `The three changes can be combined. With ${NEW.stockDays} inventory days, ${NEW.debtorDays} debtor days and ${NEW.creditorDays} creditor days, the factory’s cycle falls from ${c.days} days to ${three.days}, and its working capital from ${rs(c.net)} to ${rs(three.net)}. It needs ${rs(c.net - three.net)} less from its own funds or the bank. To use your own figures, open the ${open('working-capital-calculator', box, 'working capital calculator')}.`,
+      `Smaller changes can also be made together. If inventory days fall from ${X.stockDays} to ${NEW.stockDays}, debtor days fall from ${X.debtorDays} to ${NEW.debtorDays} and creditor days rise from ${X.creditorDays} to ${NEW.creditorDays}, the factory’s cycle falls from ${c.days} days to ${three.days}, and its working capital from ${rs(c.net)} to ${rs(three.net)}. It needs ${rs(c.net - three.net)} less from its own funds or the bank. To use your own figures, open the ${open('working-capital-calculator', box, 'working capital calculator')}.`,
     ] },
   ],
   faqs: [

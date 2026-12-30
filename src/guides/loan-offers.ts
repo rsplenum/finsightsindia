@@ -39,7 +39,7 @@ export const LOAN_OFFERS: Guide = {
 
 - Charges: Include the processing fee, ${GST_PCT}% GST on it, and any legal, valuation and insurance amounts. These are paid when the loan starts.
 - True APR: This is the yearly cost of the loan including those charges. Lenders must state it in the Key Facts Statement.
-- Loan period: A lower rate reduces the interest every month, so it takes time to recover higher charges.
+- Loan period: A lower rate saves a small amount of interest each month, so it can take some years to recover higher charges.
 
 If you keep the loan for the full tenure, the offer with the lower APR is usually cheaper, provided both tenures are the same. If you may sell the home, prepay or transfer the loan early, give more weight to low charges.`,
   sections: [
@@ -58,7 +58,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
         `<b>Keep the EMI the same.</b> You still repay ${rs(a.emi)} per month, because the EMI is calculated on the full ${short(LOAN)}.`,
         `<b>Find the rate at which the EMIs repay the amount received.</b> The monthly rate at which ${M} EMIs repay ${rs(a.net)}, multiplied by 12, is ${two(a.aprPct)}. This is the APR.`,
       ] },
-      `This is the method in RBI’s worked example. Dividing the charges equally over the years gives a different answer, because the loan balance is much higher in the first years than in the last. Our guide to ${guide('flat-rate-vs-reducing-balance-apr', 'flat rates and the Key Facts Statement')} lists the other details the statement must show.`,
+      `This is the method in RBI’s worked example. Do not divide the charges by ${YEARS} years and add the result to the interest rate. That treats the loan as ${short(LOAN)} throughout, but the balance falls as you repay. Our guide to ${guide('flat-rate-vs-reducing-balance-apr', 'flat rates and the Key Facts Statement')} lists the other details the statement must show.`,
       `The APR is the same whether the lender deducts the charges from the loan or you pay them from savings. In both cases, you pay them on the first day. You can check a single quote in the ${open('apr-calculator', { amount: LOAN, rate: A.ratePct, years: YEARS, fee: A.feePct, other: A.other }, 'APR calculator')}.`,
     ] },
     { id: 'gst-insurance', jump: 'GST and insurance', h2: 'GST and loan insurance', blocks: [
@@ -66,7 +66,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
       `Insurance can cost more than the processing fee. A lender may offer a loan protection policy with a single premium, collected when the loan starts. RBI includes it in the APR:`,
       { quote: RULES.kfs.insurance },
       { table: { caption: `Effect of a single insurance premium on Offer A`, head: ['Premium collected', 'APR', 'Total charges (₹)', 'Total cost of credit (₹)'], rows: COVERS.map((p) => [p ? short(p) : 'No policy', two(cover(p).aprPct), plain(cover(p).charges), plain(cover(p).cost)]), note: `On ${short(LOAN)} at ${two(A.ratePct)} over ${YEARS} years, with a ${pct(A.feePct)} fee and GST. Legal and valuation charges are left out.` } },
-      `With a premium of ${short(COVERS[2]!)}, the APR of Offer A rises to ${two(cover(COVERS[2]!).aprPct)}, above the ${two(b.aprPct)} on Offer B. Ask the lender for a quote without the policy, and compare the premium with that of a term plan bought separately.`,
+      `With only the processing fee and GST, a premium of ${short(COVERS[2]!)} raises the APR from ${two(cover(COVERS[0]!).aprPct)} to ${two(cover(COVERS[2]!).aprPct)}. That is above the ${two(b.aprPct)} on Offer B. Ask the lender for a quote without the policy, and compare the premium with that of a term plan bought separately.`,
     ] },
     { id: 'financed', jump: 'Financed fees', h2: 'Charges paid upfront or added to the loan', blocks: [
       `Some lenders let you add the premium or the charges to the loan amount. You pay nothing at the start, but you pay interest on that amount until the loan is closed.`,
@@ -74,7 +74,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
         `<b>Paid from savings:</b> a ${short(PREMIUM)} premium costs ${rs(PREMIUM)}.`,
         `<b>Added to the loan:</b> the EMI rises by ${rs(more.first - bare.first)} per month. Over ${YEARS} years, that is ${rs(onIt)} of interest on top of the ${rs(PREMIUM)}.`,
       ] },
-      `The same policy costs about ${((PREMIUM + onIt) / PREMIUM).toFixed(1)} times as much if it is added to the loan for the full tenure. An early part payment reduces this interest.`,
+      `So the ${short(PREMIUM)} policy costs ${rs(PREMIUM + onIt)} in all if it is added to the loan for the full tenure. An early part payment reduces this interest.`,
     ] },
     { id: 'holding-period', jump: 'Holding period', h2: 'Which offer is cheaper if you close the loan early', blocks: [
       `You may close a home loan early by selling the home, prepaying or transferring the loan to another lender. In that case, compare the total cost up to the month of closure.`,

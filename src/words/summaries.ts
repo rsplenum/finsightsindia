@@ -143,9 +143,9 @@ To compare both costs in one figure, use the APR, which is the yearly cost of th
 - Debtor days: how long customers take to pay after the sale.
 - Creditor days: how long you take to pay suppliers.
 
-Inventory days plus debtor days, less creditor days, is the cash conversion cycle. This is the number of days you must fund yourself. A longer cycle needs more money, even if every sale makes a profit. A negative cycle means customers pay you before you pay suppliers.
+Inventory days plus debtor days, less creditor days, is the cash conversion cycle. For this many days, the money must come from you or a bank. A longer cycle needs more money, even if every sale makes a profit. A negative cycle means customers pay you before you pay suppliers.
 
-To reduce working capital, collect sooner, hold less stock or agree longer supplier credit. For small businesses, RBI's norm is a bank limit of at least 20% of yearly sales, up to ₹5 crore.`,
+To reduce working capital, collect sooner, hold less stock or agree longer supplier credit. For small businesses, RBI's norm is a bank limit of at least 20% of projected yearly sales. It applies to limits of up to ₹5 crore.`,
   'dscr-calculator': `DSCR, the debt service coverage ratio, tells a bank whether a business earns enough cash in a year to pay that year's loan dues.
 
 Start with profit after tax. Add back depreciation, because no cash leaves the business for it. Add back loan interest too, because it is counted in the loan dues. Then divide by the principal and interest due that year.

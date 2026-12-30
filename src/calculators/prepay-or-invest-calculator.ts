@@ -27,7 +27,7 @@ const spec: Spec = {
   compute(v) {
     const caseLine = `${short(v.lump!)} on a ${short(v.owed!)} loan at ${pct(v.rate!)} for ${span(v.left!)}; investing at ${pct(v.ret!)}, ${pct(v.tax!)} tax`;
     const p = run(v);
-    if (!p) return none(caseLine, `A lump sum of ${short(v.lump!)} would close this loan, or nearly. Try an amount well below the ${short(v.owed!)} outstanding.`);
+    if (!p) return none(caseLine, `Only ${short(v.owed!)} is outstanding, so ${short(v.lump!)} would leave little or no loan to compare. Enter a smaller lump sum.`);
     const n = p.effect.without.count, e = p.effect, lead = p.prepay.leaves - p.invest.leaves;
     const ahead = lead >= 0 ? { label: 'Prepaying is better by', value: short(lead) } : { label: 'Investing is better by', value: short(-lead) };
     return {

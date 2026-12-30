@@ -53,6 +53,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `scripts/watch.mjs` | The page check's time limit. A page that takes over 120 s at one size (`CHECK_LIMIT`) is named with the line it waited at and fails the run; after three the rest are not begun. A line each minute says what is open |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
+| `scripts/copy-deck.mjs`, `tests/copy-cases.ts`, `docs/copy-deck.txt` | The copy deck (from the owner's `finished-copy` plugin, 30-12-2026): every sentence printed with its figures, each box also at its least and its most, and checked against its own arithmetic. After changing a sentence run `npm run copy` and read the lines the deck's diff shows; the test fails on a fault or an old deck. Fix the sentence, never the deck |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 | `src/home/` | The home page's own stylesheet (on top of `frame.css`), script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |

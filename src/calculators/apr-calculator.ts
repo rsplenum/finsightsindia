@@ -27,7 +27,7 @@ const spec: Spec = {
   ],
   compute(v): Result {
     const flat = v.kind === 1, caseLine = `${short(v.amount!)} at ${pct(v.rate!)}${flat ? ' flat' : ''} over ${yrs(v.years!)}, ${feeSaid(v)}${v.other! > 0 ? `, ${rs(v.other!)} other charges` : ''}`, a = at(v);
-    if (!a) return none(caseLine, 'The charges take up the whole loan, or the figures do not make one. Check the fee and other charges.');
+    if (!a) return none(caseLine, 'The charges are too high for this loan amount. Check the fee and other charges.');
     const months = v.years! * 12, terms = [...new Set([1, 3, 5, v.years!])].sort((p, q) => p - q), upfront = v.how === 1;
     return {
       caseLine,

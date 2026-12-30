@@ -35,7 +35,7 @@ const spec: Spec = {
         { label: 'Compounding adds', value: rs(c.extra), tone: 'good' },
       ],
       split: [{ label: 'Principal', value: c.principal, shown: short(c.principal) }, { label: 'Simple interest', value: c.simple, shown: short(c.simple) }, { label: 'Interest on interest', value: c.extra, shown: short(c.extra) }],
-      insight: `Compounding adds ${rs(c.extra)} over simple interest, and the gap widens with time.`,
+      insight: c.extra > 0 ? `Compounding adds ${rs(c.extra)} over simple interest, and the gap widens with time.` : 'Compound interest is the same as simple interest on these figures.',
       working: [
         { title: 'Maturity value', lines: [
           { label: 'Principal', value: rs(v.amount!) },

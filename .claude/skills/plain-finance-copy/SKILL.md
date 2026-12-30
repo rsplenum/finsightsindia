@@ -105,6 +105,8 @@ A phrase list does not catch this kind of slop: every word is ordinary, and the 
 11. **Out loud:** would a person actually say this?
 12. **Rates and labels:** `p.a.`, `per month`, `Monthly …`?
 13. **Subtitles and headings:** does each one name what is there, or does it tease? Read them alone, one after another.
+14. **Finished, on extreme cases:** run `npm run copy` and read the changed lines of `docs/copy-deck.txt`. A shortfall says all three amounts (what there is, what is needed, the gap). A figure of nil gets a sentence of its own: "You have entered none", never "You entered ₹0".
+15. **A cold reader:** for a new page, give the finished text to a reader who has not seen your reasons, named as one person ("a shop owner who sells on credit"), and rewrite what they had to read twice.
 
 ### Calibrate before a batch
 

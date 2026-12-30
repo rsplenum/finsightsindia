@@ -21,7 +21,7 @@ const spec: Spec = {
     number('stock', 'Inventory days', 45, 0, 365, 1, 'days', undefined, { cell: {} }),
     number('debtors', 'Debtor days', 60, 0, 365, 1, 'days', undefined, { cell: {} }),
     number('creditors', 'Creditor days', 30, 0, 365, 1, 'days', undefined, { cell: {} }),
-    number('cut', 'Cut debtor days by', 10, 0, 365, 1, 'days', [5, 10, 15, 30], { more: true, slide: [0, 60], says: (v) => { const f = freedBy(inOf(v), v.cut!); return { text: `Collecting ${days(f.days)} sooner reduces receivables by ${rs(f.cash)}.`, applied: f.cash > 0 }; } }),
+    number('cut', 'Cut debtor days by', 10, 0, 365, 1, 'days', [5, 10, 15, 30], { more: true, slide: [0, 60], says: (v) => { const f = freedBy(inOf(v), v.cut!); return { text: f.cash > 0 ? `Collecting ${days(f.days)} sooner reduces receivables by ${rs(f.cash)}.` : 'These figures give no reduction in receivables.', applied: f.cash > 0 }; } }),
     rupees('opex', 'Annual operating expenses', 0, 0, 10000000000, 100000, undefined, { more: true, hint: 'Optional: rent, salaries and other overheads. Shows how many days of expenses faster collection covers.' }),
     percent('margin', 'Bank margin on stock and receivables', MARGIN, 0, 60, 5, [20, 25, 30, 40], { more: true, hint: 'Each bank sets its own. Used only for the indicative bank limit.' }),
   ],
@@ -34,11 +34,11 @@ const spec: Spec = {
       headline: short_ ? { label: 'Net working capital needed', brief: 'Working capital', value: rs(c.net) } : { label: 'Net credit from suppliers', brief: 'Supplier credit', value: rs(-c.net) },
       figures: [
         { label: 'Cash conversion cycle', value: days(c.days), ...(c.days < 0 ? { tone: 'good' as const } : {}) }, { label: 'Share of annual sales', value: c.ofSales === undefined ? 'No sales' : pct(c.ofSales, 1) },
-        { label: 'Funded by suppliers', value: short(c.payables) }, { label: `Collect ${days(f.days)} sooner`, value: `${f.cash > 0 ? '+' : ''}${short(f.cash)}`, ...(f.cash > 0 ? { tone: 'good' as const } : {}) },
+        { label: 'Funded by suppliers', value: short(c.payables) }, { label: `Collect ${days(f.days)} sooner`, value: `${f.cash > 0 ? '−' : ''}${short(f.cash)}`, ...(f.cash > 0 ? { tone: 'good' as const } : {}) },
       ],
       insight: c.days < 0 ? 'Customers pay before suppliers are due, so supplier credit funds the cycle.' : c.net < 0 ? 'Unpaid supplier bills are larger than your stock and receivables together.'
         : c.net === 0 ? 'Supplier credit covers all your stock and receivables.' : c.days === 0 ? 'Customers pay on the day suppliers are due. The balance is mostly your margin on credit sales.'
-        : `You pay suppliers on day ${v.creditors} and collect on day ${c.operating}, so you fund ${days(c.days)} yourself.`,
+        : `You pay on day ${v.creditors} and collect on day ${c.operating}. You or a bank must fund ${c.days === 1 ? 'that day' : `those ${days(c.days)}`}.`,
       working: [
         { title: 'Cash conversion cycle', lines: [
           { label: 'Inventory days', value: String(v.stock) }, { op: '+', label: 'Debtor days', value: String(v.debtors) }, { op: '=', label: 'Operating cycle', note: 'from buying stock to being paid', value: String(c.operating) },
@@ -66,10 +66,10 @@ const spec: Spec = {
   gap(v) {
     const b = bankView(inOf(v), v.margin!);
     if (!b) return '';
-    const li = (name: string, figure: string, says: string) => `<li><small>${name}</small><b>${figure}</b><span>${says}</span></li>`, over = 'The limit passes ₹5 crore, so this norm no longer applies.';
+    const li = (name: string, figure: string, says: string) => `<li><small>${name}</small><b>${figure}</b><span>${says}</span></li>`, over = 'This is above ₹5 crore, so the norm does not apply.';
     return `<h2>Indicative bank limit</h2><p>These figures follow common lending practice and are separate from the cash cycle. The bank fixes the actual limit after studying your accounts.</p><ol>` +
-      li(`Cash credit at ${pct(v.margin!)} margin`, rs(b.drawing), 'Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power. No RBI rule fixes the margin.') +
-      li('Your margin', rs(b.margin), 'The part of stock and receivables you must fund yourself.') +
+      li(`Cash credit at ${pct(v.margin!)} margin`, rs(b.drawing), 'Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit. No RBI rule fixes the margin.') +
+      li('Your margin', rs(b.margin), `${pct(v.margin!)} of the stock and receivables left after unpaid suppliers. This part must be your own money.`) +
       li(`Turnover norm: ${NORM.bankPct}% of sales`, b.within ? rs(b.bank) : 'Not applied', b.within ? `The minimum limit under this norm for a micro or small enterprise, on its projected sales, for limits up to ${short(NORM.limitUpTo)}. It comes from the Nayak Committee.` : over) +
       li(`Your share in that norm: ${NORM.ownPct}%`, b.within ? rs(b.own) : 'Not applied', b.within ? `The norm takes the total need as ${NORM.needPct}% of sales, and the owner brings in this part.` : over) + '</ol>';
   },
@@ -88,7 +88,7 @@ const spec: Spec = {
     `Each year is taken as ${YEAR} days. Stock and supplier credit are valued at the cost of goods, receivables at the selling price.`,
     'Sales are taken as even through the year. A seasonal business needs more at its peak than this average shows.',
     'Use figures without GST on both sides, or with GST on both. Mixing the two overstates or understates the need.',
-    'Operating expenses are not added to the working capital, because receivables at selling price already include them.',
+    'Rent, salaries and other expenses are not added separately. Your selling price already covers them, and receivables are counted at the selling price.',
     `The ${pct(MARGIN)} margin is an example of lender practice, not a rule. The ${NORM.bankPct}% turnover norm is RBI's, for micro and small enterprises.`,
   ],
   sources: [

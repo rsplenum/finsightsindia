@@ -24,7 +24,7 @@ const spec: Spec = {
       ? 'WDV never falls below SLM.'
       : d.crossover === 1
         ? 'WDV is lower than SLM from the first year.'
-        : `WDV is higher than SLM for the first ${yrs(d.crossover - 1)}.`;
+        : `WDV is higher than SLM ${d.crossover === 2 ? 'in the first year' : `for the first ${yrs(d.crossover - 1)}`}.`;
     return {
       caseLine,
       headline: { label: 'Yearly depreciation (SLM)', brief: 'Annual SLM', value: rs(d.lineYearly) },

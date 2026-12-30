@@ -40,7 +40,7 @@ const spec: Spec = {
     number('count', 'Offers compared', 2, 2, 4, 1, '', undefined, { adds: ['Offer C', 'Offer D'], hint: `Fee is a share of the loan, and ${GST}% GST is added to it. Other charges are legal, valuation and insurance, as billed.` }),
     choice('how', 'How the charges are paid', 0, [{ value: 0, label: 'Deducted from the loan' }, { value: 1, label: 'Paid upfront' }], { more: true, words: { deducted: 0, upfront: 1 } }),
     choice('own', 'Tenure of the offers', 0, [{ value: 0, label: 'Same for all' }, { value: 1, label: 'Different' }], { more: true, words: { same: 0, different: 1 } }),
-    ...NAMES.slice(1).map((n, i) => years(`years${n}`, `Offer ${n} tenure`, 20, 1, 30, [10, 15, 20, 25], { more: true, when: (v) => v.own === 1 && v.count! > i + 1, ...(i ? {} : { hint: 'Offer A keeps the loan tenure in the main box.' }) })),
+    ...NAMES.slice(1).map((n, i) => years(`years${n}`, `Offer ${n} tenure`, 20, 1, 30, [10, 15, 20, 25], { more: true, when: (v) => v.own === 1 && v.count! > i + 1, ...(i ? {} : { hint: 'Offer A uses the loan tenure entered above.' }) })),
   ],
   // Tenures set apart start from the one they shared, when it is the reader who parts them.
   follow: (v, id, byHand) => (id === 'own' && byHand && v.own === 1 ? { yearsB: v.years!, yearsC: v.years!, yearsD: v.years! } : undefined),

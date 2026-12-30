@@ -166,7 +166,7 @@ const spec: Spec = {
   conventions: [
     'Eligibility is the lowest of the income limit, RBI\'s LTV limit and the down-payment limit, each rounded down to the thousand.',
     `FOIR opens at ${pct(FOIR.value)} and the rate at ${pct(OPENING_RATE.value)}, the average on all new rupee bank loans in October 2026 (RBI). Neither is any lender's offer; enter your own.`,
-    `Expected rent is ₹0 unless you enter it. The ${pct(RENT.pct)} counted is an indicative lender practice, not a rule.`,
+    `No expected rent is counted unless you enter it. The share counted, ${pct(RENT.pct)}, is an indicative lender practice, not a rule.`,
     `RBI's limit applies to the price without stamp duty and registration. The exception for homes up to ${short(CHARGES.upTo)} is not included.`,
     'Bonus, credit score, processing fees and insurance are not considered. The EMI and yearly schedule are for the eligible loan.',
   ],

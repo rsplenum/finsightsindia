@@ -1405,7 +1405,10 @@ await Promise.all(Array.from({ length: WORKERS }, async () => { for (let job; (j
   const [work, ctx, name, viewport, path] = job, said = `${path ?? '/'} [${name}]`;
   await watch.run(said, ctx, (own) => work(own, name, viewport, path)).catch((e) => {
     if (!(e instanceof Stalled)) return faults.push(`${said} the check itself failed: ${String(e).slice(0, 200)}`);
-    faults.push(`${said} ${e.message}`); console.log(`${said} ${e.message}`);
+    // Chromium on GitHub's machines now and then stops answering for one page, never the same one, on main too (29 and 30-12-2026); the cause is not known. The page is then
+    // read once more, whole, in a new tab: one that stops again is at fault. Every stop is printed, and three still end the run.
+    console.log(`${said} ${e.message}; asked again, the page ${e.heard ? 'answered' : 'did not answer'}`);
+    if (!job.again) jobs.push(Object.assign([...job], { again: true })); else faults.push(`${said} ${e.message}, twice`);
     // One page that stalls is one fault, and the rest are still read. Several mean the browser itself is gone: nothing more is learnt by waiting for each.
     if (++stalls === STALLS_MOST) { faults.push(`${jobs.length} more jobs were not begun, as ${stalls} had stalled`); jobs.length = 0; }
   });
