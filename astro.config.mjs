@@ -24,16 +24,25 @@ const adsTxt = {
 // A calculator's file holds its boxes, its sum and its words. The words are in the page's HTML already and its script never reads
 // them, so they are left out of what a browser is sent: every part named here is written as an empty list in the script.
 const PRINTED = new Set(['conventions', 'sources', 'related', 'aside', 'checked']);
+// A calculator's own title, description and line under its name are printed when the page is built too. Those names are used for other
+// things deeper in the file (a chart's title), so they are cut only from the object that is a calculator: the one with a `slug` and an `h1`.
+const PAGE = new Set(['title', 'description', 'lede']);
+// Where a rule was read stands beside the rule in its dated file, for the page's sources and for whoever checks it. No script reads these.
+const PROOF = new Set(['source', 'url', 'note', 'sure']);
 /** @type {import('vite').Plugin} */
 const wordsStayHome = {
   name: 'words-stay-home', enforce: 'post', apply: 'build',
   transform(code, id) {
-    if (this.environment.name !== 'client' || !/\/src\/calculators\/[a-z0-9-]+\.ts$/.test(id)) return null;
+    if (this.environment.name !== 'client') return null;
+    if (!/\/src\/calculators\/[a-z0-9-]+\.ts$/.test(id)) return null;
     /** @type {[number, number][]} */
     const cut = [];
     const walk = (/** @type {any} */ n) => {
       if (!n || typeof n !== 'object') return;
       if (Array.isArray(n)) { n.forEach(walk); return; }
+      const keys = n.type === 'ObjectExpression' ? n.properties.map((/** @type {any} */ p) => p.key?.name) : [];
+      if (keys.includes('slug') && keys.includes('h1')) n.properties.forEach((/** @type {any} */ p) => { if (PAGE.has(p.key?.name)) p.printed = true; });
+      if (n.printed) { cut.push([n.start, n.end]); return; }
       if (n.type === 'Property' && !n.computed && PRINTED.has(n.key.name)) { cut.push([n.start, n.end]); return; }
       for (const k in n) if (k !== 'type') walk(n[k]);
     };
@@ -44,6 +53,22 @@ const wordsStayHome = {
   },
 };
 
+/** @type {import('vite').Plugin} */
+const proofStaysHome = {
+  name: 'proof-stays-home', enforce: 'pre', apply: 'build',
+  transform(code, id) {
+    if (this.environment.name !== 'client' || !/\/engine\/data\/.+\.json$/.test(id)) return null;
+    return { code: JSON.stringify(JSON.parse(code), (key, value) => (PROOF.has(key) ? undefined : value)), map: null };
+  },
+};
+
+// The builder wraps each fetched part in 1.8 KB that first fetches the part's stylesheet and preloads. Styles here are in the page and there is no list to preload, so the part is
+// simply asked for.
+/** @type {import('vite').Plugin} */
+const plainFetch = {
+  name: 'plain-fetch', enforce: 'post', apply: 'build',
+  transform(_, id) { return this.environment.name === 'client' && /vite\/preload-helper/.test(id) ? { code: 'export const __vitePreload = (load) => load();', map: null } : null; },
+};
 
 // A calculator's page names its own files in its head, so the browser asks for all of them at once. The script that fetches a calculator
 // therefore carries no list of what each of them needs: with one, every page sent the names of every other calculator's parts too.
@@ -80,5 +105,5 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
-  vite: { plugins: [tailwindcss(), wordsStayHome, noteFiles] },
+  vite: { plugins: [tailwindcss(), wordsStayHome, proofStaysHome, plainFetch, noteFiles] },
 });

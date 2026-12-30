@@ -305,3 +305,11 @@ export const forScript = {
   boxes: Object.fromEntries(TOOLS.map((s) => [s.slug, s.fields.filter((f) => f.kind === 'rupees' && !f.more).map((f) => [f.id, f.value, f.min, f.max])])),
   also: ALSO,
 };
+
+/** "Start with a decision": what a reader has to settle, and the calculators that settle it, by their short names. The picture is the first one's. */
+export const decisions = ([
+  ['Buying or borrowing', [['home-loan-eligibility-calculator', 'Eligibility'], ['home-loan-emi-calculator', 'Home loan EMI'], ['home-loan-balance-transfer-calculator', 'Balance transfer'], ['gold-loan-calculator', 'Gold loan']]],
+  ['Salary and income tax', [['salary-calculator', 'In-hand salary'], ['income-tax-calculator', 'Income tax'], ['hra-calculator', 'HRA'], ['capital-gains-tax-calculator', 'Capital gains']]],
+  ['Investing and retirement', [['sip-calculator', 'SIP'], ['step-up-sip-calculator', 'Step-up SIP'], ['retirement-calculator', 'Retirement'], ['swp-calculator', 'SWP']]],
+  ['Running a business', [['dscr-calculator', 'DSCR'], ['apr-calculator', 'APR'], ['gst-calculator', 'GST'], ['daily-interest-calculator', 'Daily interest']]],
+] as const).map(([name, to]) => ({ name, icon: iconHtml(spec(to[0][0])), to: to.map(([slug, said]) => ({ href: `/${spec(slug).slug}/`, name: said })) }));

@@ -6,6 +6,8 @@
  * pay), the case is said in full on the card, in the other page's own words, and every figure can be changed there. */
 import type { Result, Spec, Values } from '../kit/types';
 import { shortfall } from '../../engine/everyday';
+import { taxFor } from '../../engine/income-tax';
+import { journeyOf } from './journeys';
 import { rs, short } from '../kit/format';
 
 /** A card's figure: its name, the amount and its unit, and, where one figure is half the answer, a line under it. */
@@ -183,4 +185,40 @@ export function answerOf(s: Step, spec: Pick<Spec, 'fields' | 'compute'>): (Show
   if (r.problem) return undefined;
   return { ...(s.show?.(r, v) ?? { label: r.headline.label, value: r.headline.value, unit: r.headline.unit }), of: r.caseLine };
 }
-export const stepsFor = (slug: string, v: Values, r: Result): Step[] => (r.problem ? [] : ROUTES[slug]?.(v, r) ?? []);
+/** What a year's pay leads to on the way through salary and tax. Basic pay is half of it, HRA half of basic and rent two-fifths, each said on the card. */
+const hraOn = (basic: number): Step => { const salary = within(up(basic, 1000), 0, 1e9), hra = up(salary / 2, 1000), rent = up(salary * 0.4, 1000);
+  return { to: 'hra-calculator', ask: `Exempt HRA on ${short(salary)} basic pay`, set: { salary, hra, rent }, show: (r) => ({ label: r.headline.label, value: r.headline.value, note: `With ${short(hra)} HRA and ${short(rent)} rent per year` }) }; };
+/** A sale taxed at the reader's own slab rate, which is the figure their pay settles. */
+const debtSold = (slab: number): Step => ({ to: 'capital-gains-tax-calculator', ask: `Tax on debt funds sold, at a ${slab}% slab`, set: { asset: 4, slab } });
+/** The highest slab the tax on the page reached, read from its own sum. */
+const topSlab = (r: Result) => Math.max(5, ...(r.working.find((w) => w.title.endsWith('income tax'))?.lines ?? []).map((l) => +(/^(\d+)% on /.exec(l.label)?.[1] ?? 0)));
+
+/** The other steps of a page's journey (src/data/journeys.ts), each opened on the reader's figures. A step no figure leads to is left out, and is linked bare. */
+const TRAILS: Record<string, Route> = {
+  'home-loan-eligibility-calculator': (v, r) => { const loan = lent(r); return [homeEmi(Math.max(100000, loan), v.rate!, v.years!), prepay(loan, v.rate!, v.years!), transfer(loan, v.years! * 12, v.rate!, 0.5)]; },
+  'home-loan-emi-calculator': (v, r) => [salaryFor(v.amount!, exact(r.headline.value) ?? 0, v.rate!, v.years!), prepay(v.amount!, v.rate!, v.years!), transfer(v.amount!, v.years! * 12, v.rate!, 0.5)],
+  'loan-prepayment-calculator': (v, r) => [salaryFor(v.amount!, of(r, 'EMI') || v.amount! / 100, v.rate!, v.years!), homeEmi(Math.max(100000, v.amount!), v.rate!, v.years!), transfer(v.amount!, v.years! * 12, v.rate!, 0.75)],
+  'home-loan-balance-transfer-calculator': (v, r) => { const years = Math.min(30, Math.max(1, Math.round(v.left! / 12))); return [salaryFor(v.owed!, of(r, 'New EMI') || v.owed! / 100, v.next!, years), homeEmi(Math.max(100000, v.owed!), v.next!, years), prepay(v.owed!, v.next!, years)]; },
+  'salary-calculator': (v, r) => { const gross = exact(r.working[0]?.lines.at(-1)?.value ?? '') ?? v.ctc!; return [hraOn((v.ctc! * v.basic!) / 100), { to: 'income-tax-calculator', ask: `Old or new regime on ${short(gross)} gross salary`, set: { salary: gross, ...(v.regime ? { deductions: v.deductions! } : {}) } }, debtSold(topSlab(r))]; },
+  'hra-calculator': (v, r) => { const pay = v.salary! * 2, rest = exact(r.headline.value) ?? 0; return [inHand(pay, `In-hand pay on a ${short(pay)} CTC`), { to: 'income-tax-calculator', ask: `Tax on ${short(pay)} salary with this exempt HRA`, set: { salary: Math.min(1e9, pay), by: 1, rest: Math.min(9e7, rest) }, show: (x) => ({ label: 'Tax in the old regime', value: x.bars!.rows[1]!.shown }) }, debtSold(v.slab || Math.max(5, ...taxFor('old', { salary: pay, other: 0, age: 0, deductions: rest }).slabs.filter((l) => l.amount > 0).map((l) => l.ratePct)))]; },
+  'income-tax-calculator': (v, r) => [inHand(v.salary!), hraOn(v.salary! / 2), debtSold(topSlab(r))],
+  'sip-calculator': grown,
+  'step-up-sip-calculator': grown,
+  'retirement-calculator': (v, r) => { const m = Math.max(100, exact(r.headline.value) ?? 100); return [sip(m, v.yearsTo!), ...ROUTES['retirement-calculator']!(v, r).filter((s) => s.to === 'swp-calculator'), buys(v.spend!, v.yearsTo!, v.inflation)]; },
+  'swp-calculator': (v, r) => ROUTES['swp-calculator']!(v, r),
+  'purchasing-power-calculator': (v, r) => ROUTES['purchasing-power-calculator']!(v, r),
+  'dscr-calculator': (v, r) => ROUTES['dscr-calculator']!(v, r),
+  'apr-calculator': (v) => [{ to: 'dscr-calculator', ask: `DSCR with a ${short(v.amount!)} business loan`, set: { loan: v.amount!, rate: Math.min(30, v.rate!), years: Math.min(20, v.years!) } }, emiOn(v.amount!, Math.min(36, v.rate!), v.years!)],
+  'emi-calculator': (v) => [{ to: 'dscr-calculator', ask: `DSCR with a ${short(v.amount!)} business loan`, set: { loan: v.amount!, rate: Math.min(30, v.rate!), years: Math.min(20, v.years!) } }, aprOn(v.amount!, v.rate!, v.years!)],
+};
+export const trailFor = (slug: string, v: Values, r: Result): Step[] => (r.problem ? [] : TRAILS[slug]?.(v, r) ?? []);
+/** The three cards. A page on a journey leads first to the steps after it, in order; what room is left goes to its own route. Where that route already
+ * says every later step in that order it stands as it is: a withdrawal plan that runs dry leads with the way to fill the gap. */
+export function stepsFor(slug: string, v: Values, r: Result): Step[] {
+  if (r.problem) return [];
+  const on = journeyOf(slug), own = ROUTES[slug]?.(v, r) ?? [];
+  const later = on ? trailFor(slug, v, r).filter((s) => (journeyOf(s.to)?.journey === on.journey ? journeyOf(s.to)!.at : -1) > on.at) : [];
+  const three = own.slice(0, 3), said = three.filter((s) => later.some((l) => l.to === s.to)).map((s) => s.to).join();
+  if (said === later.map((l) => l.to).join()) return three;
+  return [...later, ...own.filter((s) => !later.some((l) => l.to === s.to))].slice(0, 3);
+}

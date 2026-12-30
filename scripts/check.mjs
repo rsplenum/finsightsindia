@@ -48,9 +48,9 @@ const DIST = process.env.CHECK_DIST || 'dist', PORT = Number(process.env.CHECK_P
 // heaviest page was said to load 53 KB). Counted whole, the scheme pages loaded up to 83 KB while the rules of every scheme
 // travelled in one file; split by scheme they load about 50 KB. The heaviest page is now home loan eligibility, then at 78 KB.
 // On 27-12-2026 the list of every calculator's parts left the script all pages share, and the loan sums a page does not ask for left its own: 68 KB.
-const SCRIPT_BUDGET_KB = 70;
-// The ten pages of 28-12-2026 were asked to stay under 65 KB each (the owner).
-const NEW_BUDGET_KB = 65, NEW_PAGES = new Set(['gold-loan', 'home-loan-balance-transfer', 'personal-loan-eligibility', 'car-loan-eligibility', 'loan-against-property', 'irr', 'apr', 'net-worth', 'daily-interest', 'dscr'].map((s) => `/${s}-calculator/`));
+// On 30-12-2026 the owner asked for 60 KB on every page. The search box, the reading of an address and the bars of a page with no years are now fetched only where
+// they are used, and the words that say where a rule was read stay in the page (astro.config.mjs).
+const SCRIPT_BUDGET_KB = 60;
 const pages = [];
 (function walk(dir) { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) walk(p); else if (f === 'index.html') pages.push('/' + dir.slice(DIST.length + 1).replace(/\\/g, '/') + (dir === DIST ? '' : '/')); } })(DIST);
 pages.sort();
@@ -74,7 +74,7 @@ if (process.env.CHECK_PART) {
 // Every link inside the site must lead to a page that was built: a broken link wastes a reader's tap and a crawler's visit.
 const built = new Set([...everyPage, ...readdirSync(DIST).filter((f) => !statSync(join(DIST, f)).isDirectory()).map((f) => '/' + f)]);
 const broken = new Set();
-const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap'];
+const SITE_URL = 'https://arthametic.com', SLOTS = ['answer', 'working', 'chart', 'years', 'quick', 'bars', 'facts', 'gap', 'inputs'];
 const headers = readFileSync(join(DIST, '_headers'), 'utf8');
 if (!/https:\/\/:\w+\.:\w+\.workers\.dev\/\*\n\s+X-Robots-Tag: noindex, nofollow/.test(headers)) broken.add('_headers does not keep workers.dev addresses out of search');
 const liveBuild = process.env.PUBLIC_LIVE === '1' && (!process.env.WORKERS_CI_BRANCH || process.env.WORKERS_CI_BRANCH === 'main');
@@ -505,11 +505,13 @@ async function visit(ctx, name, viewport, path) {
       if (!page.url().includes('?')) fault('the changed figure is not kept in the link');
       if (name === 'phone') {
         // The copied link is the clean address of the case: this host, this page, every main figure, nothing else.
-        await page.locator('[data-copy]:visible').click();
+        await page.locator('.share-card > summary').click();
+        await page.locator('[data-copy="link"]:visible').click();
         const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
         const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .trays > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
         if (copied !== `${now.origin}${now.pathname}?${want}`) fault(`the copied link is "${copied}", not the figures in the boxes: ${want}`);
         if (!copied.includes(now.search.slice(1))) fault(`the copied link "${copied}" leaves out the figure that was changed`);
+        await shared(page, fault);
       }
       await firstBox.locator('button[data-step="-1"]').click();
       const back = await slots();
@@ -654,10 +656,9 @@ async function visit(ctx, name, viewport, path) {
       const txt = await page.evaluate(() => document.body.innerText);
       for (const bad of ['NaN', 'undefined', 'Infinity']) if (txt.includes(bad)) fault(`shows "${bad}" after a change`);
       if (name !== 'desktop') { await open(); await oneCard(page, fault); }
-      if (name !== 'small phone') { await open(); await onward(page, fault); }
+      if (name !== 'small phone') { await open(); await onward(page, fault); await paper(page, fault, ORIGIN + path); }
     }
-    const budget = NEW_PAGES.has(path) ? NEW_BUDGET_KB : SCRIPT_BUDGET_KB;
-    if (loaded / 1024 > budget) fault(`loads ${Math.round(loaded / 1024)} KB of script, over the ${budget} KB budget`);
+    if (loaded / 1024 > SCRIPT_BUDGET_KB) fault(`loads ${(loaded / 1024).toFixed(1)} KB of script, over the ${SCRIPT_BUDGET_KB} KB budget`);
     heaviest = Math.max(heaviest, loaded);
     // Last, and on the page as it opens: on GitHub's machine a picture of the whole page leaves a touch screen answering as one with a
     // mouse until the next load (27-12-2026), and a table then says "Scroll" where it should say "Swipe".
@@ -666,14 +667,76 @@ async function visit(ctx, name, viewport, path) {
   }
 }
 
+/** What a phone's "Share" opens: three actions a finger can hit, inside the screen, over the card and never moving it; a line that says a copied link carries
+ * the figures; a summary in plain words whose address carries none; and Escape, or a tap elsewhere, puts it away. */
+async function shared(page, fault) {
+  const toast = () => page.locator('[data-toast]').textContent();
+  if ((await toast()) !== 'Link copied — anyone with this link can see your entered figures.') fault(`a copied link says "${await toast()}"`);
+  const tall = () => page.evaluate(() => document.querySelector('.calc .out').getBoundingClientRect().height), was = await tall();
+  await page.locator('.share-card > summary').click();
+  const menu = await page.evaluate(() => [...document.querySelectorAll('.share-card button')].map((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.left >= 0 && r.right <= innerWidth; }));
+  if (menu.length !== 3 || menu.includes(false) || (await tall()) !== was) fault(`"Share" opens ${menu.length} actions (${menu}) and the card goes from ${was} to ${await tall()}px`);
+  await page.keyboard.press('Escape');
+  if (await page.locator('.share-card[open]').count()) fault('Escape does not close "Share"');
+  await page.evaluate(() => { window.__copied = ''; });
+  await page.locator('.share-card > summary').click();
+  await page.locator('[data-copy="summary"]:visible').click();
+  const text = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => ''), said = await page.evaluate(() => ({ at: location.pathname, figure: (document.querySelector('.headline-value') ?? document.querySelector('.problem')).textContent, name: document.querySelector('h1').textContent }));
+  if (!text.startsWith(said.name) || !text.includes(said.figure) || !text.endsWith(`${SITE_URL}${said.at}`) || /[?&]\w+=|[?#]/.test(text)) fault(`"Copy summary" gives "${text}"`);
+  if (await page.locator('.share-card[open]').count()) fault('"Share" stays open once an action is taken');
+}
+
+/** The page on paper: black on white, the case, its answer, one table and the assumptions, the clean address, and nothing that belongs to a screen. Printed from an address
+ * with figures in it, that address is cleaned first and given back after. It is read on a page of its own, so that no later part of this check runs on one that was set to print. */
+async function paper(from, fault, address) {
+  const page = await from.beside();
+  await page.goto(address, { waitUntil: 'load' });
+  await page.waitForSelector('[data-calc][data-ready]', { state: 'attached', timeout: 15000 });
+  const move = (by) => page.locator(`[data-boxes] .field:not([data-kind="choice"]):not([hidden]) button[data-step="${by}"]`).first().click();
+  await move(1);
+  // A box that opens at a scheme's limit is moved the other way.
+  if (await page.locator('[data-out="answer"] .problem').count()) { await move(-1); await move(-1); }
+  const before = page.url();
+  await page.evaluate(() => { dispatchEvent(new Event('beforeprint')); });
+  if (page.url().includes('?')) fault('prints with the figures in its address');
+  await page.emulateMedia({ media: 'print' });
+  const got = await page.evaluate((SITE) => {
+    const seen = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', any = (q) => [...document.querySelectorAll(q)].filter(seen);
+    const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number); return m[3] === 0 ? null : m[0] * .3 + m[1] * .59 + m[2] * .11; };
+    const words = any('main *').filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
+    const boxes = [...document.querySelectorAll('[data-boxes] .field')].filter((f) => !f.hidden).length, table = document.querySelector('[data-out="years"] table'), ready = document.querySelector('[data-out="quick"] table');
+    return {
+      left: any('.top, .cats, .here, .bar, .now, .foot, .slide, .chip, .box, .share button, .share summary, .ad, .toast, dialog, #summary, #next, #formula, #faq, .related, .chart, .rows-chart').map((e) => e.className || e.tagName).slice(0, 4),
+      want: ['.paper-top', 'h1', '.paper-case', '.headline-value', '.figures', '.worked', '.paper-foot'].filter((q) => !any(q).length),
+      rows: document.querySelectorAll('.paper-case tr').length - boxes, tables: any('.grid').length, both: !!table && !!ready, all: table ? [...table.querySelectorAll('tbody tr')].filter((r) => !seen(r)).length : 0, breaks: any('.grid tbody tr').filter((r) => getComputedStyle(r).breakInside !== 'avoid').length,
+      grey: words.filter((e) => lum(getComputedStyle(e).color) > 30).length, dark: any('main *, body').filter((e) => { const l = lum(getComputedStyle(e).backgroundColor); return l !== null && l < 250; }).length,
+      foot: document.querySelector('.paper-foot').textContent, at: document.querySelector('.paper-case p').innerText.split('\n').pop(), clean: SITE + location.pathname, answer: document.querySelector('.headline-value').getBoundingClientRect().height,
+    };
+  }, SITE_URL);
+  if (got.left.length) fault(`prints what belongs to a screen: ${got.left.join(', ')}`);
+  if (got.want.length) fault(`prints without ${got.want.join(', ')}`);
+  if (got.rows !== 0) fault(`the printed case has ${got.rows} row(s) more than the boxes in use`);
+  if (got.tables > 1 || got.all || got.breaks) fault(`prints ${got.tables} tables, ${got.all} years short, ${got.breaks} rows free to break`);
+  if (got.grey || got.dark) fault(`prints ${got.grey} part(s) not in black and ${got.dark} on a dark ground`);
+  if (got.foot !== 'Generated in your browser on arthametic.com — indicative calculation for personal reference.' || got.at !== got.clean) fault(`the printed sheet says "${got.at}" and "${got.foot}"`);
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => { dispatchEvent(new Event('afterprint')); });
+  if (page.url() !== before) fault(`the address is ${page.url()} after printing, not ${before}`);
+  await page.close();
+}
+
 /** "Continue with these figures": the three cards follow the boxes, each in its address and its answer, the copied link follows with
  * them, and the first card's page opens on the figures it was sent, with the answer the card promised and a canonical address that
  * carries none of them. */
 async function onward(page, fault) {
   const cards = () => page.evaluate(() => [...document.querySelectorAll('[data-next]')].map((a) => ({ href: a.getAttribute('href'), gives: a.querySelector('[data-gives] b').textContent, ask: a.querySelector('[data-ask]').textContent })));
-  const link = () => page.locator('[data-copy]').first().getAttribute('data-link');
+  const link = () => page.locator('[data-copy="link"]').first().getAttribute('data-link');
   const settled = () => page.waitForFunction(() => { const a = [...document.querySelectorAll('[data-gives] b')]; return a.length === 3 && a.every((b) => b.textContent !== '…'); }, null, { timeout: 5000 }).catch(() => fault('a card under "Continue with these figures" never says its answer'));
   const moved = new Set(), at = await cards(), was = await link();
+  // On a journey the step is said, every step is a link but the one the reader is on, and the links carry the figures as the cards do.
+  const steps = () => page.evaluate(() => { const t = document.querySelector('.trail'); return t && { said: t.querySelector('p').textContent, now: [...t.querySelectorAll('li')].findIndex((l) => l.getAttribute('aria-current') === 'step') + 1, all: t.querySelectorAll('li').length, links: [...t.querySelectorAll('a')].map((a) => a.getAttribute('href')), low: [...t.querySelectorAll('a')].some((a) => a.getBoundingClientRect().height < 44), cut: [...t.querySelectorAll('li > *')].some((x) => x.scrollWidth > x.clientWidth + 1) }; });
+  const step = await steps();
+  if (step && (!step.said.startsWith(`Step ${step.now} of ${step.all} · `) || step.links.length !== step.all - 1 || step.low || step.cut)) fault(`the journey over the cards is not whole: ${JSON.stringify(step)}`);
   if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
   // Each box is moved, to its last ready value and then its first where it has them and by three steps where it has not, until every card
   // has followed. (A card may stand still for one figure: a scheme takes no more than its limit.) Their script comes in at the first touch.
@@ -690,6 +753,9 @@ async function onward(page, fault) {
   }
   if (await page.locator('[data-out="answer"] .problem').count()) return;
   if ((await link()) === was) fault('the copied link does not follow the boxes');
+  // The last page of a journey may have no figure an earlier one asks for (a sale's tax says nothing of a salary); every other carries its own.
+  const sent = !!step && step.links.some((l) => l.includes('?'));
+  if (step && !sent && step.now < step.all) fault('no step of the journey carries the figures'); else if (sent && (await steps()).links.join() === step.links.join()) fault('the steps of the journey do not follow the boxes');
   if (moved.size < 3) fault(`only ${moved.size} of the three cards follow the boxes: ${at.map((c) => c.href).join(' ')}`);
   await settled();
   const card = (await cards()).find((c) => /\d/.test(c.gives)), there = await page.beside();
@@ -813,6 +879,9 @@ async function homeLaptop(ctx, name, viewport) {
     for (const [part, foot] of Object.entries(got)) if (foot > viewport.height) fault(`with "${await tab.innerText()}" open the ${part} ends at ${foot}px, off a screen of ${viewport.height}px`);
     feet.add(got['worked sum']);
   }
+  // "Start with a decision": one row of four, each with its four ways on, straight over the list of every calculator.
+  const start = await page.evaluate(() => { const s = document.querySelector('.start'), c = [...s.querySelectorAll(':scope > ul > li')].map((e) => e.getBoundingClientRect()); return { row: c.length === 4 && c.every((r) => Math.abs(r.top - c[0].top) < 1 && Math.abs(r.height - c[0].height) < 1), links: s.querySelectorAll('a[href]').length, next: s.nextElementSibling?.matches('[data-all]') }; });
+  if (!start.row || start.links !== 16 || !start.next) fault(`"Start with a decision" is not one row of four over the list: ${JSON.stringify(start)}`);
   if (feet.size > 1) fault(`the worked sum changes height with its tabs (${[...feet].join(', ')}px)`);
   const room = viewport.height - 56 - 16, seen = new Set();
   const tall = async () => { for (const m of await page.evaluate((most) => [...document.querySelectorAll('.bento .card')].map((c) => [c.querySelector('h3').textContent, Math.ceil(c.offsetHeight)]).filter(([, h]) => h > most).map(([n, h]) => `the card "${n}" is ${h}px tall, over the ${most}px a screen has for it`), room)) if (!seen.has(m)) { seen.add(m); fault(m); } };
@@ -905,10 +974,10 @@ async function laptop(ctx, name, viewport, path) {
   await page.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('[data-calc][data-ready]'), null, { timeout: 15000 });
   const got = await page.evaluate(() => {
     const at = (el) => el.getBoundingClientRect(), foot = (els) => Math.ceil(Math.max(0, ...[...els].filter((e) => e.getClientRects().length).map((e) => at(e).bottom)));
-    const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top'), band = at(document.querySelector('.title')), copy = document.querySelector('.title [data-copy]'), out = calc.querySelector('.out'), boxes = calc.querySelector('.boxes');
+    const calc = document.querySelector('.calc'), sheets = [...calc.querySelectorAll('.years-sheet')], top = document.querySelector('.top'), band = at(document.querySelector('.title')), copy = document.querySelector('.title [data-copy="link"]'), acts = [...document.querySelectorAll('.share-head button')].map((b) => b.getBoundingClientRect()), out = calc.querySelector('.out'), boxes = calc.querySelector('.boxes');
     const halves = [calc.querySelector('.answer'), ...sheets].filter((e) => e.getClientRects().length).map(at);
     return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), open: !!calc.querySelector('details[open]'),
-      bar: Math.round(at(top).height), band: Math.round(band.height), copy: !!copy && copy.getClientRects().length > 0 && at(copy).bottom <= band.bottom + 1 && at(copy).top >= band.top - 1 && Math.abs(at(copy).right - at(calc).right) <= 1 && at(copy).left > at(document.querySelector('h1')).left, copies: [...document.querySelectorAll('[data-copy]')].filter((e) => e.getClientRects().length).length,
+      bar: Math.round(at(top).height), band: Math.round(band.height), copy: !!copy && copy.getClientRects().length > 0 && at(copy).bottom <= band.bottom + 1 && at(copy).top >= band.top - 1 && Math.abs(at(copy).right - at(calc).right) <= 1 && at(copy).left > at(document.querySelector('h1')).left, acts: acts.length === 3 && acts.every((a) => Math.abs(a.top - acts[0].top) <= 1 && Math.abs(a.height - acts[0].height) <= 1) && acts[0].left > at(document.querySelector('.title h1')).left + (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.title h1')); return at(r).width; })() + 8, copies: [...document.querySelectorAll('[data-copy="link"]')].filter((e) => e.getClientRects().length).length,
       input: Math.round(at(boxes).width), share: at(boxes).width / at(calc).width, level: Math.round(at(out).top - at(boxes).top), slack: Math.round(at(out).bottom - Math.max(...halves.map((h) => h.bottom))),
       narrow: [...calc.querySelectorAll('.field[data-kind="rupees"]')].filter((f) => f.getClientRects().length && at(f).width < at(boxes).width * .8).map((f) => f.dataset.field),
       loose: (() => { const f = [...calc.querySelectorAll('.trays > .field')].filter((e) => e.getClientRects().length); return f.filter((e) => at(e).width < at(boxes).width * .8 && !f.some((o) => o !== e && Math.abs(at(o).top - at(e).top) < 2)).map((e) => e.dataset.field); })(),
@@ -931,6 +1000,7 @@ async function laptop(ctx, name, viewport, path) {
   if (got.svg > 3) fault(`the chart is ${got.svg.toFixed(1)} times as wide as it is tall, over 3`);
   if (got.bars < BARS_LEAST) fault(`the chart's bars have ${got.bars}px to stand in, under ${BARS_LEAST}`);
   if (got.out < OUT_LEAST) fault(`the output panel is ${got.out}px tall, under ${OUT_LEAST}`);
+  if (!got.acts) fault('"Copy summary", "Print / PDF" and "Copy link" do not stand on one line, clear of the page\'s name');
   if (!got.copy || got.copies !== 1) fault('the one button that copies the link is not at the right of the title\'s row');
   for (const m of await page.evaluate(quality)) fault(m);
   if (await page.locator('.calc details.more').count()) {
@@ -1103,7 +1173,7 @@ const strip = (page) => page.evaluate(async () => {
     held ||= stuck;
     for (const el of stays) {
       const r = el.getBoundingClientRect();
-      if (!el.getClientRects().length || el.closest('.scroller, dialog') || r.bottom <= s.top + 0.5 || r.top >= s.bottom - 0.5 || r.right <= s.left || r.left >= s.right) continue;
+      if (!el.getClientRects().length || el.closest('.scroller, dialog') || !r.width || !r.height || r.bottom <= s.top + 0.5 || r.top >= s.bottom - 0.5 || r.right <= s.left || r.left >= s.right) continue;
       // At the foot of its part the strip leaves with the page, up under the header: that is no collision, from the first half pixel that would else be read as one.
       if (el.matches('.top') && s.top < parseFloat(getComputedStyle(here).top) - 0.5) continue;
       if (getComputedStyle(el).position === 'fixed' || el.matches('.top, .bar')) out.add(`${el.className || el.tagName} lies over the strip "On this page"`);
@@ -1186,20 +1256,20 @@ async function tablet(ctx, name, viewport, path) {
   await page.close();
 }
 
-/** A calculator on a phone: the button that copies the link stands in the answer card clear of the words over it and of the card's edge,
+/** A calculator on a phone: "Share" stands in the answer card clear of the words over it and of the card's edge,
  * the strip opens at its start with "Calculator" whole, and the page ends where its foot does, on one colour. */
 async function phone(page, fault) {
   const got = await page.evaluate(() => {
-    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card [data-copy]'), card = at('.calc .out');
+    const at = (s) => document.querySelector(s).getBoundingClientRect(), copy = at('.share-card > summary'), card = at('.calc .out');
     // Its distance from the nearest words, whichever side of it they are on.
     const words = [...document.querySelectorAll('[data-out="answer"] *')].filter((e) => !e.children.length && e.textContent.trim() && !e.closest('.case')).flatMap((e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; });
     const near = Math.min(...words.map((w) => Math.max(w.left - copy.right, copy.left - w.right, w.top - copy.bottom, copy.top - w.bottom)));
     const row = document.querySelector('[data-here] > div'), first = row.querySelector('a').getBoundingClientRect(), foot = document.querySelector('.foot').getBoundingClientRect();
     const art = document.querySelector('.calc .out :is(.chart svg, .rows-chart)');
-    return { clear: Math.round(near), tall: Math.round(card.height), line: Math.round(Math.min(...[...document.querySelectorAll('.figures > div')].map((e) => e.getBoundingClientRect().height))), drawn: art ? Math.round(art.getBoundingClientRect().height) : null, edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: getComputedStyle(document.querySelector('.share-card [data-copy]')).position + getComputedStyle(document.querySelector('.share-card')).position,
+    return { clear: Math.round(near), tall: Math.round(card.height), line: Math.round(Math.min(...[...document.querySelectorAll('.figures > div')].map((e) => e.getBoundingClientRect().height))), drawn: art ? Math.round(art.getBoundingClientRect().height) : null, edge: Math.round(Math.min(card.bottom - copy.bottom, copy.top - card.top)), side: Math.round(Math.min(copy.left - card.left, card.right - copy.right)), flow: document.querySelector('.share-card').open ? 'open' : '',
       moved: row.scrollLeft, left: Math.round(first.left), under: Math.round(document.documentElement.scrollHeight - (foot.bottom + scrollY)), wash: getComputedStyle(document.querySelector('.foot')).backgroundColor };
   });
-  if (got.clear < 4 || got.edge < 12 || got.side < 12 || /absolute|fixed/.test(got.flow)) fault(`"Copy link" is not clear in the answer card: ${JSON.stringify(got)}`);
+  if (got.clear < 4 || got.edge < 12 || got.side < 12 || got.flow) fault(`"Share" is not clear in the answer card: ${JSON.stringify(got)}`);
   if (got.tall > CARD_TALLEST || got.tall < CARD_LEAST) fault(`the answer card is ${got.tall}px tall on a phone, not ${CARD_LEAST} to ${CARD_TALLEST}`);
   if (got.line < LINE_LEAST) fault(`a line of the breakdown is ${got.line}px tall on a phone, under ${LINE_LEAST}`);
   if (got.drawn !== null && got.drawn < DRAWN_LEAST) fault(`the chart is ${got.drawn}px tall on a phone, under ${DRAWN_LEAST}`);

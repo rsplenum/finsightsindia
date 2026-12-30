@@ -1,0 +1,23 @@
+{
+  "title": "Limits on old-regime deductions and on self-occupied home loan interest, tax year 2026-27",
+  "read": "2026-12-30",
+  "savings": 150000,
+  "nps": 50000,
+  "health": { "below60": 25000, "senior": 50000 },
+  "homeInterest": 200000,
+  "sources": {
+    "act": {
+      "label": "Income-tax Act, 2025, sections 22, 123, 124 and 126",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2026-12-30",
+      "sure": "verified",
+      "note": "Read in the text passed by both Houses, at Parliament's own site: incometaxindia.gov.in refused this machine on 30-12-2026 and egazette.gov.in did not answer. The Finance Bill, 2026 was read for changes: it amends section 22 (clause 30) and none of sections 123, 124, 126 or Schedule XV."
+    },
+    "sections": {
+      "savings": { "where": "section 123 and Schedule XV", "was": "80C, 80CCC and 80CCD(1)", "says": "the whole of the sums in Schedule XV paid or deposited in the tax year, up to ₹1,50,000 in aggregate" },
+      "nps": { "where": "section 124(3)", "was": "80CCD(1B)", "says": "up to ₹50,000 paid into the person's own account under a notified pension scheme; section 124(5) bars a second claim on the same rupee under section 123" },
+      "health": { "where": "section 126(2), (4) and (8)", "was": "80D", "says": "₹25,000 for self, spouse and dependent children and ₹25,000 for parents, each ₹50,000 where a person insured in that group is a senior citizen (a resident aged 60 or more in the tax year)" },
+      "homeInterest": { "where": "section 22(2)(a) and (5)", "was": "24(b)", "says": "up to ₹2,00,000 of interest on a home the owner lives in, bought or built within five years with a loan; ₹30,000 in other cases. Finance Bill, 2026, clause 30 keeps interest from before the home was ready inside the same limit" }
+    }
+  }
+}

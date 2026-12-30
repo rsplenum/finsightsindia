@@ -28,8 +28,12 @@ export interface Field {
   slide?: [number, number];
   /** `choice` only. */
   options?: { value: number; label: string }[];
-  /** One short line under the box, only where the label cannot carry it. */
-  hint?: string;
+  /** One short line under the box, only where the label cannot carry it. Where what it says turns on the other boxes, it is worked from them. */
+  hint?: string | ((v: Values) => string);
+  /** A line under the box that follows the figures: a legal limit, and whether it was applied. The box keeps what was typed. */
+  says?: (v: Values) => { text: string; applied?: boolean };
+  /** A few words after the hint that open "More options" on a longer way of answering this box: what they say, and the box they set. */
+  opens?: { label: string; set: Values };
   /** On a desk this box shares its row with the next box so marked, so a page of four or more boxes still fits one laptop screen. */
   half?: boolean;
   /** On a desk, a box that is seldom used and stands on a page of many: no slider, and where it has a whole row its name and its box share one line. */
@@ -123,7 +127,7 @@ export interface Spec {
   checked?: string;
   related: string[];
   /** What else moves when the reader sets a box: a ready case that fills several boxes, and falls to "Own" once one of them is changed. */
-  follow?: (v: Values, id: string) => Values | undefined;
+  follow?: (v: Values, id: string, byHand?: boolean) => Values | undefined;
   /** One line under "Formula and calculation" for the reader who needs more than this page does, and where that is. */
   aside?: { says: string; does: string; href: string };
   /** The line on the home page's board and the family page, from the default case. It reads "case: answer" ("₹50 lakh at

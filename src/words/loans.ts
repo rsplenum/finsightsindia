@@ -1,5 +1,6 @@
 import { emiLoan } from '../../engine/loans';
 import { payDown, clears } from '../../engine/loan-cases';
+import { FEE_GST_PCT } from '../../engine/apr';
 import { LTV, FOIR, rbiCeiling } from '../../engine/home-loan';
 import RBI from '../../engine/data/loans.json';
 import SAVINGS_TAX from '../../engine/data/savings-tax.json';
@@ -60,12 +61,12 @@ export const LOANS: Record<string, Words> = {
     law: [PREPAY],
   },
   'personal-loan-emi-calculator': {
-    formula: [...EMI, 'Amount credited = P × (1 − fee)'], where: [...EMI_WHERE, ['fee', 'processing fee, as a % of the loan']],
+    formula: [...EMI, 'Amount credited = P − Fee × (1 + GST)'], where: [...EMI_WHERE, ['Fee', 'processing fee before GST, taken as a % of the loan'], ['GST', `${FEE_GST_PCT}% of the fee`]],
     proof: (c) => `${rs(c.v.amount!)} at ${monthly(c.v.rate!)} per month over ${c.v.years! * 12} months = ${c.main} per month, with ${c.fig('Amount credited')} credited`,
-    rule: (c) => { return bars(`A ${pct(c.v.fee!)} fee costs more on a short loan`, [1, 2, 3, 5].map((y) => { const shown = c.at({ years: y }).fig('APR with fee'); return { name: yrs(y), value: parseFloat(shown), shown: `${shown} per year`, lit: y === c.v.years }; }), `APR by tenure at the same ${pct(c.v.rate!)} rate. The fee is paid once, so a longer tenure spreads it out.`, { value: c.v.rate!, shown: `Interest rate, ${pct(c.v.rate!)}` }); },
+    rule: (c) => { return bars(`A ${pct(c.v.fee!)} fee plus GST costs more on a short loan`, [1, 2, 3, 5].map((y) => { const shown = c.at({ years: y }).fig('APR with fee'); return { name: yrs(y), value: parseFloat(shown), shown: `${shown} per year`, lit: y === c.v.years }; }), `APR by tenure at the same ${pct(c.v.rate!)} rate. The fee is paid once, so a longer tenure spreads it out.`, { value: c.v.rate!, shown: `Interest rate, ${pct(c.v.rate!)}` }); },
     faqs: (c) => [
-      { q: 'What is the EMI on a ₹2 lakh personal loan for 3 years?', a: `At ${pct(c.v.rate!)} per year, a ₹2 lakh personal loan over 3 years has an EMI of ${c.at({ amount: 200000 }).main} and costs ${c.at({ amount: 200000 }).fig('Total interest')} in interest. After a ${pct(c.v.fee!)} processing fee, ${c.at({ amount: 200000 }).fig('Amount credited')} is credited to your account.` },
-      { q: 'What is the APR on a personal loan?', a: `The annual percentage rate is the yearly cost of the loan with fees included. ${short(c.v.amount!)} at ${pct(c.v.rate!)} over ${yrs(c.v.years!)} with a ${pct(c.v.fee!)} fee has an APR of ${c.fig('APR with fee')}. RBI requires banks to show it in the Key Facts Statement before you sign.` },
+      { q: 'What is the EMI on a ₹2 lakh personal loan for 3 years?', a: `At ${pct(c.v.rate!)} per year, a ₹2 lakh personal loan over 3 years has an EMI of ${c.at({ amount: 200000 }).main} and costs ${c.at({ amount: 200000 }).fig('Total interest')} in interest. After a ${pct(c.v.fee!)} processing fee and ${FEE_GST_PCT}% GST on it, ${c.at({ amount: 200000 }).fig('Amount credited')} is credited to your account.` },
+      { q: 'What is the APR on a personal loan?', a: `The annual percentage rate is the yearly cost of the loan with fees included. ${short(c.v.amount!)} at ${pct(c.v.rate!)} over ${yrs(c.v.years!)} with a ${pct(c.v.fee!)} fee plus GST has an APR of ${c.fig('APR with fee')}. RBI requires banks to show it in the Key Facts Statement before you sign.` },
       { q: 'Should I take a personal loan to pay off a credit card?', a: `It can cut your interest sharply. ₹1 lakh on a card at 3.5% per month, repaid at ₹5,000 per month, costs ${c.of('credit-card-interest-calculator').fig('Total interest')} in interest. The same ₹1 lakh as a personal loan at ${pct(c.v.rate!)} over 3 years costs ${c.at({ amount: 100000 }).fig('Total interest')}, provided you stop new spending on the card.` },
       { q: 'Does a longer personal loan cost much more?', a: `Yes. The EMI falls but the total interest rises. ${short(c.v.amount!)} at ${pct(c.v.rate!)} is ${c.main} per month over ${yrs(c.v.years!)} with ${c.fig('Total interest')} of interest. Over 5 years it is ${c.at({ years: 5 }).main} per month with ${c.at({ years: 5 }).fig('Total interest')}. Choose the shortest tenure you can afford.` },
     ],

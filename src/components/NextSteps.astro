@@ -4,12 +4,17 @@
 import Icon from './Icon.astro';
 import { bySlug, fileOf } from '../kit/registry';
 import { toneOf } from '../kit/icons';
-import { answerOf, hrefOf, stepsFor } from '../data/next-steps';
+import { answerOf, hrefOf, stepsFor, trailFor } from '../data/next-steps';
+import { journeyOf } from '../data/journeys';
 import { figureHtml } from '../kit/next';
 import type { Result, Spec, Values } from '../kit/types';
 interface Props { of: Spec; v: Values; r: Result }
 const { of, v, r } = Astro.props;
-const steps = stepsFor(of.under ?? of.slug, v, r).map((s) => {
+const slug = of.under ?? of.slug, on = journeyOf(slug), trail = trailFor(slug, v, r);
+const count = on?.journey.stops.length ?? 0;
+/** A card's place on this page's journey, where it has one. */
+const nth = (to: string) => { const at = journeyOf(to); return on && at?.journey === on.journey ? at.at + 1 : undefined; };
+const steps = stepsFor(slug, v, r).map((s) => {
   const to = bySlug(s.to);
   if (!to) throw new Error(`${of.slug} leads to ${s.to}, which is not a calculator`);
   const a = answerOf(s, to);
@@ -19,12 +24,23 @@ const steps = stepsFor(of.under ?? of.slug, v, r).map((s) => {
 ---
 <section id="next" data-part="next">
   <h2>Continue with these figures</h2>
+  {on && (
+    <nav class="trail" data-tone={toneOf(of)} aria-label={on.journey.name}>
+      <p><b>Step {on.at + 1} of {count}</b> · {on.journey.name}</p>
+      <ol style={`--n:${count}`}>
+        {on.journey.stops.map((s, i) => {
+          const to = s.at[0]!, step = trail.find((x) => x.to === to);
+          return <li class:list={{ done: i < on.at }} aria-current={i === on.at ? 'step' : undefined}>{i === on.at ? <span><i>{i + 1}</i>{s.name}</span> : <a href={step ? hrefOf(step) : `/${to}/`} data-trail={to}><i>{i + 1}</i>{s.name}</a>}</li>;
+        })}
+      </ol>
+    </nav>
+  )}
   <ul class="steps-on">
     {steps.map((s, i) => (
       <li>
         <a class="dark step-on" href={hrefOf(s)} data-next={i} data-to={s.to} data-file={fileOf(s.to)} data-tone={toneOf(s.spec)}>
           <Icon of={s.spec} />
-          <span class="ask" data-ask>{s.ask}</span>
+          <span class="ask">{nth(s.to) && <small>Step {nth(s.to)}</small>}<span data-ask>{s.ask}</span></span>
           <span class="gives" data-gives set:html={figureHtml(s.a)} />
           <span class="to">{s.spec.name} calculator <i aria-hidden="true">→</i></span>
         </a>

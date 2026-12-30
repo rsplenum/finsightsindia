@@ -30,7 +30,11 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
 | `src/kit/summary.ts` | A Summary's words parted into short paragraphs and bullets, and the most words one of them may take |
-| `src/kit/params.ts` | The figures in an address, read and written in one place. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
+| `src/data/journeys.ts` | The four decisions that take several calculators, in order (home buying, salary and tax, investing and retirement, business loan). A page on one says "Step 2 of 4" over its cards, and its cards lead first to the steps after it. A stop with an empty `at` is a place kept for a page not built yet: the loan offer comparison |
+| `src/components/Share.astro`, `src/kit/share.ts` | "Copy summary", "Print / PDF" and "Copy link". The summary is plain text and its address never holds a figure; the link does, and says so once copied |
+| `src/styles/print.css` | The page on paper: one sheet in black on white (see "On paper") |
+| `src/kit/bars.ts`, `src/kit/params-read.ts`, `src/kit/finder.ts` | Parts of the script fetched only where they are used: the bars of a page with no years, an address with figures in it, the search box |
+| `src/kit/params.ts`, `src/kit/params-read.ts` | The figures in an address, written and read. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
@@ -66,6 +70,7 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | `engine/loan-cases.ts` | The other loan sums on that schedule: a prepayment, a rate that changes, a study loan, a card, a flat rate, a fee | The loan pages that ask one of them; a page that needs only an EMI does not carry these |
 | `engine/everyday.ts` | Growth of a lump sum or a regular amount; deposits; growth rates; what money buys after prices rise | SIP, lump sum, SWP, FD, RD, CAGR, interest, inflation, purchasing power |
 | `engine/income-tax.ts` | Income tax for a tax year, both regimes, from `data/income-tax.json` | Income tax, in-hand salary, every per-salary page |
+| `engine/deductions.ts` | Old-regime deductions by section, each held to its limit in the Act (80C, NPS, health insurance by age, home loan interest), with what was entered kept beside what is allowed. From `data/old-regime-deductions.json` | Income tax |
 | `engine/salary.ts` | CTC to in-hand pay; draws its tax from `income-tax.ts` | In-hand salary and the per-salary pages |
 | `engine/hra.ts` | The part of house rent allowance that is not taxed: the least of three limits, from `data/hra.json` | HRA |
 | `engine/capital-gains.ts` | Tax on one capital gain: the term, the rate, the two ways for property bought before 23 July 2024; from `data/capital-gains.json` and `data/cost-inflation-index.json` | Capital gains |
@@ -130,8 +135,7 @@ ready values). The owner's Safari leaves a page 1440 by about 690, so look there
 - **A page with bars and no yearly chart fills its half with something of use.** Under the bars (`Result.bars`: the three HRA limits, tax by regime) stand a
   scale (`bars.scale`: where a figure stands on the way to the one that changes the answer, or that there is none), a short ledger (`bars.ledger`: the tax, its highest slab apart, in five lines), or both.
 
-"Copy link with my numbers" (`src/components/CopyLink.astro`) stands at the right of the title's row from 1024 px, and at the head of the answer card below
-that, so nothing shares a line with the chart's title. The header is 56 px on a desk. "More options" opens shut, unless the address sets a box in it to something other than its opening figure; a link of our own never names one
+"Copy summary", "Print / PDF" and "Copy link with my numbers" (`src/components/Share.astro`) stand at the right of the title's row from 1024 px. Below that they are one button, "Share", at the head of the answer card, whose three actions open over the card and move nothing (the owner, 30-12-2026). Nothing shares a line with the chart's title. The header is 56 px on a desk. "More options" opens shut, unless the address sets a box in it to something other than its opening figure; a link of our own never names one
 that is at its opening figure. A
 hint shows only where there are two rows of boxes or fewer; elsewhere it is behind the "i". A page with two short boxes says the scheme's rules under them
 (`Result.facts`: NSC, KVP).
@@ -202,7 +206,7 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   A table of up to four columns that would still run past a phone's frame (wider letters, or a reader's longer figures)
   draws in before it scrolls: `tableFit` in `shell.ts` marks it `data-tight`. A table that fits is never marked.
 - **The answer card, below 1024 px.** One card over the boxes holds the answer and its chart, and nothing coloured stands under the boxes (the owner, 27-12-2026).
-  At its head, always: the headline's name, its figure and "Copy link" (the picture alone where the name is long). Under them two buttons, "Breakdown | Chart": the figures as lines, one bar with its
+  At its head, always: the headline's name, its figure and "Share" (the picture alone where the name is long). Under them two buttons, "Breakdown | Chart": the figures as lines, one bar with its
   key and the sentence; or the chart, with the year read out in one line over it. The two are laid in the same cells and one is hidden (`data-view` on `.out`), so **the card is as tall as the taller of
   them whichever is shown and nothing moves when they change places**: about 400 to 450 px on a phone. It was once held to 290, so that the whole first box stood on the first screen too; that squashed it, and the owner had it lifted (28-12-2026).
   A line is 38 px, the figure up to 40 px, the chart 125 px and more, and the bars take the height that is left. A bar of a comparison has the card's whole width, its name and figure over it. The sentence keeps room for the most lines it takes on that page (`say` in `deskOf`). The case line is there for a reader who listens; the boxes say it to
@@ -212,7 +216,7 @@ from `src/kit/render.ts` and `src/styles/global.css`.
 - **A paper sum's names.** A line's name fits one line of a 360 px phone beside its amount; the rate and what it is taken on
   go in the note under it. Where a name or a note must wrap it is parted evenly (`text-wrap: balance`), never one word alone.
 - **A drawn line is whole from the first paint.** The home page's curves are not uncovered as they come into view: a phone that stopped part way left a plan of 25 years ending at year 8.
-- **The home page.** On a desk the hero, with its worked sum and the six questions, ends on the first screen at every tab, even at 1366 by 625, and the sum
+- **The home page.** Straight over the list of every calculator stands "Start with a decision": four cards of four links each (`decisions` in `src/home/data.ts`), one row on a desk (the owner, 30-12-2026). On a desk the hero, with its worked sum and the six questions, ends on the first screen at every tab, even at 1366 by 625, and the sum
   keeps one height as the tabs change; the six cards are upright, all of one size, three to a row, and each stands whole between the header and the foot of that screen, its way on an arrow in its corner; the tax card draws where the two taxes meet
   (`homeLaptop` in `scripts/check.mjs`; the owner, 27-12-2026). Its own parts are in `src/home/`; its type, colours, header and footer are the shared ones. Under the hero's
   search stand six questions, each with its case and answer worked at build time (`asked`), so the left column ends on the
@@ -223,6 +227,12 @@ from `src/kit/render.ts` and `src/styles/global.css`.
   before a touch, so the page stays inside the script budget. `scripts/check.mjs` holds each of these but the look.
 - **A long table** (over 10 years) opens at its milestones: years 1 to 5, every fifth, the year pointed out
   and the last. Every row is in the HTML; without script all of them show.
+
+## On paper
+
+"Print / PDF" is the browser's own print and `src/styles/print.css`; no library. The sheet holds the site's name, the calculator, when it was checked, its address without a figure in it, every box in use (`inputsHtml`), the answer, one table (the schedule
+of years, or the ready cases where there is none) and the key assumptions. What prints alone has the class `paper`. The address is cleaned before the browser prints it at the sheet's edge and given back after (`beforeprint` in `src/kit/client.ts`). A new part of the page is off the sheet
+unless `print.css` lets it on; `paper` in `scripts/check.mjs` holds all of this on every calculator.
 
 ## Advertisements
 
@@ -306,8 +316,12 @@ principles", no sales talk, no promise of returns. Explanations say "a borrower"
 - **One line under the formula** (`Spec.aside`): only the DSCR page has it, to arthaganit.com. That line and one question are the only links there; none in the header or the footer.
 - **A gauge** (`Scale.end`): a scale with a fixed reach (DSCR, 0 to 2.5×).
 
+- **A line that follows the figures** (`Field.says`): a legal limit and whether it was applied. The figure typed stays in its box; only the sum is cut. A `hint` may be worked from the boxes too, and `Field.opens` puts a few words after it that open "More options" on a longer way of answering.
+- **Deductions by section** (the income tax page): the main box is one total, never capped, until the reader asks for the sections. It then shows what they come to after each limit. A total typed there puts them away (`follow`, whose last argument says whether a reader made the change).
+
 ## Known gaps
 
+- The section numbers and limits of `data/old-regime-deductions.json` were read on 30-12-2026 in the Income-tax Act, 2025 as passed by both Houses, at sansad.in, and in the Finance Bill, 2026: incometaxindia.gov.in refuses this machine.
 - `tsc` reports 18 type errors, all in `engine/deep/` (the old code under stricter settings). The tests pass. Fix them in the row that brings each module to a page.
 - `engine/income-tax.ts` is for the tax year 2026-27. The old `engine/deep/utils/tax.ts` stays as its second working in the tests.
 - Laws move after any model's memory ends: the provident fund wage ceiling went from ₹15,000 to ₹25,000 on 17-09-2026 and was caught only because the source was read. Read the source for every statutory figure, every time.
@@ -328,7 +342,7 @@ principles", no sales talk, no promise of returns. Explanations say "a borrower"
   only the page as built: `lettered()` turns `optional` into `swap` so that a layout is read in Inter, and a move counted after that is the check's own (it failed four CI runs of 27-12-2026).
 - A slow machine draws a page before it has read all of it, and the output panel of a calculator then moved when the
   chart came. The first paint now waits for the part after the calculator (`waitFor` in `src/components/Head.astro`).
-- The heaviest page (home loan eligibility) loads 66 KB of script before compression (measured 28-12-2026). The check's budget is 70 KB, and 65 KB for the ten pages of 28-12-2026 (`NEW_PAGES` in `scripts/check.mjs`). The list of every
+- The heaviest page (home loan eligibility) loads 59 KB of script before compression as it opens (measured 30-12-2026). The check's budget is 60 KB on every page (the owner, 30-12-2026). The three cards' own calculators come in only once a box is touched, and are not in that count. The list of every
   calculator's file is 6 KB, so it stands in `src/kit/specs.ts` and comes in at the first touch of a box; a built page names its own calculator in `data-src` (`astro.config.mjs`).
   In a data file the figures stand at the top and where each was read under `sources`, which only `conventions` and `sources` of a page may import, so the script never carries it. A calculator's page names its own files in its head (`nameFiles` in `astro.config.mjs`), so they are
   asked for together; the script that fetches a calculator holds no list of what the others need.

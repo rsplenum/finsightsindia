@@ -2,7 +2,7 @@
 // to where a slider stands: how close the rows of boxes lie, how tall the output is, whether the boxes print their hints, and how four paper
 // sums are set out. `scripts/check.mjs` holds the result in a browser.
 import type { Field, Result, Spec, Values } from './types';
-import { fromPos, slides } from './render';
+import { fromPos, hintOf, slides } from './render';
 
 /** Rows of boxes on a desk: two halves side by side make one. */
 export function rowsOf(main: Field[], v: Values): number {
@@ -35,11 +35,11 @@ const chartTall = (y: NonNullable<Result['years']>) => 48 + 34 + 30 + 176 + 46 +
 // a row of ready values, the room over them, and the gap under the row.
 const ROWS = { normal: [54, 44, 28, 38, 4, 8], tight: [45, 42, 24, 34, 2, 6] } as const;
 /** How tall the boxes' card is with "More options" shut, over the rows a reader sees as the page opens. */
-function boxesTall(main: Field[], kind: keyof typeof ROWS, hints: boolean): number {
+function boxesTall(main: Field[], kind: keyof typeof ROWS, hints: boolean, v: Values): number {
   const [edge, box, slide, chip, over, gap] = ROWS[kind], tall: number[] = [];
   let open = false;
   for (const f of main) {
-    const hint = f.hint && hints ? 6 + 17 * lines(f.hint, f.half ? 28 : 66) : 0;
+    const says = [hintOf(f, v), f.opens?.label].filter(Boolean).join(' '), hint = says && hints ? 6 + 17 * lines(says, f.half ? 28 : 66) : 0;
     // Four ready values under half a row stand two by two (global.css).
     const chips = over + chip + (f.half && (f.chips ?? f.options)?.length === 4 ? chip + 6 : 0);
     // A slim box has no slider; in a row of its own its name stands beside it, not over it. Choices in half a row stand one under the other.
@@ -75,9 +75,9 @@ export function deskOf(spec: Spec): { tight: boolean; roomy: boolean; out: numbe
     if (!r.problem) tall = Math.max(tall, answerTall(r), r.bars ? barsTall(r.bars) : 0, r.years ? chartTall(r.years) : 0);
   }
   const hints = hintsShow(main, v), facts = spec.compute(v).facts, foot = more ? MORE : 0, strip = 40 + 41 * Math.ceil(Math.min(4, more) / 2);
-  const held = facts ? 40 + 41 * Math.ceil(facts.rows.length / 2) : 0, tight = boxesTall(main, 'normal', hints) + held + foot > DESK_MOST, kind = tight ? 'tight' : 'normal';
-  const assumed = more > 0 && !facts && boxesTall(main, kind, hints) + strip + foot <= DESK_LEAST, roomy = !tight && rowsOf(main, v) <= 2;
-  const left = boxesTall(main, kind, hints) + held + (assumed ? strip : 0) + foot;
+  const held = facts ? 40 + 41 * Math.ceil(facts.rows.length / 2) : 0, tight = boxesTall(main, 'normal', hints, v) + held + foot > DESK_MOST, kind = tight ? 'tight' : 'normal';
+  const assumed = more > 0 && !facts && boxesTall(main, kind, hints, v) + strip + foot <= DESK_LEAST, roomy = !tight && rowsOf(main, v) <= 2;
+  const left = boxesTall(main, kind, hints, v) + held + (assumed ? strip : 0) + foot;
   const out = Math.max(DESK_LEAST, Math.min(DESK_MOST, Math.ceil(tall)), left), most = Math.max(out, Math.min(split ? DESK_MOST : 522, left + boxesGrow(main) + (assumed || facts ? 8 : 0)));
   return { tight, roomy, out, most, assumed, say: Math.max(1, lines('x'.repeat(said), 47)) };
 }
