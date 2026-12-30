@@ -154,7 +154,7 @@ export const BASICS: Record<string, Words> = {
   },
   'purchasing-power-calculator': {
     formula: ['Future amount = P × (1 + r)<sup>t</sup>', 'Buying power today = Future amount ÷ (1 + i)<sup>t</sup>'], where: [['P', 'starting amount'], ['r', 'yearly return after tax'], ['i', 'yearly inflation rate'], ['t', 'years']],
-    proof: (c) => `${rs(c.v.amount!)} at ${pct(c.v.earn!)} return ÷ ${(1 + c.v.rate! / 100).toFixed(2)}^${c.v.years} = ${c.main}`,
+    proof: (c) => `${rs(c.v.amount!)} (at ${pct(c.v.earn!)} return) ÷ ${(1 + c.v.rate! / 100).toFixed(2)}^${c.v.years} = ${c.main}`,
     rule: (c) => bars(`Value of ${short(c.v.amount!)} in cash over time`, [0, 5, 10, 20, 30].map((y) => { const s = y ? c.at({ years: y }).main : rs(c.v.amount!); return { name: y ? `After ${y} years` : 'Today', value: num(s), shown: s, lit: y === c.v.years }; }), `In today's money at ${pct(c.v.rate!)} inflation. The value halves every ${c.fig('Value halves')}.`),
     faqs: (c) => [
       { q: 'What is ₹100 from 20 years ago worth today?', a: `About ${rs(inflation(100, 6, 20).later)}, if inflation averaged 6% per year. That means you need this amount today to buy what ₹100 bought 20 years ago. For an exact figure, use the Consumer Price Index for the actual years.` },
