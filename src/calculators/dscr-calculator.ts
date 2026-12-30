@@ -14,7 +14,7 @@ const spec: Spec = {
   rank: 11,
   name: 'DSCR and business loan',
   h1: 'DSCR calculator for a business loan',
-  lede: 'A one-year check of cash against loan payments.',
+  lede: 'Cash available in one year against the loan payments due.',
   fields: [
     rupees('profit', 'Annual net profit after tax', 1800000, 0, 10000000000, 100000, [1000000, 1800000, 3000000, 5000000]),
     rupees('depreciation', 'Annual depreciation', 300000, 0, 10000000000, 50000, undefined, { slim: 'list' }),

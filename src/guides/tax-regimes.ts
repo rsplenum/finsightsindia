@@ -46,7 +46,7 @@ export const TAX_REGIMES: Guide = {
   name: 'New vs old tax regime',
   h1: 'New vs old tax regime, FY 2026-27',
   title: 'New vs Old Tax Regime FY 2026-27: Slabs and Break-Even',
-  description: `FY 2026-27: zero tax up to a ${short(free)} salary in the new regime, and why the old regime needs ${short(limit)} in extra deductions above ${short(top)}.`,
+  description: `FY 2026-27: zero tax up to a ${short(free)} salary in the new regime. Above ${short(top)}, the old regime usually needs ${short(limit)} in extra deductions to cost less.`,
   lede: `Slabs, the ${short(N.rebate.incomeUpTo)} rebate, and the deductions at which the old regime costs less.`,
   summary: `For FY 2026-27, the new tax regime costs less unless you have large deductions to claim. It is the default regime, with lower rates and almost no deductions. The old regime has higher rates, but it lets you subtract savings such as PPF (section 80C), house rent allowance (HRA) and home loan interest from your income before tax is worked out.
 
@@ -89,7 +89,7 @@ Above ${short(free)}, the same salary starts with a higher tax bill in the old r
       `The old regime costs less only above a certain amount of extra deductions. “Extra” means on top of its ${rs(O.standardDeduction)} standard deduction.`,
       { table: { caption: 'Break-even deductions by salary, below age 60', head: ['Salary', 'New-regime tax (₹)', 'Old-regime tax, no deductions (₹)', 'Extra deductions needed (₹)'], rows: [1300000, 1500000, 1800000, 2000000, top, 3000000].map((s) => [short(s), rs(tax('new', s).tax).slice(1), rs(tax('old', s).tax).slice(1), hundred(needed(s))]),
         note: 'To the nearest ₹100, with no other income.' } },
-      `At ₹13 lakh the amount is high because the new regime’s tax is held down there: it cannot be more than the small part of taxable income above ${short(N.rebate.incomeUpTo)} (marginal relief). That leaves the old regime further to catch up. From ₹15 lakh the amount rises with salary, and from ${short(top)} it stays near ${short(limit)}. Four steps show why:`,
+      `At ₹13 lakh the amount is high because the new regime’s tax is held down there: it cannot be more than the small part of taxable income above ${short(N.rebate.incomeUpTo)} (marginal relief). So the old regime needs more deductions to match it. From ₹15 lakh the amount rises with salary, and from ${short(top)} it stays near ${short(limit)}. Four steps show why:`,
       { steps: [
         `<b>The old regime starts ${lakhs(gap)} behind.</b> Take a salary of ${short(top)}. In the new regime, the ${rs(N.standardDeduction)} standard deduction brings it to ${short(topFrom)}, exactly where the ${TOP_RATE}% slab begins, and the tax is ${lakhs(before.new)}. In the old regime, with no extra deductions (after its ${rs(O.standardDeduction)} standard deduction), the tax is ${lakhs(before.old)}, which is ${lakhs(gap)} more. Both are before ${pct(CESS_PCT)} cess.`,
         `<b>Every ₹1 lakh of deductions saves ${rs(perLakh)}.</b> The old regime taxes income above ${short(oldTop)} at ${TOP_RATE}%. So each ₹1 lakh you deduct from that income cuts your tax by ${rs(perLakh)}.`,

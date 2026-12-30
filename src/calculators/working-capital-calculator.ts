@@ -14,30 +14,30 @@ const spec: Spec = {
   rank: 12,
   name: 'Working capital',
   h1: 'Working capital and cash conversion cycle calculator',
-  lede: 'The cash your stock and customers hold, less supplier credit.',
+  lede: 'Cash cycle in days, and the working capital needed in rupees.',
   fields: [
     rupees('sales', 'Annual sales', 20000000, 0, 10000000000, 500000, [5000000, 20000000, 50000000, 100000000]),
     rupees('cogs', 'Annual cost of goods sold', 14000000, 0, 10000000000, 500000, [3500000, 14000000, 35000000, 70000000], { hint: 'Purchases and direct costs of what was sold. Use purchases if you do not have this figure.' }),
     number('stock', 'Inventory days', 45, 0, 365, 1, 'days', undefined, { cell: {} }),
     number('debtors', 'Debtor days', 60, 0, 365, 1, 'days', undefined, { cell: {} }),
     number('creditors', 'Creditor days', 30, 0, 365, 1, 'days', undefined, { cell: {} }),
-    number('cut', 'Cut debtor days by', 10, 0, 365, 1, 'days', [5, 10, 15, 30], { more: true, slide: [0, 60], says: (v) => { const f = freedBy(inOf(v), v.cut!); return { text: `Customers paying ${days(f.days)} sooner would free ${rs(f.cash)}, once.`, applied: f.cash > 0 }; } }),
-    rupees('opex', 'Annual operating expenses', 0, 0, 10000000000, 100000, undefined, { more: true, hint: 'Optional: rent, salaries and other overheads. Shows how many days of them the freed cash would pay for.' }),
-    percent('margin', 'Bank margin on stock and receivables', MARGIN, 0, 60, 5, [20, 25, 30, 40], { more: true, hint: 'Each bank sets its own. It is used only in the bank view under the calculator.' }),
+    number('cut', 'Cut debtor days by', 10, 0, 365, 1, 'days', [5, 10, 15, 30], { more: true, slide: [0, 60], says: (v) => { const f = freedBy(inOf(v), v.cut!); return { text: `Collecting ${days(f.days)} sooner reduces receivables by ${rs(f.cash)}.`, applied: f.cash > 0 }; } }),
+    rupees('opex', 'Annual operating expenses', 0, 0, 10000000000, 100000, undefined, { more: true, hint: 'Optional: rent, salaries and other overheads. Shows how many days of expenses faster collection covers.' }),
+    percent('margin', 'Bank margin on stock and receivables', MARGIN, 0, 60, 5, [20, 25, 30, 40], { more: true, hint: 'Each bank sets its own. Used only for the indicative bank limit.' }),
   ],
   compute(v): Result {
     const x = inOf(v), c = cycleOf(x), caseLine = `${short(v.sales!)} sales, ${v.stock} inventory, ${v.debtors} debtor and ${v.creditors} creditor days`;
-    if (!c) return none(caseLine, 'Enter annual sales or the cost of goods sold to see the cash they hold.');
+    if (!c) return none(caseLine, 'Enter annual sales or the cost of goods sold to calculate working capital.');
     const f = freedBy(x, v.cut!), short_ = c.net >= 0, perDay = v.opex! / YEAR;
     return {
       caseLine,
-      headline: short_ ? { label: 'Net working capital needed', brief: 'Working capital', value: rs(c.net) } : { label: 'Cash suppliers provide', brief: 'Supplier cash', value: rs(-c.net) },
+      headline: short_ ? { label: 'Net working capital needed', brief: 'Working capital', value: rs(c.net) } : { label: 'Net credit from suppliers', brief: 'Supplier credit', value: rs(-c.net) },
       figures: [
         { label: 'Cash conversion cycle', value: days(c.days), ...(c.days < 0 ? { tone: 'good' as const } : {}) }, { label: 'Share of annual sales', value: c.ofSales === undefined ? 'No sales' : pct(c.ofSales, 1) },
         { label: 'Funded by suppliers', value: short(c.payables) }, { label: `Collect ${days(f.days)} sooner`, value: `${f.cash > 0 ? '+' : ''}${short(f.cash)}`, ...(f.cash > 0 ? { tone: 'good' as const } : {}) },
       ],
       insight: c.days < 0 ? 'Customers pay before suppliers are due, so supplier credit funds the cycle.' : c.net < 0 ? 'Unpaid supplier bills are larger than your stock and receivables together.'
-        : c.net === 0 ? 'Supplier credit covers all the cash in your stock and receivables.' : c.days === 0 ? 'Customers pay on the day suppliers are due. What is left is mostly your own margin.'
+        : c.net === 0 ? 'Supplier credit covers all your stock and receivables.' : c.days === 0 ? 'Customers pay on the day suppliers are due. The balance is mostly your margin on credit sales.'
         : `You pay suppliers on day ${v.creditors} and collect on day ${c.operating}, so you fund ${days(c.days)} yourself.`,
       working: [
         { title: 'Cash conversion cycle', lines: [
@@ -45,18 +45,18 @@ const spec: Spec = {
           { op: '−', label: 'Creditor days', value: String(v.creditors) }, { op: '=', label: 'Cash conversion cycle', value: days(c.days) },
         ] },
         { title: 'Net working capital', lines: [
-          { label: 'Cash in inventory', note: `${rs(v.cogs!)} ÷ ${YEAR} × ${v.stock}`, value: rs(c.stock) }, { op: '+', label: 'Cash in receivables', note: `${rs(v.sales!)} ÷ ${YEAR} × ${v.debtors}`, value: rs(c.receivables) },
+          { label: 'Inventory', note: `${rs(v.cogs!)} ÷ ${YEAR} × ${v.stock}`, value: rs(c.stock) }, { op: '+', label: 'Receivables', note: `${rs(v.sales!)} ÷ ${YEAR} × ${v.debtors}`, value: rs(c.receivables) },
           { op: '−', label: 'Funded by suppliers', note: `${rs(v.cogs!)} ÷ ${YEAR} × ${v.creditors}`, value: rs(c.payables) }, { op: '=', label: 'Net working capital', value: rs(c.net) },
         ] },
-        { title: 'Cash freed by faster collection', lines: [
-          { label: 'Receivables now', note: `${days(v.debtors!)} of sales`, value: rs(c.receivables) }, { op: '−', label: 'Receivables after the cut', note: `${days(v.debtors! - f.days)} of sales`, value: rs(c.receivables - f.cash) }, { op: '=', label: 'Cash freed, once', value: rs(f.cash) },
+        { title: 'Effect of faster collection', lines: [
+          { label: 'Receivables now', note: `${days(v.debtors!)} of sales`, value: rs(c.receivables) }, { op: '−', label: 'Receivables after the change', note: `${days(v.debtors! - f.days)} of sales`, value: rs(c.receivables - f.cash) }, { op: '=', label: 'Reduction in receivables', value: rs(f.cash) },
         ] },
-        ...(v.opex! > 0 ? [{ title: 'What the freed cash pays for', lines: [
-          { label: 'Cash freed', value: rs(f.cash) }, { op: '÷' as const, label: 'Operating expenses per day', note: `${rs(v.opex!)} ÷ ${YEAR}`, value: rs(perDay) }, { op: '=' as const, label: 'Days of expenses covered', value: String(Math.floor(f.cash / perDay)) },
+        ...(v.opex! > 0 ? [{ title: 'Operating expenses covered', lines: [
+          { label: 'Reduction in receivables', value: rs(f.cash) }, { op: '÷' as const, label: 'Operating expenses per day', note: `${rs(v.opex!)} ÷ ${YEAR}`, value: rs(perDay) }, { op: '=' as const, label: 'Days of expenses covered', value: String(Math.floor(f.cash / perDay)) },
         ] }] : []),
       ],
       bars: {
-        title: 'Where the cash is held',
+        title: 'Components of working capital',
         rows: [{ name: 'Inventory', value: c.stock, shown: short(c.stock), lit: true }, { name: 'Receivables', value: c.receivables, shown: short(c.receivables), lit: true }, { name: 'Less: supplier credit', value: c.payables, shown: `−${short(c.payables)}` }],
         scale: { title: c.days < 0 ? `Customers pay ${days(-c.days)} before suppliers` : `Cash cycle: ${days(c.days)} to fund`, at: { name: 'You pay suppliers', value: v.creditors!, shown: `Day ${v.creditors}` }, to: { name: 'Customers pay you', value: c.operating, shown: `Day ${c.operating}` } },
         ledger: { title: 'Net working capital', rows: [{ name: 'Inventory', shown: rs(c.stock) }, { name: 'Receivables', shown: rs(c.receivables) }, { name: 'Supplier credit', shown: `−${rs(c.payables)}` }, { name: 'Net working capital', shown: rs(c.net), total: true }] },
@@ -67,14 +67,14 @@ const spec: Spec = {
     const b = bankView(inOf(v), v.margin!);
     if (!b) return '';
     const li = (name: string, figure: string, says: string) => `<li><small>${name}</small><b>${figure}</b><span>${says}</span></li>`, over = 'The limit passes ₹5 crore, so this norm no longer applies.';
-    return `<h2>How a bank may size the limit</h2><p>These are lending conventions, separate from the cash cycle. Indicative only: a bank sets the limit after studying the accounts.</p><ol>` +
+    return `<h2>Indicative bank limit</h2><p>These figures follow common lending practice and are separate from the cash cycle. The bank fixes the actual limit after studying your accounts.</p><ol>` +
       li(`Cash credit at ${pct(v.margin!)} margin`, rs(b.drawing), 'Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power. No RBI rule fixes the margin.') +
-      li('Your own share of it', rs(b.margin), 'The margin, which has to come from the business and not from the limit.') +
-      li(`Turnover norm: ${NORM.bankPct}% of sales`, b.within ? rs(b.bank) : 'Not applied', b.within ? `The least a bank is asked to lend a micro or small enterprise on its projected sales, for limits up to ${short(NORM.limitUpTo)}. It comes from the Nayak Committee.` : over) +
-      li(`Your share in that norm: ${NORM.ownPct}%`, b.within ? rs(b.own) : 'Not applied', b.within ? `The norm takes the whole need as ${NORM.needPct}% of sales and expects the owner to bring in this part.` : over) + '</ol>';
+      li('Your margin', rs(b.margin), 'The part of stock and receivables you must fund yourself.') +
+      li(`Turnover norm: ${NORM.bankPct}% of sales`, b.within ? rs(b.bank) : 'Not applied', b.within ? `The minimum limit under this norm for a micro or small enterprise, on its projected sales, for limits up to ${short(NORM.limitUpTo)}. It comes from the Nayak Committee.` : over) +
+      li(`Your share in that norm: ${NORM.ownPct}%`, b.within ? rs(b.own) : 'Not applied', b.within ? `The norm takes the total need as ${NORM.needPct}% of sales, and the owner brings in this part.` : over) + '</ol>';
   },
   title: () => 'Working Capital Calculator: Cash Conversion Cycle in Days',
-  description: (r) => `${r.caseLine.split(',')[0]} with a ${r.figures[0]!.value.replace(' days', '-day')} cash cycle needs ${r.headline.value} of working capital. See what stock, debtors and creditors each hold.`,
+  description: (r) => `${r.caseLine.split(',')[0]} with a ${r.figures[0]!.value.replace(' days', '-day')} cash cycle needs ${r.headline.value} of working capital. Calculate yours from inventory, debtor and creditor days.`,
   quick(v) {
     return {
       caption: 'Working capital by type of business',
@@ -88,7 +88,7 @@ const spec: Spec = {
     `Each year is taken as ${YEAR} days. Stock and supplier credit are valued at the cost of goods, receivables at the selling price.`,
     'Sales are taken as even through the year. A seasonal business needs more at its peak than this average shows.',
     'Use figures without GST on both sides, or with GST on both. Mixing the two overstates or understates the need.',
-    'Operating expenses are not added to the working capital, because receivables at selling price already carry them.',
+    'Operating expenses are not added to the working capital, because receivables at selling price already include them.',
     `The ${pct(MARGIN)} margin is an example of lender practice, not a rule. The ${NORM.bankPct}% turnover norm is RBI's, for micro and small enterprises.`,
   ],
   sources: [

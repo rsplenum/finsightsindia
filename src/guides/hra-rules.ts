@@ -25,7 +25,7 @@ export const HRA_RULES: Guide = {
   h1: 'HRA exemption rules, FY 2026-27',
   title: 'HRA Exemption Rules FY 2026-27: 8 Cities and Rent to Parents',
   description: `How HRA exemption is calculated in FY 2026-27: the three limits, the ${HRA_CITIES.length} cities at ${cityPct(true)}%, rent paid to parents, landlord PAN and old-regime break-even.`,
-  lede: 'The three limits, the eight cities, and what you need when you pay rent to your parents.',
+  lede: `The three limits, the cities allowed ${cityPct(true)}%, and rent paid to parents.`,
   summary: `House rent allowance (HRA) is tax-free only in the old tax regime, and only up to the lowest of three amounts:
 
 - The HRA you receive

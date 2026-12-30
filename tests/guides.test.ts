@@ -102,7 +102,7 @@ describe('how to compare loan offers', () => {
     });
   });
   it('a premium in the APR, and one added to the loan', () => {
-    for (const r of table(g, 'single premium').rows) { const p = r[0] === 'No policy' ? 0 : num(r[0]!); expect(num(r[2]!)).toBe(23600 + p); near(r[1]!, apr(L - 23600 - p, 8.45, n)); }
+    for (const r of table(g, 'single insurance premium').rows) { const p = r[0] === 'No policy' ? 0 : num(r[0]!); expect(num(r[2]!)).toBe(23600 + p); near(r[1]!, apr(L - 23600 - p, 8.45, n)); }
     const rise = Math.ceil(emiOf(L + 100000, 8.45)) - Math.ceil(emiOf(L, 8.45)), more = (emiOf(100000, 8.45) * n) - 100000, said = body(g);
     expect(said).toContain(`the EMI rises by ₹${rise} per month`);
     const printed = num(said.match(/that is (₹[\d,]+) of interest on top/)![1]!); expect(Math.abs(printed - more)).toBeLessThan(200);
@@ -115,7 +115,7 @@ describe('how to compare loan offers', () => {
       near(r[4]!, apr(L - 48600, 8.45, k));
     }
     let k = 1; while (48600 + interest(L, 8.45, k) >= 5000 + interest(L, 8.65, k)) k++;
-    expect(k).toBe(66); expect(body(g)).toMatch(/draws level after 5 (?:yr|years) 6 (?:mo|months)\b/);
+    expect(k).toBe(66); expect(body(g)).toMatch(/becomes cheaper after 5 (?:yr|years) 6 (?:mo|months)\b/);
   });
 });
 describe('working capital and the cash cycle', () => {
@@ -129,11 +129,11 @@ describe('working capital and the cash cycle', () => {
     const p = 1e6 / (need(S, C) - 1e6); expect(need(S, C) * p).toBeCloseTo(1e6 * (1 + p), 0); expect(body(g)).toContain(`At about ${Math.round(p * 100)}% growth`);
   });
   it('the four ways a bank or an owner measures it', () => {
-    const [cycle, norm, power, mpbf] = table(g, 'measured four ways').rows.map((r) => num(r[2]!));
+    const [cycle, norm, power, mpbf] = table(g, 'under four methods').rows.map((r) => num(r[2]!));
     expect(norm).toBe(4000000); near(String(cycle), need(S, C), 4); near(String(power), need(S, C) * 0.75, 4); near(String(mpbf), ((45 * C + 60 * S) / 365) * 0.75 - (30 * C) / 365, 4);
   });
   it('what ten days are worth, the shorter cycle and the price of a discount', () => {
-    const t = table(g, '10 days are worth').rows.map((r) => num(r[1]!)); near(String(t[0]), S * 10 / 365, 4); near(String(t[1]), C * 10 / 365, 4); expect(t[2]).toBe(t[1]);
+    const t = table(g, '10-day change').rows.map((r) => num(r[1]!)); near(String(t[0]), S * 10 / 365, 4); near(String(t[1]), C * 10 / 365, 4); expect(t[2]).toBe(t[1]);
     const now = (40 * C + 50 * S - 35 * C) / 365, said = body(g); expect(said).toContain('from 75 days to 55'); near(said.match(/working capital from ₹[\d,]+ to (₹[\d,]+)\./)![1]!, now, 4);
     expect(said).toContain(`costs about ${Math.round((1 / 99) * (365 / 30) * 100)}% per year`);
   });

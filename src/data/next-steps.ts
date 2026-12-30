@@ -220,7 +220,7 @@ const TRAILS: Record<string, Route> = {
   'purchasing-power-calculator': (v, r) => ROUTES['purchasing-power-calculator']!(v, r),
   'dscr-calculator': (v, r) => [cycleOn(v.profit!), ...ROUTES['dscr-calculator']!(v, r).filter((s) => s.to === 'apr-calculator')],
   'working-capital-calculator': (v, r) => [...ROUTES['working-capital-calculator']!(v, r).filter((s) => s.to !== 'profit-margin-calculator')].reverse(),
-  'apr-calculator': (v) => [{ to: 'dscr-calculator', ask: `DSCR with a ${short(v.amount!)} business loan`, set: { loan: v.amount!, rate: Math.min(30, v.rate!), years: Math.min(20, v.years!) } }, { to: 'working-capital-calculator', ask: 'Cash held in stock and receivables', set: { cut: 10 } }],
+  'apr-calculator': (v) => [{ to: 'dscr-calculator', ask: `DSCR with a ${short(v.amount!)} business loan`, set: { loan: v.amount!, rate: Math.min(30, v.rate!), years: Math.min(20, v.years!) } }, { to: 'working-capital-calculator', ask: 'Working capital for a business', set: { cut: 10 } }],
 };
 export const trailFor = (slug: string, v: Values, r: Result): Step[] => (r.problem ? [] : TRAILS[slug]?.(v, r) ?? []);
 /** The three cards. A page on a journey leads first to the steps after it, in order; what room is left goes to its own route. Where that route already

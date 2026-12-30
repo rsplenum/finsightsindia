@@ -33,63 +33,63 @@ export const LOAN_OFFERS: Guide = {
   name: 'How to compare loan offers',
   h1: 'How to compare two loan offers in India: interest rate, fees, GST and true APR',
   title: 'How to Compare Loan Offers in India: Rate, Fees and True APR',
-  description: `A ${two(A.ratePct)} home loan can cost more than one at ${two(B.ratePct)}. How fees, ${GST_PCT}% GST, bundled insurance and the years you keep the loan decide the cheaper offer.`,
-  lede: 'Why the lower rate is not always the cheaper loan, and how to check.',
-  summary: `To compare two loan offers, put the interest and the upfront charges together, then ask how long you will keep the loan.
+  description: `Compare home loan offers by interest rate, processing fee, ${GST_PCT}% GST, insurance and APR, with a worked example at ${two(A.ratePct)} and ${two(B.ratePct)} and its break-even.`,
+  lede: 'Interest rate, processing fee, GST, insurance and APR, with a worked example.',
+  summary: `To compare two loan offers, add the interest and the upfront charges on each one, up to the year you expect to close the loan. The offer with the lower total is cheaper.
 
-- Charges: Add the processing fee, ${GST_PCT}% GST on it, and any legal, valuation and insurance amounts. You pay these at the start.
-- True APR: This is the yearly cost of the loan with those charges counted. Lenders must show it in the Key Facts Statement.
-- Time: A lower rate saves a little every month. It needs time to earn back higher charges.
+- Charges: Include the processing fee, ${GST_PCT}% GST on it, and any legal, valuation and insurance amounts. These are paid when the loan starts.
+- True APR: This is the yearly cost of the loan including those charges. Lenders must state it in the Key Facts Statement.
+- Loan period: A lower rate reduces the interest every month, so it takes time to recover higher charges.
 
-If you will keep the loan to the end, the lower APR is usually the cheaper one for the same tenure. If you may sell, prepay or move the loan early, low charges matter more than a low rate.`,
+If you keep the loan for the full tenure, the offer with the lower APR is usually cheaper, provided both tenures are the same. If you may sell the home, prepay or transfer the loan early, give more weight to low charges.`,
   sections: [
-    { id: 'headline-rate', jump: 'Headline rate', h2: 'The advertised rate leaves out what you pay on day one', blocks: [
-      `Take a ${short(LOAN)} home loan over ${YEARS} years. One lender quotes ${two(A.ratePct)}. Another quotes ${two(B.ratePct)}, with almost no charges. The first looks cheaper by ${(B.ratePct - A.ratePct).toFixed(2)} percentage points.`,
-      { table: { caption: `Two offers on ${short(LOAN)} over ${YEARS} years`, head: ['What you compare', 'Offer A', 'Offer B'], rows: [
+    { id: 'headline-rate', jump: 'Interest rate', h2: 'What the interest rate does not include', blocks: [
+      `Consider a home loan of ${short(LOAN)} over ${YEARS} years. One lender quotes ${two(A.ratePct)}. Another quotes ${two(B.ratePct)} with very low charges. On the interest rate alone, the first offer is lower by ${(B.ratePct - A.ratePct).toFixed(2)} percentage points.`,
+      { table: { caption: `Two offers on ${short(LOAN)} over ${YEARS} years`, head: ['Item', 'Offer A', 'Offer B'], rows: [
         ['Interest rate', two(A.ratePct), two(B.ratePct)], ['Processing fee', rs(a.fee), rs(b.fee)], [`GST on the fee`, rs(a.gst), rs(b.gst)], ['Legal, valuation and insurance', rs(a.other), rs(b.other)],
         ['Total charges', rs(a.charges), rs(b.charges)], ['EMI', rs(a.emi), rs(b.emi)], ['Total interest', rs(a.interest), rs(b.interest)], ['Total cost of credit', rs(a.cost), rs(b.cost)], ['True APR', two(a.aprPct), two(b.aprPct)],
       ] } },
-      `Over all ${YEARS} years, Offer A does cost less, by ${rs(c.saved)}. But look at the APRs. The gap between the two offers is ${(b.aprPct - a.aprPct).toFixed(2)} percentage points, not ${(B.ratePct - A.ratePct).toFixed(2)}. The charges used up most of the advantage of the lower rate.`,
+      `Over ${YEARS} years, Offer A costs ${rs(c.saved)} less. The difference in APR is only ${(b.aprPct - a.aprPct).toFixed(2)} percentage points, against ${(B.ratePct - A.ratePct).toFixed(2)} in the interest rate, because Offer A has higher charges.`,
     ] },
-    { id: 'true-apr', jump: 'True APR', h2: 'How charges become part of the yearly rate', blocks: [
-      `The annual percentage rate, or APR, asks one question: what yearly rate are you paying on the money you really received?`,
+    { id: 'true-apr', jump: 'True APR', h2: 'How the APR is calculated', blocks: [
+      `The annual percentage rate (APR) is the yearly rate you pay on the money you actually receive. It is calculated in three steps.`,
       { steps: [
-        `<b>Start with what reaches you.</b> Offer A lends ${rs(LOAN)} but its charges are ${rs(a.charges)}, so you really receive ${rs(a.net)}.`,
-        `<b>Keep the EMI the same.</b> You still repay ${rs(a.emi)} per month, because the EMI is worked out on the full ${short(LOAN)}.`,
-        `<b>Find the rate that joins the two.</b> The one monthly rate at which ${M} such EMIs repay ${rs(a.net)}, multiplied by 12, is ${two(a.aprPct)}. That is the APR.`,
+        `<b>Deduct the charges from the loan.</b> Offer A lends ${rs(LOAN)} and its charges are ${rs(a.charges)}, so you receive ${rs(a.net)}.`,
+        `<b>Keep the EMI the same.</b> You still repay ${rs(a.emi)} per month, because the EMI is calculated on the full ${short(LOAN)}.`,
+        `<b>Find the rate at which the EMIs repay the amount received.</b> The monthly rate at which ${M} EMIs repay ${rs(a.net)}, multiplied by 12, is ${two(a.aprPct)}. This is the APR.`,
       ] },
-      `This is the method in RBI’s own worked example. A quick estimate that spreads the charges evenly over the years gives a different answer, because you owe far more in the first years than in the last. Our guide to ${guide('flat-rate-vs-reducing-balance-apr', 'flat rates and the Key Facts Statement')} lists what else that statement must show.`,
-      `It makes no difference to the APR whether the lender deducts the charges from the loan or you pay them from savings. Either way, the same money leaves you on the first day. You can check one quote in the ${open('apr-calculator', { amount: LOAN, rate: A.ratePct, years: YEARS, fee: A.feePct, other: A.other }, 'APR calculator')}.`,
+      `This is the method in RBI’s worked example. Dividing the charges equally over the years gives a different answer, because the loan balance is much higher in the first years than in the last. Our guide to ${guide('flat-rate-vs-reducing-balance-apr', 'flat rates and the Key Facts Statement')} lists the other details the statement must show.`,
+      `The APR is the same whether the lender deducts the charges from the loan or you pay them from savings. In both cases, you pay them on the first day. You can check a single quote in the ${open('apr-calculator', { amount: LOAN, rate: A.ratePct, years: YEARS, fee: A.feePct, other: A.other }, 'APR calculator')}.`,
     ] },
-    { id: 'gst-insurance', jump: 'GST and insurance', h2: 'GST and bundled insurance: the charges people miss', blocks: [
-      `GST is charged on the fee, not on the loan. On a ${pct(A.feePct)} fee of ${rs(a.fee)}, ${GST_PCT}% GST adds ${rs(a.gst)}. On a personal loan, where the fee may be 2% or 3%, ask for the full amount in rupees.`,
-      `Insurance is often the larger item. A lender may offer a loan-protection policy with a single premium collected when the loan starts. RBI counts it in the cost:`,
+    { id: 'gst-insurance', jump: 'GST and insurance', h2: 'GST and loan insurance', blocks: [
+      `GST is charged on the processing fee and not on the loan amount. On a ${pct(A.feePct)} fee of ${rs(a.fee)}, ${GST_PCT}% GST adds ${rs(a.gst)}. On a personal loan, where the fee may be 2% or 3%, ask for the full amount in rupees.`,
+      `Insurance can cost more than the processing fee. A lender may offer a loan protection policy with a single premium, collected when the loan starts. RBI includes it in the APR:`,
       { quote: RULES.kfs.insurance },
-      { table: { caption: `What a single premium does to Offer A’s APR`, head: ['Premium collected', 'APR', 'Total charges (₹)', 'Total cost of credit (₹)'], rows: COVERS.map((p) => [p ? short(p) : 'No policy', two(cover(p).aprPct), plain(cover(p).charges), plain(cover(p).cost)]), note: `On ${short(LOAN)} at ${two(A.ratePct)} over ${YEARS} years, with a ${pct(A.feePct)} fee and GST. Legal and valuation charges are left out.` } },
-      `With a premium of ${short(COVERS[2]!)}, the APR of Offer A rises to ${two(cover(COVERS[2]!).aprPct)}, above the ${two(b.aprPct)} on Offer B. Price the cover separately: ask the lender for a quote without the policy, and compare its premium with a term plan you buy yourself.`,
+      { table: { caption: `Effect of a single insurance premium on Offer A`, head: ['Premium collected', 'APR', 'Total charges (₹)', 'Total cost of credit (₹)'], rows: COVERS.map((p) => [p ? short(p) : 'No policy', two(cover(p).aprPct), plain(cover(p).charges), plain(cover(p).cost)]), note: `On ${short(LOAN)} at ${two(A.ratePct)} over ${YEARS} years, with a ${pct(A.feePct)} fee and GST. Legal and valuation charges are left out.` } },
+      `With a premium of ${short(COVERS[2]!)}, the APR of Offer A rises to ${two(cover(COVERS[2]!).aprPct)}, above the ${two(b.aprPct)} on Offer B. Ask the lender for a quote without the policy, and compare the premium with that of a term plan bought separately.`,
     ] },
-    { id: 'financed', jump: 'Financed fees', h2: 'Paid upfront or added to the loan?', blocks: [
-      `Some lenders offer to add the premium or the charges to the loan. You pay nothing now, but you pay interest on them until the last EMI.`,
+    { id: 'financed', jump: 'Financed fees', h2: 'Charges paid upfront or added to the loan', blocks: [
+      `Some lenders let you add the premium or the charges to the loan amount. You pay nothing at the start, but you pay interest on that amount until the loan is closed.`,
       { list: [
         `<b>Paid from savings:</b> a ${short(PREMIUM)} premium costs ${rs(PREMIUM)}.`,
         `<b>Added to the loan:</b> the EMI rises by ${rs(more.first - bare.first)} per month. Over ${YEARS} years, that is ${rs(onIt)} of interest on top of the ${rs(PREMIUM)}.`,
       ] },
-      `So the same policy costs about ${((PREMIUM + onIt) / PREMIUM).toFixed(1)} times as much when it is financed for the full tenure. An early part payment removes most of that interest.`,
+      `The same policy costs about ${((PREMIUM + onIt) / PREMIUM).toFixed(1)} times as much if it is added to the loan for the full tenure. An early part payment reduces this interest.`,
     ] },
-    { id: 'holding-period', jump: 'Holding period', h2: 'The years you keep the loan can change the winner', blocks: [
-      `Many home loans end early, because the owner sells, prepays or moves to another lender. What counts then is the cost up to the day you close.`,
+    { id: 'holding-period', jump: 'Holding period', h2: 'Which offer is cheaper if you close the loan early', blocks: [
+      `You may close a home loan early by selling the home, prepaying or transferring the loan to another lender. In that case, compare the total cost up to the month of closure.`,
       { steps: [
-        `<b>Offer A starts ${rs(extra)} behind.</b> That is its ${rs(a.charges)} of charges less the ${rs(b.charges)} on Offer B.`,
-        `<b>It saves about ${rs(saved1)} of interest in the first year.</b> Later years save similar amounts.`,
-        `<b>It draws level after ${even}.</b> By then the interest saved has covered the extra charges.`,
+        `<b>Offer A costs ${rs(extra)} more at the start.</b> Its charges are ${rs(a.charges)}, against ${rs(b.charges)} on Offer B.`,
+        `<b>It saves about ${rs(saved1)} of interest in the first year.</b> The saving is similar in the next few years.`,
+        `<b>It becomes cheaper after ${even}.</b> By then, the interest saved is more than the extra charges.`,
       ] },
       { table: { caption: 'Interest and charges paid by the year the loan is closed', head: ['Loan closed after', 'Offer A (₹)', 'Offer B (₹)', 'Cheaper offer', 'APR of Offer A until then'], rows: held.map((h) => [`${h.y} year${h.y > 1 ? 's' : ''}`, plain(h.a), plain(h.b), h.a < h.b ? 'Offer A' : 'Offer B', two(closedApr(a, A, h.y))]), note: 'Assumes the quoted rates do not change and there is no charge for closing the loan.' } },
-      `In the last column, the same ${rs(a.charges)} is spread over fewer years. The APR you really paid is ${two(closedApr(a, A, 1))} if the loan ends after one year. The APR printed in the Key Facts Statement assumes that you stay to the end.`,
-      `Leaving is usually free on a floating-rate home loan from a bank. For such loans to individuals, RBI’s rule is:`,
+      `The last column shows how early closure raises the APR. If the loan is closed after one year, the APR of Offer A is ${two(closedApr(a, A, 1))}, because the ${rs(a.charges)} of charges is spread over 12 months. The APR in the Key Facts Statement assumes the full tenure.`,
+      `There is usually no charge for closing a floating-rate home loan from a bank early. For such loans to individuals, RBI’s rule is:`,
       { quote: RULES.home.noPrepayCharge },
-      `A fixed-rate or business loan may carry a closing charge. Add it if you expect to leave early. To see whether moving an existing loan is worth its own charges, use the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
+      `A fixed-rate or business loan may have a foreclosure charge. Include it if you expect to close the loan early. To check whether transferring an existing loan saves money after its costs, use the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
     ] },
-    { id: 'steps', jump: 'Five steps', h2: 'Five steps to compare your own offers', blocks: [
+    { id: 'steps', jump: 'Steps', h2: 'Steps to compare your loan offers', blocks: [
       { steps: [
         'Ask every lender for the Key Facts Statement for the same loan amount and the same tenure.',
         'Write down the rate, the fee with GST, and each other charge in rupees. Ask for a version without insurance.',
@@ -97,13 +97,13 @@ If you will keep the loan to the end, the lower APR is usually the cheaper one f
         'Decide how long you are likely to keep the loan, and compare the cost up to that year.',
         `Check that you can afford the EMI with the ${open('home-loan-emi-calculator', { amount: LOAN, rate: A.ratePct, years: YEARS }, 'home loan EMI calculator')}.`,
       ] },
-      `The ${open('loan-offer-comparison-calculator', same, 'loan offer comparison calculator')} does this for up to four quotes, and shows when the lower rate starts to win. Take the result to the lender with the higher charges, as fees are often open to negotiation.`,
+      `The ${open('loan-offer-comparison-calculator', same, 'loan offer comparison calculator')} does this for up to four quotes and shows the break-even period. Ask the lender with the higher charges to reduce them, as processing fees are often negotiable.`,
     ] },
   ],
   faqs: [
-    { q: 'Is the loan with the lowest APR always the best one?', a: 'For the same amount and tenure, it is normally the cheapest if you keep the loan to the end. It may not be if you close early, because the APR spreads the charges over the full tenure.' },
+    { q: 'Is the loan with the lowest APR always the best one?', a: 'For the same amount and tenure, it is normally the cheapest if you keep the loan to the end. It may not be the cheapest if you close the loan early, because the APR assumes the full tenure.' },
     { q: 'How much is a 0.20% lower home loan rate worth?', a: `On ${short(LOAN)} over ${YEARS} years, a rate of ${two(A.ratePct)} instead of ${two(B.ratePct)} lowers the EMI by ${rs(b.emi - a.emi)} per month and total interest by ${rs(b.interest - a.interest)}. Compare the saving with the extra charges you are asked to pay.` },
-    { q: 'Can I compare a 15-year offer with a 20-year offer?', a: 'Yes, but look at two figures. The APR tells you which lender charges less per year. The total cost of credit tells you what you will pay in all, and a longer loan usually costs more even at a lower APR. First ask both lenders to quote the same tenure, then decide the tenure separately.' },
+    { q: 'Can I compare a 15-year offer with a 20-year offer?', a: 'Yes, but check both the APR and the total cost of credit. The APR shows which lender charges less per year. The total cost shows what you will pay in all, and a longer loan usually costs more even at a lower APR. Ask both lenders to quote the same tenure first, and choose the tenure separately.' },
     { q: 'Are stamp duty and registration part of the APR?', a: 'Only what the lender collects for the loan belongs in its APR. Stamp duty and registration on the home itself are part of buying it, whichever lender you choose. Leave them out of the comparison, but keep the cash ready, as the loan normally does not cover them.' },
   ],
   related: ['loan-offer-comparison-calculator', 'apr-calculator', 'home-loan-emi-calculator', 'home-loan-balance-transfer-calculator'],

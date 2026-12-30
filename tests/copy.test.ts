@@ -24,6 +24,15 @@ describe('the voice', () => {
     const guides = GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) }));
     expect([...said.map(({ s, text }) => ({ name: s.slug, text })), ...guides].map(({ name, text }) => { const t = text.replace(PLAIN, ''), m = t.match(OFF); return m ? `${name}: ${t.slice(Math.max(0, m.index! - 40), m.index! + 20)}` : ''; }).filter(Boolean)).toEqual([]);
   });
+  // The owner, 30-12-2026, of "Why profit is not cash, how banks size a limit, and what frees money." A test sees only the shape and the worst turns; the rest is read by eye (the skill, 5a).
+  it('says what a page holds under its title and in its headings, and never teases', () => {
+    const lines = [...SPECS.map((s) => [s.slug, s.lede]), ...GUIDES.flatMap((g) => [[g.slug, g.lede], [g.slug, g.description], ...g.sections.map((x) => [g.slug, x.h2])])] as [string, string][];
+    const TEASE = /^why\b.*,|, (?:and )?(?:why|what|how|when) (?!(?:is|are|do|does)\b).*, and (?:why|what|how|when)\b|, and what\b|\bwinner\b|people miss/i;
+    expect(lines.filter(([, t]) => TEASE.test(t)).map((x) => x.join(': '))).toEqual([]);
+    const ACTS = /\bfree(?:s|d|ing)? (?:the |up )?(?:cash|money)\b|\bcash freed\b|\bbanks? (?:may )?sizes?\b|\b(?:offer [a-d]|prepaying|investing|renting|buying|lower rate|loan) (?:only )?wins\b|\bstarts to win\b|\bbumpy\b|\bdoes two jobs\b|\bon your side\b|\basks (?:one|a different) question\b/i;
+    const all = [...said.map(({ s, text }) => ({ name: s.slug, text })), ...GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) })), ...readdirSync('src/words').map((f) => ({ name: f, text: readFileSync(`src/words/${f}`, 'utf8') }))];
+    expect(all.flatMap(({ name, text }) => { const m = text.match(ACTS); return m ? [`${name}: ${m[0]}`] : []; })).toEqual([]);
+  });
   it('names the maker on the About page alone', () => {
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);

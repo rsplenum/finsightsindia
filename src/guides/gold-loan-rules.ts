@@ -20,7 +20,7 @@ export const GOLD_RULES: Guide = {
   h1: 'RBI gold loan rules, 2026',
   title: 'RBI Gold Loan Rules 2026: LTV, Weight Limits, Gold Return',
   description: `RBI gold loan rules for 2026: LTV of ${low.pct}%, ${mid.pct}% and ${high.pct}%, the bullet loan limit, 1 kg and 50 g weight caps, and ${rs(R.delayADay.value)} per day for late return of gold.`,
-  lede: 'How much a lender may give, how your gold is tested, and when it must be returned.',
+  lede: 'LTV limits, weight limits, valuation, and rules on return and auction of gold.',
   summary: `RBI’s gold loan rules set how much you can borrow, how much gold you can pledge and how quickly you must get it back.
 
 - Loan amount: The limit is ${low.pct}% of the gold’s value for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that.
@@ -32,7 +32,7 @@ export const GOLD_RULES: Guide = {
       { table: { caption: 'RBI’s LTV limits for consumption loans', head: ['Total gold loans', 'Maximum LTV', 'Loan on ₹1 lakh of gold (₹)'], rows: [
         [`Up to ${short(low.upTo)}`, pct(low.pct), rs(low.pct * 1000).slice(1)], [`Above ${short(low.upTo)}, up to ${short(mid.upTo)}`, pct(mid.pct), rs(mid.pct * 1000).slice(1)], [`Above ${short(mid.upTo)}`, pct(high.pct), rs(high.pct * 1000).slice(1)]],
         note: 'The last column shows the percentage in rupees. A lender may set a lower limit of its own.' } },
-      `The steps create a flat stretch. Gold worth ${short(stuck)} would support ${short((stuck * mid.pct) / 100)} at ${mid.pct}%, but that is above ${short(mid.upTo)}, where the limit falls to ${high.pct}%. The most you can borrow is therefore ${short(held.owed)}.`,
+      `Just above each limit, more gold may not increase the loan. Gold worth ${short(stuck)} would support ${short((stuck * mid.pct) / 100)} at ${mid.pct}%, but that is above ${short(mid.upTo)}, where the limit falls to ${high.pct}%. The most you can borrow is therefore ${short(held.owed)}.`,
       `The limit applies throughout the loan, not only on the first day. If the gold price falls or unpaid interest builds up, the lender may ask you to repay part of the loan. Above ${short(GOLD.assessment.above)}, it must also assess your income and ability to repay.`,
     ] },
     { id: 'bullet', jump: 'Bullet loans', h2: 'Why a bullet loan is smaller', blocks: [

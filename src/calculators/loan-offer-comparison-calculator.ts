@@ -46,7 +46,7 @@ const spec: Spec = {
   follow: (v, id, byHand) => (id === 'own' && byHand && v.own === 1 ? { yearsB: v.years!, yearsC: v.years!, yearsD: v.years! } : undefined),
   compute(v): Result {
     const n = v.count!, caseLine = `${short(v.amount!)} over ${yrs(v.years!)}, ${n} offers compared`, c = compared(v);
-    if (!c) return none(caseLine, 'The charges on one offer take up the whole loan, or its figures do not make one. Check its fee and other charges.');
+    if (!c) return none(caseLine, 'The charges on one offer are too high for this loan amount. Check its fee and other charges.');
     const upfront = v.how === 1, agree = c.best.length > 0, tied = c.best.length > 1, cheap = c.byCost[0]!, top = agree ? c.best[0]! : c.byApr[0]!, a = c.offers[top]!, low = c.offers[cheap]!, next = offer(c.next), kept = span(c.evenAt), late = c.evenAt > 1;
     const breakEven = late ? kept : 'From the start', rival = c.before;
     const paid = (i: number) => { const o = c.offers[i]!, q = quotes(v)[i]!, out: Line[] = [
@@ -68,7 +68,7 @@ const spec: Spec = {
       split: [{ label: 'Interest', value: a.interest, shown: short(a.interest) }, { label: 'Fees with GST', value: a.charges, shown: short(a.charges) }],
       insight: !agree ? `${offer(top)} has the lower APR, but ${offer(cheap)} costs ${short(a.cost - low.cost)} less in all.`
         : tied ? `Offers ${joined(c.best)} cost the same. Compare their service and terms.`
-        : late ? `${offer(cheap)} wins if kept for ${kept}. Closed sooner, ${offer(rival)} costs less.` : `${offer(cheap)} costs less from the first month, however early you close the loan.`,
+        : late ? `${offer(cheap)} is cheaper after ${kept}. Before that, ${offer(rival)} costs less.` : `${offer(cheap)} costs less from the first month, however early you close the loan.`,
       working: [
         ...c.offers.map((_, i) => paid(i)), ...c.offers.map((_, i) => rate(i)),
         { title: 'Rupees saved over the full tenure', lines: [{ label: `${next}: total cost`, value: rs(c.offers[c.next]!.cost) }, { op: '−', label: `${offer(cheap)}: total cost`, value: rs(low.cost) }, { op: '=', label: `Saved with ${offer(cheap)}`, value: rs(c.saved) }] },
@@ -81,7 +81,7 @@ const spec: Spec = {
         title: 'Total cost and true APR',
         rows: c.offers.map((o, i) => ({ name: `${offer(i)}: ${apr(o.aprPct)} APR`, value: o.cost, of: o.charges, shown: short(o.cost), lit: agree ? c.best.includes(i) : i === top })),
         key: ['Interest', 'Fees with GST'],
-        scale: { title: `How long ${offer(cheap)} must run to win`, at: { name: 'Break-even', value: late ? c.evenAt : 0, shown: breakEven }, to: { name: `${offer(cheap)} tenure`, value: low.months, shown: span(low.months) } },
+        scale: { title: `When ${offer(cheap)} becomes cheaper`, at: { name: 'Break-even', value: late ? c.evenAt : 0, shown: breakEven }, to: { name: `${offer(cheap)} tenure`, value: low.months, shown: span(low.months) } },
         ledger: { title: upfront ? 'EMI, and charges paid upfront' : 'EMI, and money credited after charges', rows: c.offers.map((o, i) => ({ name: `${offer(i)}: EMI ${rs(o.emi)}`, shown: rs(upfront ? o.charges : o.net) })) },
       },
     };
@@ -94,7 +94,7 @@ const spec: Spec = {
       return { cells: [name, `${pct(v.rateA!)} (${apr(c.offers[0]!.aprPct)})`, `${pct(v.rateB!)} (${apr(c.offers[1]!.aprPct)})`, says, plain(c.saved)], set: { count: 2, own: 0, ...set } };
     };
     return {
-      caption: 'Four quotes where the lower rate can mislead',
+      caption: 'Sample quotes for home, personal and car loans',
       head: ['Loan', 'Offer A: rate (APR)', 'Offer B: rate (APR)', 'Lower cost', 'Saved (₹)'],
       rows: TRAPS.map(([name, set]) => row(name, set)),
       bar: -1,

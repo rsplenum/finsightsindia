@@ -35,7 +35,7 @@ export const SUMMARIES: Record<string, string> = {
   // Loans
   'emi-calculator': `An EMI (equated monthly instalment) is the fixed amount you pay every month to clear a loan and its interest by the end of the tenure.
 
-Each EMI does two jobs. It first pays the month's interest, which is charged on what you still owe, and the rest repays the loan. You owe the most at the start, so interest takes its largest share then. As the balance falls, more of each EMI repays the loan.
+Each EMI first pays the month's interest, which is charged on what you still owe. The rest repays the loan. You owe the most at the start, so interest takes its largest share then. As the balance falls, more of each EMI repays the loan.
 
 A longer tenure lowers the EMI, but you owe the money for longer and pay more interest in total. Choose the shortest tenure whose EMI you can pay comfortably.`,
   'home-loan-emi-calculator': `Three things set your home loan EMI: how much you borrow, the interest rate and the tenure.
@@ -61,7 +61,7 @@ The annual percentage rate (APR) puts the interest and the fee into one yearly r
 - Interest rate: At a lower rate, less of each EMI goes to interest and more repays the loan. So the same EMI supports a larger loan.
 - Tenure: More months mean more EMIs, so you can borrow more. Each extra year adds less than the one before, because a larger loan also needs more interest every month.
 
-Decide the EMI first, leaving room for your other expenses, and let it set the loan.`,
+Decide the EMI first, after counting your other expenses, and then work out the loan.`,
   'loan-prepayment-calculator': `If you prepay part of a loan, keep the EMI unchanged to save the most interest.
 
 The prepayment cuts what you owe on that day, so the next month's interest is lower. With the same EMI, more of every later payment then goes to the loan itself, and it closes earlier. If you ask for a lower EMI instead, your monthly burden falls, but the loan runs for its full tenure and you save less.
@@ -129,23 +129,23 @@ How you repay matters too. If you pay everything in one go at the end, the limit
 Charges such as the processing fee are usually taken out of the loan before you receive it. You get less money, but the EMI is still worked out on the full amount. You pay more for every rupee you actually received, so the APR is higher than the quoted interest rate.
 
 The gap is wider on a short loan, because the same charges are spread over fewer months. RBI requires lenders to show the APR in the Key Facts Statement, so use it to compare offers.`,
-  'loan-offer-comparison-calculator': `The cheaper loan is the one that costs less after its fees, not the one with the lower interest rate. Two costs decide it.
+  'loan-offer-comparison-calculator': `To find the cheaper loan offer, add the interest and the upfront charges on each one. The offer with the lower interest rate can still cost more.
 
-- Interest: A lower rate saves a little every month, so the saving builds up slowly.
-- Upfront charges: The processing fee, 18% GST on it, and legal, valuation and insurance charges are all paid on day one.
+- Interest: A lower rate reduces the interest every month, so the saving grows with time.
+- Upfront charges: The processing fee, 18% GST on it, and legal, valuation and insurance charges are paid when the loan starts.
 
-A low rate with high charges starts behind and catches up only if you keep the loan long enough. Close or move the loan before then, and the offer with the higher rate and lower charges costs less.
+An offer with a low rate and high charges becomes cheaper only when the interest saved is more than the extra charges. If you close or transfer the loan before that, the offer with the higher rate and lower charges costs less.
 
-To put both costs in one number, compare the APR, the yearly cost of the loan with its charges counted. RBI requires lenders to print it in the Key Facts Statement, so ask each lender for that page before you choose.`,
-  'working-capital-calculator': `Working capital is the cash a business has locked in stock and unpaid customer bills, after using the credit its suppliers give.
+To compare both costs in one figure, use the APR, which is the yearly cost of the loan including its charges. RBI requires lenders to state it in the Key Facts Statement, so ask each lender for that statement before you choose.`,
+  'working-capital-calculator': `Working capital is the money a business has invested in stock and unpaid customer bills, less the amount it still owes suppliers. It depends on three periods.
 
-- Inventory days: how long goods stay with you before they are sold.
+- Inventory days: how long goods stay in stock before they are sold.
 - Debtor days: how long customers take to pay after the sale.
-- Creditor days: how long your suppliers wait for their money.
+- Creditor days: how long you take to pay suppliers.
 
-Add the first two and take away the third. The answer is the cash conversion cycle, the number of days you must fund yourself. A longer cycle needs more cash, even when every sale makes a profit. If it is below zero, customers pay you before you pay suppliers.
+Inventory days plus debtor days, less creditor days, is the cash conversion cycle. This is the number of days you must fund yourself. A longer cycle needs more money, even if every sale makes a profit. A negative cycle means customers pay you before you pay suppliers.
 
-To need less cash, collect sooner, hold less stock or agree longer supplier credit. For small businesses, RBI's norm is a bank limit of at least 20% of yearly sales, up to ₹5 crore.`,
+To reduce working capital, collect sooner, hold less stock or agree longer supplier credit. For small businesses, RBI's norm is a bank limit of at least 20% of yearly sales, up to ₹5 crore.`,
   'dscr-calculator': `DSCR, the debt service coverage ratio, tells a bank whether a business earns enough cash in a year to pay that year's loan dues.
 
 Start with profit after tax. Add back depreciation, because no cash leaves the business for it. Add back loan interest too, because it is counted in the loan dues. Then divide by the principal and interest due that year.
@@ -198,7 +198,7 @@ Raising the withdrawal with inflation shortens its life further. So does a marke
 If your savings earn only a little more than inflation after you retire, you need a much larger amount to begin with. Starting the SIP early helps the most, because returns then build more of the total.`,
   'cagr-calculator': `CAGR, or compound annual growth rate, is the one steady yearly rate that would take your money from its starting value to its ending value. It assumes each year's growth stays invested and grows too.
 
-Real investments rise in some years and fall in others. CAGR uses only the first value, the last value and the number of years, so it tells you how fast the money grew overall, but not how bumpy the journey was.
+Real investments rise in some years and fall in others. CAGR uses only the first value, the last value and the number of years, so it tells you how fast the money grew overall, but not how much it rose or fell in between.
 
 It suits money invested once. In a SIP, the first instalment stays invested for years and the last one for only a few weeks, and CAGR has no way to count that. XIRR does: it works out one yearly return using the amount and date of every payment.`,
   'irr-calculator': `IRR, or internal rate of return, is the yearly return on an investment with several payments in or out. It is the one rate at which the money you pay in would grow to exactly what you get back.
@@ -206,13 +206,13 @@ It suits money invested once. In a SIP, the first instalment stays invested for 
 The timing of each payment counts as well as the amount. Money that comes back early can be invested again, so the sooner you receive it, the higher the IRR.
 
 IRR assumes that payments are exactly one year apart. If yours fall on other dates, as in a SIP, use XIRR, which finds the same yearly return from the actual date of every payment. Either one lets you compare an insurance policy, a SIP and a property on a single number.`,
-  'rent-vs-buy-calculator': `Buying a home beats renting only if you stay in it long enough.
+  'rent-vs-buy-calculator': `Buying a home leaves you better off than renting only if you stay in it long enough.
 
 In the first years, buying costs more. You pay stamp duty and registration at the start, and a large part of each EMI is interest, which adds nothing to your share of the home.
 
-With time, this can turn around. The home may rise in value, your EMIs repay more of the loan, and rent keeps going up while you no longer pay it.
+In later years, buying can cost less than renting. The home may rise in value, your EMIs repay more of the loan, and rent keeps going up while you no longer pay it.
 
-Renting wins when the rent is low for a home of that price and you actually invest the money you save. If you may move within a few years, renting is usually the safer choice.`,
+Renting is better when the rent is low for a home of that price and you actually invest the money you save. If you may move within a few years, renting is usually the safer choice.`,
   'real-return-calculator': `Real return is what an investment earns after tax and inflation. It tells you whether your money can buy more than before, or less.
 
 Tax comes off the interest first. Then compare what is left with the rise in prices. If prices rose faster, you can buy less than before, even though your balance is larger.
@@ -376,7 +376,7 @@ The shortcut is close for rates between 6% and 10%. Outside that range the error
 
 With compounding, the balance is larger every year, so the same rate adds more rupees each time. The gap over simple interest widens with a higher rate, a longer tenure, and interest that is added more often.
 
-Time is on your side when you save: the longer the money stays, the more of its growth is interest earned on earlier interest. On an unpaid loan or credit card, the same effect works against you.`,
+When you save, the longer the money stays, the more of its growth is interest earned on earlier interest. On an unpaid loan or credit card, the same effect works against you.`,
   'simple-interest-calculator': `Simple interest is charged only on the original principal: principal × rate × years ÷ 100. Interest already due earns nothing further, so the interest is the same every year.
 
 It is common in private and short-term loans. Before you agree to one, ask whether the rate is per month or per year. A rate of 2% per month is 24% per year.

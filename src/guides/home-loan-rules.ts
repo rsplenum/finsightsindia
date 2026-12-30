@@ -23,8 +23,8 @@ export const HOME_RULES: Guide = {
   name: 'RBI home loan LTV and FOIR',
   h1: 'Home loan eligibility: RBI LTV and FOIR rules',
   title: 'Home Loan Eligibility in India: RBI LTV Limits and FOIR',
-  description: `RBI caps a home loan at ${low.pct}%, ${mid.pct}% or ${high.pct}% of the home’s value. How FOIR, a co-applicant, rent and a balance transfer change the loan you can get.`,
-  lede: 'The two limits on every home loan, and what raises or lowers each one.',
+  description: `RBI caps a home loan at ${low.pct}%, ${mid.pct}% or ${high.pct}% of the home’s value. Includes FOIR, co-applicants, expected rent and balance transfer, with worked examples.`,
+  lede: 'RBI’s loan-to-value limit and the lender’s limit on income, with worked examples.',
   summary: `Two limits decide your home loan, and you get the lower of the two. RBI sets the first, and your lender sets the second.
 
 - Value of the home: RBI allows a loan of up to ${low.pct}% of it for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)} and ${high.pct}% above that. The percentage depends on the size of the loan, not on the price of the home.
@@ -56,7 +56,7 @@ You pay the rest of the price yourself, plus stamp duty and registration.`,
       `Lenders usually ask for a rent agreement or a valuer’s rent estimate. If you will live in the home, expected rent is not counted. Try both changes in the ${open('home-loan-eligibility-calculator', { salary: pay, value: price, down: price - byHome }, 'home loan eligibility calculator')}.`,
       `Already own a property? A ${to('loan-against-property-calculator', 'loan against property')} follows a separate policy, usually with a lower LTV and a higher rate.`,
     ] },
-    { id: 'transfer', jump: 'Balance transfer', h2: 'When a balance transfer pays', blocks: [
+    { id: 'transfer', jump: 'Balance transfer', h2: 'When a balance transfer saves money', blocks: [
       `Moving a loan has a cost: processing fee, legal and valuation charges, and stamp duty on the new mortgage in some states. It is worthwhile only if you keep the loan beyond the month in which the savings recover that cost.`,
       { table: { caption: `${short(T.owed)} owed at ${pct(T.oldPct)}, ${span(T.months)} left, ${rs(T.costs)} of costs`, head: ['New rate', 'EMI falls by (₹)', 'Costs recovered in', 'Net saving'], rows: moves.map((m) => [pct(m.newPct), rs(m.emiLess).slice(1), `Month ${m.evenAt}`, short(m.net)]) } },
       `RBI’s rules make the move easier. Your present lender must reply to a transfer request within ${R.transferReplyDays.value} days. On a floating-rate home loan it cannot charge you for paying early, even when another lender pays. After closure it must return your property papers within ${R.papersDays.value} days, or pay ${rs(R.papersDelayADay.value)} for each day of delay it causes.`,
