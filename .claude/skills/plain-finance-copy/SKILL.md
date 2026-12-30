@@ -60,6 +60,19 @@ A proof of this kind stands in short numbered steps. Each step opens with its co
 - **No hype or throat-clearing:** *delve, foster, leverage, utilize, facilitate, empower, streamline, robust, seamless, unlock, navigate, comprehensive, game changer, realm, paramount, "in today's", "when it comes to"*. Never print the phrase "first principles".
 - Never compare with, or belittle, CAs, accountants or consultants.
 
+## 5a. Subtitles, headings and turns of phrase (the owner, 30-12-2026)
+
+A phrase list does not catch this kind of slop: every word is ordinary, and the sentence is still a slogan. So read each line and ask, *would a credit officer say this to a customer across the desk?*
+
+- **A line under a title names what the page holds, in plain nouns.** Never a teaser of "why …, how …, and what …".
+  - Bad: "Why profit is not cash, how banks size a limit, and what frees money."
+  - Good: "Cash conversion cycle, bank assessment methods and ways to reduce working capital."
+- **A heading names its section:** "How the APR is calculated", never "How charges become part of the yearly rate" or "The charges people miss".
+- **Money, rates and offers do not act.** Cash is not *freed*, does not *sit*, *wait* or *come back*. An offer does not *win*, *start behind*, *catch up* or *turn around*. Say who pays, receives or saves: "Collecting 10 days sooner reduces receivables by ₹5.48 lakh"; "Offer A is cheaper after 5 years 6 months".
+- **No clever one-liner:** "Growth takes cash before it gives any", "This money comes back, but it does not stay", "Small changes add up".
+- **No announcing:** "asks one question:", "But look at the APRs", "Two costs decide it". Say the thing itself.
+- **Use the bank's own verb:** a bank *fixes*, *assesses* or *sanctions* a limit. It does not *size* one.
+
 ## 6. Rates and periods, the Indian way
 
 - Interest rates: `p.a.` or `per year`. Never `10.25% a year`.
@@ -91,6 +104,9 @@ A proof of this kind stands in short numbered steps. Each step opens with its co
 10. **Beside its sibling:** different sentences, or only different numbers?
 11. **Out loud:** would a person actually say this?
 12. **Rates and labels:** `p.a.`, `per month`, `Monthly …`?
+13. **Subtitles and headings:** does each one name what is there, or does it tease? Read them alone, one after another.
+14. **Finished, on extreme cases:** run `npm run copy` and read the changed lines of `docs/copy-deck.txt`. A shortfall says all three amounts (what there is, what is needed, the gap). A figure of nil gets a sentence of its own: "You have entered none", never "You entered ₹0".
+15. **A cold reader:** for a new page, give the finished text to a reader who has not seen your reasons, named as one person ("a shop owner who sells on credit"), and rewrite what they had to read twice.
 
 ### Calibrate before a batch
 

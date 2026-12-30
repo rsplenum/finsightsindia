@@ -56,7 +56,7 @@ describe('what every guide keeps to', () => {
     const kept: string[] = []; (function walk(x: unknown) { if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k === 'words') kept.push(v as string); else walk(v); })(RULES);
     const quoted = GUIDES.flatMap((g) => g.sections.flatMap((s) => s.blocks)).flatMap((b) => (typeof b !== 'string' && 'quote' in b ? [b.quote] : []));
     expect(quoted.length).toBeGreaterThanOrEqual(6);
-    for (const q of quoted) { expect(kept).toContain(q.words); expect(Object.keys(RULES.documents)).toContain(q.doc); expect(q.where).toMatch(/paragraph|section|rule/); }
+    for (const q of quoted) { expect(kept).toContain(q.words); expect(Object.keys(RULES.documents)).toContain(q.doc); expect(q.where).toMatch(/paragraph|section|rule|question/); }
   });
   it('a table of figures stands to the right, one of words to the left, and says its rupees once', () => {
     const t = tableHtml({ caption: 'x', head: ['Salary', 'Tax (₹)', 'Share', 'Rule'], rows: [['₹1 lakh', '1,00,000', '5%', 'a rule'], ['₹2 lakh', '0', '6%', 'b']] });
@@ -74,16 +74,70 @@ describe('what search engines and the search box are told', () => {
       expect(nodes[2]!.mainEntity.map((q: any) => q.name)).toEqual(g.faqs.map((f) => f.q));
       expect(JSON.stringify(nodes)).not.toContain(SITE.maker.name);
     }
-    expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":6');
+    expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":8');
   });
   it('a guide is found by its subject, and never stands before the calculator someone asked for', () => {
     const calcs = searchIndex(), all = [...calcs, ...guideIndex()], moved = [...TOOLS.flatMap((s) => [s.name, ...(WORDS[s.slug]?.also ?? [])])].filter((q) => find(all, q)[0]!.s !== find(calcs, q)[0]!.s);
     expect(moved).toEqual([]);
-    for (const [q, part] of [['gold loan rules', 'rbi-gold'], ['marginal relief', 'tax-regime'], ['rent to parents', 'hra'], ['small savings interest rate', 'small-savings'], ['key fact statement', 'flat-rate'], ['home loan ltv', 'home-loan-ltv']]) expect(find(all, q!).slice(0, 3).map((e) => e.s).join(), q).toContain(part);
+    for (const [q, part] of [['gold loan rules', 'rbi-gold'], ['marginal relief', 'tax-regime'], ['rent to parents', 'hra'], ['small savings interest rate', 'small-savings'], ['key fact statement', 'flat-rate'], ['loan protection insurance', 'compare-loan-offers'], ['mpbf', 'working-capital'], ['home loan ltv', 'home-loan-ltv']]) expect(find(all, q!).slice(0, 3).map((e) => e.s).join(), q).toContain(part);
   });
 });
 
 // ── The figures, worked again ──
+describe('how to compare loan offers', () => {
+  const g = guide('compare-loan-offers'), L = 4000000, n = 240, emiOf = (p: number, r: number) => { const i = r / 1200; return (p * i) / (1 - (1 + i) ** -n); };
+  /** Interest paid by month k, as a plain running balance on the EMI raised to the next rupee, as a bank collects it. */
+  const interest = (p: number, r: number, k: number) => { let b = p, s = 0; for (let m = 0; m < k; m++) { const x = (b * r) / 1200; s += x; b -= Math.ceil(emiOf(p, r)) - x; } return s; };
+  const left = (p: number, r: number, k: number) => { let b = p; for (let m = 0; m < k; m++) b -= emiOf(p, r) - (b * r) / 1200; return b; };
+  /** The yearly rate by halving: k EMIs and what then clears the loan, against the money received. */
+  const apr = (net: number, r: number, k: number) => { let lo = 0, hi = 0.05; for (let j = 0; j < 200; j++) { const i = (lo + hi) / 2; let worth = Math.max(0, left(L, r, k)) / (1 + i) ** k; for (let m = 1; m <= k; m++) worth += emiOf(L, r) / (1 + i) ** m; if (worth > net) lo = i; else hi = i; } return lo * 1200; };
+  it('the two offers: charges, EMI, interest, cost and APR', () => {
+    const rows = Object.fromEntries(table(g, 'Two offers on').rows.map((r) => [r[0]!, r.slice(1)]));
+    expect(rows['Total charges']).toEqual(['₹48,600', '₹5,000']); // 20,000 + 18% of it + 25,000, and 5,000
+    [[8.45, 48600], [8.65, 5000]].forEach(([r, fees], i) => {
+      expect(num(rows.EMI![i]!)).toBe(Math.ceil(emiOf(L, r!)));
+      expect(Math.abs(num(rows['Total interest']![i]!) - interest(L, r!, n))).toBeLessThan(130); // each EMI is rounded to the rupee, over 240 of them
+      expect(num(rows['Total cost of credit']![i]!)).toBe(num(rows['Total interest']![i]!) + fees!);
+      near(rows['True APR']![i]!, apr(L - fees!, r!, n));
+    });
+  });
+  it('a premium in the APR, and one added to the loan', () => {
+    for (const r of table(g, 'single insurance premium').rows) { const p = r[0] === 'No policy' ? 0 : num(r[0]!); expect(num(r[2]!)).toBe(23600 + p); near(r[1]!, apr(L - 23600 - p, 8.45, n)); }
+    const rise = Math.ceil(emiOf(L + 100000, 8.45)) - Math.ceil(emiOf(L, 8.45)), more = (emiOf(100000, 8.45) * n) - 100000, said = body(g);
+    expect(said).toContain(`the EMI rises by ₹${rise} per month`);
+    const printed = num(said.match(/that is (₹[\d,]+) of interest on top/)![1]!); expect(Math.abs(printed - more)).toBeLessThan(200);
+    expect(num(said.match(/policy costs (₹[\d,]+) in all/)![1]!)).toBe(100000 + printed);
+  });
+  it('the cost by the year the loan is closed, the cheaper offer, and where the two meet', () => {
+    for (const r of table(g, 'year the loan is closed').rows) {
+      const k = parseInt(r[0]!) * 12, a = 48600 + interest(L, 8.45, k), b = 5000 + interest(L, 8.65, k);
+      expect(Math.abs(num(r[1]!) - a)).toBeLessThan(130); expect(Math.abs(num(r[2]!) - b)).toBeLessThan(130); expect(r[3]).toBe(a < b ? 'Offer A' : 'Offer B');
+      near(r[4]!, apr(L - 48600, 8.45, k));
+    }
+    let k = 1; while (48600 + interest(L, 8.45, k) >= 5000 + interest(L, 8.65, k)) k++;
+    expect(k).toBe(66); expect(body(g)).toMatch(/becomes cheaper after 5 (?:yr|years) 6 (?:mo|months)\b/);
+  });
+});
+describe('working capital and the cash cycle', () => {
+  const g = guide('working-capital'), S = 2e7, C = 1.4e7, need = (s: number, c: number) => (45 * c + 60 * s - 30 * c) / 365;
+  it('the balances behind the days, and the working capital they come to', () => {
+    for (const r of table(g, 'day count is worked out').rows) { const [bal, day] = r[3]!.split(' ÷ ').map(num); expect(Math.round(bal! / day!)).toBe(Number(r[4])); }
+    expect(Math.abs(need(S, C) - 3863013)).toBeLessThan(2); expect(body(g)).toContain('₹38,63,013'); // 15 days of 1.4 crore and 60 of 2 crore
+  });
+  it('growth against profit, and the growth that takes all of it', () => {
+    for (const r of table(g, 'against the year').rows) { const p = parseInt(r[0]!) / 100, more = need(S, C) * p, profit = S * (1 + p) * 0.05; near(r[1]!, more, 4); near(r[2]!, profit); expect(num(r[3]!.replace('−', '-')), r[0]).toBe(num(r[2]!) - num(r[1]!)); }
+    const p = 1e6 / (need(S, C) - 1e6); expect(need(S, C) * p).toBeCloseTo(1e6 * (1 + p), 0); expect(body(g)).toContain(`At about ${Math.round(p * 100)}% growth`);
+  });
+  it('the four ways a bank or an owner measures it', () => {
+    const [cycle, norm, power, mpbf] = table(g, 'under four methods').rows.map((r) => num(r[2]!));
+    expect(norm).toBe(4000000); near(String(cycle), need(S, C), 4); near(String(power), need(S, C) * 0.75, 4); near(String(mpbf), ((45 * C + 60 * S) / 365) * 0.75 - (30 * C) / 365, 4);
+  });
+  it('what ten days are worth, the shorter cycle and the price of a discount', () => {
+    const t = table(g, '10-day change').rows.map((r) => num(r[1]!)); near(String(t[0]), S * 10 / 365, 4); near(String(t[1]), C * 10 / 365, 4); expect(t[2]).toBe(t[1]);
+    const now = (40 * C + 50 * S - 35 * C) / 365, said = body(g); expect(said).toContain('from 75 days to 55'); near(said.match(/working capital from ₹[\d,]+ to (₹[\d,]+)\./)![1]!, now, 4);
+    expect(said).toContain(`Over a year that comes to about ${Math.round((1 / 99) * (365 / 30) * 100)}%`);
+  });
+});
 /** Income tax by hand: the slabs of section 202 and of the Finance Act for the old regime, typed out here and not read from the data. */
 function tax(regime: 'new' | 'old', salary: number, deductions = 0): number {
   const taxable = Math.max(0, Math.round((salary - (regime === 'new' ? 75000 : 50000 + deductions)) / 10) * 10);

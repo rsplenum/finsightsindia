@@ -4,10 +4,26 @@
 import type { Field, Result, Spec, Values } from './types';
 import { fromPos, hintOf, slides } from './render';
 
+/** The main boxes as a page lays them out: one by one, but the boxes of a grid, and the buttons that lengthen it, share one tile. */
+export function tilesOf(main: Field[]): Field[][] {
+  const tiles: Field[][] = [];
+  for (const f of main) if ((f.cell || f.adds) && tiles.at(-1)?.[0]?.cell) tiles.at(-1)!.push(f); else tiles.push([f]);
+  return tiles;
+}
+/** That markup. `box` writes one box; a grid's lines are named at their head, and its columns once over them. */
+export const traysHtml = (main: Field[], box: (f: Field) => string) => tilesOf(main).map((tile) => {
+  if (!tile[0]!.cell) return box(tile[0]!);
+  const cells = tile.filter((f) => f.cell), rows = [...new Set(cells.map((f) => f.cell!.row))], first = cells.filter((f) => f.cell!.row === rows[0]), named = rows[0] !== undefined;
+  return `<div class="cells" style="--n:${first.length}"${named ? ' data-named' : ''}>` + (named ? `<p class="cells-head" aria-hidden="true"><span></span>${first.map((f) => `<span>${f.cell!.col}</span>`).join('')}</p>` : '') +
+    rows.map((row) => `<div class="cells-row"${named ? ` role="group" aria-label="${row}"` : ''}>${named ? `<b aria-hidden="true">${row!.replace(/^(.*) (\S+)$/, '<span>$1 </span>$2')}</b>` : ''}${cells.filter((f) => f.cell!.row === row).map(box).join('')}</div>`).join('') + tile.filter((f) => f.adds).map(box).join('') + '</div>';
+}).join('');
+/** The lines of a grid now in use. */
+const gridLines = (tile: Field[], v: Values) => new Set(tile.filter((f) => f.cell && (!f.when || f.when(v))).map((f) => f.cell!.row)).size;
+
 /** Rows of boxes on a desk: two halves side by side make one. */
 export function rowsOf(main: Field[], v: Values): number {
   let rows = 0, open = false;
-  for (const f of main) {
+  for (const [f] of tilesOf(main) as [Field][]) {
     if (f.when && !f.when(v)) continue;
     if (f.half && open) { open = false; continue; }
     rows++; open = !!f.half;
@@ -29,7 +45,7 @@ function* cases(spec: Spec): Generator<Values> {
 // Heights in pixels of what stands in the output's two halves on a desk (src/styles/global.css), counted in lines.
 const lines = (text: string, letters: number) => Math.ceil(text.length / letters);
 const answerTall = (r: Result) => 48 + 18 * lines(r.caseLine, 46) + 12 + 20 + 54 + 12 + 37 * r.figures.length + (r.split ? 36 + 23 * r.split.length : 0) + (r.insight ? 29 + 22.5 * lines(r.insight, 40) : 0);
-const barsTall = ({ rows, scale, ledger }: NonNullable<Result['bars']>) => 48 + 34 + 43 * rows.length + 12 * (rows.length - 1) + (scale ? 104 : 0) + (ledger ? 53 + 26 * ledger.rows.length : 0);
+const barsTall = ({ rows, key, scale, ledger }: NonNullable<Result['bars']>) => 48 + 34 + (key ? 26 : 0) + 43 * rows.length + 12 * (rows.length - 1) + (scale ? 104 : 0) + (ledger ? 53 + 26 * ledger.rows.length : 0);
 const chartTall = (y: NonNullable<Result['years']>) => 48 + 34 + 30 + 176 + 46 + 37 + 33 * (y.head.length - 1);
 // What one row of boxes takes under each spacing (the same figures as .calc and .calc.tight in global.css): its edges and its name, the box, the slider,
 // a row of ready values, the room over them, and the gap under the row.
@@ -38,7 +54,9 @@ const ROWS = { normal: [54, 44, 28, 38, 4, 8], tight: [45, 42, 24, 34, 2, 6] } a
 function boxesTall(main: Field[], kind: keyof typeof ROWS, hints: boolean, v: Values): number {
   const [edge, box, slide, chip, over, gap] = ROWS[kind], tall: number[] = [];
   let open = false;
-  for (const f of main) {
+  for (const tile of tilesOf(main)) {
+    const f = tile[0]!, adds = tile.find((x) => x.adds);
+    if (f.cell) { const n = gridLines(tile, v); tall.push(edge - 24 + 24 + n * box + (n - 1) * 6 + (adds ? 44 + (adds.hint ? 40 : 0) : 0)); open = false; continue; }
     const says = [hintOf(f, v), f.opens?.label].filter(Boolean).join(' '), hint = says && hints ? 6 + 17 * lines(says, f.half ? 28 : 66) : 0;
     // Four ready values under half a row stand two by two (global.css).
     const chips = over + chip + (f.half && (f.chips ?? f.options)?.length === 4 ? chip + 6 : 0);
@@ -52,7 +70,7 @@ function boxesTall(main: Field[], kind: keyof typeof ROWS, hints: boolean, v: Va
  * each row has a little more air at its head and foot. Past this a taller card would only be blank inside. */
 function boxesGrow(main: Field[]): number {
   let sum = 0, open = false;
-  for (const f of main) {
+  for (const [f] of tilesOf(main) as [Field][]) {
     const n = (f.chips ?? f.options)?.length ?? 0, g = AIR + (f.options ? 6 : (slides(f) ? 16 : 0) + (f.half && n === 4 ? 20 : n ? 10 : 0));
     if (f.half && open) { open = false; continue; }
     sum += g; open = !!f.half;

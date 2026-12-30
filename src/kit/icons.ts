@@ -46,6 +46,10 @@ const DRAWN: Record<string, string> = {
   'loan-against-property-calculator': p('b', 'M20 8 33 18.4h-2.6V30H9.6V18.4H7z') + p('a', 'M9.6 20h20.8v10H9.6z') + p('n', 'M17.5 25h5'),
   // The rate quoted, and what the fees put on top of it.
   'apr-calculator': box('b', 9, 17, 9, 13, 1.5) + box('b', 22, 17, 9, 13, 0) + box('a', 22, 9, 9, 7, 1.5),
+  // Two quotes side by side, and the one that costs less.
+  'loan-offer-comparison-calculator': box('b', 7.5, 9, 11.5, 21, 1.8) + p('n', 'M10.5 14h5.5M10.5 18h5.5M10.5 22h3') + box('a', 21, 14, 11.5, 16, 1.8) + p('n', 'm23.8 22 2.2 2.3 3.8-4.4'),
+  // Money going round: out to stock, back from customers.
+  'working-capital-calculator': p('m', 'M29.6 14.2A11 11 0 0 1 20 30.5') + p('m', 'M10.4 24.8A11 11 0 0 1 20 8.5') + p('l', 'M20 8.5a11 11 0 0 1 9 4.7') + p('l', 'M29.6 8.2v5.4h-5.4') + p('l', 'M20 30.5a11 11 0 0 1-9-4.7') + p('l', 'M10.4 30.8v-5.4h5.4') + dot('a', 20, 19.5, 4.6),
   // A gauge, past its mark.
   'dscr-calculator': p('m', 'M8 27a12 12 0 0 1 24 0') + p('l', 'M8 27a12 12 0 0 1 17.5-10.7') + p('l', 'M20 27l5-8') + dot('a', 20, 27, 2.8),
   // Two ways from one post.

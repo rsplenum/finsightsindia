@@ -21,9 +21,11 @@ export const MENUS: Record<Group, { all: string; columns: MenuColumn[] }> = {
       ['gold-loan-calculator', 'Loan per gram under RBI limits'],
       ['loan-against-property-calculator', 'Home, shop or plot'],
       ['dscr-calculator', 'Business loan size by cash flow'],
+      ['working-capital-calculator', 'Cash held in stock and receivables'],
       ['loan-amount-calculator', 'The loan an EMI can support'],
     ] },
-    { title: 'Repay better', items: [
+    { title: 'Compare and repay', items: [
+      ['loan-offer-comparison-calculator', '2 to 4 quotes by APR and cost'],
       ['loan-prepayment-calculator', 'Interest and months saved'],
       ['home-loan-balance-transfer-calculator', 'Break-even month and net saving'],
       ['prepay-or-invest-calculator', 'The return you must beat'],

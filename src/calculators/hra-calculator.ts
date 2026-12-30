@@ -49,6 +49,7 @@ const spec: Spec = {
     const savedTax = saved ? saved.lines.at(-1)!.value : undefined;
     const why = x.received === 0 ? 'You receive no HRA, so there is no exemption.'
       : x.rent === 0 ? 'You pay no rent, so your full HRA is taxable.'
+      : v.salary === 0 ? 'Enter your basic salary to see how much of the HRA is exempt.'
       : x.exempt === 0 ? `Your rent is within ${TENTH} of salary (${rs(x.tenth)}), so your full HRA is taxable.`
       : x.taxable === 0 ? 'Your full HRA is exempt.'
       : x.limit === 'rent' ? `Your rent sets the limit. A rent of ${rs(rentThatFillsIt(input(v)))} per year would give the maximum exemption.`

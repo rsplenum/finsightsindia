@@ -13,7 +13,7 @@ const spec: Spec = {
   group: 'loans',
   name: 'Flat vs reducing rate',
   h1: 'Flat rate to reducing rate calculator',
-  lede: 'A flat rate as the reducing rate banks quote.',
+  lede: 'Convert a flat rate to its equivalent reducing rate.',
   fields: [
     rupees('amount', 'Loan amount', D.amount, 10000, 100000000, 10000, [100000, 300000, 500000, 1000000]),
     percent('flat', 'Flat interest rate p.a.', D.flat, 0.5, 30, 0.25, [8, 10, 12, 15], { half: true }),

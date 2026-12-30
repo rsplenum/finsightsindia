@@ -5,7 +5,8 @@ import { ORDER, inGroup } from '../kit/registry';
 import { GROUPS } from '../kit/types';
 import { GUIDES } from '../guides';
 const groups = ORDER.filter((g) => inGroup(g).length);
-const guides = [...GUIDES.map((g) => ({ href: `/guides/${g.slug}/`, name: g.name })), { href: '/guides/', name: 'All guides' }];
+/** The first six by name and the hub for the rest: a guide added never makes the footer longer (the owner, 30-12-2026). */
+const guides = [...GUIDES.slice(0, 6).map((g) => ({ href: `/guides/${g.slug}/`, name: g.name })), { href: '/guides/', name: 'All guides' }];
 ---
 <footer class="foot">
   <div class="wrap">

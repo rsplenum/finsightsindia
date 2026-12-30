@@ -82,7 +82,7 @@ const spec: Spec = {
     'Both prices are for the same quantity and exclude GST.',
     'This is gross margin. Overheads, interest and income tax are not deducted.',
   ],
-  related: ['discount-calculator', 'gst-calculator', 'percentage-calculator'],
+  related: ['discount-calculator', 'gst-calculator', 'percentage-calculator', 'working-capital-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} margin`,
 };
 export default spec;

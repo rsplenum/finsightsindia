@@ -92,7 +92,7 @@ const spec: Spec = {
     'The EMI is rounded up to the next rupee, and the last EMI clears the remaining balance.',
     'Processing fees, foreclosure charges and running costs are not included.',
   ],
-  related: ['flat-vs-reducing-rate-calculator', 'emi-calculator', 'loan-amount-calculator', 'personal-loan-emi-calculator'],
+  related: ['loan-offer-comparison-calculator', 'flat-vs-reducing-rate-calculator', 'emi-calculator', 'personal-loan-emi-calculator'],
   card: (r) => `${r.figures[0]!.value} at ${r.caseLine.split(', at ')[1]}: ${r.headline.value} per month`,
 };
 export default spec;

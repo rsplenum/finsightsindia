@@ -23,7 +23,7 @@ const spec: Spec = {
   rank: 3,
   name: 'Net worth',
   h1: 'Net worth calculator',
-  lede: 'Everything you own, less everything you owe.',
+  lede: 'Total assets less total loans and dues.',
   fields: [
     box('cash', NAMES.cash, 50000), box('equity', NAMES.equity, 50000), box('retirement', NAMES.retirement, 50000), box('gold', NAMES.gold, 50000), box('property', NAMES.property, 100000),
     box('homeLoan', 'Home loan outstanding', 100000), box('debt', 'Other loans and card dues', 10000),

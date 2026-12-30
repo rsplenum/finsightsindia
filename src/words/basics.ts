@@ -16,7 +16,7 @@ export const BASICS: Record<string, Words> = {
       { q: 'Should I include my own house in net worth?', a: `Yes, in total net worth, with its home loan on the other side. It should not be part of what you plan to live on, because you cannot spend it without moving out. Here, the total is ${c.main}, but the liquid figure is ${c.fig('Liquid net worth')}.` },
       { q: 'What is a healthy debt-to-asset ratio?', a: `Lower is safer, and it should fall with age. A young home buyer may be above 50% for a few years, since the loan is new. The example here is ${c.fig('Debt-to-asset')}. Near retirement, aim for a ratio close to zero, because EMIs then come out of savings.` },
       { q: 'How often should I calculate my net worth?', a: `Once or twice a year is enough, on the same date each time. The change matters more than the figure: it shows whether savings and loan repayments are ahead of spending. Use the same method for property and gold each time, or price changes will hide your own progress.` },
-      { q: 'How do I value jewellery and old property?', a: `Take gold at its weight and the day's price, without making charges or stones. For property, use recent sales of similar homes nearby, not asking prices, and take off about 2% for brokerage. A cautious figure is better than a hopeful one, since you may need to sell quickly.` },
+      { q: 'How do I value jewellery and old property?', a: `Take gold at its weight and the day's price, without making charges or stones. For property, use recent sales of similar homes nearby, not asking prices, and take off about 2% for brokerage. Enter a lower figure if you are unsure, because a quick sale usually brings less.` },
     ],
   },
   'daily-interest-calculator': {

@@ -305,8 +305,8 @@ export function fromPos(f: Field, p: number): number {
 export const sayValue = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => (f.read ? f.read(v) : f.kind === 'rupees' ? L.compact(v) : `${+v.toFixed(4)}${f.kind === 'percent' ? '%' : unitOf(f) ? ' ' + unitOf(f) : ''}`);
 /** The amount read back beside a box's name. In a list of slim boxes it stands under the name, in half a row, so a long amount is said short: "₹2.5 lakh". */
 export const saidOf = (f: Field, v: number, L: LocaleConfig = IN_LOCALE) => { const words = f.kind === 'rupees' ? L.spoken(v) : ''; return f.stamp?.(v) ?? (f.kind !== 'rupees' && f.read ? f.read(v) : f.slim === 'list' && words.length > 22 ? L.compact(v) : words); };
-/** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons. */
-export const slides = (f: Field) => f.kind !== 'choice' && !f.day && !f.more && f.max > f.min;
+/** Which boxes get a slider: the figures a reader explores. Those under "More options" keep to the box and its two buttons, but one that names its own track (`slide`). */
+export const slides = (f: Field) => f.kind !== 'choice' && !f.day && !f.cell && !f.adds && (!f.more || !!f.slide) && f.max > f.min;
 
 /** The line under a box, worked from the boxes where it turns on them. */
 export const hintOf = (f: Field, v: Values) => (typeof f.hint === 'function' ? f.hint(v) : f.hint);
@@ -325,6 +325,11 @@ export function fieldHtml(f: Field, value: number, L: LocaleConfig = IN_LOCALE, 
   if (f.day) return `<div class="field" data-field="${f.id}" data-kind="date"${away}><div class="field-head"><label for="${id}">${esc(f.label)}</label><p class="said" id="${id}-said"></p></div>` +
     `<div class="box"><input id="${id}" type="date" value="${f.day.write(value)}" min="${f.day.write(f.min)}" max="${f.day.write(f.max)}" required aria-describedby="${id}-said"></div>${hint}</div>`;
   const shown = f.kind === 'rupees' ? L.group(value) : String(value);
+  // The lines of a grid that wait: one button brings out the next, one puts the last away. The page's style shows the two that fit the count (`data-count`).
+  if (f.adds) return `<div class="field adds" data-field="${f.id}" data-kind="number" data-min="${f.min}" data-max="${f.max}" data-count="${value}"><input type="hidden" value="${value}"><p class="said"></p><div>` +
+    f.adds.map((name, i) => `<button type="button" data-step="1" data-at="${f.min + i}">+ Add ${esc(name)}</button><button type="button" data-step="-1" data-at="${f.min + i + 1}">Remove ${esc(name)}</button>`).join('') + `</div>${f.hint ? `<p class="hint">${esc(hintOf(f, v)!)}</p>` : ''}</div>`;
+  if (f.cell) return `<div class="field" data-field="${f.id}" data-kind="${f.kind}" data-min="${f.min}" data-max="${f.max}" data-step="${f.step}"${called ? '' : ' hidden'}><label for="${id}"${f.cell.row ? ' class="sr"' : ''}>${esc(f.label)}</label>` +
+    `<div class="box">${f.kind === 'rupees' ? `<span class="unit">${L.currency.symbol}</span>` : ''}<input id="${id}" type="text" inputmode="decimal" autocomplete="off" value="${shown}" aria-describedby="${id}-said">${f.kind === 'percent' ? '<span class="unit">%</span>' : ''}</div><p class="said" id="${id}-said">${esc(saidOf(f, value, L))}</p></div>`;
   const pos = toPos(f, value), { lo, hi } = track(f);
   const slide = slides(f)
     ? `<input class="slide" type="range" min="0" max="${SLIDE}" step="1" value="${Math.round(pos * SLIDE)}" aria-label="${esc(f.label)}, slider" aria-valuetext="${esc(sayValue(f, value, L))}" data-lo="${lo}" data-hi="${hi}" style="--p:${(pos * 100).toFixed(1)}%">`

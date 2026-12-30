@@ -30,7 +30,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/guides/` | The reference guides at `/guides/`: one file for each, its words and tables drawn by `kit.ts`, listed in `index.ts` (see "The guides"). Their look is `src/styles/guides.css` |
 | `src/data/next-steps.ts` | "Continue with these figures": the three calculators each page leads to and the boxes each opens with. The figure on a card is that page's own answer. A route's three pages never change with the figures, only their questions and boxes |
 | `src/kit/summary.ts` | A Summary's words parted into short paragraphs and bullets, and the most words one of them may take |
-| `src/data/journeys.ts` | The four decisions that take several calculators, in order (home buying, salary and tax, investing and retirement, business loan). A page on one says "Step 2 of 4" over its cards, and its cards lead first to the steps after it. A stop with an empty `at` is a place kept for a page not built yet: the loan offer comparison |
+| `src/data/journeys.ts` | The four decisions that take several calculators, in order (home buying, salary and tax, investing and retirement, business loan). A page on one says "Step 2 of 4" over its cards, and its cards lead first to the steps after it. A stop may stand for two pages (transfer or prepay). One with an empty `at` is a place kept for a page not built yet |
 | `src/components/Share.astro`, `src/kit/share.ts` | "Copy summary", "Print / PDF" and "Copy link". The summary is plain text and its address never holds a figure; the link does, and says so once copied |
 | `src/styles/print.css` | The page on paper: one sheet in black on white (see "On paper") |
 | `src/kit/bars.ts`, `src/kit/params-read.ts`, `src/kit/finder.ts` | Parts of the script fetched only where they are used: the bars of a page with no years, an address with figures in it, the search box |
@@ -53,6 +53,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `scripts/check.mjs` | Opens every built page at three screen sizes and fails on a fault a reader would meet |
 | `scripts/watch.mjs` | The page check's time limit. A page that takes over 120 s at one size (`CHECK_LIMIT`) is named with the line it waited at and fails the run; after three the rest are not begun. A line each minute says what is open |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
+| `scripts/copy-deck.mjs`, `tests/copy-cases.ts`, `docs/copy-deck.txt` | The copy deck (from the owner's `finished-copy` plugin, 30-12-2026): every sentence printed with its figures, each box also at its least and its most, and checked against its own arithmetic. After changing a sentence run `npm run copy` and read the lines the deck's diff shows; the test fails on a fault or an old deck. Fix the sentence, never the deck |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 | `src/home/` | The home page's own stylesheet (on top of `frame.css`), script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
@@ -79,6 +80,8 @@ engine either: tax law and loan arithmetic share nothing, and tying them togethe
 | `engine/borrowing.ts` | How much a lender gives: the income limit (FOIR), the value limit (LTV), the shortfall and what fills it. From `data/lending.json` | Personal loan and car loan eligibility, loan against property |
 | `engine/irr.ts` | The yearly return of any payments in and out, yearly (IRR) or dated (XIRR): Newton's steps held inside a bracket. It says when there is no rate, never NaN | IRR and XIRR |
 | `engine/apr.ts` | A loan's yearly cost with its fees, as RBI's Key Facts Statement works it | APR |
+| `engine/loan-offers.ts` | Two to four quotes for one loan: each through `apr.ts`, so an offer and the APR page always agree; the cost by the end of each month; the month from which the cheapest over the whole tenure is also the cheapest so far | Loan offer comparison, its guide |
+| `engine/working-capital.ts` | The cash in stock and receivables less supplier credit, and the days of the cycle. `cycleOf` is arithmetic; `bankView` is lending convention (a margin, and the turnover norm from `data/working-capital.json`). Never mix the two | Working capital, its guide |
 | `engine/dscr.ts` | One year's cash against one year's loan payments, and the largest loan at a target. Bands in `data/dscr-check.json`. Many years, a moratorium and a bank's statement are ArthaGanit's job, never this page's | DSCR |
 | `engine/net-worth.ts`, `day-interest.ts` | What is owned less what is owed; interest by the day | Net worth; daily interest |
 | `engine/policy.ts` | The yearly return of a set of payments in and out (IRR), and a term plan with the rest invested | Insurance policy return |
@@ -245,14 +248,14 @@ A live build with a number missing stops. `npm run check:ads` builds the site wi
 
 ## The guides
 
-Six reference guides, and `/guides/` which lists them. A calculator answers "how much"; a guide answers "what is the rule", and sends the reader to the calculator for the sum.
+Eight reference guides, and `/guides/` which lists them. A calculator answers "how much"; a guide answers "what is the rule", and sends the reader to the calculator for the sum.
 
 - **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
   document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
 - **Order.** Title; summary with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four questions or more; related calculators; sources. No limit on the words of the whole: only 75 to a paragraph, bullet or step (`tests/guides.test.ts`).
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
-- **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The footer, the sitemap, `llms.txt` and the search find it.
+- **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The hub, the sitemap, `llms.txt` and the search find it. The footer names the first six and the hub, and never grows (the owner, 30-12-2026).
 - **What ages.** The small savings rates are those of October to December 2026: read them again each quarter. The gold price is the gold loan calculator's.
 
 ## Questions, and what search engines are told
@@ -299,7 +302,7 @@ What it asks of this site, and what holds it:
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,
 Eligible loan amount. Phrases taken off the site for good are listed in `scripts/audit-aio.mjs` (every built page) and `tests/copy.test.ts` (every page's words).
 The maker is named on About alone; every calculator says one of two things with its date, linked to "How we check": "Verified against
-primary sources" where the page cites a law, a scheme's rules or a regulator (31 of them), "Formula verified" where it is arithmetic alone (31). Which one follows from the
+primary sources" where the page cites a law, a scheme's rules or a regulator (33 of them), "Formula verified" where it is arithmetic alone (31). Which one follows from the
 sources the page cites (`src/components/Rules.astro`), and `scripts/audit-aio.mjs` holds the two together.
 
 **Rates and periods.** A rate is "p.a." or "per year"; a label says "Monthly in-hand salary" or "Annual fee"; everywhere else "per month" and "per year". Never "8.5% a year" or "EMI a month"; "once a year" is fine. `tests/copy.test.ts` reads every page for it.
@@ -313,7 +316,10 @@ principles", no sales talk, no promise of returns. Explanations say "a borrower"
 - **A ready case that fills several boxes** (`Spec.follow`): the IRR page's "Start from". It falls to "Own" once one of its boxes is changed.
 - **A list of amounts** (`Field.slim: 'list'`): the amount in words stands under the box's name on a desk. No hint in a slim box: there is no room for its "i".
 - **A figure that ages** (`Field.stamp`): its date beside the box's name (the gold price), gone once the reader types their own.
-- **One line under the formula** (`Spec.aside`): only the DSCR page has it, to arthaganit.com. That line and one question are the only links there; none in the header or the footer.
+- **One line under the formula** (`Spec.aside`): the DSCR and working capital pages have it, to arthaganit.com. Those two lines, one question on the DSCR page and one sentence in the working capital guide are the only links there; none in the header or the footer.
+- **A small grid of boxes** (`Field.cell`, `Field.adds`; `tilesOf` and `traysHtml` in `src/kit/balance.ts`): short boxes in one tile, a line for each `row` under one line of headings (the loan offers), or one line with their own names over them (the three day counts). No slider, no ready values. `adds` is the button that
+  brings out the next line and puts the last away. A rupee box in it is narrow on purpose, so keep its most below one crore.
+- **A bar in two parts** (`rows[].of`, `bars.key`): interest and fees in one bar. The row pointed out is lit; the others are grey wherever one is lit.
 - **A gauge** (`Scale.end`): a scale with a fixed reach (DSCR, 0 to 2.5×).
 
 - **A line that follows the figures** (`Field.says`): a legal limit and whether it was applied. The figure typed stays in its box; only the sum is cut. A `hint` may be worked from the boxes too, and `Field.opens` puts a few words after it that open "More options" on a longer way of answering.
@@ -356,6 +362,8 @@ principles", no sales talk, no promise of returns. Explanations say "a borrower"
   The share of rent a lender counts (60%, usually 50% to 75%) is the owner's brief of 27-12-2026, said on the page as indicative lender policy. Home loan eligibility opens at half of in-hand pay (the owner's brief, 27-12-2026); no rule fixes that share.
 - Read at the RBI's site on 28-12-2026: the gold loan rules in force are in the bank Directions that took in the circular of June 2025, and accept "coins made of gold or silver" up to 50 g without saying
   bank-minted, so the page says "Gold coins, up to 50 g". The gold price is the IBJA close of 24-12-2026; change it in `data/gold-loan.json`.
+- The 25% margin the working capital page opens at is the owner's example (30-12-2026): no RBI rule sets one. The day counts in its table are examples of each trade, not published averages, and the page says so. RBI's MSME Direction does not print the 20% of the turnover norm; its FAQ (question 7) and its Directions for urban co-operative banks (paragraphs 206 to 210) do.
+- No source was found on whether insurance sold with a loan may be made a condition of it, so the pages only say that RBI counts it in the APR and that a quote without it should be asked for.
 - Lender policy, not law, and said so on each page (the owner's brief, 28-12-2026): 50% of income for EMIs, 85% of a car's price, 65%, 55% and 70% of a home, a shop and a plot, and the DSCR readings. GST at 18% on a loan's fee is a stated assumption.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).

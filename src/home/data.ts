@@ -308,8 +308,8 @@ export const forScript = {
 
 /** "Start with a decision": what a reader has to settle, and the calculators that settle it, by their short names. The picture is the first one's. */
 export const decisions = ([
-  ['Buying or borrowing', [['home-loan-eligibility-calculator', 'Eligibility'], ['home-loan-emi-calculator', 'Home loan EMI'], ['home-loan-balance-transfer-calculator', 'Balance transfer'], ['gold-loan-calculator', 'Gold loan']]],
+  ['Buying or borrowing', [['home-loan-eligibility-calculator', 'Eligibility'], ['home-loan-emi-calculator', 'Home loan EMI'], ['loan-offer-comparison-calculator', 'Compare offers'], ['home-loan-balance-transfer-calculator', 'Balance transfer']]],
   ['Salary and income tax', [['salary-calculator', 'In-hand salary'], ['income-tax-calculator', 'Income tax'], ['hra-calculator', 'HRA'], ['capital-gains-tax-calculator', 'Capital gains']]],
   ['Investing and retirement', [['sip-calculator', 'SIP'], ['step-up-sip-calculator', 'Step-up SIP'], ['retirement-calculator', 'Retirement'], ['swp-calculator', 'SWP']]],
-  ['Running a business', [['dscr-calculator', 'DSCR'], ['apr-calculator', 'APR'], ['gst-calculator', 'GST'], ['daily-interest-calculator', 'Daily interest']]],
+  ['Running a business', [['dscr-calculator', 'DSCR'], ['working-capital-calculator', 'Working capital'], ['apr-calculator', 'APR'], ['gst-calculator', 'GST']]],
 ] as const).map(([name, to]) => ({ name, icon: iconHtml(spec(to[0][0])), to: to.map(([slug, said]) => ({ href: `/${spec(slug).slug}/`, name: said })) }));

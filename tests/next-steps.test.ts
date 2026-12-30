@@ -67,8 +67,9 @@ describe('"Continue with these figures"', () => {
     // The three on a journey lead first to the steps after them (tests/journeys.test.ts; the owner, 30-12-2026).
     expect(leads('income-tax-calculator')).toEqual(['capital-gains-tax-calculator', 'salary-calculator', 'home-loan-eligibility-calculator']);
     expect(leads('hra-calculator')).toEqual(['income-tax-calculator', 'capital-gains-tax-calculator', 'salary-calculator']);
-    expect(leads('home-loan-emi-calculator')).toEqual(['loan-prepayment-calculator', 'home-loan-balance-transfer-calculator', 'home-loan-eligibility-calculator']);
-    for (const slug of ['emi-calculator', 'car-loan-emi-calculator']) expect(leads(slug)).toEqual(['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'personal-loan-emi-calculator']);
+    expect(leads('home-loan-emi-calculator')).toEqual(['loan-offer-comparison-calculator', 'home-loan-balance-transfer-calculator', 'loan-prepayment-calculator']);
+    expect(leads('emi-calculator')).toEqual(['home-loan-eligibility-calculator', 'loan-prepayment-calculator', 'personal-loan-emi-calculator']);
+    for (const slug of ['car-loan-emi-calculator', 'personal-loan-emi-calculator', 'apr-calculator']) expect(leads(slug), slug).toContain('loan-offer-comparison-calculator'); // the owner, 30-12-2026
     for (const slug of ['sip-calculator', 'step-up-sip-calculator', 'lumpsum-calculator', 'epf-calculator', 'ppf-calculator']) expect(leads(slug)).toEqual(['retirement-calculator', 'swp-calculator', 'purchasing-power-calculator']);
   });
   it('carries the whole of what a SIP grows to into the withdrawal plan', () => {

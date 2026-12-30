@@ -15,7 +15,7 @@ const spec: Spec = {
   group: 'loans',
   name: 'Prepay or invest',
   h1: 'Prepay the loan or invest: calculator',
-  lede: 'Prepay your loan or invest the same amount: the return your investment has to beat.',
+  lede: 'Interest saved by prepaying, compared with the return from investing.',
   fields: [
     rupees('owed', 'Outstanding loan', D.owed, 50000, 500000000, 100000, [2000000, 4000000, 5000000, 7500000]),
     percent('rate', 'Loan rate p.a.', D.rate, 1, 36, 0.05, [8, 8.5, 9, 9.5], { half: true }),
@@ -27,14 +27,14 @@ const spec: Spec = {
   compute(v) {
     const caseLine = `${short(v.lump!)} on a ${short(v.owed!)} loan at ${pct(v.rate!)} for ${span(v.left!)}; investing at ${pct(v.ret!)}, ${pct(v.tax!)} tax`;
     const p = run(v);
-    if (!p) return none(caseLine, `A lump sum of ${short(v.lump!)} would close this loan, or nearly. Try an amount well below the ${short(v.owed!)} outstanding.`);
+    if (!p) return none(caseLine, `Only ${short(v.owed!)} is outstanding, so ${short(v.lump!)} would leave little or no loan to compare. Enter a smaller lump sum.`);
     const n = p.effect.without.count, e = p.effect, lead = p.prepay.leaves - p.invest.leaves;
-    const ahead = lead >= 0 ? { label: 'Prepaying wins by', value: short(lead) } : { label: 'Investing wins by', value: short(-lead) };
+    const ahead = lead >= 0 ? { label: 'Prepaying is better by', value: short(lead) } : { label: 'Investing is better by', value: short(-lead) };
     return {
       caseLine,
       headline: p.evenPct !== undefined
         ? { label: 'Break-even investment return', brief: 'Break-even return', value: pct(p.evenPct), unit: 'p.a.' }
-        : { label: 'Prepaying wins', brief: 'Prepaying wins', value: 'at any return', unit: 'up to 60% per year' },
+        : { label: 'Prepaying is better', brief: 'Prepaying better', value: 'at any return', unit: 'up to 60% per year' },
       figures: [
         { label: 'If you prepay', value: short(p.prepay.leaves) },
         { label: 'If you invest', value: short(p.invest.leaves) },
@@ -42,7 +42,7 @@ const spec: Spec = {
         { label: 'Tenure reduced by', value: by(e.monthsSaved) },
       ],
       insight: p.evenPct !== undefined
-        ? `Prepaying gives a certain ${pct(v.rate!)}, tax-free. Investing wins only above ${pct(p.evenPct)} ${v.tax! > 0 ? 'before tax' : 'per year'}.`
+        ? `Prepaying gives a certain ${pct(v.rate!)}, tax-free. Investing is better only above ${pct(p.evenPct)} ${v.tax! > 0 ? 'before tax' : 'per year'}.`
         : `With ${pct(v.tax!)} tax on gains, no return up to 60% per year beats prepaying this loan.`,
       working: [
         { title: 'If you prepay', lines: [
@@ -74,7 +74,7 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Prepay Loan or Invest Calculator: ${bar(r) ? `investing must beat ${r.headline.value}` : 'prepaying wins'}`,
+  title: (r) => `Prepay Loan or Invest Calculator: ${bar(r) ? `investing must beat ${r.headline.value}` : 'prepaying is better'}`,
   description: (r) => `${r.caseLine.split(';')[0]}: ${bar(r) ? `investing has to earn more than ${r.headline.value} per year to beat prepaying` : 'after tax, no return up to 60% per year beats prepaying'}. Compare both after tax.`,
   quick(v) {
     return {

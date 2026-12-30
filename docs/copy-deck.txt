@@ -1,0 +1,591 @@
+# What the calculators say as a reader types, finished with its figures
+# Written by the copy deck: never edit it by hand. Read the changed lines aloud before you merge.
+
+## apr-calculator
+
+insight
+  EMIs of ₹16,252 are on ₹5 lakh, but you have the use of only ₹4.88 lakh.
+  With no fees, the APR is the same as the interest rate.
+
+problem
+  The charges are too high for this loan amount. Check the fee and other charges.
+
+## cagr-calculator
+
+insight
+  The simple average of 21.4% overstates the return because it ignores compounding.
+  The investment lost 84.16% per year on average.
+  Over one year, CAGR is the same as the total return.
+
+## capital-gains-tax-calculator
+
+insight
+  Long-term gain: ₹1,25,000 is exempt and the rest is taxed at 12.5% plus 4% cess.
+  You pay the lower tax: ₹52,000 at 12.5%, or ₹19,326 at 20% with indexation.
+  Short-term gain (held 24 months or less), taxed at your 30% slab rate plus 4% cess.
+  Debt funds bought from 1 April 2023 are taxed at your 30% slab rate, plus 4% cess.
+  No tax. A long-term loss offsets only long-term gains, this year or in the next 8 years.
+  Short-term gain, taxed at 20% plus cess. Held over 12 months, the tax is ₹35,750.
+  Your yearly exemption is already used, so the full gain is taxed at 12.5% plus 4% cess.
+
+## car-loan-eligibility-calculator
+
+gap
+  How to bridge this ₹7.61 lakh gap
+  This ₹12 lakh car needs a loan of ₹10 lakh. You are eligible for ₹2.39 lakh. Choose one option, or combine them.
+  1. Increase the down payment
+  A total down payment of ₹9.61 lakh buys this car with a ₹2.39 lakh loan.
+  2. Choose a lower-priced car
+  Your ₹2 lakh and the loan you qualify for buy a car at this on-road price.
+  3. Add an earning co-applicant
+  In-hand income of at least this much covers the ₹10 lakh loan at 50% FOIR.
+  In-hand income of at least this much covers the ₹8.5 crore loan at 50% FOIR. The lender's LTV limit still leaves ₹1.48 crore to pay in cash.
+  Your income already supports ₹17 lakh. The gap here is the down payment.
+  The lender finances 85% of any price, so the rest must come from you.
+
+insight
+  You qualify for the ₹10 lakh this car needs. With it, your EMIs take 24.5% of your salary.
+  Your income supports an EMI of ₹5,000. A ₹10 lakh loan needs ₹20,856.
+  Your cash covers the full price, so this car needs no loan.
+  The lender finances 85% of the price. You need ₹1 lakh more cash.
+
+problem
+  Your existing EMIs leave no capacity for a new loan within 50% of income.
+
+## car-loan-emi-calculator
+
+insight
+  After 2 years you still owe ₹6.53 lakh. If you sell the car then, that is cleared first.
+  The loan closes within a year. Interest adds ₹49,416 to the on-road price.
+  After 1 year you still owe ₹6.96 lakh. If you sell the car then, that is cleared first.
+
+problem
+  The down payment covers the price of the car, so there is nothing to borrow.
+
+## compound-interest-calculator
+
+insight
+  Compounding adds ₹35,892 over simple interest, and the gap widens with time.
+  Compound interest is the same as simple interest on these figures.
+
+## credit-card-interest-calculator
+
+insight
+  Paying only the minimum due takes 18 years 9 months and costs ₹2.03 lakh in interest.
+  Paying only the minimum due takes 6 months and costs ₹119 in interest.
+  A steady ₹5,175 per month clears it in 2 years 9 months and costs ₹69,708 in interest.
+  3.5% per month compounds to 51.11% per year on an unpaid balance.
+  Paying only the minimum due takes 2 years and costs ₹15,592 in interest.
+  Paying only the minimum due takes 1 year 1 month and costs ₹25,265 in interest.
+
+problem
+  At ₹5,000 per month this balance never clears, because the first month's interest alone is ₹3,50,000. Pay more than that to bring it down.
+
+## daily-interest-calculator
+
+insight
+  Repaying ten days early saves ₹657.53.
+  Compounding adds ₹87.42 over simple interest for the same days.
+
+## depreciation-calculator
+
+insight
+  WDV is higher than SLM for the first 2 years. At 45.07% it ends at the scrap value.
+  WDV is lower than SLM from the first year. At 95% it ends at the scrap value.
+  WDV is higher than SLM in the first year. At 63.16% it ends at the scrap value.
+  WDV is higher than SLM for the first 2 years.
+
+problem
+  Scrap value must be less than the cost. Change it under More options.
+
+## discount-calculator
+
+insight
+  An extra 10% off would make the total discount 28%, not 30%.
+  Enter a discount to see your savings.
+  At 100% off, the item is free.
+  The total is 24%, not 25%: the second discount applies to the reduced price.
+
+## doubling-time-calculator
+
+insight
+  The rule of 72 is accurate to within a month at this rate.
+  The rule of 72 is off by 28 months at this rate.
+  The rule of 72 is off by 1 month at this rate.
+
+## dscr-calculator
+
+insight
+  After every loan payment, ₹9.15 lakh of the year's cash is left.
+  The year's cash of ₹5.5 lakh is ₹8.85 lakh short of the ₹14.35 lakh of loan payments.
+  To reach 1.25×, limit the new loan to ₹30.67 lakh.
+  Existing repayments are lower than the interest on those loans. Check both figures.
+
+## education-loan-emi-calculator
+
+insight
+  Paying interest during the course would cut the EMI to ₹24,902 and save ₹2.07 lakh.
+  Left unpaid, this interest adds ₹5.25 lakh to the loan and ₹2.07 lakh to its cost.
+
+## effective-annual-rate-calculator
+
+insight
+  Compare offers on this figure: 12.12% compounded quarterly works out the same.
+  Compare offers on this figure: 11.88% compounded monthly works out the same.
+
+## emi-calculator
+
+insight
+  Interest is over half of each EMI until year 12. Part-payments before then save the most.
+  Principal takes the larger share of every EMI from the first one.
+
+## epf-calculator
+
+insight
+  ₹2,083 per month of the employer's share goes to pension (EPS), not to this balance.
+  With no pension deduction, the employer's full 12% goes to EPF.
+
+## fd-calculator
+
+insight
+  With quarterly compounding, a 7% rate gives an effective yield of 7.19% per year.
+  With monthly compounding, a 7% rate gives an effective yield of 7.23% per year.
+  With half-yearly compounding, a 7% rate gives an effective yield of 7.12% per year.
+  With yearly compounding, a 7% rate gives an effective yield of 7% per year.
+
+## flat-vs-reducing-rate-calculator
+
+insight
+  A 10% flat rate costs the same as 17.92% on a reducing balance. Compare on that.
+
+## gold-loan-calculator
+
+insight
+  Above ₹2.5 lakh, RBI asks the lender for a detailed credit assessment.
+  Up to ₹2.5 lakh, RBI does not ask for a detailed credit assessment.
+  RBI allows 1 kg of ornaments per borrower, so only 1 kg is counted.
+  Held at ₹5 lakh: a larger loan would fall under RBI's lower LTV limit.
+
+## gratuity-calculator
+
+insight
+  Each further year adds ₹28,846. A raise lifts the gratuity for all past years too.
+  The formula gives ₹57.69 crore; the statutory maximum is ₹20 lakh. Some pay more.
+  11 months counts as a full year because it is more than 6 months. That adds ₹28,846.
+  4 months more of service would count as a full year and add ₹28,846.
+  1 month more of service would count as a full year and add ₹28,846.
+  For a fixed-term contract, each month of service adds ₹2,404.
+
+problem
+  Gratuity needs at least 5 years of continuous service. Your entry is 0 months. A fixed-term contract needs 1 year; select it under More options. No minimum applies on death or disablement.
+
+## gst-calculator
+
+insight
+  GST is 18% of the price before tax, or 15.25% of the final bill.
+  Do not subtract 18% from the bill. That gives ₹8,200, which is ₹274.58 too low.
+  At 0% there is no GST to add or remove.
+
+## home-loan-balance-transfer-calculator
+
+insight
+  You recover the switching costs in month 14.
+  Never breaks even: costs exceed interest saved.
+  With no switching costs, you save from month 1.
+
+problem
+  The new rate (8.45%) is not lower than your current rate (1%), so a transfer saves nothing.
+
+## home-loan-eligibility-calculator
+
+gap
+  How to bridge this ₹15.34 lakh gap
+  This ₹60 lakh home needs a loan of ₹48 lakh. You are eligible for ₹32.66 lakh. Choose one option, or combine them.
+  1. Increase the down payment
+  A total down payment of ₹27.34 lakh buys this home with a ₹32.66 lakh loan.
+  2. Lower the property budget
+  A ₹32.66 lakh loan plus your ₹12 lakh buys a home at this price, excluding stamp duty and registration.
+  3. Add an earning co-applicant
+  A spouse, parent or earning family member with at least this net income, at 50% FOIR, covers the full ₹48 lakh loan.
+  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. At 60%, this rent covers the gap. Test it under More options.
+  A spouse, parent or earning family member with at least this net income, at 50% FOIR, covers the ₹37.5 crore loan. RBI's LTV limit caps the loan on this home at ₹37.5 crore, so you also need ₹12.38 crore more cash.
+  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. At 60%, this rent covers the income for ₹37.5 crore. Test it under More options.
+  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. Test it under More options.
+
+insight
+  Your income supports an EMI of ₹25,000. A ₹48 lakh loan needs ₹36,738.
+  You qualify for the ₹48 lakh this home needs.
+  Your down payment covers the full price, so this home needs no loan.
+  The last EMI falls at age 100, past the usual retirement age of 60.
+
+problem
+  Banks cannot finance the full price of a home. For this ₹60 lakh home you need a down payment of at least ₹27.34 lakh.
+  Your existing EMIs use up the full 50% of income allowed for EMIs, so there is no capacity for a new loan.
+
+## home-loan-emi-calculator
+
+insight
+  At 8.95% from year 3, the same EMI adds 1 year 8 months and ₹6.82 lakh interest.
+  At 20.5% from year 3, the same EMI adds 9 years 5 months and ₹76.25 lakh interest.
+  Over 1 year the interest comes to ₹1.85 lakh on a loan of ₹40 lakh.
+  At 8.95% from year 3, the same EMI adds 9 months and ₹3.2 lakh interest.
+  Over 20 years the interest comes to ₹43.01 lakh on a loan of ₹40 lakh.
+  At 13.45% from year 3, the old EMI would not cover the interest. It must rise to ₹47,210.
+  At 8.95% from year 2, the same EMI adds 2 years and ₹8.01 lakh interest.
+  At 8.95% from year 6, the same EMI adds 1 year and ₹4.1 lakh interest.
+
+## hra-calculator
+
+insight
+  Your rent sets the limit. A rent of ₹5,00,000 per year would give the maximum exemption.
+  Enter your basic salary to see how much of the HRA is exempt.
+  Your rent is within 10% of salary (₹10,00,00,000), so your full HRA is taxable.
+  You receive no HRA, so there is no exemption.
+  Your full HRA is exempt.
+  You pay no rent, so your full HRA is taxable.
+
+## income-tax-calculator
+
+beside c80
+  Statutory limit: ₹1,50,000.
+  Statutory limit: ₹1,50,000 applied.
+
+beside health
+  Statutory limit: ₹25,000.
+  Statutory limit: ₹25,000 applied.
+
+beside home
+  Statutory limit: ₹2,00,000.
+  Statutory limit: ₹2,00,000 applied.
+
+beside nps
+  Statutory limit: ₹50,000.
+  Statutory limit: ₹50,000 applied.
+
+beside parents
+  Statutory limit: ₹25,000.
+  Statutory limit: ₹25,000 applied.
+
+beside rest
+  No limit is applied to this amount.
+
+insight
+  The old regime is cheaper only if deductions reach ₹5,43,776. You entered ₹1,50,000.
+  No income tax is payable in either regime.
+  No tax in the new regime: the rebate covers taxable income up to ₹12 lakh.
+  The old regime is cheaper only if deductions reach ₹5,43,776. You have entered none.
+  The old regime saves ₹97,500 and stays cheaper from ₹5.44 lakh of deductions.
+
+## inflation-calculator
+
+insight
+  At 6% inflation, prices double about every 11.9 years.
+
+## insurance-policy-return-calculator
+
+insight
+  A term plan with the rest invested at 7% gives ₹3.98 lakh more than the policy.
+  The policy gives ₹10.56 lakh more than a term plan with the rest invested at 7%.
+  At 7%, the investment runs out in year 11 and cannot match the policy's income.
+
+problem
+  The term plan premium is as high as the policy premium, so nothing is left to invest. Check both figures.
+  The policy term (20 years) is shorter than the premium payment period (40 years). Change one of them.
+  The policy term (1 year) is shorter than the premium payment period (10 years). Change one of them.
+  The policy pays nothing back on these figures. Enter the maturity amount or the yearly income.
+
+## irr-calculator
+
+insight
+  You get back 2.4 times what you paid, which is 5.72% per year for the time it was invested.
+  You get back less than you paid, a loss of 26.06% per year.
+
+problem
+  IRR needs money paid and money received. Enter at least one amount of each.
+  No yearly return fits these figures. Check the amounts.
+
+## kisan-vikas-patra-calculator
+
+insight
+  The doubling period is fixed at purchase. Rate changes apply only to new certificates.
+  At 3% the period is worked out from the rate. The notified one can differ by a month.
+
+## loan-against-property-calculator
+
+gap
+  How to bridge this ₹99.35 crore gap
+  You need ₹100 crore and are eligible for ₹65 lakh. Choose one option, or combine them.
+  Property worth ₹153.85 crore in all supports ₹100 crore at 65% LTV.
+  2. Add an earning co-applicant
+  Your income already supports ₹70.79 lakh.
+  This is the largest loan both limits allow, with an EMI of ₹68,859.
+
+insight
+  Your income supports ₹70.79 lakh, but 65% of the value is the limit here.
+  The property would support ₹65 crore, but your income supports only ₹70.79 lakh.
+  At 65% LTV, this property supports ₹65 lakh, whatever your income.
+
+problem
+  Your existing EMIs leave no capacity for a new loan within 50% of income.
+
+## loan-amount-calculator
+
+insight
+  At 9.5% the maximum drops to ₹32.18 lakh. With 5 more years it rises to ₹37.26 lakh.
+  At 9.5% the maximum drops to ₹35.68 lakh.
+
+## loan-offer-comparison-calculator
+
+insight
+  Offer A is cheaper after 5 years 6 months. Before that, Offer B costs less.
+  Offer B costs less from the first month, however early you close the loan.
+  Offer A is cheaper after 3 years. Before that, Offer B costs less.
+  Offer B has the lower APR, but Offer A costs ₹4,429 less in all.
+  Offer A is cheaper after 7 years 1 month. Before that, Offer B costs less.
+  Offer A is cheaper after 2 months. Before that, Offer B costs less.
+  Offer A costs less from the first month, however early you close the loan.
+  Offer A is cheaper after 6 years 10 months. Before that, Offer C costs less.
+
+problem
+  The charges on one offer are too high for this loan amount. Check its fee and other charges.
+
+## loan-prepayment-calculator
+
+insight
+  Keeping the EMI saves the most. A lower EMI instead would save only ₹4.78 lakh.
+  Keeping the EMI would save ₹14.57 lakh and end the loan 3 years 9 months sooner.
+
+problem
+  After EMI 24 only ₹9,579 is outstanding, so this amount closes the loan. Try a smaller prepayment.
+  This loan has 12 EMIs. Choose an EMI number before the last one.
+
+## lumpsum-calculator
+
+insight
+  At 12% per year, money doubles about every 6.1 years.
+
+## net-worth-calculator
+
+insight
+  18% of your assets can be turned into cash quickly.
+  You owe ₹12 lakh more than you own.
+
+## nps-calculator
+
+insight
+  At least 20% must buy an annuity. The pension uses an example annuity rate of 6%.
+  A corpus of up to ₹8 lakh can be withdrawn whole. Above it, part must buy an annuity.
+
+## nsc-calculator
+
+insight
+  Interest, paid at maturity, grows from ₹7,700 in year 1 to ₹10,359 in year 5.
+
+## percentage-calculator
+
+insight
+  Shortcut: 1,500% of 20 gives the same answer.
+  The remaining 1,480 is 98.67% of 1,500.
+  A 98.67% decrease reverses this increase, because it applies to the larger value of 1,500.
+
+## personal-loan-eligibility-calculator
+
+gap
+  How to bridge this ₹9.83 crore gap
+  You need ₹10 crore and are eligible for ₹17.05 lakh. Choose one option, or combine them.
+  1. Add an earning co-applicant
+  A spouse or parent with at least this in-hand income covers the full ₹10 crore at 50% FOIR.
+  Even over 7 years, the EMI on ₹10 crore is above your ₹37,500 limit.
+  This is the largest loan your present income supports at 11.5% over 5 years.
+
+insight
+  Every ₹1,000 of existing EMI would lower this loan by ₹45,470.
+  Closing your existing EMIs would raise the loan by about ₹2.27 lakh.
+  Your income supports an EMI of ₹37,500. A ₹10 crore loan needs ₹21,99,261.
+
+problem
+  Your existing EMIs leave no capacity for a new loan within 50% of income.
+
+## personal-loan-emi-calculator
+
+insight
+  Only ₹4,88,200 reaches you, so the true yearly cost (APR) is 14.68%, not 13%.
+  With no processing fee, the APR is the same as the 13% interest rate.
+
+## post-office-fd-calculator
+
+insight
+  Paid yearly, interest does not compound. A cumulative FD would grow to ₹1.45 lakh.
+  Interest compounds quarterly, so 6.9% pays ₹7,081 instead of ₹6,900.
+
+## post-office-monthly-income-scheme-calculator
+
+insight
+  Closing early (after 1 year) costs ₹18,000 before 3 years and ₹9,000 after that.
+
+problem
+  The limit for a single account is ₹9 lakh. Enter ₹9 lakh or less, or choose a joint account under More options (up to ₹15 lakh).
+
+## ppf-calculator
+
+insight
+  Depositing in March, not by 5 April, would cut the maturity value by ₹2.7 lakh.
+  Depositing in full by 5 April would raise the maturity value by ₹1.24 lakh.
+
+problem
+  The PPF limit is ₹1,50,000 per year. Enter ₹1,50,000 or less.
+
+## prepay-or-invest-calculator
+
+insight
+  Prepaying gives a certain 8.5%, tax-free. Investing is better only above 8.5% per year.
+  Prepaying gives a certain 8.5%, tax-free. Investing is better only above 11.87% before tax.
+
+problem
+  Only ₹50,000 is outstanding, so ₹5 lakh would leave little or no loan to compare. Enter a smaller lump sum.
+
+## present-value-calculator
+
+insight
+  At 8% per year, any amount above ₹4.63 lakh today is better than waiting.
+  At a 0% discount rate, future money is worth the same as money today.
+  A lump sum of ₹67.1 lakh today equals ₹10 lakh per year for 10 years.
+
+## profit-margin-calculator
+
+insight
+  To earn a 20% margin, you need to add 25% to the cost, not 20%.
+  You lose ₹9,99,99,99,000 on every sale. Price above ₹10,00,00,00,000 to make a profit.
+  The selling price equals the cost, so there is no profit or loss.
+
+## purchasing-power-calculator
+
+insight
+  To keep its value, the money must earn at least 6% per year after tax.
+  The return is above inflation, so the money gains real value every year.
+  The balance grows, but 3% is below inflation of 6%, so it buys less each year.
+
+## rd-calculator
+
+insight
+  The money goes in month by month, so it earns about half the interest of an equal FD.
+
+## real-return-calculator
+
+insight
+  The balance grows but buys less. You need 8.57% per year before tax to match inflation.
+  In today's money, ₹1 lakh becomes ₹3.76 lakh: a real 14.15% per year, not 30%.
+
+## rent-vs-buy-calculator
+
+insight
+  Buying breaks even only if the home price grows 6.56% per year. You assumed 5%.
+  On these figures, no rate of home price growth makes buying match renting.
+  Buying stays ahead if the home price grows more than 2.37% per year. You assumed 5%.
+
+## retirement-calculator
+
+insight
+  If the corpus earns 7%, not 8%, after retirement, the SIP needed is ₹28,718.
+  With no return after retirement, the corpus must equal all future expenses: ₹14.13 crore.
+  No SIP needed: your savings grow to ₹17,000.06 crore; you need ₹4.86 crore.
+
+## salary-calculator
+
+insight
+  You take home 85.4% of your CTC. Another 14.4% goes to PF and gratuity.
+  You take home 87.8% of your CTC. Another 12% goes to PF.
+
+problem
+  No monthly salary is left after these deductions. Reduce the variable pay or increase the CTC.
+
+## salary-hike-calculator
+
+insight
+  After 5% inflation, your purchasing power rises by 14.29%, not 20%.
+  You would need a 166566.67% hike to return to ₹10,00,00,000.
+  The hike is below inflation of 30%.
+
+## scss-calculator
+
+insight
+  Closing early costs ₹22,500 in year 2 and ₹15,000 after that.
+
+problem
+  The SCSS limit is ₹30 lakh per person. Enter ₹30 lakh or less.
+
+## simple-interest-calculator
+
+insight
+  Interest stays at ₹8,000 every year as it is worked on the original principal.
+
+## sip-calculator
+
+insight
+  From year 7, your money earns more in a year than you invest in it.
+  Growth stays below what you invest each year. A longer period gives it more time.
+
+## sip-delay-calculator
+
+insight
+  You miss the 12 instalments with the longest time to grow, worth ₹1.2 lakh when paid.
+
+problem
+  A delay of 30 years leaves no time to invest before your goal in 15 years. Reduce the delay or extend the goal.
+
+## sip-goal-calculator
+
+insight
+  Starting 5 years later raises the SIP needed from ₹19,819 to ₹43,041 per month.
+  Over 1 year, most of the target comes from your own investment, not growth.
+  Your existing ₹100 crore reaches the target at this return. No SIP is needed.
+
+## sip-vs-lumpsum-calculator
+
+insight
+  A lump sum grows for the full 10 years; SIP money for about half that time on average.
+  A lump sum grows for the full 1 year; SIP money for about half that time on average.
+  At a 0% return, both options end with the amount invested.
+
+## step-up-sip-calculator
+
+insight
+  The step-up adds ₹36.38 lakh. Your SIP reaches ₹37,975 per month in the last year.
+  With no step-up, the SIP stays at ₹10,000 per month throughout.
+  A SIP of one year has no step-up, as the first increase comes after 12 instalments.
+
+## sukanya-samriddhi-calculator
+
+insight
+  Deposits end when she is 16. The balance then earns ₹18.04 lakh over the last 6 years.
+
+problem
+  The Sukanya Samriddhi limit is ₹1,50,000 per year. Enter ₹1,50,000 or less.
+
+## swp-calculator
+
+insight
+  The corpus runs out early. Withdraw less, slow the yearly increase or start with more.
+  In year 1 the corpus earns more than you withdraw. Rising withdrawals can overtake it.
+  In year 1 the corpus earns more than you withdraw.
+
+## working-capital-calculator
+
+beside cut
+  Collecting 10 days sooner reduces receivables by ₹5,47,945.
+  These figures give no reduction in receivables.
+
+gap
+  These figures follow common lending practice and are separate from the cash cycle. The bank fixes the actual limit after studying your accounts.
+  Cash credit at 25% margin
+  Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit. No RBI rule fixes the margin.
+  25% of the stock and receivables left after unpaid suppliers. This part must be your own money.
+  Turnover norm: 20% of sales
+  The minimum limit under this norm for a micro or small enterprise, on its projected sales, for limits up to ₹5 crore. It comes from the Nayak Committee.
+  Your share in that norm: 5%
+  The norm takes the total need as 25% of sales, and the owner brings in this part.
+  This is above ₹5 crore, so the norm does not apply.
+
+insight
+  You pay on day 30 and collect on day 105. You or a bank must fund those 75 days.
+  Customers pay before suppliers are due, so supplier credit funds the cycle.

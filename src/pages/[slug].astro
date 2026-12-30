@@ -16,7 +16,7 @@ import Icon from '../components/Icon.astro';
 import NextSteps from '../components/NextSteps.astro';
 import Rules from '../components/Rules.astro';
 import { toneOf } from '../kit/icons';
-import { deskOf, hintsShow, readsDown } from '../kit/balance';
+import { deskOf, hintsShow, readsDown, traysHtml } from '../kit/balance';
 import { ADS } from '../kit/build';
 import { SITE, showDate, stampOf } from '../kit/site';
 import { above as stepsTo, calculatorPage } from '../kit/schema';
@@ -94,7 +94,7 @@ const JUMPS = [['calculator', 'Calculator'], ['summary', 'Summary'], ['compariso
     <div class="inputs" data-boxes>
     <section class:list={['sheet', 'boxes', { 'hints-show': hintsShow(main, v) }]} aria-label="Your figures">
       <h2>Your figures</h2>
-      <div class="trays">{main.map((f) => <Fragment set:html={boxOf(f)} />)}</div>
+      <div class="trays" set:html={traysHtml(main, boxOf)} />
       {facts && <div class:list={['facts', { auto: !r.facts }]} data-out="facts" set:html={factsHtml({ facts })} />}
     </section>
     {/* On a desk the foot of the boxes' own card (.inputs): opening it lengthens that card alone, and the answer stays in view beside it. */}

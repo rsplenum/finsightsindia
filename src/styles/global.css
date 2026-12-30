@@ -162,6 +162,14 @@ html:not(.js) .share { display: none; }
 .field legend { float: left; width: 100%; margin-bottom: 0.5rem; } .field legend + .chips { clear: both; }
 .said { font-size: 0.8125rem; color: var(--ink-2); margin-left: auto; text-align: right; } .said:empty { display: none; }
 .said.bad { color: var(--bad); font-weight: 600; flex-basis: 100%; text-align: left; }
+/* A small grid of short boxes in one tile: the lines of a comparison, each named at its head, or one line of boxes with their own names over them. */
+.cells { --name: 1rem; display: flex; flex-direction: column; gap: 0.375rem; padding: 0.75rem; border-radius: 17px; background: var(--wash); min-width: 0; } .trays > .cells { flex: 1 0 auto; }
+.cells .field { padding: 0; border-radius: 0; background: none; position: relative; container-type: normal; } .cells .said { display: none; } .cells .said.bad:not(:empty) { display: block; position: absolute; top: calc(100% + 2px); left: 0; bottom: auto; right: auto; z-index: 3; width: max-content; max-width: 13rem; padding: 0.25rem 0.5rem; border-radius: 8px; background: var(--card); box-shadow: var(--lift-1); font-size: 0.75rem; } .cells .field:nth-last-child(1) .said.bad { left: auto; right: 0; }
+.cells-row, .cells-head { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.375rem; align-items: center; } [data-named] > :is(.cells-row, .cells-head) { grid-template-columns: var(--name) minmax(0, 1fr) minmax(0, 0.88fr) minmax(0, 1.4fr); }
+.cells-head { margin: 0; font-size: 0.8125rem; line-height: 1.25rem; font-weight: 600; color: var(--ink-2); } .cells-row > b { font-size: 0.9375rem; font-weight: 650; white-space: nowrap; } .cells-row > b span { display: none; } .cells-row:not(:has(> .field:not([hidden]))) { display: none; }
+.cells .box input { width: 100%; font-size: 1.0625rem; padding: 0.4rem 0.375rem 0.4rem 0.625rem; min-height: 2.75rem; } .cells .box .unit { padding-inline: 0.625rem 0; font-size: 0.9375rem; } .cells .box .unit + input { padding-left: 0.25rem; } .cells .box input + .unit { padding-inline: 0 0.5rem; } .cells .field label:not(.sr) { font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; margin-bottom: 0.25rem; }
+.adds > div { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.25rem; } .adds .hint { margin: 0.5rem 0 0; } .adds button { display: none; min-height: 2.75rem; padding: 0 0.875rem; border: 0; border-radius: 11px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hold); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 620; cursor: pointer; } .adds button[data-step='-1'] { background: none; box-shadow: none; color: var(--ink-2); font-weight: 560; } .adds button:hover { background: var(--tint); }
+.adds[data-count='2'] [data-at='2'], .adds[data-count='3'] [data-at='3'], .adds[data-count='4'] [data-at='4'] { display: inline-block; }
 .box { display: flex; align-items: stretch; border-radius: 13px; background: var(--card); overflow: hidden; box-shadow: inset 0 0 0 1px var(--hold), 0 1px 2px rgba(15, 23, 42, .05); transition: box-shadow .2s; }
 .box:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .box:has([aria-invalid='true']) { box-shadow: inset 0 0 0 1.5px var(--bad); }
@@ -371,7 +379,9 @@ html:not(.js) .rows { display: none; }
 .rows-chart { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr) auto; gap: 0.7rem 0.875rem; align-items: center; margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.3; }
 .rows-chart > div { display: contents; } .rows-chart dt { color: var(--c-ink-2); } .rows-chart dd { margin: 0; } .rows-chart .fig { text-align: right; font-weight: 620; white-space: nowrap; }
 .rows-chart i { display: block; height: 0.875rem; border-radius: 5px; background: var(--part-0); transition: width .4s var(--ease); } .rows-chart .lit i { background: var(--hue); } .rows-chart .lit dt { color: var(--c-ink); font-weight: 600; }
-.dark[data-lit='second'] .rows-chart > div:not(.lit) i { background: rgba(255, 255, 255, .3); }
+.rows-chart i b { display: block; height: 100%; min-width: 3px; margin-left: auto; background: rgba(255, 255, 255, .86); } .part-0 { background: var(--hue); } .part-1 { background: rgba(255, 255, 255, .86); }
+.out:has(.part-1) .dark { --part-1: rgba(255, 255, 255, .86); } .rows-chart i:has(b) { overflow: hidden; }
+.dark .rows-chart:has(.lit) > div:not(.lit) i { background: rgba(255, 255, 255, .3); }
 
 /* Under the bars: the reader's figure on its way to the one that would change the answer (a filled line, and a mark where it turns), and a
    short ledger. */
@@ -432,6 +442,7 @@ html:not(.js) .rows { display: none; }
   .plot { margin-top: 0.25rem; grid-template-rows: minmax(9rem, 1fr) auto; } .chart svg { height: 0; min-height: 100%; } .axis { font-size: 0.75rem; } /* the bars ask for no height of their own, and take what is left */
   .ends { gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; line-height: 1rem; } .ends .split-key { gap: 0 0.5rem; font-size: 0.75rem; letter-spacing: -0.01em; } .ends .split-key i { margin-right: 0.25rem; }
   /* A bar has the whole width, its name and its figure over it, and takes what height there is. */
+  .rows-chart:has(i b) { min-height: 7.75rem; }
   .rows-chart { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; align-items: stretch; gap: 0.75rem; margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.25rem; }
   .rows-chart > div { display: grid; grid-template: auto minmax(0.75rem, 1fr) / minmax(0, 1fr) auto; gap: 0.3125rem 0.75rem; align-items: center; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; align-self: stretch; } .rows-chart .fig { grid-area: 1 / 2; } .rows-chart i { height: 100%; max-height: 2rem; border-radius: 6px; } .rows-chart:not(:has(> :nth-child(3)), :has(+ .scale > p)) i { max-height: 2.75rem; border-radius: 8px; }
   /* Under two or three bars there is room for the scale, a name over each of its two figures. A ledger is left to a desk: its lines stand in the working below. */
@@ -496,7 +507,7 @@ html:not(.js) .rows { display: none; }
   /* The boxes: a row holds one box, or two short ones. */
   .trays { flex-flow: row wrap; gap: var(--row-gap) 0.4375rem; } .boxes { gap: 0.5rem; }
   .boxes > h2 { font-size: 1rem; line-height: 1.5rem; padding: 0.375rem 0.875rem 0; } .tight .boxes { gap: 0.25rem; } .tight .boxes > h2 { padding-top: 0.125rem; }
-  .trays > .field { flex: 1 0 100%; min-width: 0; } .trays > [data-half] { flex: 1 0 calc(50% - 0.21875rem); }
+  .trays > .field, .trays > .cells { flex: 1 0 100%; min-width: 0; } .cells { --name: 3.25rem; padding: var(--row-top) 0.875rem var(--row-foot); border-radius: 16px; justify-content: center; } .cells-row > b { font-size: 0.875rem; } .cells-row > b span { display: inline; } .cells .box input { min-height: var(--box-h); font-size: 1.0625rem; } .cells .field label:not(.sr) { font-size: 0.875rem; } .adds button { min-height: 2.125rem; font-size: 0.8125rem; } .adds .hint { font-size: 0.75rem; line-height: 1.0625rem; } .trays > [data-half] { flex: 1 0 calc(50% - 0.21875rem); }
   .field { position: relative; padding: var(--row-top) 0.875rem var(--row-foot); border-radius: 16px; container-type: inline-size; } .field-head { flex-wrap: nowrap; align-items: center; margin-bottom: var(--head-gap); line-height: 1.25rem; }
   .field label:not(.chip), .field legend { font-size: 0.875rem; line-height: 1.25rem; } .field label:not(.chip) { white-space: nowrap; } .field legend { margin-bottom: 0.3rem; } .said { min-width: 0; font-size: 0.75rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .said.bad { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.375rem; z-index: 2; background: var(--card); white-space: normal; padding: 0.25rem 0.5rem; border-radius: 8px; box-shadow: var(--lift-1); }

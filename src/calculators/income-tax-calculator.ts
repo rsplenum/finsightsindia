@@ -20,7 +20,7 @@ const input = (v: Values): TaxIn => ({ salary: v.salary!, other: v.other!, age: 
 /** A section's box. A figure over the limit stays in the box as typed; the line under it says what the tax was worked on. */
 const section = (s: Section, label: string, hint: string): Field => rupees(BOXES.find((b) => b[0] === s)![1], label, 0, 0, 90000000, 10000, undefined, { more: true, when: guided, hint, says: (v) => {
   const c = claims(v).claims.find((x) => x.section === s)!, over = c.limit !== undefined && c.entered > c.limit;
-  return c.limit === undefined ? { text: 'Not section-capped here. Used as entered.' } : { text: `Statutory limit: ${rs(c.limit)}${over ? ' applied' : ''}.`, applied: over };
+  return c.limit === undefined ? { text: 'No limit is applied to this amount.' } : { text: `Statutory limit: ${rs(c.limit)}${over ? ' applied' : ''}.`, applied: over };
 } });
 const older = (id: string, label: string, when: (v: Values) => boolean): Field => choice(id, label, 0, [{ value: 0, label: 'No' }, { value: 1, label: 'Yes' }], { more: true, when });
 
@@ -102,7 +102,7 @@ const spec: Spec = {
       c.new.tax === 0 && c.old.tax === 0 ? 'No income tax is payable in either regime.'
       : c.new.tax === 0 ? `No tax in the new regime: the rebate covers taxable income up to ${short(DATA.new.rebate.incomeUpTo)}.`
       : c.lower === 'old' ? `The old regime saves ${rs(c.saving)} and stays cheaper from ${short(c.breakEven ?? 0)} of deductions.`
-      : c.breakEven !== undefined ? `The old regime is cheaper only if deductions reach ${rs(c.breakEven)}. ${guided(v) ? 'Yours are' : 'You entered'} ${rs(x.deductions)}.`
+      : c.breakEven !== undefined ? `The old regime is cheaper only if deductions reach ${rs(c.breakEven)}. ${x.deductions > 0 ? `${guided(v) ? 'Yours are' : 'You entered'} ${rs(x.deductions)}` : 'You have entered none'}.`
       : 'Tax is the same in both regimes.';
     return {
       caseLine,

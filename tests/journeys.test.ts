@@ -13,10 +13,10 @@ const steps = (slug: string, v: Values = {}) => { const s = bySlug(slug)!, at: V
 describe('the journeys', () => {
   it('are the four the owner named, in order, with no step drawn before it has a page', () => {
     expect(LIVE.map((j) => [j.name, j.stops.map((s) => s.at[0])])).toEqual([
-      ['Home buying journey', ['home-loan-eligibility-calculator', 'home-loan-emi-calculator', 'loan-prepayment-calculator', 'home-loan-balance-transfer-calculator']],
+      ['Home buying journey', ['home-loan-eligibility-calculator', 'home-loan-emi-calculator', 'loan-offer-comparison-calculator', 'home-loan-balance-transfer-calculator']],
       ['Salary and tax journey', ['salary-calculator', 'hra-calculator', 'income-tax-calculator', 'capital-gains-tax-calculator']],
       ['Investing and retirement journey', ['sip-calculator', 'retirement-calculator', 'swp-calculator', 'purchasing-power-calculator']],
-      ['Business loan journey', ['dscr-calculator', 'apr-calculator', 'emi-calculator']],
+      ['Business loan journey', ['dscr-calculator', 'working-capital-calculator', 'apr-calculator']],
     ]);
     const all = LIVE.flatMap((j) => j.stops.flatMap((s) => s.at));
     expect(new Set(all).size).toBe(all.length);
@@ -26,7 +26,7 @@ describe('the journeys', () => {
     for (const j of LIVE) j.stops.forEach((stop, i) => stop.at.forEach((slug) => {
       const to = steps(slug).map((s) => s.to), after = j.stops.slice(i + 1).map((s) => s.at[0]!);
       for (const a of after) expect(to, slug).toContain(a);
-      const kept = to.filter((x) => journeyOf(x)?.journey === j).map((x) => journeyOf(x)!.at);
+      const kept = to.filter((x) => journeyOf(x)?.journey === j).map((x) => journeyOf(x)!.at).filter((x, n, all) => all.indexOf(x) === n); // one stop may hold two pages
       expect(kept.filter((k) => k > i), slug).toEqual(after.map((_, k) => i + 1 + k));
     }));
   });
@@ -42,7 +42,7 @@ describe('the journeys', () => {
     }
   });
   it('carries the figures of the case: the loan, the pay, the exempt HRA, the highest slab', () => {
-    expect(steps('home-loan-emi-calculator', { amount: 7000000, rate: 9, years: 15 }).slice(0, 2).map((s) => s.set)).toMatchObject([{ amount: 7000000, rate: 9, years: 15 }, { owed: 7000000, left: 180, old: 9 }]);
+    expect(steps('home-loan-emi-calculator', { amount: 7000000, rate: 9, years: 15 }).slice(0, 2).map((s) => s.set)).toMatchObject([{ amount: 7000000, rateA: 9, years: 15 }, { owed: 7000000, left: 180, old: 9 }]);
     // Exempt HRA of ₹2.6 lakh, by hand: rent 3,60,000 less a tenth of 10,00,000. It is entered under its own section, and the tax page uses it whole.
     const [taxed] = steps('hra-calculator'), page = bySlug('income-tax-calculator')!;
     expect(taxed!.set).toEqual({ salary: 2000000, by: 1, rest: 260000 });

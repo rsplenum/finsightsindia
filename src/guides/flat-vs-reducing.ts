@@ -26,8 +26,8 @@ export const FLAT_REDUCING: Guide = {
   name: 'Flat vs reducing rate and APR',
   h1: 'Flat rate vs reducing balance, and the APR',
   title: 'Flat Rate vs Reducing Balance Loans: KFS and APR Explained',
-  description: `A ${FLAT}% flat rate is about ${two(f.truePct)} on a reducing balance over ${M / 12} years. How fees and GST raise the APR, and what RBI’s Key Facts Statement must show.`,
-  lede: 'Why a low flat rate can be the costlier loan, and the one figure to compare.',
+  description: `A ${FLAT}% flat rate is about ${two(f.truePct)} on a reducing balance over ${M / 12} years. Conversion table, APR with fees and GST, and RBI’s Key Facts Statement rules.`,
+  lede: 'Flat and reducing balance rates compared, with the APR after fees and GST.',
   summary: `A flat rate and a reducing rate cannot be compared directly, because each charges interest on a different amount.
 
 - Flat rate: Interest is charged on the full loan until the last EMI, even though you have already repaid a part.
@@ -35,7 +35,7 @@ export const FLAT_REDUCING: Guide = {
 
 That is why the same EMI shows a much lower rate when it is quoted flat. To compare loans fairly, use the annual percentage rate (APR). It puts the interest, the fees and the GST on them into one yearly rate, and lenders must show it in the Key Facts Statement.`,
   sections: [
-    { id: 'difference', jump: 'The difference', h2: 'Same rate, two different loans', blocks: [
+    { id: 'difference', jump: 'The difference', h2: 'Interest at the same rate, flat and reducing', blocks: [
       `Every EMI repays part of the loan, so you owe less each month. A reducing rate charges interest on that smaller balance. A flat rate ignores your repayments and charges interest on the original amount throughout.`,
       { table: { caption: `${short(LOAN)} for ${M / 12} years, both quoted at ${FLAT}%`, head: ['Item', 'Flat rate (₹)', 'Reducing rate (₹)'], rows: [['EMI', plain(f.instalment), plain(r.first)], ['Total interest', plain(f.interest), plain(r.interest)], ['Total repaid', plain(LOAN + f.interest), plain(LOAN + r.interest)]] } },
       { list: [`<b>Flat interest</b> = loan × rate × years`, `${rs(LOAN)} × ${FLAT}% × ${M / 12} = ${rs(f.interest)}`, `<b>EMI</b> = (${rs(LOAN)} + ${rs(f.interest)}) ÷ ${M} = ${rs(f.instalment)}`] },
@@ -46,7 +46,7 @@ That is why the same EMI shows a much lower rate when it is quoted flat. To comp
       `As a quick check, multiply a flat rate by about 1.8 for terms of one to three years. The exact multiple depends on the rate and the term, so use the ${open('flat-vs-reducing-rate-calculator', { amount: LOAN, flat: FLAT, years: M / 12 }, 'flat vs reducing rate calculator')} before you sign.`,
       `Early repayment also works differently. On a reducing loan, a part payment lowers all later interest. On a flat loan, the interest was fixed at the start, so ask how much of it the lender will waive if you close early.`,
     ] },
-    { id: 'fees', jump: 'Fees and APR', h2: 'How fees and GST raise the real rate', blocks: [
+    { id: 'fees', jump: 'Fees and APR', h2: 'Effect of fees and GST on the APR', blocks: [
       `A processing fee is usually taken from the loan before you receive it, but you pay EMIs on the full amount. On ${short(LOAN)}, a ${FEE}% fee is ${rs(short1.fee)} and ${GST_PCT}% GST on it is ${rs(short1.gst)}. You receive ${rs(short1.net)} and repay ${short(LOAN)} with interest.`,
       `The annual percentage rate (APR) is the yearly rate at which your EMIs repay the money you actually received.`,
       { table: { caption: `APR with a ${FEE}% fee and ${GST_PCT}% GST`, head: ['Loan term', `${pct(REDUCING)} reducing`, `${FLAT}% flat`], rows: TERMS.map((m) => [y(m), two(apr(m, false).aprPct), two(apr(m, true).aprPct)]), note: `On ${short(LOAN)}, with charges of ${rs(charges)}.` } },

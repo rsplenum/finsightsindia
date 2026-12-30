@@ -6,7 +6,8 @@ import { transferPlan } from '../../engine/loan-transfer';
 import { READING } from '../../engine/dscr';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import type { Words } from './types';
-import { bands, bars, curve, stacks } from './visuals';
+import { freedBy } from '../../engine/working-capital';
+import { bands, bars, curve, stacks, timeline } from './visuals';
 
 const FOIR_WORDS = ['Room for a new EMI = Income × FOIR − Existing EMIs', 'Loan = EMI × ((1 + r)<sup>n</sup> − 1) ÷ (r × (1 + r)<sup>n</sup>)'];
 const FOIR_WHERE: [string, string][] = [['FOIR', 'share of income a lender lets all EMIs take'], ['r', 'monthly rate (annual rate ÷ 12)'], ['n', 'number of months']];
@@ -95,6 +96,36 @@ export const BORROW: Record<string, Words> = {
       { q: 'What if I close the loan early?', a: `Your real cost goes above the APR, because the fee is already paid and is spread over fewer months. A ${pct(c.v.fee!)} fee on a loan closed after 1 year costs about as much as a 1-year loan: ${c.at({ years: 1 }).main}. Ask about foreclosure charges as well.` },
     ],
   },
+  'loan-offer-comparison-calculator': {
+    formula: ['Fees with GST = Processing fee + 18% GST on it + Other charges', 'Total cost of credit = Total interest + Fees with GST', 'Loan − Fees with GST = Σ EMI ÷ (1 + i)<sup>k</sup>, and APR = i × 12'],
+    where: [['Other charges', 'legal, valuation and insurance, as billed'], ['i', 'the one monthly rate that makes both sides equal'], ['k', 'the month of each EMI, from 1 to the last']],
+    proof: (c) => { const [a, b] = [offerLine(c, 0), offerLine(c, 1)]; return `Offer B ${b} − Offer A ${a} = ${c.fig('Saved')} saved with ${c.main}`; },
+    rule: (c) => { const w = c.r.working.at(-1)!, even = c.fig('Break-even'), k = Number(/\d+/.exec(w.lines[0]!.note!)![0]); return timeline('When Offer A becomes cheaper', c.v.years! * 12, [
+      { at: 0, when: 'Day one', says: `Offer A costs ${w.lines[3]!.value} more in charges` }, { at: k, when: even, says: 'Interest saved equals this', lit: true }, { at: c.v.years! * 12, when: yrs(c.v.years!), says: `Offer A has saved ${c.fig('Saved')}` },
+    ], 'Until the middle mark, the extra charges on Offer A are more than the interest it has saved. If you close the loan before then, Offer B costs less.'); },
+    faqs: (c) => { const five = c.at({ years: 5 }); return [
+      { q: 'Should I choose the loan with the lower interest rate?', a: `Yes, if the interest you save is more than the extra charges. On ${short(c.v.amount!)} over ${yrs(c.v.years!)}, ${pct(c.v.rateA!)} with ${offerFees(c, 0)} of charges costs ${c.fig('Saved')} less than ${pct(c.v.rateB!)} with ${offerFees(c, 1)}. If the same loan is taken for 5 years instead, ${five.main} is cheaper by ${five.fig('Saved')}.` },
+      { q: 'How do I compare loans if I plan to close early?', a: `Compare what each has cost by the month you expect to close: its charges, plus the interest paid until then. In the example, the lower rate needs ${c.fig('Break-even')} to recover its extra charges. Banks cannot charge an individual for closing a floating-rate home loan early, so no closing charge needs to be added.` },
+      { q: 'How much GST is added to a loan processing fee?', a: `GST is added at 18% of the fee. A 0.5% fee on ${short(c.v.amount!)} is ${rs(c.v.amount! * 0.005)}, and GST makes it ${rs(c.v.amount! * 0.005 * 1.18)}. Lenders often quote the fee as "plus GST", so ask for the full amount in rupees and check it against the Key Facts Statement.` },
+      { q: 'Is loan insurance counted when comparing offers?', a: 'Yes. RBI counts insurance the lender collects for an insurer as part of the APR. Enter the premium under other charges for the offer that asks for it. Also ask for a quote without the cover, because a separate policy may cost less and stays with you if you move the loan.' },
+      { q: 'What if one offer has a lower APR but a higher total cost?', a: 'This happens when the tenures differ. A longer loan can charge less per year and still cost more in all, because interest runs for more years. The longer loan has the smaller EMI, so take it if you cannot afford the larger one. If you may close early, compare the interest and charges up to that month.' },
+    ]; },
+  },
+  'working-capital-calculator': {
+    formula: ['Cash conversion cycle = Inventory days + Debtor days − Creditor days', 'Net working capital = Inventory + Receivables − Payables', 'Each part = Yearly amount ÷ 365 × Days'],
+    where: [['Inventory, payables', 'worked on the yearly cost of goods sold'], ['Receivables', 'worked on yearly sales'], ['Payables', 'what you owe suppliers']],
+    proof: (c) => { const l = c.r.working[1]!.lines; return `${l[0]!.value} + ${l[1]!.value} − ${l[2]!.value} = ${c.main}`; },
+    rule: (c) => { const { stock, debtors, creditors } = c.v as Record<string, number>, end = Math.max(1, stock! + debtors!, creditors!); return timeline('Cash conversion cycle by day', end, [
+      { at: 0, when: 'Day 0', says: 'Stock arrives on credit' }, { at: creditors!, when: `Day ${creditors}`, says: 'You pay the supplier', lit: true }, { at: stock!, when: `Day ${stock}`, says: 'Stock is sold on credit' }, { at: stock! + debtors!, when: `Day ${stock! + debtors!}`, says: 'The customer pays', lit: true },
+    ].sort((a, b) => a.at - b.at), `From paying the supplier to being paid is ${c.fig('Cash conversion')}. That gap has to be funded by the owner or a bank.`); },
+    faqs: (c) => { const up = c.at({ sales: c.v.sales! * 1.2, cogs: c.v.cogs! * 1.2 }), gross = c.v.sales! - c.v.cogs!; return [
+      { q: 'What is a good cash conversion cycle?', a: 'There is no single figure for all businesses. Compare your cycle with your own last year and with others in the same trade. A grocery shop that sells for cash can have a negative cycle, while an exporter may wait more than 100 days. If your days are rising, check whether stock or collections are the cause.' },
+      { q: 'What does a negative cash conversion cycle mean?', a: 'Your customers pay before your suppliers must be paid, so supplier credit funds your stock. It is common in cash retail and in work paid for in advance. If sales fall, you must pay earlier supplier bills from lower sales, so keep some cash in reserve.' },
+      { q: 'Why does a profitable business run out of cash?', a: `Higher sales need more stock and create more unpaid bills before the extra profit is received. If sales here grow 20%, working capital rises from ${c.main} to ${up.main} on the same days. The year's gross profit is ${short(gross)}, but rent, salaries, interest and tax are paid out of it first. If less than ${rs(money(up.main) - money(c.main))} is left, the owner or a bank must provide the rest.` },
+      { q: 'How is a cash credit limit decided?', a: `Banks usually take stock and receivables, deduct unpaid suppliers and apply a margin that each bank sets for itself. For micro and small enterprises, RBI's norm is at least 20% of yearly sales for limits up to ₹5 crore. The two methods can give very different limits, and a bank may use other methods for larger limits.` },
+      { q: 'How much working capital does faster collection save?', a: `Each day you collect sooner reduces receivables by one day of sales. With ${short(c.v.sales!)} of sales, each day is worth ${rs(c.v.sales! / 365)}, so collecting 10 days sooner saves ${short(freedBy({ sales: c.v.sales!, cogs: 0, stockDays: 0, debtorDays: c.v.debtors!, creditorDays: 0 }, 10).cash)}. This is a one-time reduction, and it lasts only while customers keep paying on the new terms.` },
+    ]; },
+  },
   'dscr-calculator': {
     formula: ['DSCR = Cash available ÷ Loan payments due in the year', 'Cash available = Net profit after tax + Depreciation + Term loan interest', 'Loan payments = Existing principal and interest + New EMI × 12'],
     where: [['Depreciation', 'added back because no cash is paid'], ['Term loan interest', 'added back because it is also in the payments']],
@@ -114,6 +145,9 @@ type C = Parameters<Words['proof']>[0];
 /** The car page's two limits as its working prints them. */
 const limits = (c: C) => ({ eligible: Number(c.r.working[2]!.lines.at(-1)!.value.replace(/\D/g, '')) });
 const incomeLimit = (c: C) => c.r.working[0]!.lines.at(-1)!.value;
+/** One offer's total cost and its charges, as the comparison's own working prints them. */
+const offerLine = (c: C, i: number) => c.r.working[i]!.lines.at(-1)!.value, offerFees = (c: C, i: number) => c.r.working[i]!.lines[3]!.value;
+const money = (shown: string) => Number(shown.replace(/\D/g, ''));
 const loan = (c: C) => c.v.amount!, charges = (c: C) => Number(c.fig('Fees with GST').replace(/\D/g, ''));
 /** The dearest car on a salary with ₹2 lakh of cash, as the car page's own engine works it. */
 function budget(c: C, salary: number) { return carLoan({ income: salary, foirPct: c.v.foir!, otherEmi: 0, ratePct: c.v.rate!, months: c.v.years! * 12, price: 1000000, cash: 200000, ltvPct: c.v.ltv! })!.budget; }

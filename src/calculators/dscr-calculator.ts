@@ -14,7 +14,7 @@ const spec: Spec = {
   rank: 11,
   name: 'DSCR and business loan',
   h1: 'DSCR calculator for a business loan',
-  lede: 'A one-year check of cash against loan payments.',
+  lede: 'Cash available in one year against the loan payments due.',
   fields: [
     rupees('profit', 'Annual net profit after tax', 1800000, 0, 10000000000, 100000, [1000000, 1800000, 3000000, 5000000]),
     rupees('depreciation', 'Annual depreciation', 300000, 0, 10000000000, 50000, undefined, { slim: 'list' }),
@@ -40,7 +40,7 @@ const spec: Spec = {
       ],
       insight: v.interest! > v.repay! ? 'Existing repayments are lower than the interest on those loans. Check both figures.'
         : meets ? `After every loan payment, ${short(d.left)} of the year's cash is left.`
-        : d.left < 0 ? `The year's cash falls ${short(-d.left)} short of the loan payments.` : d.most > 0 ? `To reach ${aim}, limit the new loan to ${short(d.most)}.` : `Existing repayments alone take the DSCR below ${aim}.`,
+        : d.left < 0 ? d.cash > 0 ? `The year's cash of ${short(d.cash)} is ${short(-d.left)} short of the ${short(d.due)} of loan payments.` : `There is no cash to meet the year's loan payments of ${short(d.due)}.` : d.most > 0 ? `To reach ${aim}, limit the new loan to ${short(d.most)}.` : `Existing repayments alone take the DSCR below ${aim}.`,
       working: [
         { title: 'Cash available for debt service', lines: [
           { label: 'Net profit after tax', value: rs(v.profit!) }, { op: '+', label: 'Depreciation', note: 'a cost with no cash paid', value: rs(v.depreciation!) }, { op: '+', label: 'Interest on term loans', note: 'already deducted from profit', value: rs(v.interest!) },
@@ -89,7 +89,7 @@ const spec: Spec = {
   ],
   aside: { says: 'Need a year-by-year DSCR statement with moratorium, existing loan schedules, and lowest-year bank checks?', does: 'Build a bank-ready DSCR statement at ArthaGanit', href: 'https://arthaganit.com/dscr/' },
   checked: '2026-12-28',
-  related: ['apr-calculator', 'emi-calculator', 'loan-against-property-calculator', 'loan-amount-calculator'],
+  related: ['apr-calculator', 'emi-calculator', 'loan-against-property-calculator', 'working-capital-calculator'],
   card: (r) => `${r.caseLine}: DSCR ${r.headline.value}`,
 };
 export default spec;

@@ -112,6 +112,7 @@ const spec: Spec = {
       x.basis === 'loss' ? (x.gain === 0 ? 'Sale value equals cost, so there is no gain and no tax.'
         : `No tax. ${x.longTerm ? 'A long-term loss offsets only long-term gains' : 'A short-term loss offsets any capital gain'}, this year or in the next ${RULES.lossCarriedForYears} years.`)
       : x.basis === 'equityLong' ? (x.taxable === 0 ? `This is a long-term gain within the ${rs(FREE)} yearly exemption, so no tax is payable.`
+        : x.exempt === 0 ? `Your yearly exemption is already used, so the full gain is taxed at ${x.ratePct}% plus ${CESS_PCT}% cess.`
         : `Long-term gain: ${rs(x.exempt)} is exempt and the rest is taxed at ${x.ratePct}% plus ${CESS_PCT}% cess.`)
       : x.basis === 'equityShort' ? `Short-term gain, taxed at ${x.ratePct}% plus cess. Held over ${x.thresholdMonths} months, the tax is ${short(capitalGain({ ...input(v), heldMonths: x.thresholdMonths + 1 }).tax)}.`
       : x.basis === 'propertyChoice' ? `You pay the lower tax: ${short(c!.plainTotal)} at ${LONG}, or ${short(c!.indexedTotal)} at ${INDEXED} with indexation.`

@@ -9,6 +9,10 @@
     "conduct": { "label": "RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", "read": "2026-12-28" },
     "goldAll": { "label": "RBI, Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47), for every regulated lender", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859&Mode=0", "read": "2026-12-28" },
     "kfs": { "label": "RBI, Key Facts Statement for Loans and Advances (RBI/2024-25/18), 15 April 2024", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", "read": "2026-12-28" },
+    "msmeFaq": { "label": "RBI, FAQs on MSMEs, updated 29 July 2025", "url": "https://www.rbi.org.in/scripts/FAQDisplay.aspx?Id=84", "read": "2026-12-30" },
+    "msme": { "label": "RBI, Master Direction, Lending to MSME Sector, updated 9 February 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11060", "read": "2026-12-30" },
+    "ucb": { "label": "RBI, Urban Co-operative Banks (Credit Facilities) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13028&Mode=0", "read": "2026-12-30" },
+    "advances": { "label": "RBI, Master Circular on Management of Advances (RBI/2005-06/112), since replaced", "url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=2430", "read": "2026-12-30" },
     "act": { "label": "Income-tax Act, 2025 (Act No. 30 of 2025)", "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation", "read": "2026-12-28" },
     "rules": { "label": "Income-tax Rules, 2026 (CBDT Notification No. 22/2026, 20 March 2026)", "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf", "read": "2026-12-28" },
     "bill": { "label": "Finance Bill, 2026 (Bill No. 3 of 2026): old-regime slabs", "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf", "read": "2026-12-28" },
@@ -41,7 +45,14 @@
     "validWorkingDays": { "value": 3, "doc": "kfs", "where": "paragraph 5", "words": "shall have a validity period of at least three working days for loans having tenor of seven days or more" },
     "apr": { "doc": "kfs", "where": "paragraph 3(c)", "words": "the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility" },
     "unlisted": { "doc": "kfs", "where": "paragraph 8", "words": "Any fees, charges, etc. which are not mentioned in the KFS, cannot be charged by the REs to the borrower at any stage during the term of the loan, without explicit consent of the borrower." },
+    "insurance": { "doc": "kfs", "where": "paragraph 7", "words": "Charges recovered from the borrowers by the REs on behalf of third-party service providers on actual basis, such as insurance charges, legal charges etc., shall also form part of the APR and shall be disclosed separately." },
     "illustration": { "amount": 20000, "ratePct": 15, "months": 24, "charges": 400, "emi": 970, "aprPct": 17.07, "doc": "kfs", "where": "Annex B" }
+  },
+  "capital": {
+    "turnover": { "doc": "msmeFaq", "where": "question 7", "words": "working capital limits to SSI units is computed on the basis of minimum 20% of their estimated turnover up to credit limit of Rs.5 crore" },
+    "drawing": { "doc": "ucb", "where": "paragraph 208", "words": "Actual drawals may be allowed on the basis of drawing power to be determined by UCBs after excluding unpaid stocks." },
+    "mpbf": { "ownPct": 25, "doc": "advances", "where": "paragraph 3.1.2", "words": "The earlier prescription regarding Maximum Permissible Bank Finance (MPBF), based on a minimum current ratio of 1.33:1, recommended by Tandon Working Group has been withdrawn." },
+    "supplierDays": { "value": 45, "doc": "msmeFaq", "where": "question 14", "words": "The agreement between seller and buyer shall not exceed more than 45 days." }
   },
   "tax": {
     "marginal": { "doc": "act", "where": "section 156(2)(b)", "old": "section 87A", "words": "an amount equal to the amount by which the income-tax payable on such total income is in excess of the amount by which the total income exceeds twelve lakh rupees" },
