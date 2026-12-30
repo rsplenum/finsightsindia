@@ -14,7 +14,8 @@
     "check": "node scripts/check.mjs",
     "check:ads": "PUBLIC_ADSENSE_ENABLED=true astro build --outDir dist-ads && AUDIT_DIST=dist-ads node scripts/audit-aio.mjs && CHECK_DIST=dist-ads CHECK_PORT=4390 node scripts/check.mjs",
     "verify": "vitest run && astro build && node scripts/audit-aio.mjs && node scripts/check.mjs",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "indexnow": "node scripts/indexnow-ping.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
