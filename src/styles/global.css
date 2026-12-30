@@ -442,6 +442,7 @@ html:not(.js) .rows { display: none; }
   .plot { margin-top: 0.25rem; grid-template-rows: minmax(9rem, 1fr) auto; } .chart svg { height: 0; min-height: 100%; } .axis { font-size: 0.75rem; } /* the bars ask for no height of their own, and take what is left */
   .ends { gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; line-height: 1rem; } .ends .split-key { gap: 0 0.5rem; font-size: 0.75rem; letter-spacing: -0.01em; } .ends .split-key i { margin-right: 0.25rem; }
   /* A bar has the whole width, its name and its figure over it, and takes what height there is. */
+  .rows-chart:has(i b) { min-height: 7.75rem; }
   .rows-chart { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; align-items: stretch; gap: 0.75rem; margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.25rem; }
   .rows-chart > div { display: grid; grid-template: auto minmax(0.75rem, 1fr) / minmax(0, 1fr) auto; gap: 0.3125rem 0.75rem; align-items: center; } .rows-chart dd:not(.fig) { grid-area: 2 / 1 / 3 / 3; align-self: stretch; } .rows-chart .fig { grid-area: 1 / 2; } .rows-chart i { height: 100%; max-height: 2rem; border-radius: 6px; } .rows-chart:not(:has(> :nth-child(3)), :has(+ .scale > p)) i { max-height: 2.75rem; border-radius: 8px; }
   /* Under two or three bars there is room for the scale, a name over each of its two figures. A ledger is left to a desk: its lines stand in the working below. */
