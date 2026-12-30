@@ -89,7 +89,7 @@ const spec: Spec = {
   ],
   aside: { says: 'Need a year-by-year DSCR statement with moratorium, existing loan schedules, and lowest-year bank checks?', does: 'Build a bank-ready DSCR statement at ArthaGanit', href: 'https://arthaganit.com/dscr/' },
   checked: '2026-12-28',
-  related: ['apr-calculator', 'emi-calculator', 'loan-against-property-calculator', 'loan-amount-calculator'],
+  related: ['apr-calculator', 'emi-calculator', 'loan-against-property-calculator', 'working-capital-calculator'],
   card: (r) => `${r.caseLine}: DSCR ${r.headline.value}`,
 };
 export default spec;

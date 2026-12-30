@@ -122,6 +122,7 @@ async function boot() {
     if (!typing) input.value = fmt(f, v, L);
     const said = el.querySelector<HTMLElement>('.said')!;
     said.textContent = saidOf(f, v, L);
+    if (f.adds) el.dataset.count = String(v);
     said.classList.remove('bad');
     input.removeAttribute('aria-invalid');
     el.querySelectorAll<HTMLElement>('[data-chip]').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.chip! === v)));
@@ -222,6 +223,8 @@ async function boot() {
     else if (t.dataset.step) set(f.id, values[f.id]! + +t.dataset.step * f.step);
     else return;
     show();
+    // A button that adds or takes away a line of a grid gives way to the next one, which keeps the reader's place.
+    if (t.dataset.at) el.querySelector<HTMLElement>(`[data-at="${values[f.id]}"]`)?.focus();
   });
 
   async function copy(text: string): Promise<boolean> {

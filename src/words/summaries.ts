@@ -129,6 +129,23 @@ How you repay matters too. If you pay everything in one go at the end, the limit
 Charges such as the processing fee are usually taken out of the loan before you receive it. You get less money, but the EMI is still worked out on the full amount. You pay more for every rupee you actually received, so the APR is higher than the quoted interest rate.
 
 The gap is wider on a short loan, because the same charges are spread over fewer months. RBI requires lenders to show the APR in the Key Facts Statement, so use it to compare offers.`,
+  'loan-offer-comparison-calculator': `The cheaper loan is the one that costs less after its fees, not the one with the lower interest rate. Two costs decide it.
+
+- Interest: A lower rate saves a little every month, so the saving builds up slowly.
+- Upfront charges: The processing fee, 18% GST on it, and legal, valuation and insurance charges are all paid on day one.
+
+A low rate with high charges starts behind and catches up only if you keep the loan long enough. Close or move the loan before then, and the offer with the higher rate and lower charges costs less.
+
+To put both costs in one number, compare the APR, the yearly cost of the loan with its charges counted. RBI requires lenders to print it in the Key Facts Statement, so ask each lender for that page before you choose.`,
+  'working-capital-calculator': `Working capital is the cash a business has locked in stock and unpaid customer bills, after using the credit its suppliers give.
+
+- Inventory days: how long goods stay with you before they are sold.
+- Debtor days: how long customers take to pay after the sale.
+- Creditor days: how long your suppliers wait for their money.
+
+Add the first two and take away the third. The answer is the cash conversion cycle, the number of days you must fund yourself. A longer cycle needs more cash, even when every sale makes a profit. If it is below zero, customers pay you before you pay suppliers.
+
+To need less cash, collect sooner, hold less stock or agree longer supplier credit. For small businesses, RBI's norm is a bank limit of at least 20% of yearly sales, up to ₹5 crore.`,
   'dscr-calculator': `DSCR, the debt service coverage ratio, tells a bank whether a business earns enough cash in a year to pay that year's loan dues.
 
 Start with profit after tax. Add back depreciation, because no cash leaves the business for it. Add back loan interest too, because it is counted in the loan dues. Then divide by the principal and interest due that year.

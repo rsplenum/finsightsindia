@@ -91,7 +91,7 @@ const spec: Spec = {
     { label: 'RBI, Key Facts Statement for Loans & Advances, RBI/2024-25/18, paragraphs 6 to 8 and Annex B (what the APR counts, and a worked example)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
   ],
   checked: '2026-12-28',
-  related: ['flat-vs-reducing-rate-calculator', 'personal-loan-emi-calculator', 'home-loan-balance-transfer-calculator', 'effective-annual-rate-calculator'],
+  related: ['loan-offer-comparison-calculator', 'flat-vs-reducing-rate-calculator', 'personal-loan-emi-calculator', 'home-loan-balance-transfer-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} APR`,
 };
 export default spec;

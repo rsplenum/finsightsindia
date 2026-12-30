@@ -3,6 +3,7 @@
  * the other half: no calculator cites a document this list leaves out. */
 import { SPECS } from './registry';
 import { LAWS } from '../words';
+import { GUIDES } from '../guides';
 
 interface Doc { doc: string; sets: string; href: string }
 const RBI = 'https://www.rbi.org.in/Scripts/', POST = 'https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/', PIB = 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=', BILLS = 'https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/';
@@ -13,6 +14,10 @@ const LIST: { body: string; docs: Doc[] }[] = [
     { doc: 'Commercial Banks, Credit Facilities Directions, 2025', sets: 'the share of a home\'s price a bank may lend, the limits on a loan against gold, and what a bank decides for itself on property and personal loans', href: RBI + 'BS_ViewMasDirections.aspx?id=13156' },
     { doc: 'Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47)', sets: 'the 85%, 80% and 75% limits, the 12-month cap on repayment at maturity and how gold is valued', href: RBI + 'NotificationUser.aspx?Id=12859&Mode=0' },
     { doc: 'Key Facts Statement for Loans and Advances (RBI/2024-25/18)', sets: 'what the APR of a loan counts, and how it is worked', href: RBI + 'NotificationUser.aspx?Id=12663&Mode=0' },
+    { doc: 'FAQs on MSMEs, updated 29 July 2025', sets: 'the turnover norm for a small business\'s working capital limit, and how soon a small supplier must be paid', href: 'https://www.rbi.org.in/scripts/FAQDisplay.aspx?Id=84' },
+    { doc: 'Master Direction, Lending to MSME Sector, updated 9 February 2026', sets: 'that banks follow the Nayak Committee on working capital', href: RBI + 'BS_ViewMasDirections.aspx?id=11060' },
+    { doc: 'Urban Co-operative Banks, Credit Facilities Directions, 2025, as updated to 1 October 2026', sets: 'the turnover norm in full, and drawing power after unpaid stock', href: RBI + 'NotificationUser.aspx?Id=13028&Mode=0' },
+    { doc: 'Master Circular on Management of Advances (RBI/2005-06/112), since replaced', sets: 'that the older formula for the most a bank may lend, called MPBF, is no longer prescribed', href: RBI + 'BS_CircularIndexDisplay.aspx?Id=2430' },
     { doc: 'Press release 2026-2027/1602, Lending and Deposit Rates of Scheduled Commercial Banks, November 2026', sets: 'the rate the home loan pages open at', href: RBI + 'BS_PressReleaseDisplay.aspx?prid=64080' },
   ] },
   { body: 'Income tax: Parliament, the Finance Ministry and the CBDT', docs: [
@@ -55,12 +60,12 @@ const LIST: { body: string; docs: Doc[] }[] = [
   ] },
 ];
 
-/** The latest day any calculator read each document. */
+/** The latest day any calculator or guide read each document. */
 const READ = new Map<string, string>();
-for (const c of [...SPECS.flatMap((s) => s.sources ?? []), ...LAWS]) if (c.date > (READ.get(c.href) ?? '')) READ.set(c.href, c.date);
+for (const c of [...SPECS.flatMap((s) => s.sources ?? []), ...LAWS, ...GUIDES.flatMap((g) => g.sources)]) if (c.date > (READ.get(c.href) ?? '')) READ.set(c.href, c.date);
 export const CITED = [...READ.keys()];
 export const PRIMARY = LIST.map((g) => ({ body: g.body, docs: g.docs.map((d) => {
   const read = READ.get(d.href);
-  if (!read) throw new Error(`"How we check" lists a document no calculator cites: ${d.href}`);
+  if (!read) throw new Error(`"How we check" lists a document no calculator or guide cites: ${d.href}`);
   return { ...d, read };
 }) }));

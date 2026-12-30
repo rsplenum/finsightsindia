@@ -10,9 +10,8 @@ const JOURNEYS: Journey[] = [
   { name: 'Home buying journey', stops: [
     { name: 'Eligibility', at: ['home-loan-eligibility-calculator'] },
     { name: 'EMI', at: ['home-loan-emi-calculator'] },
-    { name: 'Compare offers', at: [] }, // the loan offer comparison, when it has a page
-    { name: 'Prepayment', at: ['loan-prepayment-calculator'] },
-    { name: 'Balance transfer', at: ['home-loan-balance-transfer-calculator'] },
+    { name: 'Compare offers', at: ['loan-offer-comparison-calculator'] },
+    { name: 'Transfer or prepay', at: ['home-loan-balance-transfer-calculator', 'loan-prepayment-calculator'] },
   ] },
   { name: 'Salary and tax journey', stops: [
     { name: 'In-hand salary', at: ['salary-calculator'] },
@@ -28,8 +27,8 @@ const JOURNEYS: Journey[] = [
   ] },
   { name: 'Business loan journey', stops: [
     { name: 'DSCR', at: ['dscr-calculator'] },
+    { name: 'Working capital', at: ['working-capital-calculator'] },
     { name: 'APR', at: ['apr-calculator'] },
-    { name: 'EMI', at: ['emi-calculator'] },
   ] },
 ];
 export const LIVE: Journey[] = JOURNEYS.map((j) => ({ ...j, stops: j.stops.filter((s) => s.at.length) }));

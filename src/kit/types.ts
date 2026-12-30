@@ -40,6 +40,11 @@ export interface Field {
   slim?: boolean | 'list';
   /** What stands beside the box's name in place of the amount in words, where a figure needs its date ("IBJA, 24 Dec 2026"). `undefined` leaves the words. */
   stamp?: (v: number) => string | undefined;
+  /** A short box of a small grid: boxes so marked that follow one another stand side by side, a line for each `row` under one line of headings (`col`), or a single line with
+   * each box's own name over it where there is no `row`. No slider, no − or + and no ready values; `label` stays whole for a reader who listens. */
+  cell?: { row?: string; col?: string };
+  /** `number` only, straight after a grid: how many of its lines are in use, as buttons that bring out the next line and put the last away. A name for each line past `min`. */
+  adds?: string[];
   /** Kept under one closed "More options" until the reader opens it. */
   more?: boolean;
   /** Shown only while this holds for the figures in the boxes, so a question the earlier answers do not call for is put away.
@@ -77,7 +82,7 @@ export interface Result {
      * rises and then falls has its highest year pointed out. `row` counts from 0. */
     mark?: { row: number; note: string; tone?: 'bad' } };
   /** The chart of a page with no years in it: lengths side by side, in the chart's place. */
-  bars?: { title: string; rows: { name: string; value: number; shown: string; lit?: boolean }[]; scale?: Scale;
+  bars?: { title: string; rows: { name: string; value: number; shown: string; lit?: boolean; /** How much of `value` is the second part of `key`, drawn at the bar's end. */ of?: number }[]; key?: [string, string]; scale?: Scale;
     /** A short ledger under the bars, so a page with two or three of them still says something of use in the room beside its answer. */
     ledger?: { title: string; rows: { name: string; shown: string; total?: boolean }[] } };
   /** Three or four short facts under the boxes: a scheme's fixed terms, or what the page has assumed for the reader. */

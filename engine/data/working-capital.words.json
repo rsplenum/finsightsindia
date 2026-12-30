@@ -1,0 +1,11 @@
+{
+  "title": "The words read at each source of working-capital.json",
+  "why": "Kept apart so that no page sends them to its reader. Each entry names the place in working-capital.json whose source it quotes; tests/source-words.test.ts holds the two files together.",
+  "words": [
+    { "at": "sources.faq", "words": "Banks have, however, been advised to sanction limits after proper appraisal of the genuine working capital requirements of the borrowers keeping in mind their business cycle and short-term credit requirement. As per Nayak Committee Report, working capital limits to SSI units is computed on the basis of minimum 20% of their estimated turnover up to credit limit of Rs.5 crore." },
+    { "at": "sources.msme", "words": "All scheduled commercial banks were advised vide our circular RPCD.PLNFS.BC.No. 61/06.0262/2000-01 dated March 2, 2001 to implement the Nayak Committee Recommendations." },
+    { "at": "sources.ucb", "words": "207. In accordance with these guidelines, the working capital requirement is to be assessed at 25 per cent of the projected turnover to be shared between the borrower and the UCB, viz. borrower contributing 5 per cent of the turnover as Net Working Capital (NWC) and UCB providing finance at a minimum of 20 per cent of the turnover. ... 208. ... Actual drawals may be allowed on the basis of drawing power to be determined by UCBs after excluding unpaid stocks." }
+  ],
+  "worked": { "what": "RBI's own example of the turnover method, in an older circular that has since been replaced; the shares are the same today", "turnover": 6000000, "need": 1500000, "bank": 1200000, "own": 300000,
+    "where": "RBI/2005-06/112, Master Circular on Management of Advances for urban co-operative banks, 11 August 2005, paragraph 2.5", "url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=2430" }
+}

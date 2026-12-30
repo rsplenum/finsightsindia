@@ -77,7 +77,7 @@ describe('no step is skipped', () => {
 const BANDS_HOME = ['90%', '₹30 lakh', '80%', '₹75 lakh', '75%'], BANDS_GOLD = ['85%', '₹2.5 lakh', '80%', '₹5 lakh', '75%'], QUARTER = '2026';
 const LIMITS: Record<string, string[]> = {
   'home-loan-eligibility-calculator': ['40%', '60%', ...BANDS_HOME, '10%', '25%'], 'personal-loan-eligibility-calculator': ['40%', '60%'], 'car-loan-eligibility-calculator': ['85%'],
-  'gold-loan-calculator': [...BANDS_GOLD, '22', '24'], 'dscr-calculator': ['1.00', '1.25'], 'flat-vs-reducing-rate-calculator': ['1.7', '1.9'],
+  'gold-loan-calculator': [...BANDS_GOLD, '22', '24'], 'dscr-calculator': ['1.00', '1.25'], 'loan-offer-comparison-calculator': ['18%'], 'working-capital-calculator': ['20%', '₹5 crore'], 'flat-vs-reducing-rate-calculator': ['1.7', '1.9'],
   'fd-calculator': ['₹50,000', '₹1 lakh'], 'ppf-calculator': ['15', '₹1.5 lakh', '7.1%', QUARTER, '5', '5', '5'], 'sukanya-samriddhi-calculator': ['10', '8.2%', QUARTER, '₹1.5 lakh', '15', '21', '6'],
   'nsc-calculator': ['5', '7.7%', QUARTER, '80'], 'kisan-vikas-patra-calculator': ['115', '9', '7', '7.5%', QUARTER, '80'], 'scss-calculator': ['8.2%', QUARTER, '60', '₹30 lakh', '5'],
   'post-office-fd-calculator': ['1', '2', '3', '5', '6.9%', '7.5%', QUARTER, '5', '80'], 'post-office-monthly-income-scheme-calculator': ['7.4%', QUARTER, '5', '₹9 lakh', '₹15 lakh'],
@@ -88,7 +88,7 @@ const LIMITS: Record<string, string[]> = {
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
   'new-vs-old-tax-regime-fy-2026-27': ['2026', '27', '80', '₹12.75 lakh', '₹75,000', '₹12.75 lakh', '₹12 lakh', '₹12.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
-  'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': ['2026', '8.2%', '7.4%', '7.7%', '7.5%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [],
+  'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': ['2026', '8.2%', '7.4%', '7.7%', '7.5%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [], 'how-to-compare-loan-offers-true-apr': ['18%'], 'working-capital-cash-conversion-cycle-india': [],
 };
 describe('no figure of an example is in an answer box', () => {
   for (const { s, text } of tools) it(s.slug, () => expect(figures(text)).toEqual(LIMITS[s.slug] ?? []));

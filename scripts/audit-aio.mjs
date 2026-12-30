@@ -153,7 +153,7 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   // The other way: each of those calculators leads back to the guide.
   for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
 }
-if (guides !== 6) faults.push(`${guides} guides were read: the site has 6`);
+if (guides !== 8) faults.push(`${guides} guides were read: the site has 8`);
 const labels = {};
 (function walk(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
@@ -172,7 +172,7 @@ const labels = {};
     }
   }
 })(DIST);
-if (main < 62) faults.push(`only ${main} calculators were read: the site has 62`);
+if (main < 64) faults.push(`only ${main} calculators were read: the site has 64`);
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
 console.log(`${guides} guides read as built.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);

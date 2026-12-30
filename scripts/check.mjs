@@ -508,7 +508,7 @@ async function visit(ctx, name, viewport, path) {
         await page.locator('.share-card > summary').click();
         await page.locator('[data-copy="link"]:visible').click();
         const copied = await page.waitForFunction(() => window.__copied, null, { timeout: 2000 }).then((h) => h.jsonValue()).catch(() => '');
-        const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .trays > .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
+        const now = new URL(page.url()), want = await page.evaluate(() => [...document.querySelectorAll('[data-boxes] .trays .field:not([hidden])')].map((f) => { const on = f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.querySelector('.box input, input[type="hidden"]').value.replace(/,/g, ''); return `${f.dataset.field}=${Number(on)}`; }).join('&'));
         if (copied !== `${now.origin}${now.pathname}?${want}`) fault(`the copied link is "${copied}", not the figures in the boxes: ${want}`);
         if (!copied.includes(now.search.slice(1))) fault(`the copied link "${copied}" leaves out the figure that was changed`);
         await shared(page, fault);
@@ -578,7 +578,7 @@ async function visit(ctx, name, viewport, path) {
       const tap = page.locator('[data-out="quick"] [data-set]:not([aria-current])').first();
       if (await tap.count()) {
         const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-out="quick"] tbody tr')].map((tr) => tr.innerText).join('|'));
-        const boxes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-boxes] .field')].map((f) => [f.dataset.field, Number(f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.dataset.kind === 'date' ? Date.parse(f.querySelector('.box input').value) / 864e5 : f.querySelector('.box input').value.replace(/,/g, ''))])));
+        const boxes = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-boxes] .field')].map((f) => [f.dataset.field, Number(f.dataset.kind === 'choice' ? f.querySelector('input:checked').value : f.dataset.kind === 'date' ? Date.parse(f.querySelector('.box input').value) / 864e5 : f.querySelector('.box input, input[type="hidden"]').value.replace(/,/g, ''))])));
         const was = await rows(), before = await boxes(), set = JSON.parse(await tap.getAttribute('data-set')), cell = await tap.evaluate((el) => (el.tagName === 'TD' ? el.innerText.trim() : ''));
         await (cell ? tap : tap.locator('td').first()).click();
         const after = await boxes();
@@ -740,12 +740,12 @@ async function onward(page, fault) {
   if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
   // Each box is moved, to its last ready value and then its first where it has them and by three steps where it has not, until every card
   // has followed. (A card may stand still for one figure: a scheme takes no more than its limit.) Their script comes in at the first touch.
-  const boxes = page.locator('[data-boxes] .trays > .field:not([hidden])');
+  const boxes = page.locator('[data-boxes] .trays > .field:not([hidden]), [data-boxes] .cells > .adds');
   for (let i = 0, n = await boxes.count(); i < n && moved.size < 3; i++) {
     const box = boxes.nth(i), ready = box.locator('button.chip:not([aria-pressed="true"]), label.chip:not(:has(input:checked))');
     for (const way of (await ready.count()) ? ['last', 'first'] : ['steps']) {
       if (way !== 'steps') await ready[way]().click();
-      else for (let k = 0; k < 3; k++) await box.locator('button[data-step="1"]').click();
+      else for (let k = 0; k < 3; k++) await box.locator('button[data-step="1"]:visible').first().click({ timeout: 2000 }).catch(() => {});
       if (!moved.size) await page.waitForFunction((was) => [...document.querySelectorAll('[data-next]')].some((a, j) => a.getAttribute('href') !== was[j]), at.map((c) => c.href), { timeout: 3000 }).catch(() => {});
       if (!(await page.locator('[data-out="answer"] .problem').count())) (await cards()).forEach((c, j) => { if (c.href !== at[j].href) moved.add(j); });
       if (moved.size === 3) break;
@@ -979,7 +979,7 @@ async function laptop(ctx, name, viewport, path) {
     return { calc: foot([calc]), boxes: foot(calc.querySelectorAll('[data-boxes] .trays .field')), answer: foot(calc.querySelectorAll('.headline-value')), chart: foot(sheets), open: !!calc.querySelector('details[open]'),
       bar: Math.round(at(top).height), band: Math.round(band.height), copy: !!copy && copy.getClientRects().length > 0 && at(copy).bottom <= band.bottom + 1 && at(copy).top >= band.top - 1 && Math.abs(at(copy).right - at(calc).right) <= 1 && at(copy).left > at(document.querySelector('h1')).left, acts: acts.length === 3 && acts.every((a) => Math.abs(a.top - acts[0].top) <= 1 && Math.abs(a.height - acts[0].height) <= 1) && acts[0].left > at(document.querySelector('.title h1')).left + (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.title h1')); return at(r).width; })() + 8, copies: [...document.querySelectorAll('[data-copy="link"]')].filter((e) => e.getClientRects().length).length,
       input: Math.round(at(boxes).width), share: at(boxes).width / at(calc).width, level: Math.round(at(out).top - at(boxes).top), slack: Math.round(at(out).bottom - Math.max(...halves.map((h) => h.bottom))),
-      narrow: [...calc.querySelectorAll('.field[data-kind="rupees"]')].filter((f) => f.getClientRects().length && at(f).width < at(boxes).width * .8).map((f) => f.dataset.field),
+      narrow: [...calc.querySelectorAll('.field[data-kind="rupees"]')].filter((f) => f.getClientRects().length && !f.closest('.cells') && at(f).width < at(boxes).width * .8).map((f) => f.dataset.field),
       loose: (() => { const f = [...calc.querySelectorAll('.trays > .field')].filter((e) => e.getClientRects().length); return f.filter((e) => at(e).width < at(boxes).width * .8 && !f.some((o) => o !== e && Math.abs(at(o).top - at(e).top) < 2)).map((e) => e.dataset.field); })(),
       svg: [...calc.querySelectorAll('.chart svg')].map((e) => at(e).width / at(e).height)[0] ?? 1, bars: Math.round([...calc.querySelectorAll('.chart svg')].map((e) => at(e).height)[0] ?? 999), out: Math.round(at(out).height) };
   });

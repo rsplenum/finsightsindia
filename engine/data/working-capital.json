@@ -1,0 +1,29 @@
+{
+  "title": "Working capital: the turnover norm for micro and small enterprises, and the margin a page opens at",
+  "read": "2026-12-30",
+  "turnover": { "needPct": 25, "ownPct": 5, "bankPct": 20, "limitUpTo": 50000000 },
+  "marginPct": 25,
+  "sources": {
+    "faq": {
+      "what": "Micro and small enterprises: limits on at least 20% of estimated turnover, up to a credit limit of ₹5 crore",
+      "label": "RBI, FAQs on MSMEs, updated 29 July 2025, question 7",
+      "url": "https://www.rbi.org.in/scripts/FAQDisplay.aspx?Id=84",
+      "read": "2026-12-30"
+    },
+    "msme": {
+      "what": "Banks told to follow the Nayak Committee's recommendations; the Direction itself does not print the 20%",
+      "label": "RBI, Master Direction, Lending to MSME Sector, updated 9 February 2026, paragraph 6.1",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11060",
+      "read": "2026-12-30"
+    },
+    "ucb": {
+      "what": "The norm in full, for urban co-operative banks: 25% of projected turnover, 5% from the borrower and at least 20% from the bank; drawing power after leaving out unpaid stocks",
+      "label": "RBI, Urban Co-operative Banks (Credit Facilities) Directions, 2025, updated 1 October 2026, paragraphs 206 to 210",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13028&Mode=0",
+      "read": "2026-12-30"
+    },
+    "margin": {
+      "what": "25% is an opening figure from the owner's brief of 30 December 2026. No RBI rule sets it; each bank fixes its own margin in the sanction letter. Unverified as a norm."
+    }
+  }
+}

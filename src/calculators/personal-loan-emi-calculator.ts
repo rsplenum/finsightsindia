@@ -102,7 +102,7 @@ const spec: Spec = {
   sources: [
     { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the Key Facts Statement and the annual percentage rate, with a worked illustration)', href: RULES.apr.url, date: RULES.apr.read },
   ],
-  related: ['flat-vs-reducing-rate-calculator', 'credit-card-interest-calculator', 'loan-amount-calculator', 'emi-calculator'],
+  related: ['loan-offer-comparison-calculator', 'flat-vs-reducing-rate-calculator', 'credit-card-interest-calculator', 'emi-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} per month`,
 };
 export default spec;
