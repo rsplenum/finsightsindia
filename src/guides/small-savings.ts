@@ -29,7 +29,7 @@ export const SMALL_SAVINGS: Guide = {
   title: 'Post Office Interest Rates Jan–Mar 2027: PPF, NSC, SCSS, SSY',
   description: `Post office rates for ${QUARTER} (${Q}), all unchanged: SCSS and SSY ${pct(SCSS.ratePct)}, NSC ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, POMIS ${pct(MIS.ratePct)}, PPF ${pct(PPF.ratePct)}. Limits, lock-in, tax.`,
   lede: `Rates for ${Q}, unchanged from ${BEFORE}, with limits, lock-in and tax for each scheme.`,
-  summary: `Post office rates for ${QUARTER} (${Q}) are the same as for ${BEFORE}. The Finance Ministry kept every rate unchanged in its memorandum of 31 December 2026.
+  summary: `The Finance Ministry kept all post office small savings rates unchanged for ${QUARTER} (${Q}) in its memorandum dated 31 December 2026.
 
 The highest rate is ${pct(SCSS.ratePct)}, paid by the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi. The right scheme depends on how you want your money back:
 

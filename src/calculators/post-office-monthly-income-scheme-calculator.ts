@@ -53,7 +53,7 @@ const spec: Spec = {
       ],
     };
   },
-  title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2026',
+  title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2027',
   description: (r) => `POMIS at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} per month for 5 years. Limits of ${short(S.maxSingle)} single and ${short(S.maxJoint)} joint, tax and early closure.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.

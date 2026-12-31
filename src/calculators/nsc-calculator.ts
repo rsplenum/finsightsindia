@@ -41,7 +41,7 @@ const spec: Spec = {
       years: growthYears(p.years, 'Investment', 'Interest'),
     };
   },
-  title: () => `NSC Calculator 2026: 5-Year Maturity at ${pct(S.ratePct)} Interest`,
+  title: () => `NSC Calculator 2027: 5-Year Maturity at ${pct(S.ratePct)} Interest`,
   description: (r) => `NSC at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} grows to ${r.headline.value} in 5 years, with ${r.figures[0]!.value} of interest. Section 80C benefit and tax on NSC interest explained.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.

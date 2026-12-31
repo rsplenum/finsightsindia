@@ -51,7 +51,7 @@ const spec: Spec = {
       years: growthYears(k.years, 'Investment', 'Interest'),
     };
   },
-  title: () => 'Kisan Vikas Patra (KVP) Calculator 2026: Doubling & Maturity',
+  title: () => 'Kisan Vikas Patra (KVP) Calculator 2027: Doubling & Maturity',
   description: (r) => `KVP calculator at the official ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Maturity values from ₹50,000 to ₹25 lakh, early closure and tax.`,
   quick(v) {
     const months = monthsFor(v.rate!);
