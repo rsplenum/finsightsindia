@@ -2,6 +2,12 @@ import type { Spec } from '../kit/types';
 import { recurringDeposit } from '../../engine/everyday';
 import { pct, rs, short, span } from '../kit/format';
 import { growthYears, months, percent, rupees } from '../kit/parts';
+import { QUARTER } from '../../engine/schemes/quarter';
+import { rateSources, RATES_READ } from '../kit/scheme';
+import { schemes } from '../../engine/data/small-savings.json';
+
+/** The post office's rate, which the page opens at. */
+const POST = schemes.rd.ratePct;
 
 const spec: Spec = {
   slug: 'rd-calculator',
@@ -12,7 +18,7 @@ const spec: Spec = {
   lede: 'Maturity value and interest on a recurring deposit.',
   fields: [
     rupees('monthly', 'Monthly deposit', 5000, 100, 10000000, 500, [2000, 5000, 10000, 25000]),
-    percent('rate', 'Interest rate p.a.', 6.7, 1, 15, 0.05, [6, 6.7, 7, 7.5], { half: true }),
+    percent('rate', 'Interest rate p.a.', POST, 1, 15, 0.05, [6, POST, 7, 7.5], { half: true }),
     months('months', 'Tenure', 60, 6, 120, [12, 24, 36, 60], { half: true }),
   ],
   compute(v) {
@@ -56,9 +62,11 @@ const spec: Spec = {
   conventions: [
     'Each instalment is paid on the first day of the month.',
     'Interest compounds quarterly, as banks and post offices calculate it.',
-    'The rate is an example. Enter the rate your bank or post office offers.',
+    `The rate opens at ${pct(POST)}, the post office RD rate for ${QUARTER}. Banks set their own rates, so enter the one you are offered.`,
     'Tax, TDS and penalties for missed instalments are not deducted.',
   ],
+  sources: rateSources(),
+  checked: RATES_READ,
   related: ['fd-calculator', 'sip-calculator', 'compound-interest-calculator'],
   card: (r) => `${r.caseLine.replace(' per year for ', ' for ')}: ${r.headline.value}`,
 };

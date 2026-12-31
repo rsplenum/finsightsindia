@@ -3,9 +3,10 @@
  *  1. against a second working written differently (a closed formula or a plain loop against the one deposit plan);
  *  2. against a public worked figure from outside this repo, with its source and the day it was read.
  *
- * Official figures (read 22-12-2026, by curl):
+ * Official figures (read 22-12-2026, by curl; India Post's table again on 01-01-2027):
  *  - India Post, https://www.indiapost.gov.in/banking-services/savings, table "Post Office Small Savings Schemes (w.e.f
- *    01.07.2026 to 30.09.2026)", carried into October to December 2026 by SB Order 12/2026:
+ *    01.07.2026 to 30.09.2026)", carried into October to December 2026 by SB Order 12/2026, and into January to
+ *    March 2027 by the Finance Ministry's Office Memorandum F. No. 1/4/2019-NS of 31-12-2026 ("shall remain unchanged"):
  *      "1 Year Time Deposit ... 6.9%(Annual Interest ₹708 for ₹10,000/-)", "2 Year ... 7.0%(Annual Interest ₹719 ...)",
  *      "3 Year ... 7.1%(Annual Interest ₹729 ...)", "5 Year ... 7.5%(Annual Interest ₹771 ...)",
  *      "Senior Citizen Savings Scheme ... 8.2%(Quarterly Interest ₹205 for ₹10,000/-)",
@@ -23,6 +24,7 @@
 import { describe, expect, it } from 'vitest';
 import { grow } from '../engine/everyday';
 import type { Field, Spec, Values } from '../src/kit/types';
+import { bySlug } from '../src/kit/registry';
 import { depositPlan, monthlyDeposits, monthsToDouble, yearlyDeposits, type Plan } from '../engine/schemes';
 import { SAVINGS } from '../engine/schemes/quarter';
 import { PPF, ppf } from '../engine/schemes/ppf';
@@ -51,7 +53,7 @@ function rowsAddUp(p: Plan, slack = 2) {
 
 describe('the data file', () => {
   it('every rate and rule a page uses carries its source, the words quoted and the day read', () => {
-    expect(SAVINGS.quarter.sources.every((s) => s.url.startsWith('https://www.indiapost.gov.in/') && s.quoted && s.readOn)).toBe(true);
+    expect(SAVINGS.quarter.sources.every((s) => /^https:\/\/(www\.indiapost|dea)\.gov\.in\//.test(s.url) && s.quoted && s.readOn)).toBe(true);
     for (const key of ['ppf', 'ssa', 'nsc', 'kvp', 'scss', 'mis'] as const) {
       const s = S[key];
       expect(s.rateQuoted).toContain(String(s.ratePct));
@@ -65,6 +67,23 @@ describe('the data file', () => {
       expect(v.sure).toBe('read from the primary source');
       expect(v.quoted.length).toBeGreaterThan(20);
     }
+  });
+});
+
+describe('the quarter the rates are for', () => {
+  it('is January to March 2027, on the memorandum of 31 December 2026', () => {
+    expect([SAVINGS.quarter.label, SAVINGS.quarter.from, SAVINGS.quarter.to, SAVINGS.readOn]).toEqual(['January to March 2027', '2027-01-01', '2027-03-31', '2027-01-01']);
+    expect(SAVINGS.quarter.sources[0]!.url).toBe('https://dea.gov.in/files/budget_division_documents/Revision_of_interest_rates_for_Small_Savings_Schemes_for_Q4_2026-27.pdf');
+    expect(SAVINGS.quarter.sources[0]!.quoted).toContain('shall remain unchanged');
+  });
+  it('holds the rates of the owner’s list of 01-01-2027, which are those of India Post’s table', () => {
+    expect({ savings: SAVINGS.schemes.savings.ratePct, rd: SAVINGS.schemes.rd.ratePct, td: TD.terms.map((t) => [t.years, t.ratePct]), scss: SCSS.ratePct, mis: MIS.ratePct, nsc: NSC.ratePct, ppf: PPF.ratePct, kvp: [KVP.ratePct, KVP.termMonths], ssa: SSA.ratePct })
+      .toEqual({ savings: 4, rd: 6.7, td: [[1, 6.9], [2, 7], [3, 7.1], [5, 7.5]], scss: 8.2, mis: 7.4, nsc: 7.7, ppf: 7.1, kvp: [7.5, 115], ssa: 8.2 });
+  });
+  it('every page that opens at a notified rate cites the memorandum and says the day it was read', () => {
+    const pages = ['ppf', 'sukanya-samriddhi', 'nsc', 'kisan-vikas-patra', 'scss', 'post-office-fd', 'post-office-monthly-income-scheme', 'rd'].map((s) => bySlug(`${s}-calculator`)!);
+    for (const s of pages) { expect(s.checked, s.slug).toBe(SAVINGS.readOn); expect(s.sources![0], s.slug).toMatchObject({ href: SAVINGS.quarter.sources[0]!.url, date: SAVINGS.readOn }); }
+    expect(bySlug('rd-calculator')!.fields.find((f) => f.id === 'rate')!.value).toBe(6.7);
   });
 });
 
@@ -376,7 +395,7 @@ describe('the ten pages: a clean answer for every figure a reader can set', () =
       for (const text of [spec.title(r), spec.description(r), r.insight ?? '', ...spec.conventions])
         expect(/—|!|first principles|\bshould\b/i.test(text), `${spec.slug}: ${text.slice(0, 80)}`).toBe(false);
       for (const row of spec.quick?.(v).rows ?? []) expect(clean(spec, { ...v, ...row.set }).problem, `${spec.slug} quick row`).toBeUndefined();
-      for (const s of spec.sources ?? []) expect(s.href, spec.slug).toMatch(/^https:\/\/(www\.)?(indiapost\.gov\.in|labour\.gov\.in|pib\.gov\.in|pfrda\.org\.in)\//);
+      for (const s of spec.sources ?? []) expect(s.href, spec.slug).toMatch(/^https:\/\/(www\.)?(indiapost\.gov\.in|dea\.gov\.in|labour\.gov\.in|pib\.gov\.in|pfrda\.org\.in)\//);
     }
   });
 });

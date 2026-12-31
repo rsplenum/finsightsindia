@@ -16,7 +16,8 @@
     "act": { "label": "Income-tax Act, 2025 (Act No. 30 of 2025)", "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation", "read": "2026-12-28" },
     "rules": { "label": "Income-tax Rules, 2026 (CBDT Notification No. 22/2026, 20 March 2026)", "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf", "read": "2026-12-28" },
     "bill": { "label": "Finance Bill, 2026 (Bill No. 3 of 2026): old-regime slabs", "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf", "read": "2026-12-28" },
-    "rates": { "label": "India Post: interest rates on small savings schemes", "url": "https://www.indiapost.gov.in/banking-services/savings", "read": "2026-12-28" },
+    "rates": { "label": "India Post: interest rates on small savings schemes", "url": "https://www.indiapost.gov.in/banking-services/savings", "read": "2027-01-01" },
+    "memo": { "label": "Ministry of Finance, DEA Office Memorandum F. No. 1/4/2019-NS (31 December 2026)", "url": "https://dea.gov.in/files/budget_division_documents/Revision_of_interest_rates_for_Small_Savings_Schemes_for_Q4_2026-27.pdf", "read": "2027-01-01" },
     "order": { "label": "Department of Posts, SB Order 12/2026, 30 September 2026", "url": "https://www.indiapost.gov.in/api/documents/file/10377tf2qbr40e49l3bf2b07i860fgug0sj853hgej390ye01gjz3mnt034flt", "read": "2026-12-28" }
   },
   "gold": {

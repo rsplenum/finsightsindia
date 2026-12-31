@@ -3,7 +3,7 @@ import { closureCut } from '../../engine/schemes';
 import { SCSS, scss } from '../../engine/schemes/scss';
 import { pct, rs, short, span } from '../kit/format';
 import { payoutYears, percent, rupees } from '../kit/parts';
-import { noAnswer, notified, postOfficeSources } from '../kit/scheme';
+import { noAnswer, notified, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = SCSS, TERM = span(S.termMonths), C = S.earlyClosure;
 
@@ -73,6 +73,7 @@ const spec: Spec = {
     'Tax and TDS on the interest are not deducted.',
   ],
   sources: postOfficeSources(S, 'India Post: Senior Citizens\' Savings Scheme, 2019 (interest in paragraph 5, early closure in paragraph 6, extension in paragraph 8)'),
+  checked: RATES_READ,
   related: ['post-office-monthly-income-scheme-calculator', 'post-office-fd-calculator', 'fd-calculator', 'swp-calculator'],
   card: (r) => `${r.caseLine.split(' for ')[0]}: ${r.headline.value} per quarter`,
 };

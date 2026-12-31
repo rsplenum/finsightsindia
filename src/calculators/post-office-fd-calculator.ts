@@ -4,7 +4,7 @@ import { TD, timeDeposit, timeDepositRate } from '../../engine/schemes/time-depo
 import { QUARTER } from '../../engine/schemes/quarter';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, payoutYears, percent, rupees } from '../kit/parts';
-import { noAnswer, postOfficeSources } from '../kit/scheme';
+import { noAnswer, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = TD, LONG = S.terms[S.terms.length - 1]!;
 /** The rate the sum uses: the reader's own, or the notified rate for the term when the box is left at 0. */
@@ -87,6 +87,7 @@ const spec: Spec = {
     'Tax and TDS on the interest are not deducted.',
   ],
   sources: postOfficeSources(S, 'India Post: National Savings Time Deposit Scheme, 2019 (interest in paragraph 7, early closure in paragraph 8)'),
+  checked: RATES_READ,
   related: ['fd-calculator', 'nsc-calculator', 'post-office-monthly-income-scheme-calculator', 'rd-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} per year`,
 };

@@ -33,7 +33,8 @@ const LIST: { body: string; docs: Doc[] }[] = [
     { doc: 'Budget speech, 2024-25', sets: 'the standard deduction from salary', href: 'https://www.indiabudget.gov.in/budget2024-25/doc/budget_speech.pdf' },
   ] },
   { body: 'Small savings: the Finance Ministry\'s rates, through India Post', docs: [
-    { doc: 'Department of Posts, SB Order 12/2026, 30 September 2026', sets: 'the rates for October to December 2026, on the Department of Economic Affairs\' memorandum of the same day', href: 'https://www.indiapost.gov.in/api/documents/file/10377tf2qbr40e49l3bf2b07i860fgug0sj853hgej390ye01gjz3mnt034flt' },
+    { doc: 'Ministry of Finance, DEA Office Memorandum F. No. 1/4/2019-NS (31 December 2026)', sets: 'the rates for Q4 FY 2026-27 (1 January – 31 March 2027), unchanged from October to December 2026', href: 'https://dea.gov.in/files/budget_division_documents/Revision_of_interest_rates_for_Small_Savings_Schemes_for_Q4_2026-27.pdf' },
+    { doc: 'Department of Posts, SB Order 12/2026, 30 September 2026', sets: 'the rates of the quarter before, October to December 2026, which the memorandum keeps', href: 'https://www.indiapost.gov.in/api/documents/file/10377tf2qbr40e49l3bf2b07i860fgug0sj853hgej390ye01gjz3mnt034flt' },
     { doc: 'India Post, Post Office Small Savings Schemes', sets: 'each scheme\'s rate and how often interest is added', href: 'https://www.indiapost.gov.in/banking-services/savings' },
     { doc: 'Public Provident Fund Scheme, 2019', sets: 'deposit limits, the 5th-of-the-month rule and the term', href: POST + 'PublicProvidentFundScheme2019English.pdf' },
     { doc: 'Sukanya Samriddhi Account Scheme, 2019', sets: 'deposits, withdrawal for education and maturity', href: POST + 'SukanyaSamriddhiAccountScheme2019English.pdf' },

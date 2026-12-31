@@ -263,7 +263,7 @@ Eight reference guides, and `/guides/` which lists them. A calculator answers "h
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
 - **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The hub, the sitemap, `llms.txt` and the search find it. The footer names the first six and the hub, and never grows (the owner, 30-12-2026).
-- **What ages.** The small savings rates are those of October to December 2026: read them again each quarter. The gold price is the gold loan calculator's.
+- **What ages.** The small savings rates are those of January to March 2027 (`engine/data/small-savings.json`: the quarter, its memorandum and `readOn`, which every scheme page, RD and the guide draw on): read them again by 1 April 2027. The guide keeps its address, 2026 and all. The gold price is the gold loan calculator's.
 
 ## Questions, and what search engines are told
 

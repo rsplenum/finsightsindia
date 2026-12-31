@@ -3,7 +3,7 @@ import { doublingRate, monthsToDouble } from '../../engine/schemes';
 import { KVP, kisanVikasPatra } from '../../engine/schemes/kvp';
 import { pct, rs, short, span } from '../kit/format';
 import { growthYears, percent, rupees } from '../kit/parts';
-import { notified, postOfficeSources } from '../kit/scheme';
+import { notified, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = KVP;
 const isNotified = (rate: number) => Math.abs(rate - S.ratePct) < 1e-9;
@@ -51,7 +51,7 @@ const spec: Spec = {
       years: growthYears(k.years, 'Investment', 'Interest'),
     };
   },
-  title: () => 'Kisan Vikas Patra (KVP) Calculator 2026: Doubling & Maturity',
+  title: () => 'Kisan Vikas Patra (KVP) Calculator 2027: Doubling & Maturity',
   description: (r) => `KVP calculator at the official ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} doubles to ${r.headline.value} in ${r.figures[1]!.value}. Maturity values from ₹50,000 to ₹25 lakh, early closure and tax.`,
   quick(v) {
     const months = monthsFor(v.rate!);
@@ -72,6 +72,7 @@ const spec: Spec = {
     'Tax on the interest is not deducted.',
   ],
   sources: postOfficeSources(S, 'India Post: Kisan Vikas Patra Scheme, 2019 (deposits in paragraph 4, doubling in paragraph 5, early closure in paragraph 6)'),
+  checked: RATES_READ,
   related: ['nsc-calculator', 'post-office-fd-calculator', 'cagr-calculator', 'compound-interest-calculator'],
   card: (r) => `${r.caseLine}: doubles in ${r.figures[1]!.value}`,
 };

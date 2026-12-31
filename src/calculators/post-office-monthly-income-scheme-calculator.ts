@@ -3,7 +3,7 @@ import { closureCut } from '../../engine/schemes';
 import { MIS, monthlyIncome } from '../../engine/schemes/monthly-income';
 import { pct, rs, short, span } from '../kit/format';
 import { choice, payoutYears, percent, rupees } from '../kit/parts';
-import { noAnswer, notified, postOfficeSources } from '../kit/scheme';
+import { noAnswer, notified, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = MIS, TERM = span(S.termMonths), C = S.earlyClosure;
 
@@ -53,7 +53,7 @@ const spec: Spec = {
       ],
     };
   },
-  title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2026',
+  title: () => 'POMIS Calculator (Post Office Monthly Income Scheme) 2027',
   description: (r) => `POMIS at ${pct(S.ratePct)}: ${r.caseLine.split(' at ')[0]} pays ${r.headline.value} per month for 5 years. Limits of ${short(S.maxSingle)} single and ${short(S.maxJoint)} joint, tax and early closure.`,
   quick(v) {
     // India Post's own worked figure holds only at the rate it was notified with.
@@ -76,6 +76,7 @@ const spec: Spec = {
     'Tax on the interest is not deducted.',
   ],
   sources: postOfficeSources(S, 'India Post: National Savings (Monthly Income Account) Scheme, 2019 (interest in paragraph 5, early closure in paragraph 6) and the 2023 amendment raising the limits (SB Order 07/2023)'),
+  checked: RATES_READ,
   related: ['scss-calculator', 'post-office-fd-calculator', 'fd-calculator', 'rd-calculator'],
   card: (r) => `${r.caseLine.split(' for ')[0]}: ${r.headline.value} per month`,
 };
