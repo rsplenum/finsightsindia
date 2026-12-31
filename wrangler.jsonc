@@ -1,17 +1,11 @@
-// Cloudflare Workers: the built pages in dist/ are uploaded as plain files. One short piece of code stands before the pages (src/edge/worker.ts): it keeps an
-// address with figures in it out of search results.
+// Cloudflare Workers: the built pages in dist/ are uploaded as plain files; no code runs on the server.
 // Headers come from public/_headers. Folder addresses keep their trailing slash (the default).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "finsightsindia",
   "compatibility_date": "2026-12-22",
-  "main": "./src/edge/worker.ts",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
-    // Page addresses alone, which all end in "/", go through that code; scripts, fonts and pictures never do. A request that runs it counts towards the
-    // plan's daily limit (100,000 on the free plan), a file served without it does not. Patterns cannot read what follows "?".
-    "run_worker_first": ["/", "/*/"],
     // An address that matches no file gets dist/404.html with a 404 status.
     "not_found_handling": "404-page"
   },

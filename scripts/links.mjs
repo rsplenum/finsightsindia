@@ -1,12 +1,13 @@
-// The site as Cloudflare serves it: the live build (dist-live/), behind the site's own Worker, in Cloudflare's own runtime on this machine (wrangler dev).
-// It holds what no other check can see, as they read dist/ through a plain file server: which addresses tell a search engine to leave them out, where old
+// The live build (dist-live/) as Cloudflare serves it, plain files with public/_headers and public/_redirects, in Cloudflare's own runtime on this machine
+// (wrangler dev). It holds what no other check can see, as they read dist/ through a plain file server: that a clean address is open to search, where old
 // addresses lead, and that the figures a link carries reach the next calculator although no link in the page shows them (src/kit/chain.ts).
+// The header that keeps an address with a query out of search is not here: a rule in Cloudflare's own settings adds it (docs/rebuild/03-owner-steps.md).
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
-const DIST = process.env.EDGE_DIST ?? 'dist-live', PORT = +(process.env.EDGE_PORT ?? 8791), AT = `http://localhost:${PORT}`;
+const DIST = process.env.LINKS_DIST ?? 'dist-live', PORT = +(process.env.LINKS_PORT ?? 8791), AT = `http://localhost:${PORT}`;
 const faults = [], fault = (m) => faults.push(m);
 
 const server = spawn('npx', ['wrangler', 'dev', '--assets', DIST, '--port', String(PORT), '--inspector-port', '0', '--show-interactive-dev-session=false'], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -20,20 +21,16 @@ for (let i = 0; ; i++) {
 }
 
 // ── What each address answers ──
-const ask = async (path, headers = {}) => { const r = await fetch(AT + path, { redirect: 'manual', headers }); const body = await r.text(); return { status: r.status, to: r.headers.get('location'), robots: r.headers.get('x-robots-tag'), etag: r.headers.get('etag'), sniff: r.headers.get('x-content-type-options'), body }; };
+const ask = async (path, headers = {}) => { const r = await fetch(AT + path, { redirect: 'manual', headers }); const body = await r.text(); return { status: r.status, to: r.headers.get('location'), robots: r.headers.get('x-robots-tag'), sniff: r.headers.get('x-content-type-options'), body }; };
 const pages = readdirSync(DIST, { recursive: true }).map(String).filter((f) => f.endsWith('index.html')).map((f) => `/${f.replaceAll('\\', '/').slice(0, -'index.html'.length)}`);
 const LOAN = '/home-loan-eligibility-calculator/', SHARED = `${LOAN}?salary=100000&value=8000000`;
 for (const path of pages) {
   const clean = await ask(path), asked = await ask(`${path}?salary=100000`);
   if (clean.status !== 200 || clean.robots || /<meta name="robots"/.test(clean.body)) fault(`${path} answers ${clean.status} and says "${clean.robots ?? 'noindex in its head'}" to a search engine: a clean address is there to be found`);
-  if (asked.status !== 200 || asked.robots !== 'noindex, follow') fault(`${path}?salary=100000 answers ${asked.status} and says "${asked.robots}" to a search engine, not "noindex, follow"`);
+  if (asked.status !== 200) fault(`${path}?salary=100000 answers ${asked.status}`);
   if (!asked.body.includes(`<link rel="canonical" href="https://arthametic.com${path}"`)) fault(`${path}?salary=100000 does not name its clean address as canonical`);
   if (!clean.sniff || !asked.sniff) fault(`${path} is sent without the headers of public/_headers`);
 }
-for (const path of [SHARED, `${LOAN}?salary=150000&value=8000000&down=2400000`, '/all-calculators/?q=emi', '/?q=emi']) { const r = await ask(path); if (r.status !== 200 || r.robots !== 'noindex, follow') fault(`${path} answers ${r.status} with "${r.robots}"`); }
-const again = await ask(SHARED, { 'if-none-match': (await ask(LOAN)).etag });
-if (again.status !== 304 || again.robots !== 'noindex, follow') fault(`${SHARED}, asked for again, answers ${again.status} with "${again.robots}"`);
-for (const file of ['/share.png?v=1', '/robots.txt?v=1']) if ((await ask(file)).robots) fault(`${file} is a file, not a page, and says "${(await ask(file)).robots}"`);
 if (/^\s*Disallow:\s*\S/im.test((await ask('/robots.txt')).body)) fault('robots.txt shuts an address off: a crawler that may not open it never reads that it should be left out');
 const MOVED = '/home-loan-balance-transfer-calculator/';
 for (const [old, to] of [['/loan-balance-transfer-calculator/', MOVED], ['/loan-balance-transfer-calculator', MOVED], ['/loan-balance-transfer-calculator/?owed=6500000', `${MOVED}?owed=6500000`]]) { const r = await ask(old); if (r.status !== 301 || r.to !== to) fault(`${old} answers ${r.status} to ${r.to}, not 301 to ${to}`); }

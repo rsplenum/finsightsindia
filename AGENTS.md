@@ -36,8 +36,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/kit/bars.ts`, `src/kit/params-read.ts`, `src/kit/finder.ts` | Parts of the script fetched only where they are used: the bars of a page with no years, an address with figures in it, the search box |
 | `src/kit/params.ts`, `src/kit/params-read.ts` | The figures in an address, written and read. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/chain.ts` | A link that opens another calculator on the reader's figures: the clean address in `href`, the figures beside it in `data-chain-params`, put together at the first touch of the link (see "One address for each page") |
-| `src/edge/worker.ts` | The code that stands before the pages at Cloudflare: an address with a query gets `X-Robots-Tag: noindex, follow`. `wrangler.jsonc` sends page addresses alone through it |
-| `scripts/edge.mjs` | `npm run edge`: the live build behind that code, in Cloudflare's own runtime |
+| `scripts/links.mjs` | `npm run links`: the live build as plain files in Cloudflare's own runtime |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
 | `src/styles/frame.css` | What every page shares, the home page too: the type, the colours, the header, the footer, the six dark surfaces and the pictures' inks. Light is what a first visit gets; dark is the reader's choice (`src/kit/theme.ts`) |
@@ -107,9 +106,9 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
 - `npm run hygiene`: the copy check, on the built site.
-- `npm run edge`: a live build (to `dist-live/`) served by `wrangler dev`: what each address tells a search engine, where old addresses lead, and that a link's figures arrive (about half a minute).
-- `npm run verify`: tests, build, the copy check, the audit, the edge check, then the page check. Run it before every push. GitHub runs the same six on every pull
-  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the copy check, the audit, the edge check and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
+- `npm run links`: a live build (to `dist-live/`) served by `wrangler dev`: that clean addresses are open to search, where old addresses lead, and that a link's figures arrive (about half a minute).
+- `npm run verify`: tests, build, the copy check, the audit, the link check, then the page check. Run it before every push. GitHub runs the same six on every pull
+  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the copy check, the audit, the link check and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 - `npm run build && npm run indexnow`, on `main` after its deploy: sends the sitemap's addresses to IndexNow (Bing and its partners; Google does not read it). `-- --dry-run` sends nothing. Its key is the one 32-character `.txt` in `public/`, public by design.
 
@@ -279,7 +278,8 @@ A crawler must meet one address for each page, never one for each case. On 31-12
 - **No address with figures in the HTML.** Not in a link, not in the data a script reads (the home page's JSON gave Google one of the two), not in a button. Write a link with `chained(lead(…))` in a page and `aim(…)` in a script
   (`src/kit/chain.ts`); the inline script in `Head.astro` adds the figures when a reader touches it. `npm run audit` reads every built file for this.
 - **A page never rewrites its own address as it opens.** The address changes only when a reader changes a box. It used to be written again on arrival without the figures at their opening value, and Google took that for a redirect: of those 44, the 15 filed under "Page with redirect" were exactly the ones that rewrote themselves. (The other three there, http:// and www, are redirects we want.)
-- **An address with a query is kept out of search at the edge**, and `robots.txt` must go on allowing it: a crawler that may not open the page never reads the header.
+- **An address with a query is kept out of search by a rule at Cloudflare, not by code here.** The Response Header Transform Rule "Noindex query string pages" sends `X-Robots-Tag: noindex, follow` (its expression and its two `curl -I` checks are in
+  `docs/rebuild/03-owner-steps.md`). The site stays plain files: a Worker before the pages would count every view towards a daily limit. `robots.txt` must go on allowing these addresses: a crawler that may not open the page never reads the header.
 - **No `SearchAction`.** Google ended the feature in November 2024 and crawled its `{search_term_string}` as a page. `/all-calculators/?q=` itself still works.
 - A page moved: a 301 in `public/_redirects` for the old address with and without its last "/", and no link of ours to the old one.
 

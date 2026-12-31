@@ -32,12 +32,22 @@ workers.dev address always will.
 **6. Search Console.** Add `arthametic.com` as a domain property at search.google.com/search-console (it asks for one DNS
 record, which goes in Cloudflare's DNS page), then submit `https://arthametic.com/sitemap.xml`.
 
-## If the site passes 100,000 page views a day
+## The rule that keeps addresses with figures out of Google
 
-Since 31-12-2026 each page view runs a few lines of our own code at Cloudflare (`src/edge/worker.ts`), which keeps addresses with figures in them out of Google.
-The free Workers plan allows 100,000 such runs a day, crawlers counted. Past that, Cloudflare answers with an error until midnight UTC, not with the page. Look at Workers & Pages, `finsightsindia`,
-Metrics, now and then. Well before that limit either move to the paid plan, or ask a session to replace the code with one Cloudflare rule (Rules, Transform
-Rules, response header, when the query string is not empty), which has no such limit.
+Live since 31-12-2026, set by hand in Cloudflare and not in this repo: the `arthametic.com` zone, Rules, Transform Rules, a Response Header Transform Rule. It is
+free, runs no code of ours and has no daily limit. If the domain is ever moved to another zone or account, make it again.
+
+- **Name:** `Noindex query string pages`
+- **Custom filter expression:** `(http.host eq "arthametic.com" and http.request.uri.query ne "" and not http.request.uri.path contains ".")`
+- **Action:** set static response header `X-Robots-Tag` to `noindex, follow`
+
+An address with a query is a reader's own case of a page, so Google is asked to leave it out and still follow its links. A clean address must never carry the
+header, or the page itself would leave Google. The path without a "." leaves files alone (pictures, scripts, `robots.txt`). Check both after any change to the rule:
+
+```
+curl -I "https://arthametic.com/home-loan-eligibility-calculator/?salary=100000&value=8000000"   # x-robots-tag: noindex, follow
+curl -I "https://arthametic.com/home-loan-eligibility-calculator/"                               # no x-robots-tag
+```
 
 ## To be paid
 
