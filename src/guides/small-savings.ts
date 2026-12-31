@@ -19,16 +19,19 @@ const wait = { nsc: nsc(LAKH, NSC.ratePct), kvp: kisanVikasPatra(LAKH, KVP.rateP
 const paid = { scss: scss(LAKH, SCSS.ratePct), mis: monthlyIncome(LAKH, MIS.ratePct), td: timeDeposit(LAKH, td5!.ratePct, td5!.years) };
 const ppfFull = ppf(PPF.maxYear, PPF.ratePct, PPF.termYears), ssaFull = sukanya(SSA.maxYear, SSA.ratePct);
 const couple = scss(SCSS.max, SCSS.ratePct), joint = monthlyIncome(MIS.maxJoint, MIS.ratePct);
-const rulesDoc = (label: string, href: string) => ({ label, href, date: SAVINGS.readOn });
+const rulesDoc = (label: string, href: string) => ({ label, href, date: SAVINGS.rulesReadOn });
+const { name: Q, before: BEFORE } = SAVINGS.quarter;
 
 export const SMALL_SAVINGS: Guide = {
   slug: 'post-office-small-savings-rates-2026',
   name: 'Post office savings rates',
-  h1: 'Post office small savings schemes, 2026-27',
-  title: 'Post Office Interest Rates 2026: PPF, NSC, SCSS, KVP, SSY',
-  description: `Post office small savings rates for ${QUARTER}: SCSS and SSY ${pct(SCSS.ratePct)}, NSC ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, POMIS ${pct(MIS.ratePct)}, PPF ${pct(PPF.ratePct)}. Limits, lock-in and tax.`,
-  lede: `Rates for ${QUARTER}, with limits, lock-in and tax for each scheme.`,
-  summary: `For ${QUARTER}, the highest post office rate is ${pct(SCSS.ratePct)}, paid by the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi. The right scheme depends on how you want your money back:
+  h1: `Post office small savings rates, ${QUARTER}`,
+  title: 'Post Office Interest Rates Jan–Mar 2027: PPF, NSC, SCSS, SSY',
+  description: `Post office rates for ${QUARTER} (${Q}), all unchanged: SCSS and SSY ${pct(SCSS.ratePct)}, NSC ${pct(NSC.ratePct)}, KVP ${pct(KVP.ratePct)}, POMIS ${pct(MIS.ratePct)}, PPF ${pct(PPF.ratePct)}. Limits, lock-in, tax.`,
+  lede: `Rates for ${Q}, unchanged from ${BEFORE}, with limits, lock-in and tax for each scheme.`,
+  summary: `Post office rates for ${QUARTER} (${Q}) are the same as for ${BEFORE}. The Finance Ministry kept every rate unchanged in its memorandum of 31 December 2026.
+
+The highest rate is ${pct(SCSS.ratePct)}, paid by the Senior Citizens’ Savings Scheme (SCSS) and Sukanya Samriddhi. The right scheme depends on how you want your money back:
 
 - Regular income: SCSS pays every quarter, and the Monthly Income Scheme pays ${pct(MIS.ratePct)} in monthly payments.
 - One payment at the end: National Savings Certificates (NSC) pay ${pct(NSC.ratePct)} and Kisan Vikas Patra ${pct(KVP.ratePct)}.
@@ -37,7 +40,7 @@ export const SMALL_SAVINGS: Guide = {
 The Government reviews the rates every quarter. A new rate applies to money already in PPF and Sukanya Samriddhi. In the other schemes, including time deposits, your rate stays fixed for the term.`,
   sections: [
     { id: 'rates', jump: 'Rates and limits', h2: 'Interest rates, terms and limits', blocks: [
-      { table: { caption: `Post office schemes, ${QUARTER}`, head: ['Scheme', 'Rate', 'Term', 'Interest', 'Minimum', 'Maximum'], rows: [
+      { table: { caption: `Post office schemes, ${QUARTER} (${Q})`, head: ['Scheme', 'Rate', 'Term', 'Interest', 'Minimum', 'Maximum'], rows: [
         ['Senior Citizens’ (SCSS)', pct(SCSS.ratePct), y(SCSS.termMonths), 'Paid quarterly', rs(SCSS.min), short(SCSS.max)],
         ['Sukanya Samriddhi (SSY)', pct(SSA.ratePct), `${SSA.termYears} years`, 'Added yearly', `${rs(SSA.minYear)} per year`, `${short(SSA.maxYear)} per year`],
         ['NSC', pct(NSC.ratePct), y(NSC.termMonths), 'Added yearly', rs(NSC.min), 'No limit'],
@@ -46,11 +49,11 @@ The Government reviews the rates every quarter. A new rate applies to money alre
         ['Monthly Income (POMIS)', pct(MIS.ratePct), y(MIS.termMonths), 'Paid monthly', rs(MIS.min), `${short(MIS.maxSingle)}, joint ${short(MIS.maxJoint)}`],
         ['PPF', pct(PPF.ratePct), `${PPF.termYears} years`, 'Added yearly', `${rs(PPF.minYear)} per year`, `${short(PPF.maxYear)} per year`]],
         note: `The 1, 2 and 3-year time deposits pay ${TD.terms.slice(0, 3).map((t) => pct(t.ratePct)).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The savings account pays ${pct(SAVINGS.schemes.savings.ratePct)} and the 5-year recurring deposit ${pct(SAVINGS.schemes.rd.ratePct)}.` } },
-      `The Department of Posts confirmed these rates in SB Order 12/2026 on 30 September 2026. The next review applies from 1 January 2027, and no rates for that quarter had been notified when this page was checked.`,
+      `The Finance Ministry’s Department of Economic Affairs confirmed these rates in <a href="${RULES.documents.memo.url}" rel="noopener">Office Memorandum F. No. 1/4/2019-NS</a> of 31 December 2026. It covers 1 January to 31 March 2027 and leaves every rate unchanged from ${BEFORE}. The next review is for the quarter starting 1 April 2027.`,
       `A review affects the schemes differently. A certificate or deposit bought today keeps its rate to maturity. A PPF or Sukanya account earns whatever rate is notified for each quarter, on the whole balance.`,
     ] },
     { id: 'returns', jump: 'Returns', h2: `What ${short(LAKH)} earns`, blocks: [
-      { table: { caption: `One deposit of ${short(LAKH)} at current rates`, head: ['Scheme', 'You receive', 'At maturity (₹)', 'Total interest (₹)'], rows: [
+      { table: { caption: `One deposit of ${short(LAKH)} at ${QUARTER} rates`, head: ['Scheme', 'You receive', 'At maturity (₹)', 'Total interest (₹)'], rows: [
         ['NSC', 'Nothing until maturity', rs(wait.nsc.maturity).slice(1), rs(wait.nsc.interest).slice(1)],
         ['KVP', 'Nothing until maturity', rs(wait.kvp.maturity).slice(1), rs(wait.kvp.interest).slice(1)],
         ['SCSS', each(paid.scss, 'per quarter'), rs(paid.scss.maturity).slice(1), rs(paid.scss.interest).slice(1)],
@@ -92,16 +95,16 @@ The Government reviews the rates every quarter. A new rate applies to money alre
     ] },
   ],
   faqs: [
-    { q: 'Which post office scheme gives the highest interest in 2026?', a: `SCSS and Sukanya Samriddhi, both at ${pct(SCSS.ratePct)} for ${QUARTER}. SCSS is for people aged 60 or above, with some retired people admitted earlier. Sukanya is for a girl below ${SSA.maxAgeAtOpening} when the account is opened. Among schemes open to every adult, NSC pays the most, ${pct(NSC.ratePct)}.` },
-    { q: 'Will post office interest rates change in January 2027?', a: `They may. The Government reviews them every quarter, and the rates for January to March 2027 had not been notified when this page was checked. A new rate applies to new certificates and deposits. In PPF and Sukanya Samriddhi, it applies to your existing balance too.` },
+    { q: `Which post office scheme gives the highest interest for ${QUARTER}?`, a: `SCSS and Sukanya Samriddhi, both at ${pct(SCSS.ratePct)}, unchanged from ${BEFORE}. SCSS is for people aged 60 or above, with some retired people admitted earlier. Sukanya is for a girl below ${SSA.maxAgeAtOpening} when the account is opened. Among schemes open to every adult, NSC pays the most, ${pct(NSC.ratePct)}.` },
+    { q: 'Did post office interest rates change in January 2027?', a: `No. The Finance Ministry’s memorandum of 31 December 2026 keeps every rate for ${QUARTER} the same as for ${BEFORE}. The next review is for the quarter starting 1 April 2027. If a rate changes then, it applies to new certificates and deposits. In PPF and Sukanya Samriddhi, it applies to your existing balance too.` },
     { q: 'Are post office schemes safer than bank deposits?', a: 'These schemes are run by the Government of India, so repayment does not depend on a bank. Bank deposits are insured by DICGC only up to a limit for each depositor in each bank. The post office is stronger on safety, while a bank deposit is usually easier to close early.' },
     { q: 'Can I hold PPF, NSC and SCSS together?', a: `Yes. Each scheme has its own limit, so you can invest up to ${short(PPF.maxYear)} per year in PPF, up to ${short(SCSS.max)} in SCSS if you meet its age rule, and any amount in NSC. The tax deduction is shared: ${CAP} per year across all of them, in the old regime.` },
     { q: 'Which post office schemes have tax-free interest?', a: `Only PPF and Sukanya Samriddhi, among the schemes on this page. Their interest is exempt in both tax regimes. Interest from NSC, KVP, SCSS, POMIS and time deposits is added to your income and taxed at your slab rate, even when no TDS is deducted.` },
   ],
   related: ['nsc-calculator', 'kisan-vikas-patra-calculator', 'post-office-monthly-income-scheme-calculator', 'ppf-calculator', 'scss-calculator', 'sukanya-samriddhi-calculator', 'post-office-fd-calculator'],
-  sources: [source('order'), source('rates'), rulesDoc('Public Provident Fund Scheme, 2019', PPF.rulesUrl), rulesDoc('National Savings Certificates (VIII Issue) Scheme, 2019', NSC.rulesUrl), rulesDoc('Kisan Vikas Patra Scheme, 2019', KVP.rulesUrl),
+  sources: [source('memo'), source('rates'), source('order'), rulesDoc('Public Provident Fund Scheme, 2019', PPF.rulesUrl), rulesDoc('National Savings Certificates (VIII Issue) Scheme, 2019', NSC.rulesUrl), rulesDoc('Kisan Vikas Patra Scheme, 2019', KVP.rulesUrl),
     rulesDoc('National Savings (Monthly Income Account) Scheme, 2019', MIS.rulesUrl), rulesDoc('Senior Citizens’ Savings Scheme, 2019', SCSS.rulesUrl), rulesDoc('Sukanya Samriddhi Account Scheme, 2019', SSA.rulesUrl), rulesDoc('National Savings Time Deposit Scheme, 2019', TD.rulesUrl),
     source('act'), { label: 'Income Tax Department: interest on which no TDS is deducted', href: TAX.noTds.url, date: TAX.read }],
-  also: ['small savings interest rate', 'post office interest rate', 'post office schemes', 'nsc ppf scss comparison', 'small savings schemes january 2027', 'ssy interest rate', 'ppf withdrawal rules'],
-  published: '2026-12-28', checked: '2026-12-28',
+  also: ['small savings interest rate', 'post office interest rate', 'post office schemes', 'nsc ppf scss comparison', 'small savings schemes january 2027', 'post office interest rate january 2027', 'ssy interest rate', 'ppf withdrawal rules'],
+  published: '2026-12-28', checked: SAVINGS.readOn,
 };

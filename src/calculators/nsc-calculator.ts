@@ -2,7 +2,7 @@ import type { Spec } from '../kit/types';
 import { NSC, nsc } from '../../engine/schemes/nsc';
 import { pct, rs, short, span } from '../kit/format';
 import { growthYears, percent, rupees } from '../kit/parts';
-import { notified, postOfficeSources } from '../kit/scheme';
+import { notified, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = NSC, TERM = span(S.termMonths);
 
@@ -63,6 +63,7 @@ const spec: Spec = {
     'Tax on the interest is not deducted.',
   ],
   sources: postOfficeSources(S, 'India Post: National Savings Certificates (VIII Issue) Scheme, 2019 (maturity in paragraph 5, early closure in paragraph 7)'),
+  checked: RATES_READ,
   related: ['kisan-vikas-patra-calculator', 'post-office-fd-calculator', 'ppf-calculator', 'fd-calculator'],
   card: (r) => `${r.caseLine.split(' for ')[0]}: ${r.headline.value}`,
 };

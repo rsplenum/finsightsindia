@@ -114,7 +114,7 @@ describe('the documents on "How we check"', () => {
   it('are official, and each carries the day it was read', () => {
     for (const d of listed) {
       expect(new URL(d.href).hostname, d.doc).toMatch(/(\.gov\.in|\.org\.in|^sansad\.in|^pfrda\.org\.in|^gstcouncil\.gov\.in)$/);
-      expect(d.read).toMatch(/^2026-\d\d-\d\d$/);
+      expect(d.read).toMatch(/^202[67]-\d\d-\d\d$/);
     }
   });
 });

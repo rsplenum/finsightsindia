@@ -3,7 +3,7 @@ import type { DepositHabit } from '../../engine/schemes';
 import { PPF, ppf } from '../../engine/schemes/ppf';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, percent, rupees } from '../kit/parts';
-import { noAnswer, notified, oneRate, postOfficeSources } from '../kit/scheme';
+import { noAnswer, notified, oneRate, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = PPF;
 const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3: 'marchEnd' };
@@ -80,6 +80,7 @@ const spec: Spec = {
     'Loans, partial withdrawals and early closure are not included.',
   ],
   sources: postOfficeSources(S, 'India Post: Public Provident Fund Scheme, 2019 (limits in paragraph 4, interest in paragraph 7, term in paragraphs 11 and 12)'),
+  checked: RATES_READ,
   related: ['sukanya-samriddhi-calculator', 'epf-calculator', 'nsc-calculator', 'sip-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value}`,
 };

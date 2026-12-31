@@ -2,5 +2,5 @@
 import SAVINGS from '../data/small-savings.json';
 
 export { SAVINGS };
-/** "October to December 2026": the quarter the pre-filled rates were notified for. */
+/** "January to March 2027": the quarter the pre-filled rates were notified for. */
 export const QUARTER: string = SAVINGS.quarter.label;

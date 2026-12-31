@@ -74,7 +74,7 @@ describe('no step is skipped', () => {
 
 // Every figure a calculator's answer box may print, typed here by hand from the rule it comes from (the second reading of the dated files). A page that
 // is not named holds none at all. So an example's figure cannot come back unseen, and a rate that changes at its source is met here too.
-const BANDS_HOME = ['90%', '₹30 lakh', '80%', '₹75 lakh', '75%'], BANDS_GOLD = ['85%', '₹2.5 lakh', '80%', '₹5 lakh', '75%'], QUARTER = '2026';
+const BANDS_HOME = ['90%', '₹30 lakh', '80%', '₹75 lakh', '75%'], BANDS_GOLD = ['85%', '₹2.5 lakh', '80%', '₹5 lakh', '75%'], QUARTER = '2027';
 const LIMITS: Record<string, string[]> = {
   'home-loan-eligibility-calculator': ['40%', '60%', ...BANDS_HOME, '10%', '25%'], 'personal-loan-eligibility-calculator': ['40%', '60%'], 'car-loan-eligibility-calculator': ['85%'],
   'gold-loan-calculator': [...BANDS_GOLD, '22', '24'], 'dscr-calculator': ['1.00', '1.25'], 'loan-offer-comparison-calculator': ['18%'], 'working-capital-calculator': ['20%', '₹5 crore'], 'flat-vs-reducing-rate-calculator': ['1.7', '1.9'],
@@ -88,7 +88,7 @@ const LIMITS: Record<string, string[]> = {
 };
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
   'new-vs-old-tax-regime-fy-2026-27': ['2026', '27', '80', '₹12.75 lakh', '₹75,000', '₹12.75 lakh', '₹12 lakh', '₹12.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
-  'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': ['2026', '8.2%', '7.4%', '7.7%', '7.5%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [], 'how-to-compare-loan-offers-true-apr': ['18%'], 'working-capital-cash-conversion-cycle-india': [],
+  'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': [QUARTER, '4', '2026', '27', '2026', '31', '2026', '8.2%', '7.4%', '7.7%', '7.5%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [], 'how-to-compare-loan-offers-true-apr': ['18%'], 'working-capital-cash-conversion-cycle-india': [],
 };
 describe('no figure of an example is in an answer box', () => {
   for (const { s, text } of tools) it(s.slug, () => expect(figures(text)).toEqual(LIMITS[s.slug] ?? []));

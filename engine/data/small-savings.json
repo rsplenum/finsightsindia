@@ -1,18 +1,28 @@
 {
   "title": "Small savings schemes: the notified rates and the rules that change the sum",
-  "readOn": "2026-12-22",
-  "files": "Each scheme with a page of its own has its own file beside this one, in small-savings/ (ppf, ssa, nsc, kvp, scss, mis, td), so a page's script carries its own scheme alone. This file holds what they share: the quarter and its sources, and the rates no page works a sum from.",
+  "readOn": "2027-01-01",
+  "rulesReadOn": "2026-12-22",
+  "files": "Each scheme with a page of its own has its own file beside this one, in small-savings/ (ppf, ssa, nsc, kvp, scss, mis, td), so a page's script carries its own scheme alone. This file holds what they share: the quarter and its sources, and the rates no page works a sum from. readOn is the day the rates were read; rulesReadOn the day the schemes’ own rules were.",
   "quarter": {
-    "label": "October to December 2026",
-    "from": "2026-10-01",
-    "to": "2026-12-31",
+    "label": "January to March 2027",
+    "full": "Q4 FY 2026-27 (1 January – 31 March 2027)",
+    "name": "Q4 FY 2026-27",
+    "before": "October to December 2026",
+    "from": "2027-01-01",
+    "to": "2027-03-31",
     "sure": "read from the primary source",
     "sources": [
       {
-        "what": "The rates notified for 1 July to 30 September 2026, with each scheme's compounding and India Post's own worked figures",
+        "what": "Ministry of Finance, DEA Office Memorandum F. No. 1/4/2019-NS (31 December 2026)",
+        "url": "https://dea.gov.in/files/budget_division_documents/Revision_of_interest_rates_for_Small_Savings_Schemes_for_Q4_2026-27.pdf",
+        "quoted": "The rates of interest on various Small Savings Schemes for the fourth quarter of FY 2026-27 starting from 1st January, 2027 and ending on 31st March, 2027 shall remain unchanged from those notified for the third quarter (1st October, 2026 to 31st December, 2026) of FY 2026-27.",
+        "readOn": "2027-01-01"
+      },
+      {
+        "what": "The rates notified for 1 July to 30 September 2026, with each scheme's compounding and India Post's own worked figures. The memorandum above names no rate, so the figures are read here",
         "url": "https://www.indiapost.gov.in/banking-services/savings",
         "quoted": "Post Office Small Savings Schemes (w.e.f 01.07.2026 to 30.09.2026)",
-        "readOn": "2026-12-22"
+        "readOn": "2027-01-01"
       },
       {
         "what": "SB Order 12/2026, Department of Posts, 30.09.2026 (Hindi version, the only one listed): the rates for 1 October to 31 December 2026 stay as notified for 1 July to 30 September 2026, per Department of Economic Affairs O.M. No. 1/4/2019-NS dated 30.09.2026",
@@ -25,15 +35,15 @@
     ]
   },
   "nextQuarter": {
-    "label": "January to March 2027",
-    "sure": "not yet notified when read on 22-12-2026: India Post's list of orders ended at SB Order 14/2026 of 27-11-2026"
+    "label": "April to June 2027",
+    "sure": "not yet notified when read on 01-01-2027"
   },
   "schemes": {
     "rd": {
       "name": "5-year post office recurring deposit",
       "ratePct": 6.7,
       "rateQuoted": "{\"slNo\":\"06.\",\"instrument\":\"5 Year Recurring Deposit Scheme\",\"interestRate\":\"6.7%\",\"compoundingFrequency\":\"Quarterly\"}",
-      "note": "Recorded for the rate only; no page of this family uses it. The site's RD page owns recurring deposits."
+      "note": "The RD page opens at this rate; its reader may type a bank’s."
     },
     "savings": {
       "name": "Post office savings account",

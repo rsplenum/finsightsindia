@@ -3,7 +3,7 @@ import type { DepositHabit } from '../../engine/schemes';
 import { SSA, sukanya } from '../../engine/schemes/sukanya';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
-import { noAnswer, notified, oneRate, postOfficeSources } from '../kit/scheme';
+import { noAnswer, notified, oneRate, postOfficeSources, RATES_READ } from '../kit/scheme';
 
 const S = SSA, PAY = S.depositYears, TERM = S.termYears;
 const HABITS: Record<number, DepositHabit> = { 1: 'aprilBy5', 2: 'monthlyBy5', 3: 'marchEnd' };
@@ -76,6 +76,7 @@ const spec: Spec = {
     'Withdrawals for education and early closure are not included.',
   ],
   sources: postOfficeSources(S, 'India Post: Sukanya Samriddhi Account Scheme, 2019 (deposits in paragraph 4, interest in paragraph 5, withdrawal in paragraph 8, maturity in paragraph 9)'),
+  checked: RATES_READ,
   related: ['ppf-calculator', 'nsc-calculator', 'sip-calculator', 'rd-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value}`,
 };
