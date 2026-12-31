@@ -94,10 +94,10 @@ insight
 ## depreciation-calculator
 
 insight
-  WDV is higher than SLM for the first 2 years. A 45.07% WDV rate would leave the scrap value.
-  WDV is lower than SLM from the first year. A 95% WDV rate would leave the scrap value.
-  WDV is higher than SLM in the first year. A 63.16% WDV rate would leave the scrap value.
-  WDV is higher than SLM for the first 4 years. An 18.1% WDV rate would leave the scrap value.
+  WDV is higher than SLM for the first 2 years. A 45.07% rate leaves the scrap value.
+  WDV is lower than SLM from the first year. A 95% rate leaves the scrap value.
+  WDV is higher than SLM in the first year. A 63.16% rate leaves the scrap value.
+  WDV is higher than SLM for the first 4 years. An 18.1% rate leaves the scrap value.
   WDV is higher than SLM for the first 2 years.
 
 problem
@@ -162,8 +162,8 @@ insight
 ## flat-vs-reducing-rate-calculator
 
 insight
-  A 10% flat rate costs the same as 17.92% on a reducing balance. Use this rate to compare loans.
-  An 8% flat rate costs the same as 14.55% on a reducing balance. Use this rate to compare loans.
+  A 10% flat rate equals 17.92% on a reducing balance. Compare loans by this rate.
+  An 8% flat rate equals 14.55% on a reducing balance. Compare loans by this rate.
 
 ## gold-loan-calculator
 
@@ -197,7 +197,7 @@ insight
 
 insight
   You recover the switching costs in month 14.
-  You never recover the switching costs. They are more than the interest saved.
+  The costs are more than the interest saved.
   With no switching costs, you save from month 1.
 
 problem

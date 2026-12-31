@@ -34,7 +34,7 @@ const spec: Spec = {
         { label: 'End value (SLM)', value: rs(d.lineEnd) },
         { label: 'End value (WDV)', value: rs(d.wdvEnd) },
       ],
-      insight: when + (d.matchRatePct === undefined ? '' : ` ${an(pct(d.matchRatePct), 'A')} WDV rate would leave the scrap value.`),
+      insight: when + (d.matchRatePct === undefined ? '' : ` ${an(pct(d.matchRatePct), 'A')} rate leaves the scrap value.`),
       working: [
         { title: 'WDV method', lines: [
           { label: 'Asset cost', value: rs(v.cost!) },

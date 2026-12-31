@@ -34,7 +34,7 @@ const spec: Spec = {
     const up = t.net >= 0, kept = v.keep === 1, costs = v.fees!, even = t.evenAt;
     const why = costs <= 0 ? 'With no switching costs, you save from month 1.' : even
       ? `You recover the switching costs in month ${even}.`
-      : 'You never recover the switching costs. They are more than the interest saved.';
+      : 'The costs are more than the interest saved.';
     let sofar = 0;
     const by = t.old.years.map((_, i) => { const now = t.sofar[Math.min(t.sofar.length, (i + 1) * 12) - 1]!, year = now - sofar; sofar = now; return { year, now }; });
     const row = even ? Math.ceil(even / 12) - 1 : by.length - 1;

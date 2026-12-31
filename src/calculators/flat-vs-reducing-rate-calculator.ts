@@ -42,7 +42,7 @@ const spec: Spec = {
         { label: `Interest at ${pct(v.flat!)} reducing`, value: f.atQuoted.interest, shown: short(f.atQuoted.interest) },
         { label: 'Extra due to flat rate', value: extra, shown: short(extra) },
       ],
-      insight: `${an(pct(v.flat!), 'A')} flat rate costs the same as ${pct(f.truePct)} on a reducing balance. Use this rate to compare loans.`,
+      insight: `${an(pct(v.flat!), 'A')} flat rate equals ${pct(f.truePct)} on a reducing balance. Compare loans by this rate.`,
       working: [
         { title: 'Flat-rate EMI', lines: [
           { label: 'Loan amount', value: rs(v.amount!) },
