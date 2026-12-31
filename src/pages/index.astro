@@ -8,6 +8,7 @@ import { asked, count, decisions, families, forScript, gates, hero, home, hra, s
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Head from '../components/Head.astro';
+import { chained } from '../kit/chain';
 import { homePage } from '../kit/schema';
 
 const title = `${SITE.name}: loan, tax, SIP and salary calculators for India`;
@@ -79,7 +80,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               </tbody>
             </table>
           </div>
-          <a class="cta" data-s="cta" href={first.href}><span data-s="cta-text">{first.cta}</span><i aria-hidden="true">→</i></a>
+          <a class="cta" data-s="cta" {...chained(first.open)}><span data-s="cta-text">{first.cta}</span><i aria-hidden="true">→</i></a>
         </div>
       </div>
 
@@ -115,7 +116,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
           <div class="axis" aria-hidden="true" data-axis style={`--n:${homeOn.years.length}`}>{ticks(home.most).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot"><p data-foot>{homeOn.foot}</p><a class="go" data-go href={homeOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p data-foot>{homeOn.foot}</p><a class="go" data-go {...chained(homeOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article data-tone="ember" class={swpOn.lasts ? 'card c-swp lasts' : 'card c-swp'} data-card data-swp>
@@ -138,7 +139,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
           <div class="axis" aria-hidden="true" style={`--n:${swp.span};--from:0`}>{ticks(swp.span).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot"><a class="go" data-go href={swpOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><a class="go" data-go {...chained(swpOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-tax" data-tone="violet" data-card data-tax>
@@ -167,7 +168,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             <span class="pin pin-you" data-you-pay style={`left:${taxOn.dot[0]}%;top:${taxOn.dot[1]}%`}><i></i></span>
           </div>
           <div class="axis" aria-hidden="true" style="--n:100;--from:0">{tax.marks.map((m) => <span style={`--at:${m.at}`}>{m.text}</span>)}</div>
-          <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go href={taxOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p class="even">{tax.even}</p><a class="go" data-go {...chained(taxOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-sip" data-tone="amber" data-card data-sip>
@@ -195,7 +196,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             <div class="hair" data-hair aria-hidden="true"><span data-tag></span></div>
           </div>
           <div class="axis" aria-hidden="true" style={`--n:${sip.span};--from:0`}>{ticks(sip.span).map((t) => <span style={`--at:${t}`}>{t === 1 ? 'Year 1' : t}</span>)}</div>
-          <footer class="card-foot"><a class="go" data-go href={sipOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><a class="go" data-go {...chained(sipOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-gate" data-tone="navy" data-card data-gates>
@@ -223,7 +224,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
             </button>)}
           </div>
           <p class="why" data-why aria-live="polite">{gateOn.all[gateOn.on]!.why}</p>
-          <footer class="card-foot"><a class="go" data-go href={gateOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><a class="go" data-go {...chained(gateOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
 
         <article class="card c-hra" data-tone="clay" data-card data-hra>
@@ -242,7 +243,7 @@ const lens = 'M8.75 3a5.75 5.75 0 1 0 0 11.5A5.75 5.75 0 0 0 8.75 3zM13 13l4.25 
               <span class="limb-bar" aria-hidden="true"><i style={`width:${l.width}%`}></i></span>
             </li>)}
           </ul>
-          <footer class="card-foot"><p>{hra.moved}</p><a class="go" data-go href={hraOn.href}>Open calculator<i aria-hidden="true">→</i></a></footer>
+          <footer class="card-foot"><p>{hra.moved}</p><a class="go" data-go {...chained(hraOn.open)}>Open calculator<i aria-hidden="true">→</i></a></footer>
         </article>
       </div>
     </section>

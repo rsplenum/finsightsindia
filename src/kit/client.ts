@@ -44,7 +44,8 @@ async function boot() {
   const query = () => writeParams(spec, values);
   /** The address the copy button hands over: this page with every main figure in it, no tracking words, no place on the page. */
   const link = () => `${location.origin}${location.pathname}?${writeParams(spec, values, true)}`;
-  const relink = () => document.querySelectorAll<HTMLElement>('[data-copy="link"]').forEach((b) => { b.dataset.link = link(); });
+  /** The button holds the figures alone: a whole address in the page would be one more for a crawler to follow (src/kit/chain.ts). */
+  const relink = () => document.querySelectorAll<HTMLElement>('[data-copy="link"]').forEach((b) => { b.dataset.link = writeParams(spec, values, true); });
 
   /** "Continue with these figures": its script and the three sums it draws on come in at the first touch of a box, so a reader who
    * only reads the page never fetches them. */
@@ -71,7 +72,9 @@ async function boot() {
   /** Tells the page's shared script that the tables were redrawn or changed size, so it sets their edges again. */
   const drawn = () => document.dispatchEvent(new Event('pf:drawn'));
 
-  function show() {
+  /** `arriving`: the page is opening on the figures of a link. The address is then left as it came. Written again at once, without the figures that are at
+   * their opening value, it was a second address for the same page, and Google took the first for a redirect to it (Search Console, 31-12-2026). */
+  function show(arriving = false) {
     const r = (now = spec.compute(values));
     // A box the answers no longer call for is put away, and one they now call for is brought out.
     for (const f of spec.fields) if (f.when || f.says || typeof f.hint === 'function') {
@@ -102,14 +105,13 @@ async function boot() {
     // A part with nothing to show is put away whole, heading and all, so no heading stands over an old figure or over nothing.
     document.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => { el.hidden = !!r.problem || (el.dataset.part === 'years' && !r.years) || (el.dataset.part === 'views' && !r.years && !r.bars); });
     said.forEach((b) => { b.innerHTML = barHtml(r); b.toggleAttribute('data-empty', !!r.problem); b.setAttribute('aria-label', r.problem ? '' : `Back to the answer: ${r.headline.label} ${r.headline.value}${r.headline.unit ? ' ' + r.headline.unit : ''}`); });
-    const s = query();
     // Where the reader's own figure falls on a drawn scale.
     document.querySelectorAll<HTMLElement>('[data-you]').forEach((el) => {
       const from = el.dataset.you!, x = from.startsWith('split:') ? r.split?.[+from.slice(6)]?.value : values[from], you = el.querySelector<HTMLElement>('.v-you');
       if (you && x !== undefined && !r.problem) { you.style.setProperty('--at', `${place(x, JSON.parse(el.dataset.stops!) as number[]).toFixed(1)}%`); you.querySelector('span')!.textContent = L.compact(x); }
     });
     drawn();
-    history.replaceState(null, '', s ? `?${s}` : location.pathname);
+    if (!arriving) { const s = query(); history.replaceState(null, '', s ? `?${s}` : location.pathname); }
     relink();
     follow();
   }
@@ -153,7 +155,7 @@ async function boot() {
   relink();
   for (const [id, x] of Object.entries(sent?.readParams(location.search, spec) ?? {})) set(id, x, false, false, false);
   if (query()) {
-    show();
+    show(true);
     // A figure the link changed inside "More options" is shown, not left working unseen. The page opens it before it is first drawn
     // (src/pages/[slug].astro) for a box named by its own name; this is for the other names a link may use.
     if (spec.fields.some((f) => f.more && values[f.id] !== f.value)) root.querySelector<HTMLDetailsElement>('details.more')?.setAttribute('open', '');

@@ -32,6 +32,13 @@ workers.dev address always will.
 **6. Search Console.** Add `arthametic.com` as a domain property at search.google.com/search-console (it asks for one DNS
 record, which goes in Cloudflare's DNS page), then submit `https://arthametic.com/sitemap.xml`.
 
+## If the site passes 100,000 page views a day
+
+Since 31-12-2026 each page view runs a few lines of our own code at Cloudflare (`src/edge/worker.ts`), which keeps addresses with figures in them out of Google.
+The free Workers plan allows 100,000 such runs a day, crawlers counted. Past that, Cloudflare answers with an error until midnight UTC, not with the page. Look at Workers & Pages, `finsightsindia`,
+Metrics, now and then. Well before that limit either move to the paid plan, or ask a session to replace the code with one Cloudflare rule (Rules, Transform
+Rules, response header, when the query string is not empty), which has no such limit.
+
 ## To be paid
 
 **7. AdSense.** Apply at adsense.google.com once arthametic.com is open to Google (step 5), not before: a thin or hidden

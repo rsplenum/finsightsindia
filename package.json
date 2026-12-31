@@ -13,8 +13,9 @@
     "audit": "node scripts/audit-aio.mjs",
     "hygiene": "node scripts/copy-hygiene.mjs",
     "check": "node scripts/check.mjs",
+    "edge": "PUBLIC_LIVE=1 astro build --outDir dist-live && node scripts/edge.mjs",
     "check:ads": "PUBLIC_ADSENSE_ENABLED=true astro build --outDir dist-ads && AUDIT_DIST=dist-ads node scripts/audit-aio.mjs && CHECK_DIST=dist-ads CHECK_PORT=4390 node scripts/check.mjs",
-    "verify": "vitest run && astro build && node scripts/copy-hygiene.mjs && node scripts/audit-aio.mjs && node scripts/check.mjs",
+    "verify": "vitest run && astro build && node scripts/copy-hygiene.mjs && node scripts/audit-aio.mjs && npm run edge && node scripts/check.mjs",
     "deploy": "astro build && wrangler deploy",
     "indexnow": "node scripts/indexnow-ping.mjs"
   },

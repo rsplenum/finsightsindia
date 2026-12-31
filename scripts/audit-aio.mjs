@@ -95,9 +95,9 @@ for (const dir of readdirSync(DIST, { withFileTypes: true })) {
   if (jumps.join() !== 'calculator,summary,comparison-table,formula,faq') say(`has these links under "On this page": ${jumps.join(', ')}`);
   for (const id of jumps) if ((html.match(new RegExp(`\\sid="${id}"`, 'g')) ?? []).length !== 1) say(`links to #${id}, which is not one part of the page`);
 
-  const next = [...html.matchAll(/<a\b[^>]*data-next[^>]*>/g)].map((m) => read(one(m[0], /href="([^"]*)"/) ?? ''));
-  if (next.length !== 3 || next.some((h) => !/^\/[a-z0-9-]+\/\?[A-Za-z]+=/.test(h) || !existsSync(join(DIST, h.split('?')[0], 'index.html')))) say(`goes on to: ${next.join(' ')}`);
-  if (!/<button\b[^>]*data-copy[^>]*data-link="\/[^"]*\?/.test(html)) say('has no "Copy link with my numbers"');
+  const next = [...html.matchAll(/<a\b[^>]*data-next[^>]*>/g)].map((m) => `${one(m[0], /href="([^"]*)"/)} ${read(one(m[0], /data-chain-params="([^"]*)"/) ?? '')}`);
+  if (next.length !== 3 || next.some((h) => !/^\/[a-z0-9-]+\/ [A-Za-z]+=/.test(h) || !existsSync(join(DIST, h.split(' ')[0], 'index.html')))) say(`goes on to: ${next.join(' ')}`);
+  if (!/<button\b[^>]*data-copy[^>]*data-link="[A-Za-z]+=/.test(html)) say('has no "Copy link with my numbers"');
 
   // The words to read: all that stands under the calculator but the links away from it.
   const under = html.slice(html.indexOf('id="after"')).split('class="block related"')[0], total = words(under.slice(under.indexOf('>') + 1));
@@ -172,9 +172,29 @@ const labels = {};
     }
   }
 })(DIST);
+// One address for each page, wherever a crawler may find one: in a link, in the data a script reads, in a list. Google followed our own links to hundreds of cases
+// of the same calculators and listed some (Search Console, 31-12-2026). The figures a link carries stand beside its address (src/kit/chain.ts).
+let files = 0;
+(function walk(dir) {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    const at = join(dir, f.name), page = at.slice(DIST.length);
+    if (f.isDirectory()) { walk(at); continue; }
+    if (!/\.(html|txt|xml|json)$/.test(f.name)) continue;
+    const raw = readFileSync(at, 'utf8'); files++;
+    for (const m of raw.matchAll(/<a\b[^>]*?\shref=(["'])(.*?)\1/g)) {
+      const to = new URL(read(m[2]), `https://arthametic.com${page}`);
+      if (/^https?:$/.test(to.protocol) && /(^|\.)arthametic\.com$/.test(to.hostname) && to.href.includes('?')) faults.push(`${page} links to ${m[2]}: a link of ours is the clean address`);
+      if (to.hostname === 'arthametic.com' && !/\/$|\.[a-z]+$/.test(to.pathname)) faults.push(`${page} links to ${m[2]}, which has no "/" at its end and is led on`);
+    }
+    const written = read(raw).match(/(?:arthametic\.com|["'(\s])\/(?:[a-z0-9-]+\/)*\?[A-Za-z{][^"'\s<)]*/);
+    if (written) faults.push(`${page} holds an address with figures in it: ${written[0].trim()}`);
+    if (raw.includes('search_term_string')) faults.push(`${page} holds "search_term_string"`);
+    if (/(?<!home-)\bloan-balance-transfer-calculator/.test(raw)) faults.push(`${page} names /loan-balance-transfer-calculator/, an address that moved`);
+  }
+})(DIST);
 if (main < 64) faults.push(`only ${main} calculators were read: the site has 64`);
 console.log(`${Object.entries(labels).map(([l, n]) => `"${l}" on ${n}`).join(', ')} of the ${main} calculators.`);
-console.log(`${guides} guides read as built.`);
+console.log(`${guides} guides read as built, and ${files} files for the addresses in them.`);
 console.log(`${count} calculator pages read as built, ${main} calculators and ${count - main} worked pages under them. Fewest words: ${least[0]} on ${least[1]}.`);
 if (notes.length) console.log(`\nTo look at, not a fault: ${notes.length} long Summar${notes.length > 1 ? 'ies' : 'y'} (over ${LONG} words).\n${notes.join('\n')}`);
 if (faults.length) { console.log(`\n${faults.length} fault(s):\n${faults.join('\n')}`); process.exit(1); }
