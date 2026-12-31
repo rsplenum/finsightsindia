@@ -32,6 +32,23 @@ workers.dev address always will.
 **6. Search Console.** Add `arthametic.com` as a domain property at search.google.com/search-console (it asks for one DNS
 record, which goes in Cloudflare's DNS page), then submit `https://arthametic.com/sitemap.xml`.
 
+## The rule that keeps addresses with figures out of Google
+
+Live since 31-12-2026, set by hand in Cloudflare and not in this repo: the `arthametic.com` zone, Rules, Transform Rules, a Response Header Transform Rule. It is
+free, runs no code of ours and has no daily limit. If the domain is ever moved to another zone or account, make it again.
+
+- **Name:** `Noindex query string pages`
+- **Custom filter expression:** `(http.host eq "arthametic.com" and http.request.uri.query ne "" and not http.request.uri.path contains ".")`
+- **Action:** set static response header `X-Robots-Tag` to `noindex, follow`
+
+An address with a query is a reader's own case of a page, so Google is asked to leave it out and still follow its links. A clean address must never carry the
+header, or the page itself would leave Google. The path without a "." leaves files alone (pictures, scripts, `robots.txt`). Check both after any change to the rule:
+
+```
+curl -I "https://arthametic.com/home-loan-eligibility-calculator/?salary=100000&value=8000000"   # x-robots-tag: noindex, follow
+curl -I "https://arthametic.com/home-loan-eligibility-calculator/"                               # no x-robots-tag
+```
+
 ## To be paid
 
 **7. AdSense.** Apply at adsense.google.com once arthametic.com is open to Google (step 5), not before: a thin or hidden

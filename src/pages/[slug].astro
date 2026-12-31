@@ -43,7 +43,7 @@ const parent = spec.under ? bySlug(spec.under) : undefined;
 const cases = under(spec.slug), first = words.sources[0];
 // One trail for the crumbs a reader sees and the list a search engine reads (src/kit/schema.ts), so the two name each step alike.
 const above = stepsTo(spec, parent), description = spec.description(r);
-const link = `/${spec.slug}/?${writeParams(spec, v, true)}`;
+const link = writeParams(spec, v, true);
 // A desk's one size for this page, settled here and never by the window, a slider or a link (src/kit/balance.ts).
 const desk = deskOf(spec), facts = r.facts ?? (desk.assumed ? assumed(spec.fields, v, L) : undefined);
 // Before anything is drawn: a link that changes a box under "More options" opens them, so nothing moves when the page's script arrives.

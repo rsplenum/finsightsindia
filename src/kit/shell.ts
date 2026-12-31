@@ -3,8 +3,7 @@
  * are fetched from this site the first time a reader reaches for the search (src/kit/finder.ts), so a page that is only read pays nothing for them. */
 import './menus';
 
-// The list of all calculators opens narrowed to what follows "?q=" in its address: the search a search engine is told of
-// (src/kit/schema.ts), and a link to a search that can be sent to someone.
+// The list of all calculators opens narrowed to what follows "?q=" in its address, so a search can be sent to someone.
 const asked = new URLSearchParams(location.search).get('q');
 const lists = [...document.querySelectorAll<HTMLElement>('[data-finder]')].filter((el) => !el.closest('dialog'));
 const searching = () => import('./finder');

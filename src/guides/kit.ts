@@ -16,11 +16,11 @@ export const source = (doc: DocName): Source => { const d = RULES.documents[doc]
 const known = (slug: string) => { const s = bySlug(slug); if (!s) throw new Error(`A guide links to ${slug}, which is no calculator`); return s; };
 /** A link to a calculator, in the sentence's own words. */
 export const to = (slug: string, says: string) => `<a href="/${known(slug).slug}/">${says}</a>`;
-/** The same, opened on the figures the sentence speaks of. */
+/** The same, opened on the figures the sentence speaks of (src/kit/chain.ts). */
 export function open(slug: string, set: Values, says: string): string {
   const s = known(slug);
   for (const k of Object.keys(set)) if (!s.fields.some((f) => f.id === k)) throw new Error(`${slug} has no box called ${k}`);
-  return `<a href="/${slug}/?${writeParams(s, { ...defaults(s), ...set }, true).replace(/&/g, '&amp;')}">${says}</a>`;
+  return `<a href="/${slug}/" data-chain-params="${writeParams(s, { ...defaults(s), ...set }, true).replace(/&/g, '&amp;')}">${says}</a>`;
 }
 /** A link to another guide. */
 export const guide = (slug: string, says: string) => `<a href="/guides/${slug}/">${says}</a>`;

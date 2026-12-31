@@ -1,5 +1,6 @@
 dist/
 dist-ads/
+dist-live/
 .astro/
 node_modules/
 .wrangler/

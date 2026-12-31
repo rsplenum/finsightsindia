@@ -65,12 +65,11 @@ export function guidesHub(name: string, description: string, guides: Guide[]): N
   ];
 }
 
-/** The home page: who runs the site, and the site with its search. The search's address is a real one: the list of all
- * calculators opens narrowed to what follows `?q=` (src/kit/shell.ts). */
+/** The home page: who runs the site, and the site. No search is named: Google ended its search box in results in November 2024, and followed the pattern of
+ * the address as if it were a page (Search Console, 31-12-2026). */
 export const homePage = (): Node[] => [
   node('Organization', { '@id': ORG, name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: at('/apple-touch-icon.png'), width: 180, height: 180 }, email: SITE.email }),
-  node('WebSite', { '@id': WEBSITE, name: SITE.name, url: at('/'), description: SITE.tagline, inLanguage: IN_LOCALE.tag, publisher: { '@id': ORG },
-    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: at('/all-calculators/?q={search_term_string}') }, 'query-input': 'required name=search_term_string' } }),
+  node('WebSite', { '@id': WEBSITE, name: SITE.name, url: at('/'), description: SITE.tagline, inLanguage: IN_LOCALE.tag, publisher: { '@id': ORG } }),
 ];
 
 /** A page of words: About, Contact, Privacy and the rest. */

@@ -45,11 +45,13 @@ describe('which country a page is for', () => {
 });
 
 describe('what a search engine reads', () => {
-  it('the home page names the organisation, its picture and a search that opens a real page', () => {
+  it('the home page names the organisation, its picture and the site, and offers no search', () => {
     const [org, web] = [typed(homePage(), 'Organization'), typed(homePage(), 'WebSite')];
     expect(org).toMatchObject({ name: 'ArthaMetic', url: 'https://arthametic.com' });
     expect(org.logo.url).toBe('https://arthametic.com/apple-touch-icon.png');
-    expect(web.potentialAction).toMatchObject({ '@type': 'SearchAction', target: { urlTemplate: 'https://arthametic.com/all-calculators/?q={search_term_string}' } });
+    // Google ended its search box in results and followed the pattern of the address as a page.
+    expect(web.potentialAction).toBeUndefined();
+    expect(JSON.stringify(homePage())).not.toContain('search_term_string');
   });
   it('every calculator is a free finance application with its trail and the questions on its page', () => {
     for (const s of SPECS) {

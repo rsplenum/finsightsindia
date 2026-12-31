@@ -6,6 +6,7 @@ import { bySlug, fileOf } from '../kit/registry';
 import { toneOf } from '../kit/icons';
 import { answerOf, hrefOf, stepsFor, trailFor } from '../data/next-steps';
 import { journeyOf } from '../data/journeys';
+import { chained, lead } from '../kit/chain';
 import { figureHtml } from '../kit/next';
 import type { Result, Spec, Values } from '../kit/types';
 interface Props { of: Spec; v: Values; r: Result }
@@ -30,7 +31,7 @@ const steps = stepsFor(slug, v, r).map((s) => {
       <ol style={`--n:${count}`}>
         {on.journey.stops.map((s, i) => {
           const to = s.at[0]!, step = trail.find((x) => x.to === to);
-          return <li class:list={{ done: i < on.at }} aria-current={i === on.at ? 'step' : undefined}>{i === on.at ? <span><i>{i + 1}</i>{s.name}</span> : <a href={step ? hrefOf(step) : `/${to}/`} data-trail={to}><i>{i + 1}</i>{s.name}</a>}</li>;
+          return <li class:list={{ done: i < on.at }} aria-current={i === on.at ? 'step' : undefined}>{i === on.at ? <span><i>{i + 1}</i>{s.name}</span> : <a {...chained(lead(step ? hrefOf(step) : `/${to}/`))} data-trail={to}><i>{i + 1}</i>{s.name}</a>}</li>;
         })}
       </ol>
     </nav>
@@ -38,7 +39,7 @@ const steps = stepsFor(slug, v, r).map((s) => {
   <ul class="steps-on">
     {steps.map((s, i) => (
       <li>
-        <a class="dark step-on" href={hrefOf(s)} data-next={i} data-to={s.to} data-file={fileOf(s.to)} data-tone={toneOf(s.spec)}>
+        <a class="dark step-on" {...chained(lead(hrefOf(s)))} data-next={i} data-to={s.to} data-file={fileOf(s.to)} data-tone={toneOf(s.spec)}>
           <Icon of={s.spec} />
           <span class="ask">{nth(s.to) && <small>Step {nth(s.to)}</small>}<span data-ask>{s.ask}</span></span>
           <span class="gives" data-gives set:html={figureHtml(s.a)} />

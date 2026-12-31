@@ -72,6 +72,10 @@ jobs:
         run: npm run hygiene
       - name: What a crawler reads on every calculator, with no script run
         run: npm run audit
+      # Once is enough: the live build as plain files in Cloudflare's own runtime.
+      - name: Link check, where old addresses lead and what a link carries
+        if: ${{ !matrix.ads && matrix.part == '1/2' }}
+        run: npm run links
       - name: Page check, every page at 360, 390 and 1440 px, light and dark
         run: npm run check
         env:

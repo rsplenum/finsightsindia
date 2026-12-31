@@ -5,6 +5,7 @@
  * switch chooses among cases worked when the site was built (src/home/data.ts), and moves the picture to it.
  */
 import type { Field, Spec, Values } from '../kit/types';
+import { aim, type Lead } from '../kit/chain';
 import { find, type Entry } from '../kit/search';
 import '../kit/menus';
 import { inWords, short } from '../kit/format';
@@ -17,12 +18,12 @@ interface Scrub { names: string[]; restNames: string[]; rest: string[]; steps: S
 interface Limb { shown: string; width: number; low: boolean }
 interface Data {
   hero: { slug: string; field: string; ask: string; cta: string; value: number; min: number; max: number; picks: { v: number; label: string }[] }[];
-  home: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; shock: string[]; turn: number; foot: string; rest: string[]; href: string; years: { hRepaid: number; hInterest: number; hot: boolean; cells: string[] }[] }[] };
-  swp: { names: string[]; restNames: string[]; states: { lasts: boolean; caseLine: string; head: string; value: string; note: string; rest: string[]; href: string; line: string; area: string; ys: number[]; end: [number, number]; peak?: { at: [number, number]; text: string }; steps: Step[] }[] };
-  sip: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; value: string; href: string; rest: string[]; put: string; grew: string; putYs: number[]; grewYs: number[]; cross?: { year: number; at: [number, number] }; steps: Step[] }[] };
-  tax: { caseLine: string; head: string; value: string; rows: Limb[]; dot: [number, number]; href: string }[];
-  gates: { caseLine: string; head: string; value: string; href: string; on: number; cap: number; capText: string; all: { shown: string; height: number; why: string }[] }[];
-  hra: { exempt: string; taxed: string; href: string; badge: string; limbs: (Limb & { name: string })[] }[];
+  home: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; shock: string[]; turn: number; foot: string; rest: string[]; open: Lead; years: { hRepaid: number; hInterest: number; hot: boolean; cells: string[] }[] }[] };
+  swp: { names: string[]; restNames: string[]; states: { lasts: boolean; caseLine: string; head: string; value: string; note: string; rest: string[]; open: Lead; line: string; area: string; ys: number[]; end: [number, number]; peak?: { at: [number, number]; text: string }; steps: Step[] }[] };
+  sip: { names: string[]; restNames: string[]; states: { caseLine: string; head: string; value: string; open: Lead; rest: string[]; put: string; grew: string; putYs: number[]; grewYs: number[]; cross?: { year: number; at: [number, number] }; steps: Step[] }[] };
+  tax: { caseLine: string; head: string; value: string; rows: Limb[]; dot: [number, number]; open: Lead }[];
+  gates: { caseLine: string; head: string; value: string; open: Lead; on: number; cap: number; capText: string; all: { shown: string; height: number; why: string }[] }[];
+  hra: { exempt: string; taxed: string; open: Lead; badge: string; limbs: (Limb & { name: string })[] }[];
   cards: Record<string, [string, string]>;
   boxes: Record<string, [string, number, number, number][]>;
   also: Record<string, string>;
@@ -123,11 +124,11 @@ function morph(line: SVGPathElement, area: SVGPathElement | null, from: number[]
   };
   /** Writes one answer into the card, every figure in the same turn. `fresh` is another calculator's sum: its lines are
    * written again. `lift` is off while the slider is dragged, so the card keeps up with the hand. */
-  function draw(c: View, href: string, fresh: boolean, lift: boolean): void {
+  function draw(c: View, open: Lead, fresh: boolean, lift: boolean): void {
     write(s('case'), c.caseLine, lift); s('head').textContent = c.head; write(s('value'), c.value, lift); s('unit').textContent = c.unit;
     bars.forEach((bar, i) => { bar.style.flexGrow = String(c.mix[i]?.share ?? 0); bar.classList.toggle('nil', !c.mix[i]); });
     keys.forEach((li, i) => { const m = c.mix[i]; li.hidden = !m; if (m) { one('span', li).textContent = m.label; write(one('b', li), m.shown, lift); } });
-    (s('cta') as HTMLAnchorElement).href = href; s('cta-text').textContent = H[tab]!.cta;
+    aim(s('cta') as HTMLAnchorElement, open); s('cta-text').textContent = H[tab]!.cta;
     const rows = all<HTMLTableRowElement>('tr', body);
     if (!fresh && rows.length === c.lines.length) {
       // The same sum at another figure: each line keeps its place and takes its new amount.
@@ -297,7 +298,7 @@ function filled(spec: Spec, q: Asked): { values: Values; with: string[] } | unde
     const r = spec.compute(fill.values);
     if (r.problem) return;
     const p = parted(spec.card(r)), a = one<HTMLAnchorElement>('a', li), yours = document.createElement('span');
-    a.href = link(spec, fill.values);
+    aim(a, link(spec, fill.values));
     one('.eg', li).textContent = p.eg; one('strong', li).textContent = p.answer;
     yours.className = 'yours'; yours.textContent = `Opens with ${fill.with.join(', ')}`;
     one('.fam', li).replaceWith(yours);
@@ -327,7 +328,7 @@ function filled(spec: Spec, q: Asked): { values: Values; with: string[] } | unde
   input.addEventListener('input', search);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (list.hidden) return; e.preventDefault(); mark(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1)); }
-    else if (e.key === 'Enter') { const a = all<HTMLAnchorElement>('a', list)[Math.max(0, at)]; if (a && !list.hidden) location.href = a.href; }
+    else if (e.key === 'Enter') { const a = all<HTMLAnchorElement>('a', list)[Math.max(0, at)]; if (a && !list.hidden) a.click(); }
     else if (e.key === 'Escape') { close(); }
   });
   document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target as Node)) close(); });
@@ -404,7 +405,7 @@ function scrub(card: HTMLElement, now: () => Scrub): { rest(): void } {
   return { rest };
 }
 const pressed = (name: string) => Math.max(0, all(`[data-seg="${name}"] button`).findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
-const go = (card: HTMLElement, href: string) => { one<HTMLAnchorElement>('[data-go]', card).href = href; };
+const go = (card: HTMLElement, open: Lead) => aim(one<HTMLAnchorElement>('[data-go]', card), open);
 const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0]}%`; el.style.top = `${p[1]}%`; };
 
 // ── 1. Home loan: the rate stays, or rises by half a point or one, with the EMI kept ──
@@ -425,7 +426,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     axis.style.setProperty('--n', String(s.years.length));
     write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-foot]', card), s.foot);
     shock.replaceChildren(...s.shock.map((x) => { const el = document.createElement('span'); write(el, x); return el; }));
-    chart.rest(); go(card, s.href);
+    chart.rest(); go(card, s.open);
   });
 })();
 
@@ -445,7 +446,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     peak.hidden = !s.peak;
     if (s.peak) { place(peak, s.peak.at); one('em', peak).textContent = s.peak.text; }
     write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
-    chart.rest(); go(card, s.href);
+    chart.rest(); go(card, s.open);
   });
 })();
 
@@ -457,7 +458,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     limbs.forEach((li, i) => { const l = s.rows[i]!; li.classList.toggle('low', l.low); write(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
     place(you, s.dot);
     write(one('[data-case]', card), s.caseLine); write(one('[data-head]', card), s.head); write(one('[data-value]', card), s.value);
-    go(card, s.href);
+    go(card, s.open);
   });
 })();
 
@@ -477,7 +478,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     cross.hidden = !s.cross;
     if (s.cross) { place(cross, s.cross.at); write(one('[data-cross-year]', card), `Year ${s.cross.year}`); }
     write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
-    chart.rest(); go(card, s.href);
+    chart.rest(); go(card, s.open);
   });
 })();
 
@@ -494,7 +495,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     gates.forEach((el, i) => { const g = s.all[i]!; el.style.setProperty('--h', String(g.height)); el.classList.toggle('binds', i === s.on); write(one('[data-v]', el), g.shown); });
     write(one('[data-cap-text]', card), s.capText);
     write(one('[data-case]', card), s.caseLine); one('[data-head]', card).textContent = s.head; write(one('[data-value]', card), s.value);
-    read(s.on); go(card, s.href);
+    read(s.on); go(card, s.open);
   };
   seg('gate-pay', (k) => { pay = k; show(); });
   seg('gate-cash', (k) => { down = k; show(); });
@@ -513,7 +514,7 @@ const place = (el: HTMLElement, p: [number, number]) => { el.style.left = `${p[0
     const s = D.hra[k]!;
     limbs.forEach((li, i) => { const l = s.limbs[i]!; li.classList.toggle('low', l.low); one('[data-badge]', li).textContent = s.badge; write(one('[data-n]', li), l.name); write(one('[data-v]', li), l.shown); one<HTMLElement>('.limb-bar i', li).style.width = `${l.width}%`; });
     write(one('[data-hra-exempt]', card), s.exempt); write(one('[data-hra-taxed]', card), s.taxed);
-    go(card, s.href);
+    go(card, s.open);
   });
 })();
 

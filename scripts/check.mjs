@@ -118,8 +118,7 @@ function readData(path, html, listed = true) {
   const calc = html.includes('data-calc='), hub = html.includes('class="family"');
   if (path === '/') {
     if (one('Organization')?.url !== SITE_URL) say('names the organisation at another address');
-    const action = one('WebSite')?.potentialAction;
-    if (action?.['@type'] !== 'SearchAction' || !everyPage.includes(new URL(action.target.urlTemplate).pathname)) say('offers a search that leads to no page');
+    if (one('WebSite')?.potentialAction) say('names a search in its data: Google followed the pattern of its address as if it were a page');
   } else if (calc) {
     const app = one('WebApplication'); own(app, 'WebApplication');
     if (app?.applicationCategory !== 'FinanceApplication' || app?.operatingSystem !== 'Any' || app?.isAccessibleForFree !== true || app?.offers?.price !== '0' || !app?.offers?.priceCurrency) say('is not described as a free finance application');
@@ -257,7 +256,7 @@ async function frame(ctx, name, viewport) {
   const seek = page.locator('[data-seek-input]'), found = page.locator('[data-seek-list] a').first();
   for (const [typed, href] of [['sukanya', '/sukanya-samriddhi-calculator/'], ['60 lakh emi', '/emi-calculator/?amount=6000000']]) {
     await seek.fill(typed);
-    await page.waitForFunction((to) => document.querySelector('[data-seek-list] a')?.getAttribute('href') === to, href, { timeout: 4000 }).catch(async () => fault(`the home page search for "${typed}" gives ${await found.getAttribute('href', { timeout: 500 }).catch(() => null)} first, not ${href}`));
+    await page.waitForFunction((to) => { const a = document.querySelector('[data-seek-list] a'); return a && a.getAttribute('href') + (a.dataset.chainParams ? `?${a.dataset.chainParams}` : '') === to; }, href, { timeout: 4000 }).catch(async () => fault(`the home page search for "${typed}" gives ${await found.getAttribute('href', { timeout: 500 }).catch(() => null)} first, not ${href}`));
   }
   await seek.fill('crypto'); await page.waitForTimeout(200);
   if (!/No calculator for/.test(await page.locator('[data-seek-none]').innerText())) fault('a home page search with no result does not say so');
@@ -289,7 +288,7 @@ async function frame(ctx, name, viewport) {
       for (const m of await homeFaults()) fault(m);
     }
     if (answers.size !== chips.length) fault(`the hero's "${await tab.innerText()}" gives ${answers.size} answers to ${chips.length} ready figures`);
-    ends.push([await page.locator('[data-s="cta"]').getAttribute('href'), await page.locator('[data-s="value"]').innerText()]);
+    ends.push([await page.locator('[data-s="cta"]').evaluate((a) => a.getAttribute('href') + (a.dataset.chainParams ? `?${a.dataset.chainParams}` : '')), await page.locator('[data-s="value"]').innerText()]);
   }
   // The six cards: every switch, with nothing past a card's edge at any choice.
   for (const b of await page.locator('.bento [data-seg] button').all()) {
@@ -325,7 +324,7 @@ async function frame(ctx, name, viewport) {
   if (everything < 40) fault(`the list of all calculators has ${everything} entries`);
 
   // How we check: one calculator's rules open from a link to them, the families stay at the top, the box narrows the list.
-  // The address a search engine is given for the site's search opens that list already narrowed.
+  // An address with a search in it opens that list already narrowed.
   await go('/all-calculators/?q=sukanya');
   const sent = await page.locator('[data-item]:not([hidden])').evaluateAll((els) => els.map((e) => e.dataset.slug));
   if (sent.length !== 1 || sent[0] !== 'sukanya-samriddhi-calculator') fault(`/all-calculators/?q=sukanya opens on ${sent.join(', ') || 'nothing'}`);
@@ -397,6 +396,10 @@ async function visit(ctx, name, viewport, path) {
     await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.__copied = text; } } }); });
     await open();
     await still(page, fault, `${path} [${name}]`);
+    // What a crawler that runs the page meets: no address of ours with figures in it, and the page's own address as it was asked for (src/kit/chain.ts).
+    const figured = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => h.includes('?') && !h.startsWith('mailto:') && new URL(h, location.href).origin === location.origin));
+    if (figured.length) fault(`links to ${figured.length} address(es) with figures before a reader touches it: ${figured[0]}`);
+    if (page.url() !== ORIGIN + path) fault(`its address became ${page.url()} as it opened`);
     const loaded = script; // the script of one visit; a later load in this check is not counted twice
     // The first visit was the page as built, and its movement was counted there. From here on its layout is read, with the site's lettering in.
     await lettered(page);
@@ -725,16 +728,16 @@ async function paper(from, fault, address) {
   await page.close();
 }
 
-/** "Continue with these figures": the three cards follow the boxes, each in its address and its answer, the copied link follows with
+/** "Continue with these figures": the three cards follow the boxes, each in the figures it carries (beside its address, never in it: src/kit/chain.ts) and its answer, the copied link follows with
  * them, and the first card's page opens on the figures it was sent, with the answer the card promised and a canonical address that
  * carries none of them. */
 async function onward(page, fault) {
-  const cards = () => page.evaluate(() => [...document.querySelectorAll('[data-next]')].map((a) => ({ href: a.getAttribute('href'), gives: a.querySelector('[data-gives] b').textContent, ask: a.querySelector('[data-ask]').textContent })));
+  const cards = () => page.evaluate(() => [...document.querySelectorAll('[data-next]')].map((a) => ({ href: `${a.getAttribute('href')}?${a.dataset.chainParams}`, gives: a.querySelector('[data-gives] b').textContent, ask: a.querySelector('[data-ask]').textContent })));
   const link = () => page.locator('[data-copy="link"]').first().getAttribute('data-link');
   const settled = () => page.waitForFunction(() => { const a = [...document.querySelectorAll('[data-gives] b')]; return a.length === 3 && a.every((b) => b.textContent !== '…'); }, null, { timeout: 5000 }).catch(() => fault('a card under "Continue with these figures" never says its answer'));
   const moved = new Set(), at = await cards(), was = await link();
   // On a journey the step is said, every step is a link but the one the reader is on, and the links carry the figures as the cards do.
-  const steps = () => page.evaluate(() => { const t = document.querySelector('.trail'); return t && { said: t.querySelector('p').textContent, now: [...t.querySelectorAll('li')].findIndex((l) => l.getAttribute('aria-current') === 'step') + 1, all: t.querySelectorAll('li').length, links: [...t.querySelectorAll('a')].map((a) => a.getAttribute('href')), low: [...t.querySelectorAll('a')].some((a) => a.getBoundingClientRect().height < 44), cut: [...t.querySelectorAll('li > *')].some((x) => x.scrollWidth > x.clientWidth + 1) }; });
+  const steps = () => page.evaluate(() => { const t = document.querySelector('.trail'); return t && { said: t.querySelector('p').textContent, now: [...t.querySelectorAll('li')].findIndex((l) => l.getAttribute('aria-current') === 'step') + 1, all: t.querySelectorAll('li').length, links: [...t.querySelectorAll('a')].map((a) => a.getAttribute('href') + (a.dataset.chainParams ? `?${a.dataset.chainParams}` : '')), low: [...t.querySelectorAll('a')].some((a) => a.getBoundingClientRect().height < 44), cut: [...t.querySelectorAll('li > *')].some((x) => x.scrollWidth > x.clientWidth + 1) }; });
   const step = await steps();
   if (step && (!step.said.startsWith(`Step ${step.now} of ${step.all} · `) || step.links.length !== step.all - 1 || step.low || step.cut)) fault(`the journey over the cards is not whole: ${JSON.stringify(step)}`);
   if (at.length !== 3) return fault(`has ${at.length} cards to go on to, not three`);
@@ -746,7 +749,7 @@ async function onward(page, fault) {
     for (const way of (await ready.count()) ? ['last', 'first'] : ['steps']) {
       if (way !== 'steps') await ready[way]().click();
       else for (let k = 0; k < 3; k++) await box.locator('button[data-step="1"]:visible').first().click({ timeout: 2000 }).catch(() => {});
-      if (!moved.size) await page.waitForFunction((was) => [...document.querySelectorAll('[data-next]')].some((a, j) => a.getAttribute('href') !== was[j]), at.map((c) => c.href), { timeout: 3000 }).catch(() => {});
+      if (!moved.size) await page.waitForFunction((was) => [...document.querySelectorAll('[data-next]')].some((a, j) => `${a.getAttribute('href')}?${a.dataset.chainParams}` !== was[j]), at.map((c) => c.href), { timeout: 3000 }).catch(() => {});
       if (!(await page.locator('[data-out="answer"] .problem').count())) (await cards()).forEach((c, j) => { if (c.href !== at[j].href) moved.add(j); });
       if (moved.size === 3) break;
     }
