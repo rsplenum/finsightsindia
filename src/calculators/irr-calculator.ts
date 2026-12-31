@@ -29,7 +29,7 @@ const spec: Spec = {
   h1: 'IRR and XIRR calculator',
   lede: 'Yearly return on any series of payments and receipts.',
   fields: [
-    choice('mode', 'When the money moves', 0, [{ value: 0, label: 'Yearly (IRR)' }, { value: 1, label: 'On dates (XIRR)' }], { words: { irr: 0, xirr: 1 } }),
+    choice('mode', 'Timing of payments', 0, [{ value: 0, label: 'Yearly (IRR)' }, { value: 1, label: 'On dates (XIRR)' }], { words: { irr: 0, xirr: 1 } }),
     choice('preset', 'Start from', 1, [{ value: 1, label: 'Endowment' }, { value: 2, label: 'Rental flat' }, { value: 3, label: 'Business' }, { value: 0, label: 'Own' }], { when: yearly, words: { endowment: 1, flat: 2, business: 3, own: 0 } }),
     rupees('start', 'Paid at the start', ENDOWMENT.start, 0, 1000000000, 50000, undefined, slim),
     rupees('yearly', 'Paid every year', ENDOWMENT.yearly, 0, 1000000000, 10000, undefined, slim),
@@ -99,7 +99,7 @@ const spec: Spec = {
     'In the yearly tab, payments fall at the start of a year and receipts at the end. The first payment is on day one.',
     'In the dated tab, a year is counted as 365 days, as spreadsheet XIRR functions do.',
     'The result is before tax. Enter receipts after tax, brokerage and charges to get your own post-tax return.',
-    'If the money changes direction more than once, more than one rate can fit. The page shows the one nearest an ordinary return.',
+    'If you pay in again after receiving money back, more than one rate can fit the same payments. The page shows the one closest to an ordinary return.',
   ],
   checked: '2026-12-28',
   related: ['insurance-policy-return-calculator', 'cagr-calculator', 'sip-calculator', 'real-return-calculator'],

@@ -1,6 +1,7 @@
 /** What decides the size of a home loan: RBI's limit on the home's value, and a lender's limit on income. Every figure is asked of
  * engine/home-loan.ts, engine/borrowing.ts and engine/loan-transfer.ts. */
 import { byIncome } from '../../engine/borrowing';
+import { LENDING } from '../../engine/borrowing';
 import { FOIR, LTV, OPENING_RATE, RENT, rbiCeiling } from '../../engine/home-loan';
 import { transferPlan } from '../../engine/loan-transfer';
 import CHARGES from '../../engine/data/home-loan.json';
@@ -8,6 +9,8 @@ import { pct, rs, short, span } from '../kit/format';
 import { RULES, open, source, to } from './kit';
 import type { Guide } from './types';
 
+/** The share lenders commonly allow, as the calculators' summaries say it. */
+const SHARE = LENDING.foir.personal;
 const R = RULES.home, RATE = OPENING_RATE.value, YEARS = 20, F = FOIR.value;
 const [low, mid, high] = LTV.bands as [{ upTo: number; pct: number }, { upTo: number; pct: number }, { pct: number }];
 const loanOn = (income: number, otherEmi = 0) => byIncome({ income, foirPct: F, otherEmi, ratePct: RATE, months: YEARS * 12 })!.loan;
@@ -33,16 +36,16 @@ export const HOME_RULES: Guide = {
 You pay the rest of the price yourself, plus stamp duty and registration.`,
   sections: [
     { id: 'ltv', jump: 'RBI LTV', h2: 'RBI’s limit on the home’s value', blocks: [
-      `Loan to value (LTV) is the loan as a share of the home’s value. The percentage depends on the size of the loan, not the price of the home.`,
+      `Loan to value (LTV) is the loan as a share of the home’s value. RBI caps it so that the home still covers the loan if prices fall. The percentage depends on the size of the loan, not the price of the home.`,
       { table: { caption: 'Largest home loan RBI permits, by home value', head: ['Home value', 'Largest loan', 'Share of value', 'Down payment'], rows: homes.map((v) => { const c = rbiCeiling(v); return [short(v), short(c.amount), pct((c.amount / v) * 100, 1), short(v - c.amount)]; }),
         note: `Limits: ${low.pct}% for loans up to ${short(low.upTo)}, ${mid.pct}% up to ${short(mid.upTo)}, ${high.pct}% above that. A lender may give less.` } },
       `Look at the ${short(homes[3]!)} home. At ${mid.pct}%, the loan would be ${short((homes[3]! * mid.pct) / 100)}, which is above ${short(mid.upTo)}, where only ${high.pct}% is allowed. So the loan stops at ${short(rbiCeiling(homes[3]!).amount)}, whichever way you calculate it.`,
-      `Stamp duty and registration are your own cost. RBI says a:`,
+      `Stamp duty and registration are your own cost. RBI’s rule reads:`,
       { quote: R.charges },
       `The exception is a home costing up to ${short(CHARGES.charges.upTo)}, where the bank may add them. For a home under construction, the loan is released in stages as the building progresses.`,
     ] },
     { id: 'foir', jump: 'FOIR', h2: 'Your lender’s limit on income', blocks: [
-      `FOIR, the fixed obligation to income ratio, is the share of monthly income that goes to all EMIs. RBI sets no FOIR for home loans. Each lender has its own policy, commonly between ${FOIR.min}% and ${FOIR.max}%, with a higher share allowed on higher pay. This guide uses ${F}% of in-hand pay.`,
+      `FOIR, the fixed obligation to income ratio, is the share of monthly income that goes to all EMIs. RBI sets no FOIR for home loans. Each lender has its own policy, commonly between ${SHARE.min}% and ${SHARE.max}%, so that the rest of the income is left for living expenses. Many allow a higher share on higher pay. This guide uses ${F}% of in-hand pay.`,
       { table: { caption: `Loan by in-hand pay at ${pct(RATE)} for ${YEARS} years`, head: ['Monthly in-hand pay', `All EMIs at ${F}% (₹)`, 'Loan, no other EMI', 'Loan, with a ₹10,000 EMI'], rows: [50000, 75000, 100000, 150000].map((m) => [rs(m), rs((m * F) / 100).slice(1), short(loanOn(m)), short(loanOn(m, 10000))]) } },
       `A ₹10,000 car or personal loan EMI reduces the home loan by about ${short(loanOn(pay) - loanOn(pay, 10000))}. If a small loan is close to its end, repaying it before you apply can raise your eligibility more than a salary rise.`,
       `A longer tenure or a lower rate also raises the loan on the same EMI, but a longer tenure adds interest. Compare both in the ${to('home-loan-emi-calculator', 'home loan EMI calculator')}.`,
@@ -60,13 +63,13 @@ You pay the rest of the price yourself, plus stamp duty and registration.`,
       `Moving a loan has a cost: processing fee, legal and valuation charges, and stamp duty on the new mortgage in some states. It is worthwhile only if you keep the loan beyond the month in which the savings recover that cost.`,
       { table: { caption: `${short(T.owed)} owed at ${pct(T.oldPct)}, ${span(T.months)} left, ${rs(T.costs)} of costs`, head: ['New rate', 'EMI falls by (₹)', 'Costs recovered in', 'Net saving'], rows: moves.map((m) => [pct(m.newPct), rs(m.emiLess).slice(1), `Month ${m.evenAt}`, short(m.net)]) } },
       `RBI’s rules make the move easier. Your present lender must reply to a transfer request within ${R.transferReplyDays.value} days. On a floating-rate home loan it cannot charge you for paying early, even when another lender pays. After closure it must return your property papers within ${R.papersDays.value} days, or pay ${rs(R.papersDelayADay.value)} for each day of delay it causes.`,
-      `First ask your present lender for a lower rate. A small conversion fee can achieve most of the saving without a new mortgage. Then test the offer in the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
+      `First ask your present lender for a lower rate. For a small conversion fee, you may get most of the saving without a new mortgage. Then test the offer in the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
     ] },
   ],
   faqs: [
     { q: 'Can I get a home loan for 100% of the property value?', a: `No. RBI’s highest limit is ${low.pct}%, for loans of up to ${short(low.upTo)}. Above that it is ${mid.pct}%, and ${high.pct}% for loans over ${short(mid.upTo)}. You must pay the rest, and normally stamp duty and registration too, from your own funds.` },
     { q: 'How much home loan can I get on ₹1 lakh per month?', a: `About ${short(byPay)} on ${rs(pay)} of in-hand pay, at ${pct(RATE)} for ${YEARS} years, if the lender allows ${F}% of income for EMIs and you have no other loan. A ${rs(10000)} EMI elsewhere cuts this to ${short(loanOn(pay, 10000))}. The home’s value must support the loan too.` },
-    { q: 'Is FOIR fixed by RBI?', a: `No. RBI requires banks to have their own policy on lending against property, but it does not fix a FOIR for home loans. Lenders commonly use ${FOIR.min}% to ${FOIR.max}%, depending on income and credit history. Ask your lender which percentage it applies to your pay.` },
+    { q: 'Is FOIR fixed by RBI?', a: `No. RBI requires banks to have their own policy on lending against property, but it does not fix a FOIR for home loans. Lenders commonly use ${SHARE.min}% to ${SHARE.max}%, depending on income and credit history. Ask your lender which percentage it applies to your pay.` },
     { q: 'Do banks count expected rent for a home loan?', a: `Some do, in part. Lenders that accept it commonly count ${RENT.min}% to ${RENT.max}% of the rent the home could earn, and only when it will be let out. No RBI rule entitles you to this, so confirm the policy before you decide on a price.` },
     { q: 'Is there a penalty for transferring a home loan?', a: 'Not on a floating-rate loan taken by an individual for a purpose other than business. RBI bars banks from levying pre-payment charges on it. A fixed-rate loan may carry a charge under the bank’s policy, and the new lender will have its own fees.' },
   ],

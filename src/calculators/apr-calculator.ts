@@ -38,7 +38,7 @@ const spec: Spec = {
         { label: 'Fees with GST', value: rs(a.charges) }, { label: 'Total cost of credit', value: rs(a.cost) },
       ].filter((f, i) => !(upfront && i === 2)).concat(upfront ? [{ label: 'Monthly EMI', value: rs(a.emi) }] : []),
       split: [{ label: 'Interest', value: a.interest, shown: short(a.interest) }, { label: 'Fees with GST', value: a.charges, shown: short(a.charges) }],
-      insight: a.charges > 0 ? `EMIs of ${rs(a.emi)} are on ${short(v.amount!)}, but you have the use of only ${short(a.net)}.` : flat ? `With no fees, the APR is the flat rate turned into a reducing-balance rate.` : 'With no fees, the APR is the same as the interest rate.',
+      insight: a.charges > 0 ? upfront ? `You pay ${rs(a.charges)} of fees on top of the interest, so the APR is higher than the rate.` : `You repay ${short(v.amount!)} with interest but receive only ${short(a.net)}, so the APR is higher.` : flat ? `With no fees, the APR is the flat rate turned into a reducing-balance rate.` : 'With no fees, the APR is the same as the interest rate.',
       working: [
         { title: 'Fees and GST', lines: [
           { label: 'Processing fee', note: v.feeRs! > 0 ? 'fixed amount' : `${pct(v.fee!)} of the loan`, value: rs(a.fee) },

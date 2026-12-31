@@ -5,7 +5,7 @@
 import { familyTone, iconHtml } from '../kit/icons';
 import { ORDER, SPECS, TOOLS, bySlug, defaults, inGroup, worked } from '../kit/registry';
 import { GROUPS, type Spec, type Values } from '../kit/types';
-import { inWords, pct, rs, short, span, yrs } from '../kit/format';
+import { an, inWords, pct, rs, short, span, yrs } from '../kit/format';
 import { IN_LOCALE } from '../kit/locale';
 import { SLIDE, held, toPos } from '../kit/render';
 import { showDate } from '../kit/site';
@@ -207,11 +207,11 @@ export const gates = (() => {
   const top = Math.max(...runs.flatMap(({ a }) => [a.bySalary, a.byRbi, a.byCash]));
   const KEYS: Holds[] = ['salary', 'rbi', 'cash'], SETS: Record<Holds, string> = { salary: 'salary', rbi: 'the RBI limit', cash: 'down payment', none: '' };
   const states = runs.map(({ vv, a, caseLine }) => {
-    const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `a ${short(vv.down!)} down payment`;
+    const amounts = [a.bySalary, a.byRbi, a.byCash], on = KEYS.indexOf(a.sets), cash = `${an(short(vv.down!))} down payment`;
     must(a.loan === Math.min(...amounts) && amounts[on] === a.loan, 'the loan is not the lowest of the three bars');
     const why = [
       `At ${pct(v.foir!)} FOIR, your maximum EMI is ${rs(a.share)} per month. At ${pct(v.rate!)} for ${yrs(v.years!)}, you are eligible for ${short(a.bySalary)}.`,
-      `On a ${short(VALUE)} home, the RBI limit is ${pct(a.rbiPct)} of the price, or ${short(a.byRbi)}.`,
+      `On ${an(short(VALUE))} home, the RBI limit is ${pct(a.rbiPct)} of the price, or ${short(a.byRbi)}.`,
       // Held at a band's top: the band's share would reach further, but the share ends at loans of that size.
       a.cashTop !== undefined
         ? `With ${cash}, the ${pct(a.cashPct)} LTV limit applies only to loans up to ${short(a.cashTop)}. A larger loan needs a higher down payment, so the limit is ${short(a.byCash)}.`

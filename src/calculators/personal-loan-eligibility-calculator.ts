@@ -1,9 +1,9 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { LENDING, byIncome, gapOf, monthsFor, personalLoan, type IncomeIn } from '../../engine/borrowing';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
-import { pct, rs, short, span, yrs } from '../kit/format';
+import { an, pct, rs, short, span, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
-import { bridge, loanYears, none, plain } from '../kit/lending';
+import { CHOOSE, bridge, incomeRule, loanYears, noRoom, none, plain } from '../kit/lending';
 
 const F = LENDING.foir.personal, LONGEST = 7;
 const asked = (v: Values): IncomeIn => ({ income: v.salary! + v.co!, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, months: v.years! * 12 });
@@ -29,7 +29,7 @@ const spec: Spec = {
   compute(v): Result {
     const x = asked(v), caseLine = `${rs(x.income)} per month in hand at ${pct(v.rate!)} over ${yrs(v.years!)}${withEmis(v)}`, b = byIncome(x), p = personalLoan(x);
     if (!b) return none(caseLine, 'These figures do not make a case. Check the salary.');
-    if (!p) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
+    if (!p) return none(caseLine, noRoom('Banks and NBFCs', v.foir!, b.share, v.other!));
     const g = v.want! > 0 ? gapOf(x, v.want!, p.loan) : undefined;
     return {
       caseLine,
@@ -39,24 +39,24 @@ const spec: Spec = {
         { label: 'Monthly EMI gap', value: rs(g.emiGap) }, { label: 'Extra income needed', value: `${rs(g.extraIncome)}/month` },
       ] : [
         { label: 'Maximum monthly EMI', value: rs(p.emi) }, { label: 'Multiple of monthly income', value: multiple(p.timesPay) },
-        { label: 'Loan lost per ₹1,000 of EMI', value: rs(p.perThousand) }, { label: 'Total interest', value: short(p.interest) },
+        { label: 'Loan per ₹1,000 of EMI', value: rs(p.perThousand) }, { label: 'Total interest', value: short(p.interest) },
       ],
       split: g ? [{ label: 'Eligible loan', value: p.loan, shown: short(p.loan) }, { label: 'Shortfall', value: g.shortfall, shown: short(g.shortfall) }]
         : [{ label: 'Loan', value: p.loan, shown: short(p.loan) }, { label: 'Total interest', value: p.interest, shown: short(p.interest) }],
-      insight: g ? `Your income supports an EMI of ${rs(p.room)}. A ${short(g.needed)} loan needs ${rs(g.emiNeeded)}.`
+      insight: g ? `Your income supports an EMI of ${rs(p.room)}. ${an(short(g.needed), 'A')} loan needs ${rs(g.emiNeeded)}.`
         : v.want! > 0 ? `You qualify for the ${short(v.want!)} you need.`
-        : v.other! > 0 ? `Closing your existing EMIs would raise the loan by about ${short(v.other! * p.perRupee)}.` : `Every ₹1,000 of existing EMI would lower this loan by ${rs(p.perThousand)}.`,
+        : v.other! > 0 ? `If you close your existing loans, you can borrow about ${short(v.other! * p.perRupee)} more.` : `Every ₹1,000 you already pay in EMIs would lower this loan by ${rs(p.perThousand)}.`,
       working: [
         { title: 'Income limit (FOIR)', lines: [
           { label: 'Monthly in-hand salary', value: rs(v.salary!) },
           ...(v.co! > 0 ? [{ op: '+' as const, label: 'Co-applicant\'s salary', value: rs(v.co!) }, { op: '=' as const, label: 'Income considered', value: rs(x.income) }] : []),
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
-          { op: '=', label: 'Room for all EMIs', value: rs(p.share) },
+          { op: '=', label: 'Max EMI for all loans', value: rs(p.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
-          { op: '=', label: 'Room for a new EMI', value: rs(p.room) },
+          { op: '=', label: 'Available EMI capacity', value: rs(p.room) },
         ] },
         { title: 'Eligible personal loan', lines: [
-          { label: 'Room for a new EMI', value: rs(p.room) },
+          { label: 'Available EMI capacity', value: rs(p.room) },
           { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
           { op: '=', label: 'Eligible personal loan', note: 'rounded down to the thousand', value: rs(p.loan) },
         ] },
@@ -65,7 +65,7 @@ const spec: Spec = {
         ] },
         ...(g ? [{ title: 'Extra income needed', lines: [
           { label: `EMI on ${short(g.needed)}`, value: rs(g.emiNeeded) },
-          { op: '−' as const, label: 'Room for a new EMI', value: rs(g.emiNeeded - g.emiGap) },
+          { op: '−' as const, label: 'Available EMI capacity', value: rs(g.emiNeeded - g.emiGap) },
           { op: '=' as const, label: 'EMI gap', value: rs(g.emiGap) },
           { op: '÷' as const, label: 'FOIR', value: pct(v.foir!) },
           { op: '=' as const, label: 'Extra monthly income needed', value: rs(g.extraIncome) },
@@ -78,11 +78,11 @@ const spec: Spec = {
     const x = asked(v), p = personalLoan(x), g = p && v.want! > 0 ? gapOf(x, v.want!, p.loan) : undefined;
     if (!p || !g) return '';
     const m = v.years! < LONGEST ? monthsFor(g.needed, p.room, v.rate!, LONGEST * 12) : undefined;
-    return bridge(short(g.shortfall), `You need ${short(g.needed)} and are eligible for ${short(p.loan)}. Choose one option, or combine them.`, [
-      ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `A spouse or parent with at least this in-hand income covers the full ${short(g.needed)} at ${pct(v.foir!)} FOIR.`],
-      ['Take a longer tenure', m ? span(m) : 'Not enough alone', m ? `Over ${span(m)}, the EMI on ${short(g.needed)} fits your income. The total interest rises.` : `Even over ${yrs(LONGEST)}, the EMI on ${short(g.needed)} is above your ${rs(p.room)} limit.`],
-      v.other! > 0 ? ['Close an existing loan', `${rs(Math.min(v.other!, g.emiGap))}/month less EMI`, g.emiGap <= v.other! ? `Bringing existing EMIs down by this much frees the room this loan needs.` : `Closing every existing EMI helps, but still leaves an EMI gap of ${rs(g.emiGap - v.other!)}.`]
-        : ['Borrow less', short(p.loan), `This is the largest loan your present income supports at ${pct(v.rate!)} over ${yrs(v.years!)}.`],
+    return bridge(short(g.shortfall), `You pledge nothing for a personal loan, so your income decides it. ${incomeRule('Banks and NBFCs', v.foir!, v.other!)} ${short(p.loan)}. You need ${short(g.needed)}, ${CHOOSE}`, [
+      ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `The lender adds a spouse's or parent's in-hand income to yours. With at least this much more, together you qualify for the full ${short(g.needed)} at ${pct(v.foir!)} FOIR.`],
+      ['Take a longer tenure', m ? span(m) : 'Not enough alone', m ? `Over ${span(m)}, the EMI on ${short(g.needed)} falls to what your income allows. You pay more interest in total.` : `Even over ${yrs(LONGEST)}, the EMI on ${short(g.needed)} is above the ${rs(p.room)} your income allows. Combine this with another option.`],
+      v.other! > 0 ? ['Close an existing loan', `${rs(Math.min(v.other!, g.emiGap))}/month less EMI`, g.emiGap <= v.other! ? `The lender deducts existing EMIs from what your income allows. If you repay loans with EMIs of this amount, you qualify for the full ${short(g.needed)}.` : `Closing every existing loan raises your limit, but the EMI you can pay is still ${rs(g.emiGap - v.other!)} short. Combine this with another option.`]
+        : ['Borrow less', short(p.loan), `This is the largest loan your income supports at ${pct(v.rate!)} over ${yrs(v.years!)}.`],
     ]);
   },
   title: () => 'Personal Loan Eligibility Calculator Based on Salary (FOIR)',

@@ -1,5 +1,5 @@
 import { compoundInterest, inflation, purchasingPower } from '../../engine/everyday';
-import { pct, rs, short, times, yrs } from '../kit/format';
+import { an, pct, rs, short, times, yrs } from '../kit/format';
 import type { Case, Words } from './types';
 import { bars, curve, stacks } from './visuals';
 
@@ -127,7 +127,7 @@ export const BASICS: Record<string, Words> = {
       { q: 'What is 15% of 2,400?', a: `${c.at({ ask: 1, x: 15, y: 2400 }).main}. For a quick calculation, 10% of 2,400 is 240 and 5% is half of that, or 120, which add up to 360. You can split most percentages into 10%, 5% and 1% in the same way.` },
       { q: 'How do I calculate my marks percentage?', a: `Divide your marks by the total marks and multiply by 100. For 450 out of 600, 450 ÷ 600 × 100 is ${c.at({ ask: 2, x: 450, y: 600 }).main}. Use the same method for any share, such as the part of your income that goes to rent or EMIs.` },
       { q: 'What is the percentage increase from 80 to 100?', a: `${c.at({ ask: 3, x: 80, y: 100 }).main}, because the increase of 20 is divided by the initial value of 80. The decrease from 100 to 80 is only 20%, because it is divided by 100. Always divide the difference by the value you started from.` },
-      { q: 'What is the difference between percentage and percentage points?', a: `An increase from 5% to 6% is one percentage point, but it is a ${c.at({ ask: 3, x: 5, y: 6 }).main.replace(/^\+/, '')} increase. News about interest rates usually refers to percentage points. On a loan, a one-point increase in the rate raises your total interest by much more than 1%.` },
+      { q: 'What is the difference between percentage and percentage points?', a: `An increase from 5% to 6% is one percentage point, but it is ${an(c.at({ ask: 3, x: 5, y: 6 }).main.replace(/^\+/, ''))} increase. News about interest rates usually refers to percentage points. On a loan, a one-point increase in the rate raises your total interest by much more than 1%.` },
     ],
   },
   'present-value-calculator': {
@@ -144,11 +144,11 @@ export const BASICS: Record<string, Words> = {
   'profit-margin-calculator': {
     formula: ['Margin = (Price − Cost) ÷ Price', 'Markup = (Price − Cost) ÷ Cost', 'Price for a target margin = Cost ÷ (1 − margin)'], where: [['Price', 'selling price before GST'], ['Cost', 'cost of the item']],
     proof: (c) => `(${rs(c.v.price!)} − ${rs(c.v.cost!)}) ÷ ${rs(c.v.price!)} = ${c.main}; ÷ ${rs(c.v.cost!)} = ${c.fig('Markup')}`,
-    rule: (c) => bars(`Effect of a discount on a ${c.main} margin`, [0, 5, 10, 20].map((d) => { const p = c.v.price! * (1 - d / 100), left = Math.max(0, p - c.v.cost!); return { name: d ? `${d}% off` : 'Full price', value: left, shown: left ? `${rs(left)} profit` : 'No profit', lit: d === 10 }; }), `For an item with a cost of ${rs(c.v.cost!)} and a price of ${rs(c.v.price!)}. Every rupee of discount comes out of your profit.`),
+    rule: (c) => bars(`Effect of a discount on ${an(c.main)} margin`, [0, 5, 10, 20].map((d) => { const p = c.v.price! * (1 - d / 100), left = Math.max(0, p - c.v.cost!); return { name: d ? `${d}% off` : 'Full price', value: left, shown: left ? `${rs(left)} profit` : 'No profit', lit: d === 10 }; }), `For an item with a cost of ${rs(c.v.cost!)} and a price of ${rs(c.v.price!)}. Every rupee of discount comes out of your profit.`),
     faqs: (c) => [
       { q: 'What selling price gives a 40% margin on a ₹600 cost?', a: `${c.at({ cost: 600, price: 1000, target: 40 }).fig('Price for 40%')}, which is ₹600 ÷ (1 − 40%). A common mistake is to add 40% to the cost instead. That gives a price of ₹840, which is a margin of only ${c.at({ cost: 600, price: 840 }).main}.` },
-      { q: 'What is the margin on a 50% markup?', a: `${c.at({ cost: 100, price: 150 }).main}. An item bought at ₹100 and sold at ₹150 earns ₹50, which is 50% of the cost but one-third of the price. A 25% markup is a ${c.at({ cost: 100, price: 125 }).main} margin, and a 100% markup is a ${c.at({ cost: 100, price: 200 }).main} margin.` },
-      { q: 'How much more must I sell after giving a 10% discount?', a: `Twice as much to earn the same profit, at a ${c.main} margin. Each item earns ${c.fig('Profit')} at full price but only ${rs(c.v.price! * 0.9 - c.v.cost!)} after a 10% discount. The lower your margin, the more you must sell to recover the cost of a discount.` },
+      { q: 'What is the margin on a 50% markup?', a: `${c.at({ cost: 100, price: 150 }).main}. An item bought at ₹100 and sold at ₹150 earns ₹50, which is 50% of the cost but one-third of the price. A 25% markup is ${an(c.at({ cost: 100, price: 125 }).main)} margin, and a 100% markup is ${an(c.at({ cost: 100, price: 200 }).main)} margin.` },
+      { q: 'How much more must I sell after giving a 10% discount?', a: `Twice as much to earn the same profit, at ${an(c.main)} margin. Each item earns ${c.fig('Profit')} at full price but only ${rs(c.v.price! * 0.9 - c.v.cost!)} after a 10% discount. The lower your margin, the more you must sell to recover the cost of a discount.` },
       { q: 'Should I include GST in the profit margin?', a: `No. GST belongs to the government and is not your income, so use the price before GST. If you claim input tax credit, exclude GST from the cost as well. For a price that includes GST, first remove the tax with the <a href="/gst-calculator/">GST calculator</a>.` },
     ],
   },
@@ -158,7 +158,7 @@ export const BASICS: Record<string, Words> = {
     rule: (c) => bars(`Value of ${short(c.v.amount!)} in cash over time`, [0, 5, 10, 20, 30].map((y) => { const s = y ? c.at({ years: y }).main : rs(c.v.amount!); return { name: y ? `After ${y} years` : 'Today', value: num(s), shown: s, lit: y === c.v.years }; }), `In today's money at ${pct(c.v.rate!)} inflation. The value halves every ${c.fig('Value halves')}.`),
     faqs: (c) => [
       { q: 'What is ₹100 from 20 years ago worth today?', a: `About ${rs(inflation(100, 6, 20).later)}, if inflation averaged 6% per year. That means you need this amount today to buy what ₹100 bought 20 years ago. For an exact figure, use the Consumer Price Index for the actual years.` },
-      { q: 'What return keeps my purchasing power the same?', a: `More than the inflation rate, after tax. At ${pct(c.v.rate!)} inflation and a ${pct(c.v.rate!)} after-tax return, ${short(c.v.amount!)} keeps its value. At a 4% return, it is worth ${c.at({ earn: 4 }).main} in today's money after ${yrs(c.v.years!)}. A fully taxable FD needs a higher rate to break even.` },
+      { q: 'What return keeps my purchasing power the same?', a: `More than the inflation rate, after tax. At ${pct(c.v.rate!)} inflation and ${an(pct(c.v.rate!))} after-tax return, ${short(c.v.amount!)} keeps its value. At a 4% return, it is worth ${c.at({ earn: 4 }).main} in today's money after ${yrs(c.v.years!)}. A fully taxable FD needs a higher rate to break even.` },
       { q: 'How much value does cash at home lose?', a: `At ${pct(c.v.rate!)} inflation, ${short(c.v.amount!)} kept at home is worth ${c.at({ years: 5 }).main} after 5 years and ${c.at({ years: 10 }).main} after 10 years, in today's money. Keep enough cash for emergencies, and put the rest where it earns a return.` },
       { q: 'What is the difference between inflation and purchasing power?', a: `Inflation measures how much prices rise, while purchasing power measures how much your money can buy. The percentages are different. After ${yrs(c.v.years!)}, prices are ${times(purchasingPower(c.v.amount!, c.v.rate!, c.v.years!).prices)} today's level, but purchasing power falls by ${c.fig('Purchasing power lost')}. It can never fall by more than 100%.` },
     ],

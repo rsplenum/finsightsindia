@@ -98,7 +98,7 @@ Above ${short(free)}, the same salary starts with a higher tax bill in the old r
       ] },
       'The surcharge, an extra percentage added to the tax on high incomes, moves this amount:',
       { list: [
-        `<b>Just above ${list(shared.map(short))} of taxable income, you need less.</b> Deductions can bring old-regime income back under the line, where the surcharge is lower. At a ${short(near)} salary, about ${short(Math.round(needed(near) / 1e4) * 1e4)} is enough.`,
+        `<b>Just above ${list(shared.map(short))} of taxable income, you need less.</b> Deductions can bring old-regime income back below that level, where the surcharge is lower. At a ${short(near)} salary, about ${short(Math.round(needed(near) / 1e4) * 1e4)} is enough.`,
         `<b>Above ${short(last!)}, you need far more.</b> The old regime’s surcharge jumps to ${lastPct}%, against ${newTop}% in the new. At a ${short(far)} salary, it takes about ${short(Math.round(needed(far) / 1e5) * 1e5)}.`,
       ] },
       `Take a ₹15 lakh salary with ${short(OLD.savings.value)} of savings, ${short(OLD.homeInterest.value)} of home loan interest, ${rs(OLD.health.value)} of health insurance and ${rs(OLD.npsMore.value)} in NPS: ${short(usualClaims)} in all. Old-regime tax is ${rs(caseOld)} against ${rs(caseNew)} in the new. Add an ${guide('hra-exemption-rules-fy-2026-27', 'HRA exemption')} of ${short(rentClaim)} and it falls to ${rs(caseRent)}.`,

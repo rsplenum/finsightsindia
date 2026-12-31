@@ -1,7 +1,7 @@
 import type { Result, Spec } from '../kit/types';
 import { sipDelay } from '../../engine/planning';
 import { sipFactor } from '../../engine/everyday';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
 const D = { monthly: 10000, rate: 12, years: 15 };
@@ -25,7 +25,7 @@ const spec: Spec = {
     const left = v.years! - v.delay!;
     return {
       caseLine,
-      headline: { label: `Cost of a ${v.delay}-year delay`, brief: 'Cost of delay', value: short(d.cost) },
+      headline: { label: `Cost of ${an(v.delay)}-year delay`, brief: 'Cost of delay', value: short(d.cost) },
       figures: [
         { label: 'If you start today', value: short(d.now.value) },
         { label: `If you start ${yrs(v.delay!)} late`, value: short(d.later.value) },
@@ -48,7 +48,7 @@ const spec: Spec = {
         { title: 'Cost of the delay', lines: [
           { label: 'If you start today', value: rs(d.now.value) },
           { op: '−', label: `If you start ${yrs(v.delay!)} late`, value: rs(d.later.value) },
-          { op: '=', label: `Cost of a ${v.delay}-year delay`, value: rs(d.cost) },
+          { op: '=', label: `Cost of ${an(v.delay)}-year delay`, value: rs(d.cost) },
         ] },
       ],
       years: {
@@ -58,11 +58,11 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `SIP Delay Calculator: a ${r.headline.label.replace('Cost of a ', '')} costs ${r.headline.value}`,
+  title: (r) => `SIP Delay Calculator: ${an(r.headline.label.replace(/^Cost of an? /, ''))} costs ${r.headline.value}`,
   description: (r) => `${r.caseLine}: the final value is ${r.headline.value} lower. See the SIP needed to catch up.`,
   quick(v) {
     return {
-      caption: `Cost of delaying a ${rs(v.monthly!)} SIP at ${pct(v.rate!)}, goal in ${yrs(v.years!)}`,
+      caption: `Cost of delaying ${an(rs(v.monthly!))} SIP at ${pct(v.rate!)}, goal in ${yrs(v.years!)}`,
       head: ['Delay', 'Final value (₹)', 'Cost of delay (₹)', 'SIP to catch up (₹)'],
       // A wait as long as the whole period leaves no SIP to work, so that row is left out.
       rows: [1, 2, 3, 5, 7, 10].flatMap((delay) => {

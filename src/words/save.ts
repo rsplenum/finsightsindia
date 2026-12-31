@@ -13,7 +13,7 @@ import { TD } from '../../engine/schemes/time-deposit';
 import { GRATUITY_DATA } from '../../engine/schemes/gratuity';
 import { sipFactor } from '../../engine/everyday';
 import TAX from '../../engine/data/savings-tax.json';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import type { Words } from './types';
 import { bars, stacks, timeline } from './visuals';
 
@@ -151,7 +151,7 @@ export const SAVE: Record<string, Words> = {
       { q: 'How much will a ₹2,000 monthly RD give after 5 years?', a: `It gives ${c.at({ monthly: 2000 }).main} at ${pct(c.v.rate!)}, on ${c.at({ monthly: 2000 }).fig('Total deposits')} of deposits. A ₹10,000 monthly RD gives ${c.at({ monthly: 10000 }).main} over the same period. If you deposit ₹2,000 per month for only one year, you get ${c.at({ monthly: 2000, months: 12 }).main}.` },
       { q: 'Is an RD better than a SIP?', a: `An RD gives a fixed, known return, while a SIP in an equity fund can earn more or lose value. ${rs(c.v.monthly!)} per month for ${yrs(c.v.months! / 12)} gives ${c.main} in this RD, and ${c.of('sip-calculator', { monthly: c.v.monthly!, years: c.v.months! / 12 }).main} in a fund earning 12%. Choose an RD for short-term goals.` },
       { q: 'What happens if I miss an RD instalment?', a: `The bank or post office charges a small default fee for each missed month and may close the account after several misses. The maturity value also falls by the missed instalment and its interest. This calculator assumes every instalment is paid on time.` },
-      { q: 'Is RD interest taxable?', a: `Yes, at your slab rate in the year it is earned. A bank deducts TDS when your total interest from it exceeds ${rs(TAX.tds.above)} per year, or ${rs(TAX.tds.aboveSenior)} for a senior citizen. In the 30% slab, a ${pct(c.v.rate!)} rate gives about ${pct(c.v.rate! * 0.7)} after tax, before cess.` },
+      { q: 'Is RD interest taxable?', a: `Yes, at your slab rate in the year it is earned. A bank deducts TDS when your total interest from it exceeds ${rs(TAX.tds.above)} per year, or ${rs(TAX.tds.aboveSenior)} for a senior citizen. In the 30% slab, ${an(pct(c.v.rate!))} rate gives about ${pct(c.v.rate! * 0.7)} after tax, before cess.` },
     ],
     law: [ACT],
   },

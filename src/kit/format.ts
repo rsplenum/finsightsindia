@@ -29,3 +29,6 @@ export const yrs = (y: number) => `${y} year${y === 1 ? '' : 's'}`;
 export const inWords = (n: number) => (n >= 1000 ? words(Math.round(n)).toLowerCase() + ' rupees' : '');
 
 export const times = (x: number) => `${x.toFixed(x >= 10 ? 1 : 2).replace(/\.?0+$/, '')} times`;
+
+/** A figure with the article it is said with: "a 9%", "an 8.5%", "an ₹80 lakh", "an 11-year". `a` is 'A' where it opens a sentence. */
+export const an = (x: string | number, a = 'a') => `${a}${/^[₹−]*(?:8|1[18](?!\d))/.test(`${x}`) ? 'n' : ''} ${x}`;

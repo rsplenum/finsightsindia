@@ -1,6 +1,6 @@
 import type { Result, Spec } from '../kit/types';
 import { emiLoan } from '../../engine/loans';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
@@ -23,7 +23,7 @@ const spec: Spec = {
     years('years', 'Loan tenure', D.years, 1, 8, [3, 4, 5, 7], { half: true }),
   ],
   compute(v) {
-    const caseLine = `A ${short(v.price!)} car, ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}, at ${pct(v.rate!)} over ${yrs(v.years!)}`;
+    const caseLine = `${an(short(v.price!), 'A')} car, ${v.down! > 0 ? `${short(v.down!)} down` : 'nothing down'}, at ${pct(v.rate!)} over ${yrs(v.years!)}`;
     const amount = v.price! - v.down!;
     if (amount <= 0) return none(caseLine, 'The down payment covers the price of the car, so there is nothing to borrow.');
     const s = emiLoan({ amount, ratePct: v.rate!, months: v.years! * 12 });
@@ -43,7 +43,7 @@ const spec: Spec = {
         { label: 'Interest', value: s.interest, shown: short(s.interest) },
       ],
       insight: v.years! > 1
-        ? `After ${yrs(half)} you still owe ${short(owed)}. If you sell the car then, that is cleared first.`
+        ? `After ${yrs(half)} you still owe ${short(owed)}. If you sell the car then, you must repay this first.`
         : `The loan closes within a year. Interest adds ${short(s.interest)} to the on-road price.`,
       working: [
         { title: 'Loan amount', lines: [

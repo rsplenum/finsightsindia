@@ -25,7 +25,7 @@ const spec: Spec = {
   fields: [
     number('grams', 'Net gold weight', 50, 1, 5000, 1, 'grams', [10, 20, 50, 100], { hint: 'Weigh the gold alone. Stones, gems and beads are not counted.' }),
     choice('karat', 'Purity', 22, [24, 22, 20, 18].map((k) => ({ value: k, label: `${k}K` }))),
-    rupees('price', '24K gold price a gram', GOLD.price.perGram, 1000, 100000, 50, undefined, { slim: 'list', stamp: (v) => (v === GOLD.price.perGram ? `IBJA, ${ON.replace(/([A-Z][a-z]{2})[a-z]+/, '$1')}` : undefined) }),
+    rupees('price', '24K gold price per gram', GOLD.price.perGram, 1000, 100000, 50, undefined, { slim: 'list', stamp: (v) => (v === GOLD.price.perGram ? `IBJA, ${ON.replace(/([A-Z][a-z]{2})[a-z]+/, '$1')}` : undefined) }),
     percent('rate', 'Interest rate', 9.5, 1, 36, 0.25, undefined, { half: true, slim: true }),
     months('months', 'Tenure', 12, 1, 36, undefined, { half: true, slim: true }),
     choice('repay', 'Repayment', 0, [{ value: 0, label: 'Monthly EMI' }, { value: 1, label: 'Interest monthly' }, { value: 2, label: 'All at maturity' }], { words: { emi: 0, interest: 1, bullet: 2 } }),
@@ -34,12 +34,12 @@ const spec: Spec = {
     percent('fee', 'Processing fee', 0, 0, 5, 0.25, [0, 0.5, 1, 2], { more: true, hint: 'As a share of the loan. Include GST if you know it.' }),
   ],
   compute(v): Result {
-    const caseLine = `${weight(v.grams!)} of ${v.karat}K gold at ${rs(v.price!)} a gram (24K), ${pct(v.rate!)} for ${term(v.months!)}`, g = at(v);
+    const caseLine = `${weight(v.grams!)} of ${v.karat}K gold at ${rs(v.price!)} per gram (24K), ${pct(v.rate!)} for ${term(v.months!)}`, g = at(v);
     if (!g) return none(caseLine, 'These figures do not make a loan. Check the weight, the gold price and the LTV limit.');
     const paid = pays(g, v.repay!), owed = v.repay === 2 ? g.atEnd : g.loan, line = GOLD.assessment.above, coins = v.kind === 1;
     const says = g.weightCap ? `RBI allows ${weight(g.weightCap)} of ${coins ? 'coins' : 'ornaments'} per borrower, so only ${weight(g.weightCap)} is counted.`
       : g.cut ? `RBI limits a loan repaid at maturity to ${GOLD.bullet.months} months, so ${GOLD.bullet.months} months are used.`
-      : g.ceiling.held && !g.byLender ? `Held at ${short(g.ceiling.held)}: a larger loan would fall under RBI's lower LTV limit.`
+      : g.ceiling.held && !g.byLender ? `The loan stops at ${short(g.ceiling.held)}, because RBI's LTV limit is lower for a larger loan.`
       : g.assessed ? `Above ${short(line)}, RBI asks the lender for a detailed credit assessment.`
       : `Up to ${short(line)}, RBI does not ask for a detailed credit assessment.`;
     return {
@@ -51,7 +51,7 @@ const spec: Spec = {
       working: [
         { title: 'Value of the gold', lines: [
           { label: 'Net gold weight', note: g.weightCap ? `the most RBI allows, of the ${weight(v.grams!)} entered` : undefined, value: `${g.counted} g` },
-          { op: '×', label: '24K price a gram', value: rs(v.price!) },
+          { op: '×', label: '24K price per gram', value: rs(v.price!) },
           { op: '×', label: 'Purity', note: `${v.karat} parts in 24`, value: pct((v.karat! / 24) * 100) },
           { op: '=', label: 'Gold value', value: rs(g.value) },
         ] },
@@ -86,7 +86,7 @@ const spec: Spec = {
     };
   },
   title: () => 'Gold Loan Calculator: Loan Per Gram, EMI and RBI LTV 2026',
-  description: (r) => `${r.caseLine.split(' at ')[0]} gives a gold loan of up to ${r.headline.value}, or ${r.figures[0]!.value} a gram. Check the EMI, the interest and RBI's 85%, 80% and 75% LTV limits.`,
+  description: (r) => `${r.caseLine.split(' at ')[0]} gives a gold loan of up to ${r.headline.value}, or ${r.figures[0]!.value} per gram. Check the EMI, the interest and RBI's 85%, 80% and 75% LTV limits.`,
   quick(v) {
     const list = v.kind === 1 ? [5, 10, 20, 30, 40, 50] : [10, 20, 50, 100, 200, 500], last = ['EMI (₹)', 'Monthly interest (₹)', 'Payable at maturity (₹)'][v.repay!]!;
     return {
@@ -94,11 +94,11 @@ const spec: Spec = {
       head: ['Gold weight', 'Gold value (₹)', v.ltv! > 0 ? 'LTV limit (%)' : 'RBI LTV (%)', 'Maximum loan (₹)', 'Loan per gram (₹)', last],
       rows: list.flatMap((grams) => { const g = at(v, grams); return g ? [{ cells: [`${grams} g`, plain(g.value), String(g.byLender ? v.ltv! : g.ceiling.pct), plain(g.loan), plain(g.perGram), plain(v.repay === 2 ? g.atEnd : g.monthly)], set: { grams } }] : []; }),
       bar: 2,
-      note: `24K gold at ${rs(v.price!)} a gram, ${pct(v.rate!)} for ${term(v.repay === 2 ? Math.min(12, v.months!) : v.months!)}. Tap a weight to load it.`,
+      note: `24K gold at ${rs(v.price!)} per gram, ${pct(v.rate!)} for ${term(v.repay === 2 ? Math.min(12, v.months!) : v.months!)}. Tap a weight to load it.`,
     };
   },
   conventions: [
-    `The 24K price opens at ${rs(GOLD.price.perGram)} a gram: the India Bullion and Jewellers Association closing rate for 999 gold on ${ON}, before GST. Lenders use the lower of the previous day's price and the 30-day average.`,
+    `The 24K price opens at ${rs(GOLD.price.perGram)} per gram: the India Bullion and Jewellers Association closing rate for 999 gold on ${ON}, before GST. Lenders use the lower of the previous day's price and the 30-day average.`,
     'The limits are RBI\'s for loans taken for personal needs, counted on all such gold loans you hold with the lender. This page treats the loan as your only one.',
     'A larger weight never gives a smaller loan here: the loan stays at ₹2.5 lakh or ₹5 lakh until the next limit allows more.',
     `One borrower may pledge up to ${weight(CAP.ornaments)} of gold ornaments and ${CAP.coins} g of gold coins. Bars, bullion and gold ETFs are not accepted.`,

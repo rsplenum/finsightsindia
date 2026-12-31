@@ -1,6 +1,6 @@
 import type { Spec } from '../kit/types';
 import { fixedDeposit, type Compounding } from '../../engine/everyday';
-import { pct, rs, short, span } from '../kit/format';
+import { an, pct, rs, short, span } from '../kit/format';
 import { growthYears, months, percent, rupees } from '../kit/parts';
 
 const HOW: Record<number, string> = { 1: 'yearly', 2: 'half-yearly', 4: 'quarterly', 12: 'monthly' };
@@ -34,7 +34,7 @@ const spec: Spec = {
         extra >= 0 ? { label: 'Interest on interest', value: rs(extra) } : { label: 'Below simple interest by', value: rs(-extra) },
       ],
       split: [{ label: 'Deposit', value: d.principal, shown: short(d.principal) }, { label: 'Interest', value: d.interest, shown: short(d.interest) }],
-      insight: `With ${HOW[v.per!]} compounding, a ${pct(v.rate!)} rate gives an effective yield of ${pct(d.effectivePct)} per year.`,
+      insight: `With ${HOW[v.per!]} compounding, ${an(pct(v.rate!))} rate gives an effective yield of ${pct(d.effectivePct)} per year.`,
       working: [
         { title: 'Maturity value', lines: [
           { label: 'Deposit', value: rs(v.amount!) },

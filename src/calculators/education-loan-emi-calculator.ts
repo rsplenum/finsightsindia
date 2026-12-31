@@ -1,6 +1,6 @@
 import type { Result, Spec } from '../kit/types';
 import { studyLoan, type StudyLoanIn } from '../../engine/loan-cases';
-import { pct, rs, short, span, yrs } from '../kit/format';
+import { an, pct, rs, short, span, yrs } from '../kit/format';
 import { choice, months, percent, rupees, years } from '../kit/parts';
 
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
@@ -49,7 +49,7 @@ const spec: Spec = {
       insight: H === 0
         ? 'With no moratorium, EMIs start at once and no extra interest builds up.'
         : how === 'paid'
-          ? `Left unpaid, this interest adds ${short(alt.added)} to the loan and ${short(alt.paid - s.paid)} to its cost.`
+          ? `If you leave this interest unpaid, you owe ${short(alt.added)} more and pay ${short(alt.paid - s.paid)} more in total.`
           : `Paying interest during the course would cut the EMI to ${rs(alt.emi)} and save ${short(s.paid - alt.paid)}.`,
       working: [
         { title: `Moratorium: ${span(H)} with no EMI`, lines: [
@@ -88,7 +88,7 @@ const spec: Spec = {
     const paidOut = v.drawn === 1 && v.course! > 1 ? 'Disbursed in yearly parts' : 'Disbursed at once';
     const charged = { simple: 'simple interest during the course', paid: 'interest paid monthly during the course', compound: 'interest compounded monthly during the course' }[HOW[v.how!] ?? 'simple'];
     return {
-      caption: `Education loan EMI by amount, at ${pct(v.rate!)}, a ${v.course}-year course and ${yrs(v.repay!)} of EMIs`,
+      caption: `Education loan EMI by amount, at ${pct(v.rate!)}, ${an(v.course)}-year course and ${yrs(v.repay!)} of EMIs`,
       head: ['Loan', 'Loan when EMIs start (₹)', 'Monthly EMI (₹)', 'Total interest (₹)'],
       rows: [500000, 750000, 1000000, 1500000, 2000000, 3000000, 4000000].flatMap((amount) => {
         const s = work({ ...v, amount });

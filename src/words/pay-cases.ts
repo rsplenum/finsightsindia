@@ -9,7 +9,7 @@ import DATA from '../../engine/data/income-tax.json';
 import { taxFor, type RegimeTax } from '../../engine/income-tax';
 import { PF_CEILING_MONTH, inHand, turningPoints, usual } from '../../engine/salary';
 import { GRATUITY_DATA } from '../../engine/schemes/gratuity';
-import { pct, rs, short } from '../kit/format';
+import { an, pct, rs, short } from '../kit/format';
 
 const FY = DATA.taxYear, NEW = DATA.new, OLD = DATA.old, CESS = 1 + DATA.cessPct / 100;
 const LINE = NEW.rebate.incomeUpTo, NIL = short(LINE + NEW.standardDeduction), [NIL_SLAB, , , , , , TOP] = NEW.slabs.map(([from], i) => (i ? from! : NEW.slabs[1]![0]!)) as number[];
@@ -31,10 +31,10 @@ type Tell = (t: RegimeTax, o: RegimeTax) => string;
 const TAX_ON: Record<number, Tell> = {
   7: (t, o) => `A ₹7 lakh salary pays zero income tax in the new regime for FY ${FY}. The ${SD} standard deduction brings your taxable income to ${short(t.taxable)}, and a rebate cancels the tax on income up to ${LINE_SAID}.
 
-The old regime can also bring your tax to zero, but only if you invest. Its rebate stops at ${OLD_LINE}, and your taxable income there is ${short(o.taxable)} after a ${rs(OLD.standardDeduction)} standard deduction. To close that gap of ${short(o.taxable - OLD.rebate.incomeUpTo)}, you would have to use the whole section 80C limit, through PPF, PF or life insurance.`,
+The old regime can also bring your tax to zero, but only if you invest. Its rebate stops at ${OLD_LINE}, and your taxable income there is ${short(o.taxable)} after ${an(rs(OLD.standardDeduction))} standard deduction. To close that gap of ${short(o.taxable - OLD.rebate.incomeUpTo)}, you would have to use the whole section 80C limit, through PPF, PF or life insurance.`,
   8: (t, o) => `You pay zero income tax on an ₹8 lakh salary in FY ${FY} if you are in the new regime, which applies unless you choose the old one. After the ${SD} standard deduction, your taxable income is ${short(t.taxable)}. A rebate cancels all the tax on it, because it is below ${LINE_SAID}.
 
-Reaching zero in the old regime takes more work. Taxable income there is ${short(o.taxable)} after a ${rs(OLD.standardDeduction)} standard deduction, and the rebate stops at ${OLD_LINE}, so you need ${short(o.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C gives ${short(PF_TAX.deduction.max)} at most. The other ${short(o.taxable - OLD.rebate.incomeUpTo - PF_TAX.deduction.max)} must come from claims such as HRA or health insurance.`,
+Reaching zero in the old regime takes more work. Taxable income there is ${short(o.taxable)} after ${an(rs(OLD.standardDeduction))} standard deduction, and the rebate stops at ${OLD_LINE}, so you need ${short(o.taxable - OLD.rebate.incomeUpTo)} of deductions. Section 80C gives ${short(PF_TAX.deduction.max)} at most. The other ${short(o.taxable - OLD.rebate.incomeUpTo - PF_TAX.deduction.max)} must come from claims such as HRA or health insurance.`,
   10: (t, o) => `On a ₹10 lakh salary, the new regime charges zero income tax for FY ${FY}.
 
 The new regime does have tax slabs of 5% and 10% at this level. They apply to your taxable income of ${short(t.taxable)} (₹10 lakh less the ${SD} standard deduction). But a rebate then cancels the whole amount, because that income is within ${LINE_SAID}.
@@ -42,7 +42,7 @@ The new regime does have tax slabs of 5% and 10% at this level. They apply to yo
 The old regime gives a rebate only up to ${OLD_LINE} of taxable income, so you get none there. The same salary pays ${rs(o.tax)} of income tax before deductions such as 80C and HRA.`,
   12: (t) => `A ₹12 lakh salary is tax-free in FY ${FY}: you pay zero income tax in the new regime. The ${SD} standard deduction brings taxable income to ${short(t.taxable)}, and a rebate cancels the tax on income up to ${LINE_SAID}.
 
-You still have ${rs(LINE - t.taxable)} of room. Your salary can rise to ${NIL} before any tax is due. Other income uses up the same room, so add your fixed deposit interest before you count on paying nothing.`,
+You are still ${rs(LINE - t.taxable)} below that limit, so your salary can rise to ${NIL} before any tax is due. Other income counts towards the same limit, so add your fixed deposit interest before you count on paying nothing.`,
   12.75: (t) => { const extra = 5000, over = taxFor('new', { ...plain(1275000), other: extra }); return `${NIL} is the highest salary that pays zero income tax in the new regime for FY ${FY}. The ${SD} standard deduction brings taxable income to exactly ${short(t.taxable)}, the most on which a rebate cancels the whole tax.
 
 You have no room left for other income. Suppose you also earn ${rs(extra)} of interest on a fixed deposit. Your taxable income becomes ${rs(over.taxable)}, and tax is due. The law limits it to the ${rs(extra)} above ${LINE_SAID}, so with ${cess} you pay ${rs(over.tax)}.`; },
@@ -89,15 +89,15 @@ Use the 30% rate when you plan for a bonus. With cess, you keep ${rs(1000 - 300 
 
 The surcharge is an extra ${SURCHARGE![1]}% added to the tax once taxable income crosses ${short(SURCHARGE![0])}. Yours is ${short(t.taxable)} after the ${SD} standard deduction, so you are ${rs(SURCHARGE![0] - t.taxable)} below that line.
 
-A bonus could take you over it, but not all of the surcharge falls on you at once. Just past the line, the law limits the extra tax, before cess, to the income you earned above ${short(SURCHARGE![0])}.`,
+A bonus could take you over it, but not all of the surcharge falls on you at once. Just above that level, the law limits the extra tax, before cess, to the income you earned above ${short(SURCHARGE![0])}.`,
   75: (t) => `Income tax on a ₹75 lakh salary is ${rs(t.tax)} in the new regime for FY ${FY}, or ${rs(t.tax / 12)} per month. It is made up of three charges:
 
 - Slab tax: ${rs(t.slabTax)}, on a taxable income of ${short(t.taxable)} after the ${SD} standard deduction.
-- Surcharge: ${rs(t.surcharge)}. A ${t.surchargePct}% surcharge is added to the tax when taxable income is above ${short(SURCHARGE![0])}.
+- Surcharge: ${rs(t.surcharge)}. ${an(t.surchargePct, 'A')}% surcharge is added to the tax when taxable income is above ${short(SURCHARGE![0])}.
 - Cess: ${rs(t.tax - t.slabTax - t.surcharge)}, at ${DATA.cessPct}% of the other two together.
 
 The surcharge is ${t.surchargePct}% of your tax, not of your income, so it costs much less than the rate suggests.`,
-  100: (t) => `A ₹1 crore salary pays ${rs(t.tax)} of income tax in the new regime for FY ${FY}, or ${rs(t.tax / 12)} per month. The total includes a ${t.surchargePct}% surcharge, an amount added to the tax because taxable income is above ${short(SURCHARGE![0])}.
+  100: (t) => `A ₹1 crore salary pays ${rs(t.tax)} of income tax in the new regime for FY ${FY}, or ${rs(t.tax / 12)} per month. The total includes ${an(t.surchargePct)}% surcharge, an amount added to the tax because taxable income is above ${short(SURCHARGE![0])}.
 
 You are close to a higher surcharge. It rises to ${SURCHARGE_2![1]}% when taxable income crosses ${short(SURCHARGE_2![0])}, and the ${SD} standard deduction keeps yours at ${short(t.taxable)}.
 
@@ -132,7 +132,7 @@ The new regime taxes only income above ${short(NIL_SLAB!)}, and yours is ${short
 
 ₹5 lakh divided by 12 is ${rs(ctc / 12)}, so about ${rs(gap)} goes elsewhere each month. PF takes ${rs(pf)} of it, half from your pay and half from your employer. The other ${rs(gap - pf)} is gratuity and professional tax.
 
-Income tax is zero. The new regime taxes only income above ${short(NIL_SLAB!)}. Once employer PF, gratuity and the ${SD} standard deduction come off your CTC, you are at ${short(s.tax.taxable)}.`; },
+Income tax is zero. The new regime taxes only income above ${short(NIL_SLAB!)}. After employer PF, gratuity and the ${SD} standard deduction, your taxable income is ${short(s.tax.taxable)}.`; },
   6: (s) => `A 6 LPA offer means about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity and professional tax come out before that.
 
 You are now in the 5% slab, which starts at ${short(NIL_SLAB!)}, because your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction. You still pay zero income tax, as a rebate cancels the tax on income up to ${LINE_SAID}.
@@ -160,9 +160,9 @@ Income tax is zero. Your taxable income is ${short(s.tax.taxable)} after employe
 Your employer uses the new regime unless you ask for the old one, so check before you switch. Without deductions, the old regime takes ${rs(o.tax.tax)} of income tax for the year. Your in-hand pay then falls by ${month(o.tax.tax)} per month, to ${rs(o.inHandMonth)}.`,
   12: (s) => `A ₹12 lakh CTC puts about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity and professional tax are taken out, and income tax is zero.
 
-The ${LINE_SAID} tax-free limit applies to taxable income, not to CTC. Your taxable income is only ${short(s.tax.taxable)}, because employer PF, gratuity and the ${SD} standard deduction come off the CTC first. A rebate then cancels the tax on it.
+The ${LINE_SAID} tax-free limit applies to taxable income, not to CTC. Your taxable income is only ${short(s.tax.taxable)}, because employer PF, gratuity and the ${SD} standard deduction are deducted from the CTC first. A rebate then cancels the tax on it.
 
-This leaves room for a raise. You keep paying zero income tax until your CTC reaches about ${NIL_CTC}, the point at which taxable income reaches ${LINE_SAID}.`,
+A raise can still be tax-free. You keep paying zero income tax until your CTC reaches about ${NIL_CTC}, the point at which taxable income reaches ${LINE_SAID}.`,
   14: (s) => `A 14 LPA package puts about ${rs(s.inHandMonth)} per month in your bank account in FY ${FY}, under the new tax regime and with basic pay at half of CTC. Provident fund (PF), gratuity, professional tax and a small income tax make up the rest of the CTC.
 
 Income tax is only ${month(s.tax.tax)} per month because you are barely over the tax-free limit. Take employer PF, gratuity and the ${SD} standard deduction out of the CTC, and your taxable income is ${rs(s.tax.taxable)}. Income up to ${LINE_SAID} pays zero tax, and you are just ${over(s.tax)} above it.
@@ -190,7 +190,7 @@ Income tax takes ${month(s.tax.tax)} per month, or ${rs(s.tax.tax)} for the year
 PF takes ${rs(s.employeePfMonth)} per month from your pay, and your employer puts in as much again from the CTC. Both amounts are saved for your retirement, so count them as savings and not as a cost.`,
   25: (s) => `A ₹25 lakh CTC works out to about ${rs(s.inHandMonth)} per month in hand in FY ${FY}, under the new tax regime and with basic pay at half of CTC. PF, gratuity, professional tax and income tax account for the rest.
 
-You might expect to be in the 30% slab, which starts at ${short(TOP!)}. That line is for taxable income, not CTC. Employer PF of ${rs(s.employerPf)}, gratuity of ${rs(s.gratuity)} and the ${SD} standard deduction come off first, which leaves about ${short(s.tax.taxable)}. So your highest rate is 25%.
+You might expect to be in the 30% slab, which starts at ${short(TOP!)}. That line is for taxable income, not CTC. Employer PF of ${rs(s.employerPf)}, gratuity of ${rs(s.gratuity)} and the ${SD} standard deduction are deducted first, which leaves about ${short(s.tax.taxable)}. So your highest rate is 25%.
 
 Income tax for the year is ${rs(s.tax.tax)} with ${cess}, or ${month(s.tax.tax)} per month.`,
   30: (s) => `At 30 LPA, about ${rs(s.inHandMonth)} per month is credited to your account in FY ${FY} under the new tax regime, with basic pay at half of CTC. The rest goes to PF, gratuity, professional tax and income tax.
@@ -212,12 +212,12 @@ Every raise from here is taxed at 30%. Out of each extra ₹1,000 of gross salar
 
 Income tax is ${rs(s.tax.tax)} for the year with cess, or ${month(s.tax.tax)} per month. It includes no surcharge, which is an extra ${SURCHARGE![1]}% added to the tax once taxable income crosses ${short(SURCHARGE![0])}.
 
-Your CTC is ${short(SURCHARGE![0])}, but your taxable income is ${short(s.tax.taxable)}, because employer PF, gratuity and the ${SD} standard deduction come off first. A bonus of more than about ${short(SURCHARGE![0] - s.tax.taxable)} would take you over the line.`,
+Your CTC is ${short(SURCHARGE![0])}, but your taxable income is ${short(s.tax.taxable)}, because employer PF, gratuity and the ${SD} standard deduction are deducted first. A bonus of more than about ${short(SURCHARGE![0] - s.tax.taxable)} would take your taxable income above the surcharge limit.`,
   60: (s) => `A ₹60 lakh CTC gives you about ${rs(s.inHandMonth)} per month in hand in FY ${FY}, under the new tax regime and with basic pay at half of CTC. Income tax is the largest part of what is taken out, followed by PF, gratuity and professional tax.
 
-Your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction. Since it is above ${short(SURCHARGE![0])}, a ${s.tax.surchargePct}% surcharge is added to the tax.
+Your taxable income is ${short(s.tax.taxable)} after employer PF, gratuity and the ${SD} standard deduction. Since it is above ${short(SURCHARGE![0])}, ${an(s.tax.surchargePct)}% surcharge is added to the tax.
 
-The surcharge is worked on your tax, not on your income. Tax at the slab rates is ${rs(s.tax.slabTax)}, so the surcharge is ${rs(s.tax.surcharge)}. With ${cess} on both, you pay ${rs(s.tax.tax)} for the year, or ${month(s.tax.tax)} per month.`,
+The surcharge is calculated on your tax, not on your income. Tax at the slab rates is ${rs(s.tax.slabTax)}, so the surcharge is ${rs(s.tax.surcharge)}. With ${cess} on both, you pay ${rs(s.tax.tax)} for the year, or ${month(s.tax.tax)} per month.`,
 };
 export function paySummary(ctc: number): string {
   const n = ctc / 1e5, tell = PAY_AT[n];

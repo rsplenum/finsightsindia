@@ -1,6 +1,6 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { payAfterHike, payChange } from '../../engine/arithmetic';
-import { pct, rs, short } from '../kit/format';
+import { an, pct, rs, short } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
 
 const spec: Spec = {
@@ -32,12 +32,12 @@ const spec: Spec = {
         { label: `Pay at ${pct(v.hike!)} hike`, value: rs(h.pay) },
       ],
       insight: cut
-        ? `You would need a ${pct(c.backPct!)} hike to return to ${rs(v.old!)}.`
+        ? `You would need ${an(pct(c.backPct!))} hike to return to ${rs(v.old!)}.`
         : c.realPct > 0.005
           ? `After ${pct(v.prices!)} inflation, your purchasing power rises by ${pct(c.realPct)}, not ${pct(c.pct)}.`
           : `The hike ${worth === 'No real change' ? 'only matches' : 'is below'} inflation of ${pct(v.prices!)}.`,
       working: [
-        { title: `New salary at a ${pct(v.hike!)} hike`, lines: [
+        { title: `New salary at ${an(pct(v.hike!))} hike`, lines: [
           { label: 'Current salary', value: rs(v.old!) },
           { op: '×', label: 'Hike', value: pct(v.hike!) },
           { op: '=', label: 'Monthly increase', value: rs(h.byMonth) },
@@ -57,7 +57,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Salary Hike Calculator: ${r.caseLine.replace(' per month', '')} is ${r.headline.value}`,
-  description: (r) => `${r.caseLine} is a ${r.headline.value} hike: ${r.figures[0]!.value} more per month and ${r.figures[1]!.value} more per year. Or enter a hike percentage to find the new salary.`,
+  description: (r) => `${r.caseLine} is ${an(r.headline.value)} hike: ${r.figures[0]!.value} more per month and ${r.figures[1]!.value} more per year. Or enter a hike percentage to find the new salary.`,
   quick(v: Values) {
     // A tap sets the hike and, with it, the new pay that hike gives: the two boxes say one thing. Where the new pay of any
     // row is past what its box takes, the rows set the hike alone and the note says so.

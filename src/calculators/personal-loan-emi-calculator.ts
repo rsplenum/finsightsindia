@@ -67,8 +67,8 @@ const spec: Spec = {
         ] },
         { title: 'APR with the fee included', lines: [
           { label: 'Amount credited', value: rs(f.net) },
-          { label: `Repaid in ${months} EMIs of`, note: 'before rounding up', value: `₹${inr(f.exact, 2)}` },
-          { op: '=', label: 'Annual rate that equates the two', note: 'solved by iteration, monthly rate × 12', value: `${f.aprPct.toFixed(2)}%` },
+          { label: `${months} EMIs of`, note: 'before rounding up', value: `₹${inr(f.exact, 2)}` },
+          { op: '=', label: 'APR with the fee included', note: 'the yearly rate at which these EMIs repay the amount credited', value: `${f.aprPct.toFixed(2)}%` },
         ] },
       ],
       years: {

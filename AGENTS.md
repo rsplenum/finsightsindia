@@ -54,6 +54,8 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `scripts/watch.mjs` | The page check's time limit. A page that takes over 120 s at one size (`CHECK_LIMIT`) is named with the line it waited at and fails the run; after three the rest are not begun. A line each minute says what is open |
 | `scripts/audit-aio.mjs` | Reads every calculator's page as built, with no script run, and fails where a crawler would find less than it should |
 | `scripts/copy-deck.mjs`, `tests/copy-cases.ts`, `docs/copy-deck.txt` | The copy deck (from the owner's `finished-copy` plugin, 30-12-2026): every sentence printed with its figures, each box also at its least and its most, and checked against its own arithmetic. After changing a sentence run `npm run copy` and read the lines the deck's diff shows; the test fails on a fault or an old deck. Fix the sentence, never the deck |
+| `docs/copy/indian-credit-language-reference.md` | The owner's standard for writing about loans: the banking terms, why each bank rule exists, twelve before-and-after pairs. The skill `plain-finance-copy` teaches it |
+| `scripts/copy-hygiene.mjs`, `copy-rules.mjs` | The copy check: rates and periods, loans named by their kind, circular English, "an 8.5% rate". It reads the source, the deck and every built page. `copy-rules.mjs` is the same file as ArthaGanit's: change both together |
 | `docs/rebuild/` | The competitor study, the plan, the owner's steps |
 | `legacy/` | The old site, whole. Read and copy from it; do not build on it |
 | `src/home/` | The home page's own stylesheet (on top of `frame.css`), script and data, used by `src/pages/index.astro` alone. `data.ts` works every figure at build time from the engine; `home.ts` runs a calculator's own `compute` when a reader types a figure in the hero or the search; `view.ts` reads a `Result` the same way in both |
@@ -101,8 +103,9 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm test`: the maths.
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
-- `npm run verify`: tests, build, the audit, then the page check. Run it before every push. GitHub runs the same four on every pull
-  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the audit and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
+- `npm run hygiene`: the copy check, on the built site.
+- `npm run verify`: tests, build, the copy check, the audit, then the page check. Run it before every push. GitHub runs the same five on every pull
+  request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the copy check, the audit and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
 - `npm run deploy`: build and upload to Cloudflare Workers by hand (needs a token with "Workers Scripts: Edit"). The usual way is Cloudflare's own build on each push, set by `wrangler.jsonc`; see `docs/rebuild/03-owner-steps.md`.
 - `npm run build && npm run indexnow`, on `main` after its deploy: sends the sitemap's addresses to IndexNow (Bing and its partners; Google does not read it). `-- --dry-run` sends nothing. Its key is the one 32-character `.txt` in `public/`, public by design.
 
@@ -289,7 +292,7 @@ calculators ask the same one (`tests/words.test.ts`). A heading of the explanati
 ## Words
 
 **Before writing or changing any word a reader sees** (a heading, an answer box, a question, a label, a table, a title, an error), load the skill `plain-finance-copy` (`.claude/skills/plain-finance-copy/SKILL.md`).
-It is the one authority on voice in this repo; where anything else here, or a skill under `.agents/skills/` (written for the old site's articles), says otherwise about wording, it wins. Do not add a second.
+With `docs/copy/indian-credit-language-reference.md`, which it links, it is the one authority on voice in this repo; where anything else here, or a skill under `.agents/skills/` (written for the old site's articles), says otherwise about wording, it wins. Do not add a second.
 What it asks of this site, and what holds it:
 
 - **An answer box** (what stands under "Summary" on a calculator, a salary page or a guide) answers the question first, then says what decides it and what to do about it, whole when lifted off the page. **There is no limit on its words, and no test may add one** (the owner, 29-12-2026): what is held is the paragraph,
@@ -298,6 +301,9 @@ What it asks of this site, and what holds it:
   regulator or a scheme, read from `engine/data/`, what follows from them (₹12.75 lakh), and a lender's usual practice, said to be that. So it never moves with the boxes. `tests/summaries.test.ts` lists by hand the figures each may hold and the bridge some must say; `scripts/audit-aio.mjs` and `scripts/check.mjs` read it as built.
 - **A salary page** (`income-tax-on-15-lakh-salary`, `15-lpa-in-hand-salary`) has its salary as its question, so its answer is in the first sentence, with what was deducted and assumed. What follows explains the one rule that makes that salary different (a slab's edge, the rebate, the cap on tax just above it, the surcharge, the
   PF ceiling), and no two pages may give the same reason. The cap is worked in full, with the slab tax it replaces, in a question of the 13 lakh, 14 LPA and 15 LPA pages (`variantFaqs` in `src/words/tax.ts`). It is about its own numbers: a neighbour's exception gets one sentence of contrast at most (15 LPA against 14). A yearly tax stands with its cess beside the monthly one, so that the first ÷ 12 gives the second (`tests/summaries.test.ts`). A pattern for many pages is written on 3 to 5 unlike ones first and **waits for the owner's yes** before the rest; the owner gave it on 29-12-2026, and every salary page is now written whole, from its first word. A new salary needs its own line in `src/words/pay-cases.ts`; the build stops without it.
+- **A loan's callout gives its reason** (the owner, 31-12-2026): the rule and why it exists, the reader's figures, what to do, and which limit decides the loan. The rule's words are shared (`incomeRule` and `noRoom` in `src/kit/lending.ts`); `tests/copy-hygiene.test.ts` reads every gap and "no loan" message on ordinary and bent cases.
+- **A figure in a slot takes `an()`** (`src/kit/format.ts`), so "an 8.5% rate" and "an ₹80 lakh loan" are right at every figure.
+- **Banks may be named and compared.** The no-bank-names rule is ArthaGanit's, not this site's (the owner, 31-12-2026).
 - **No invented person or firm**, in sample figures either: "a salaried borrower", "a ₹40 lakh home loan" (`tests/copy.test.ts`).
 
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,

@@ -1,6 +1,6 @@
 import type { Spec, Values } from '../kit/types';
 import { prepayEffect } from '../../engine/loan-cases';
-import { pct, rs, short, span, yrs } from '../kit/format';
+import { an, pct, rs, short, span, yrs } from '../kit/format';
 import { months, percent, rupees, years } from '../kit/parts';
 
 /** The lump sum's effect at the figures in the boxes, paid with EMI `at`, taken the way chosen (or the other way). */
@@ -29,7 +29,7 @@ const spec: Spec = {
       options: [{ value: 1, label: 'Shorter tenure' }, { value: 0, label: 'Lower EMI' }] },
   ],
   compute(v) {
-    const caseLine = `${short(v.lump!)} paid with EMI ${v.at} of a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`;
+    const caseLine = `${short(v.lump!)} paid with EMI ${v.at} of ${an(short(v.amount!))} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`;
     const none = (problem: string) => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
     if (v.at! >= v.years! * 12) return none(`This loan has ${v.years! * 12} EMIs. Choose an EMI number before the last one.`);
     const sooner = v.then === 1;
@@ -87,7 +87,7 @@ const spec: Spec = {
     };
     const rows = WHEN(v.years!).flatMap(row);
     return {
-      caption: `Savings by when you prepay: ${short(v.lump!)} on a ${short(v.amount!)} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`,
+      caption: `Savings by when you prepay: ${short(v.lump!)} on ${an(short(v.amount!))} loan at ${pct(v.rate!)} over ${yrs(v.years!)}`,
       head: ['Paid at the end of', 'Interest saved (₹)', sooner ? 'Tenure reduced by' : 'EMI falls to (₹)'],
       rows: rows.length ? rows : row({ at: 1, name: 'Month 1' }),
       note: `${sooner ? 'The EMI stays the same.' : 'The tenure stays the same.'} Tap a row to load that timing. Other inputs stay the same.`,

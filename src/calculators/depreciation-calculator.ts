@@ -1,6 +1,6 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { depreciation } from '../../engine/arithmetic';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
 const spec: Spec = {
@@ -34,7 +34,7 @@ const spec: Spec = {
         { label: 'End value (SLM)', value: rs(d.lineEnd) },
         { label: 'End value (WDV)', value: rs(d.wdvEnd) },
       ],
-      insight: when + (d.matchRatePct === undefined ? '' : ` At ${pct(d.matchRatePct)} it ends at the scrap value.`),
+      insight: when + (d.matchRatePct === undefined ? '' : ` ${an(pct(d.matchRatePct), 'A')} rate leaves the scrap value.`),
       working: [
         { title: 'WDV method', lines: [
           { label: 'Asset cost', value: rs(v.cost!) },
@@ -63,7 +63,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Depreciation Calculator: ${short(+r.headline.value.replace(/[^0-9]/g, ''))} per year SLM, ${short(+r.figures[0]!.value.replace(/[^0-9]/g, ''))} WDV`,
-  description: (r) => `A ${r.caseLine.split(', ')[0]} loses ${r.headline.value} per year under SLM, or ${r.figures[0]!.value} in year 1 under WDV. Compare both methods year by year.`,
+  description: (r) => `${an(r.caseLine.split(', ')[0], 'A')} loses ${r.headline.value} per year under SLM, or ${r.figures[0]!.value} in year 1 under WDV. Compare both methods year by year.`,
   quick(v: Values) {
     // With a scrap value, one written-down rate lands on it at the end of each life. With none, no rate ever reaches
     // nothing, so the last column shows what the reader's own rate leaves instead.

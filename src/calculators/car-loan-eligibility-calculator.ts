@@ -2,9 +2,9 @@ import type { Result, Spec, Values } from '../kit/types';
 import { LENDING, byIncome, carLoan, incomeFor, type CarIn } from '../../engine/borrowing';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
 import { emiLoan } from '../../engine/loans';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
-import { bridge, loanYears, none, plain } from '../kit/lending';
+import { CHOOSE, bridge, incomeRule, loanYears, noRoom, none, plain } from '../kit/lending';
 
 const F = LENDING.foir.car, L = LENDING.carLtv;
 const asked = (v: Values): CarIn => ({ income: v.salary!, foirPct: v.foir!, otherEmi: v.other!, ratePct: v.rate!, months: v.years! * 12, price: v.price!, cash: v.cash!, ltvPct: v.ltv! });
@@ -28,10 +28,10 @@ const spec: Spec = {
     percent('foir', 'FOIR: share of income for all EMIs', F.value, F.min, F.max, 5, [40, 50, 60], { more: true, hint: 'Fixed obligation to income ratio. Each lender sets its own.' }),
   ],
   compute(v): Result {
-    const caseLine = `${rs(v.salary!)} per month in hand, a ${short(v.price!)} car, ${cashOf(v)}`, c = carLoan(asked(v));
+    const caseLine = `${rs(v.salary!)} per month in hand, ${an(short(v.price!))} car, ${cashOf(v)}`, c = carLoan(asked(v));
     if (!c) return none(caseLine, 'These figures do not make a case. Check the salary and the car price.');
-    if (c.room <= 0) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
-    if (c.eligible <= 0) return none(caseLine, 'The EMI capacity left is too small for a car loan. Check the salary and existing EMIs.');
+    if (c.room <= 0) return none(caseLine, noRoom('Banks and NBFCs', v.foir!, c.share, v.other!));
+    if (c.eligible <= 0) return none(caseLine, noRoom('Banks and NBFCs', v.foir!, c.share, v.other!));
     const g = c.gap, s = c.schedule, byIncomeOnly = c.sets === 'income', part = Math.min(v.cash!, v.price!);
     return {
       caseLine,
@@ -48,15 +48,15 @@ const spec: Spec = {
       split: g ? [{ label: 'Eligible loan', value: c.taken, shown: short(c.taken) }, { label: 'Down payment', value: part, shown: short(part) }, { label: 'Shortfall', value: g.shortfall, shown: short(g.shortfall) }]
         : [{ label: 'Loan', value: c.taken, shown: short(c.taken) }, { label: 'Down payment', value: part, shown: short(part) }],
       insight: !g ? c.needed > 0 ? `You qualify for the ${short(c.needed)} this car needs. With it, your EMIs take ${pct((((s?.first ?? 0) + v.other!) / v.salary!) * 100, 1)} of your salary.` : 'Your cash covers the full price, so this car needs no loan.'
-        : byIncomeOnly ? `Your income supports an EMI of ${rs(c.room)}. A ${short(g.target)} loan needs ${rs(g.emiNeeded)}.`
-        : `The lender finances ${pct(v.ltv!)} of the price. You need ${short(c.moreCash)} more cash.`,
+        : byIncomeOnly ? `Your income supports an EMI of ${rs(c.room)}. ${an(short(g.target), 'A')} loan needs ${rs(g.emiNeeded)}.`
+        : `The lender finances only ${pct(v.ltv!)} of the price. You need ${short(c.moreCash)} more cash.`,
       working: [
         { title: 'Income limit (FOIR)', lines: [
           { label: 'Monthly in-hand salary', value: rs(v.salary!) },
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
-          { op: '=', label: 'Room for all EMIs', value: rs(c.share) },
+          { op: '=', label: 'Max EMI for all loans', value: rs(c.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
-          { op: '=', label: 'Room for a new EMI', value: rs(c.room) },
+          { op: '=', label: 'Available EMI capacity', value: rs(c.room) },
           { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: c.perRupee.toFixed(4) },
           { op: '=', label: 'Income limit (FOIR)', note: 'rounded down to the thousand', value: rs(c.loan) },
         ] },
@@ -74,7 +74,7 @@ const spec: Spec = {
         ] },
         ...(g && g.emiGap > 0 ? [{ title: 'Extra income needed', lines: [
           { label: `EMI on ${short(g.target)}`, note: g.target < g.needed ? 'the most the lender finances on this car' : undefined, value: rs(g.emiNeeded) },
-          { op: '−' as const, label: 'Room for a new EMI', value: rs(g.emiNeeded - g.emiGap) },
+          { op: '−' as const, label: 'Available EMI capacity', value: rs(g.emiNeeded - g.emiGap) },
           { op: '=' as const, label: 'EMI gap', value: rs(g.emiGap) },
           { op: '÷' as const, label: 'FOIR', value: pct(v.foir!) },
           { op: '=' as const, label: 'Extra monthly income needed', value: rs(g.extraIncome) },
@@ -87,11 +87,13 @@ const spec: Spec = {
     const c = carLoan(asked(v)), g = c?.gap;
     if (!c || !g || c.eligible <= 0) return '';
     const rest = g.needed - g.target;
-    return bridge(short(g.shortfall), `This ${short(v.price!)} car needs a loan of ${short(g.needed)}. You are eligible for ${short(c.eligible)}. Choose one option, or combine them.`, [
-      ['Increase the down payment', `${short(c.moreCash)} more cash`, `A total down payment of ${short(c.cashNeeded)} buys this car with a ${short(c.eligible)} loan.`],
-      ['Choose a lower-priced car', c.budget > 0 ? `Up to ${short(c.budget)}` : 'Needs some cash first', c.budget > 0 ? `Your ${short(v.cash!)} and the loan you qualify for buy a car at this on-road price.` : `The lender finances ${pct(v.ltv!)} of any price, so the rest must come from you.`],
-      g.emiGap > 0 ? ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `In-hand income of at least this much covers the ${short(g.target)} loan at ${pct(v.foir!)} FOIR.${rest > 0 ? ` The lender's LTV limit still leaves ${short(rest)} to pay in cash.` : ''}`]
-        : ['Add an earning co-applicant', 'Not needed for income', `Your income already supports ${short(g.target)}. The gap here is the down payment.`],
+    const why = c.sets === 'income' ? `${incomeRule('Banks and NBFCs', v.foir!, v.other!)} ${short(c.eligible)}${c.byPrice > c.eligible ? `, although the lender would finance ${short(c.byPrice)} of this car's price` : ''}.`
+      : `Banks and NBFCs finance only a part of a car's price (${pct(v.ltv!)} here), so that the car still covers the loan as its value falls. This limits your loan to ${short(c.eligible)}${c.loan > c.eligible ? `, although your income supports ${short(c.loan)}` : ''}.`;
+    return bridge(short(g.shortfall), `${why} You need ${an(short(g.needed))} loan to buy this ${short(v.price!)} car, ${CHOOSE}`, [
+      ['Increase the down payment', `${short(c.moreCash)} more cash`, `With a total down payment of ${short(c.cashNeeded)}, you need to borrow only ${short(c.eligible)}, which you are eligible for.`],
+      ['Choose a lower-priced car', c.budget > 0 ? `Up to ${short(c.budget)}` : 'Needs some cash first', c.budget > 0 ? `Your ${short(v.cash!)} and the loan you qualify for buy a car at this on-road price.` : `The lender finances only ${pct(v.ltv!)} of any car, so save for the other ${pct(100 - v.ltv!)} first.`],
+      g.emiGap > 0 ? ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `The lender adds a co-applicant's in-hand income to yours. With at least this much more, together you qualify for ${short(g.target)} at ${pct(v.foir!)} FOIR.${rest > 0 ? ` The lender finances no more than that on this car, so you also need ${short(rest)} more cash.` : ''}`]
+        : ['Add an earning co-applicant', 'Not needed for income', `Your income already supports ${short(c.loan)}, so more income would not raise the loan. The car's price sets the limit here.`],
     ]);
   },
   title: () => 'Car Loan Eligibility & Down Payment Calculator by Salary',
