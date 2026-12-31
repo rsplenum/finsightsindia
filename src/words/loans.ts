@@ -9,7 +9,8 @@ import type { Words } from './types';
 import { bands, bars, stacks, timeline } from './visuals';
 
 /** RBI's rule that an individual's floating-rate loan may be prepaid free of charge. */
-const PREPAY = { label: 'RBI, Commercial Banks: Responsible Business Conduct Directions, 2025, paragraphs 352 and 353(1)', href: RBI.prepaymentCharges.url, date: RBI.prepaymentCharges.read };
+const PREPAY = { label: 'RBI, Commercial Banks: Responsible Business Conduct Directions, 2025, paragraphs 352 and 353(1)', href: RBI.prepaymentCharges.url, date: RBI.prepaymentCharges.read },
+  PREPAY_NBFC = { label: 'RBI, NBFCs including housing finance companies: Responsible Business Conduct Directions, 2025, paragraphs 33 and 34(1)', href: RBI.nbfc.url, date: RBI.nbfc.read };
 const ACT = (d: string) => ({ label: 'Income-tax Act, 2025', href: SAVINGS_TAX.homeLoanInterest.url, date: d });
 /** One EMI and another, parted into interest and loan: the engine's own rows. */
 function emiParts(amount: number, ratePct: number, months: number, name = 'EMI') {
@@ -45,9 +46,9 @@ export const LOANS: Record<string, Words> = {
       { q: 'What is the EMI on a ₹30 lakh home loan for 20 years?', a: `At ${pct(c.v.rate!)} per year, a ₹30 lakh home loan over 20 years has an EMI of ${c.at({ amount: 3000000, years: 20 }).main} and total interest of ${c.at({ amount: 3000000, years: 20 }).fig('Total interest')}. At 9% the EMI is ${c.at({ amount: 3000000, years: 20, rate: 9 }).main}. The rate you are offered depends on your credit score, income and lender.` },
       { q: 'What salary is needed for a ₹50 lakh home loan?', a: (() => { const e = Number(c.at({ amount: 5000000 }).main.replace(/[^\d]/g, '')); return `About ${rs(Math.ceil((e * 100) / FOIR.value / 1000) * 1000)} per month in hand, if the lender allows ${FOIR.value}% of income for EMIs. The EMI on ₹50 lakh over ${yrs(c.v.years!)} at ${pct(c.v.rate!)} is ${rs(e)}. Use the <a href="/home-loan-eligibility-calculator/">home loan eligibility calculator</a> to check your own salary and lender limit.`; })() },
       { q: 'How much home loan interest can be deducted from income tax?', a: `Up to ${rs(SAVINGS_TAX.homeLoanInterest.max)} per year on a self-occupied home, and only in the old tax regime. Section 22 of the Income-tax Act, 2025 sets the limit, and section 202 removes the deduction in the new regime. The home must be bought or built within five years of the loan.` },
-      { q: 'Do banks charge a prepayment penalty on home loans?', a: 'Not on a floating-rate loan given to an individual for a purpose other than business: RBI\'s directions bar a commercial bank from charging for part or full prepayment. A fixed-rate loan, or a loan from a lender those directions do not cover, may carry a charge written in the agreement.' },
+      { q: 'Do banks charge a prepayment penalty on home loans?', a: 'Not on a floating-rate loan given to an individual for a purpose other than business: RBI bars commercial banks, NBFCs and housing finance companies from charging for part or full prepayment, even if another lender pays off the loan. A fixed-rate loan may carry a charge, which the lender must disclose in the agreement.' },
     ],
-    law: [ACT('2026-12-27')],
+    law: [ACT('2026-12-27'), PREPAY, PREPAY_NBFC],
   },
   'car-loan-emi-calculator': {
     formula: ['Loan = on-road price − down payment', ...EMI], where: EMI_WHERE,
@@ -57,9 +58,9 @@ export const LOANS: Record<string, Words> = {
       { q: 'What is the EMI on an ₹8 lakh car loan for 5 years?', a: `At ${pct(c.v.rate!)} per year, an ₹8 lakh car loan over 5 years has an EMI of ${c.at({ price: 800000, down: 0 }).main} and costs ${c.at({ price: 800000, down: 0 }).fig('Total interest')} in interest. Over 7 years the EMI falls to ${c.at({ price: 800000, down: 0, years: 7 }).main} and the interest rises to ${c.at({ price: 800000, down: 0, years: 7 }).fig('Total interest')}.` },
       { q: 'How much does a bigger down payment save on a car loan?', a: `Paying ₹1 lakh more upfront on ${an(short(c.v.price!))} car lowers the EMI from ${c.main} to ${c.at({ down: c.v.down! + 100000 }).main} and the interest from ${c.fig('Total interest')} to ${c.at({ down: c.v.down! + 100000 }).fig('Total interest')}. It also keeps the outstanding loan below the resale value of the car.` },
       { q: 'Is a car loan cheaper than a personal loan?', a: `Usually yes, because the car is security for the lender. ${short(c.v.price! - c.v.down!)} over ${yrs(c.v.years!)} at ${pct(c.v.rate!)} has an EMI of ${c.main}; as a personal loan at 13% it is ${c.of('personal-loan-emi-calculator', { amount: c.v.price! - c.v.down!, years: c.v.years! }).main}. Enter the rates you are quoted to compare.` },
-      { q: 'Can I foreclose a car loan early?', a: 'Yes, though a charge may apply. RBI bars commercial banks from charging an individual for early closure of a floating-rate loan taken for a purpose other than business. Many car loans are fixed-rate, which that rule does not cover, so check the foreclosure charge in the agreement before signing.' },
+      { q: 'Can I foreclose a car loan early?', a: 'Yes, though a charge may apply. RBI bars commercial banks and NBFCs from charging an individual for early closure of a floating-rate loan taken for a purpose other than business. Many car loans are fixed-rate, which that rule does not cover, so check the foreclosure charge in the agreement before signing.' },
     ],
-    law: [PREPAY],
+    law: [PREPAY, PREPAY_NBFC],
   },
   'personal-loan-emi-calculator': {
     formula: [...EMI, 'Amount credited = P − Fee × (1 + GST)'], where: [...EMI_WHERE, ['Fee', 'processing fee before GST, taken as a % of the loan'], ['GST', `${FEE_GST_PCT}% of the fee`]],
@@ -124,10 +125,10 @@ export const LOANS: Record<string, Words> = {
     faqs: (c) => [
       { q: 'How much does prepaying ₹1 lakh save on a home loan?', a: `On ${short(c.v.amount!)} at ${pct(c.v.rate!)} over ${yrs(c.v.years!)}, ₹1 lakh paid with EMI ${c.v.at} saves ${c.at({ lump: 100000 }).main} of interest and shortens the loan by ${c.at({ lump: 100000 }).fig('Tenure reduced')}, with the same EMI. Paid at the end of year 10, it saves only ${c.at({ lump: 100000, at: 120 }).main}.` },
       { q: 'Should I reduce the EMI or the tenure after a prepayment?', a: `Reduce the tenure if you can afford the current EMI. Here it saves ${c.main}, against ${c.at({ then: 0 }).main} with a lower EMI. A lower EMI helps only if your monthly budget is tight. Tell the lender which option you want when you prepay, because defaults differ.` },
-      { q: 'Are there prepayment charges on a loan?', a: 'Not on a floating-rate loan from a commercial bank to an individual for a purpose other than business, under RBI\'s directions. Fixed-rate loans, and loans from lenders outside those directions, may carry a charge. Check the loan agreement and the Key Facts Statement.' },
+      { q: 'Are there prepayment charges on a loan?', a: 'Not on a floating-rate loan from a commercial bank, an NBFC or a housing finance company to an individual for a purpose other than business. RBI bars the charge on part and full prepayment. A fixed-rate or business loan may carry one, so check the loan agreement and the Key Facts Statement.' },
       { q: 'Should I use my emergency fund to prepay a loan?', a: 'No. Money paid into a loan is not available if you lose your job or face a medical bill, and a new loan may cost more. Keep a few months of expenses and EMIs in savings first, and prepay only from the surplus.' },
     ],
-    law: [PREPAY],
+    law: [PREPAY, PREPAY_NBFC],
   },
   'prepay-or-invest-calculator': {
     formula: ['If you prepay = freed EMIs + returns on them', 'If you invest = lump sum + returns − tax on gains'], where: [['freed EMIs', 'EMIs no longer due after the loan closes early'], ['returns', 'at your expected rate, until the loan\'s original end date']],

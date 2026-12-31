@@ -99,9 +99,9 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
       ] },
       { table: { caption: 'Interest and charges paid by the year the loan is closed', head: ['Loan closed after', 'Offer A (₹)', 'Offer B (₹)', 'Cheaper offer', 'APR of Offer A until then'], rows: held.map((h) => [`${h.y} year${h.y > 1 ? 's' : ''}`, plain(h.a), plain(h.b), h.a < h.b ? 'Offer A' : 'Offer B', two(closedApr(a, A, h.y))]), note: 'Assumes the quoted rates do not change and there is no charge for closing the loan.' } },
       `The last column shows how early closure raises the APR. If the loan is closed after one year, the APR of Offer A is ${two(closedApr(a, A, 1))}, because the ${rs(a.charges)} of charges is spread over 12 months. The APR in the Key Facts Statement assumes the full tenure.`,
-      `There is usually no charge for closing a floating-rate home loan from a bank early. For such loans to individuals, RBI’s rule is:`,
+      `Banks, NBFCs and housing finance companies cannot charge an individual for closing a floating-rate loan early, unless the loan was for business. RBI’s rule for banks is:`,
       { quote: RULES.home.noPrepayCharge },
-      `A fixed-rate or business loan may have a foreclosure charge. Include it if you expect to close the loan early. To check whether transferring an existing loan saves money after its costs, use the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
+      `The Directions for NBFCs and housing finance companies say the same. The rule applies to part and full prepayment, and also when another lender takes over the loan. A fixed-rate or business loan may have a foreclosure charge. Include it if you expect to close the loan early. To check whether transferring an existing loan saves money after its costs, use the ${to('home-loan-balance-transfer-calculator', 'balance transfer calculator')}.`,
     ] },
     { id: 'steps', jump: 'Steps', h2: 'Steps to compare your loan offers', blocks: [
       { steps: [
@@ -122,7 +122,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
     { q: 'Are stamp duty and registration part of the APR?', a: 'Only what the lender collects for the loan belongs in its APR. Stamp duty and registration on the home itself are part of buying it, whichever lender you choose. Leave them out of the comparison, but keep the cash ready, as the loan normally does not cover them.' },
   ],
   related: ['loan-offer-comparison-calculator', 'apr-calculator', 'personal-loan-emi-calculator', 'home-loan-emi-calculator', 'home-loan-balance-transfer-calculator'],
-  sources: [{ ...source('conduct'), date: '2026-12-30' }, source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
+  sources: [{ ...source('conduct'), date: '2026-12-30' }, source('nbfc'), source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
   also: ['compare two loans', 'processing fee on personal loan', 'true apr', 'loan protection insurance', 'bundled insurance home loan', 'lower rate or lower processing fee', 'holding period of a loan'],
   published: '2026-12-30', checked: '2026-12-30', modified: '2027-01-01',
 };

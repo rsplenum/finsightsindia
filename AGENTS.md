@@ -19,11 +19,11 @@ order of work are in `docs/rebuild/02-plan.md`; start there.
 
 RBI is the most important primary source of this site. Before a page about a loan is written or changed, find the rule as it stands at RBI today, not as a page of ours last said it.
 
-- **Cite the Directions in force, not the circular that first made the rule.** On 28 November 2025 RBI moved its circulars into Directions for each kind of lender and withdrew the old ones (DOR.RRC.REC.302/33-01-010/2025-26). A withdrawn circular is often not a cancelled rule: the Key Facts Statement
-  circular (RBI/2024-25/18) is stamped Withdrawn, and its rules go on in paragraph 348 of the banks' Responsible Business Conduct Directions, 2025. Find where a rule went before saying it has ended. An old circular may be cited for its words or its example, and is then said to be the first wording.
-- **Name the lender.** Banks, small finance banks, co-operative banks and NBFCs each have their own Directions, and paragraph numbers differ. A paragraph read in the banks' Directions is cited for banks.
+- **Cite the Directions in force, not the circular that first made the rule.** On 28 November 2025 RBI moved its rules "as is" into 244 Master Directions, one set for each of 11 kinds of lender, and withdrew 9,445 circulars (DOR.RRC.REC.302/33-01-010/2025-26; press release 2025-2026/1588). A withdrawn circular is often not a cancelled rule: the Key Facts Statement
+  circular (RBI/2024-25/18) is stamped Withdrawn, and its rules go on in paragraph 348 of the banks' Responsible Business Conduct Directions, 2025, and paragraph 29 of the NBFCs'. Find where a rule went before saying it has ended. An old circular may be cited for its words or its example, and is then said to be the first wording.
+- **Name the lender.** Banks, small finance banks, co-operative banks and NBFCs each have their own Directions, and paragraph numbers differ. A paragraph read in the banks' Directions is cited for banks. A housing finance company is an NBFC here. The ban on charges for prepaying a floating-rate personal loan is paragraph 353 for banks and 34 for NBFCs.
 - **A draft is not a rule.** Its date and words can change before it is final. State nothing from a draft as law.
-- **Where to look:** RBI's Master Directions, Amendment Directions and "Circulars withdrawn" lists. RBI's site refuses this machine on some days: do not go round it. Ask the owner for the PDF, and keep the date of the last true reading until then.
+- **Where to look:** RBI's Master Directions, Amendment Directions and "Circulars withdrawn" lists. RBI's site refuses this machine on some days: do not go round it. Ask the owner for the PDF, and keep the date of the last true reading until then. The ones the owner has sent are in `docs/rbi/` as text, listed in its `README.md` with what each is worth today.
 
 Everything else here is a lesson, not a law. Set one aside when it blocks a better result, and say so in one line.
 

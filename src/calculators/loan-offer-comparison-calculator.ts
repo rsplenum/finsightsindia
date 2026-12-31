@@ -2,7 +2,7 @@ import type { Field, Line, Result, Spec, Values } from '../kit/types';
 import { FEE_GST_PCT as GST } from '../../engine/apr';
 import { compareOffers, costAt, type Compared, type OfferIn } from '../../engine/loan-offers';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
-import { prepaymentCharges as PREPAY } from '../../engine/data/loans.json';
+import { nbfc as NBFC } from '../../engine/data/loans.json';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { choice, number, percent, rupees, years } from '../kit/parts';
 import { none, plain } from '../kit/lending';
@@ -104,12 +104,12 @@ const spec: Spec = {
   conventions: [
     'APR is the monthly rate that repays the net money received, multiplied by 12, on the EMI before it is rounded. This is the method in RBI\'s own illustration, and the one the APR calculator uses.',
     `GST is taken at ${GST}% of the processing fee. Other charges are entered as billed, with any GST already in them.`,
-    'Break-even counts the charges and the interest paid up to each month. It assumes the rates stay as quoted and that closing the loan costs nothing, as RBI requires of banks for a floating-rate loan to an individual that is not for business.',
+    'Break-even counts the charges and the interest paid up to each month. It assumes the rates stay as quoted and that closing the loan costs nothing, as RBI requires of banks, NBFCs and housing finance companies for a floating-rate loan to an individual that is not for business.',
     'Two offers tie when their total cost is the same to the rupee and their APR is the same to two decimals.',
   ],
   sources: [
-    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraph 348 (the Key Facts Statement: what the APR counts, with a worked example; first issued as RBI/2024-25/18 of 15 April 2024)', href: LENDING_READ.kfs.url, date: '2026-12-30' },
-    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraph 353 (no charge for closing a floating-rate loan early)', href: PREPAY.url, date: '2026-12-30' },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraphs 348 and 353 (the Key Facts Statement: what the APR counts, with a worked example, first issued as RBI/2024-25/18 of 15 April 2024; and no charge for closing a floating-rate personal loan early)', href: LENDING_READ.kfs.url, date: '2026-12-30' },
+    { label: 'RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, paragraphs 29 and 34(1) (the same two rules)', href: NBFC.url, date: NBFC.read },
   ],
   checked: '2026-12-30',
   related: ['apr-calculator', 'home-loan-emi-calculator', 'personal-loan-emi-calculator', 'car-loan-emi-calculator', 'home-loan-balance-transfer-calculator', 'flat-vs-reducing-rate-calculator'],

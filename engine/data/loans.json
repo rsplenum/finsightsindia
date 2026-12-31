@@ -19,8 +19,14 @@
     "what": "A bank may not charge for prepaying a floating-rate loan given to an individual for a purpose other than business.",
     "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (updated as on October 1, 2026), paragraphs 352 and 353(1)",
     "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
-    "scope": "Read for commercial banks only. Housing finance companies and other lenders have their own Directions, not read here; fixed-rate loans are not covered by these two paragraphs.",
+    "scope": "Commercial banks. NBFCs and housing finance companies have the same rule in their own Directions (nbfc, below); co-operative and other banks have theirs, not read here. Fixed-rate loans are not covered by these two paragraphs.",
     "read": "2026-12-22"
+  },
+  "nbfc": {
+    "what": "An NBFC, housing finance companies included, gives a Key Facts Statement with the APR on every new retail and MSME term loan, and may not charge for prepaying a floating-rate loan given to an individual for a purpose other than business.",
+    "source": "Reserve Bank of India (Non-Banking Financial Companies - Responsible Business Conduct) Directions, 2025, RBI/DOR/2025-26/362 (updated as on July 1, 2026), paragraphs 3(7), 29, 33 and 34(1)",
+    "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/362MD26CA543937BA439A97E1BCFC08CF5808.PDF",
+    "read": "2027-01-01"
   },
   "cards": {
     "what": "A credit card's minimum due must at least cover the month's interest and charges; unpaid taxes and charges do not bear interest; the interest-free period is lost while any of the last bill is unpaid.",

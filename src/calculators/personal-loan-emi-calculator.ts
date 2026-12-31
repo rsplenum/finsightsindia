@@ -2,6 +2,7 @@ import type { Result, Spec } from '../kit/types';
 import { emiLoan } from '../../engine/loans';
 import { FEE_GST_PCT as GST, aprOf } from '../../engine/apr';
 import RULES from '../../engine/data/loans.json';
+import { nbfc as NBFC } from '../../engine/data/loans.json';
 import { inr } from '../../engine/util';
 import { pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
@@ -101,6 +102,7 @@ const spec: Spec = {
   ],
   sources: [
     { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the Key Facts Statement and the annual percentage rate, with a worked illustration)', href: RULES.apr.url, date: RULES.apr.read },
+    { label: 'RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, paragraph 29 (the same rule on the Key Facts Statement)', href: NBFC.url, date: NBFC.read },
   ],
   related: ['loan-offer-comparison-calculator', 'flat-vs-reducing-rate-calculator', 'credit-card-interest-calculator', 'emi-calculator'],
   card: (r) => `${r.caseLine.split(',')[0]}: ${r.headline.value} per month`,
