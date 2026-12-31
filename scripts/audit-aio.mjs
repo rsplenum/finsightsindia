@@ -153,7 +153,7 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   // The other way: each of those calculators leads back to the guide.
   for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
 }
-if (guides !== 8) faults.push(`${guides} guides were read: the site has 8`);
+if (guides !== 10) faults.push(`${guides} guides were read: the site has 8`);
 const labels = {};
 (function walk(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {

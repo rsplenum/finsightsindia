@@ -65,6 +65,7 @@ That is why the same EMI shows a much lower rate when it is quoted flat. To comp
         '<b>Every fee.</b> A charge missing from the KFS cannot be added later without your explicit consent.',
       ] },
       `RBI’s own example is a loan of ${rs(I.amount)} at ${I.ratePct}% for ${I.months} months, with ${rs(I.charges)} of charges. The EMI is ${rs(I.emi)} and the APR ${I.aprPct}%. Our calculator gives the same result.`,
+      `RBI withdrew the 2024 circular in November 2025, when it moved its rules into separate Directions for banks, NBFCs and other lenders. The Key Facts Statement is still required, because the same rules continue in those Directions.`,
       `A lender that quotes a flat rate must still give you the APR, so ask for the KFS and use that figure.`,
     ] },
     { id: 'checklist', jump: 'Before you sign', h2: 'Four checks before you sign', blocks: [
@@ -85,7 +86,7 @@ That is why the same EMI shows a much lower rate when it is quoted flat. To comp
     { q: 'Does a longer loan term reduce the APR?', a: `Usually, when there is a fee, because the fee is spread over more months. With ${rs(charges)} of charges, the APR falls from ${two(short1.aprPct)} over one year to ${two(long5.aprPct)} over five. The total interest still rises, from ${rs(short1.interest)} to ${rs(long5.interest)}.` },
   ],
   related: ['apr-calculator', 'flat-vs-reducing-rate-calculator', 'personal-loan-eligibility-calculator', 'emi-calculator'],
-  sources: [source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
+  sources: [source('conduct'), source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
   also: ['kfs', 'key fact statement', 'key facts statement', 'flat interest rate', 'effective interest rate loan', 'processing fee gst', 'convert flat rate to reducing'],
-  published: '2026-12-28', checked: '2026-12-28',
+  published: '2026-12-28', checked: '2026-12-28', modified: '2027-01-01',
 };

@@ -1,0 +1,20 @@
+{
+  "title": "An employer's contribution to an employee's NPS account, tax year 2026-27",
+  "read": "2027-01-01",
+  "pct": { "new": { "government": 14, "private": 14 }, "old": { "government": 14, "private": 10 } },
+  "ceiling": 750000,
+  "sources": {
+    "act": {
+      "label": "Income-tax Act, 2025, sections 17(1)(h) and 124",
+      "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation",
+      "read": "2027-01-01",
+      "sure": "verified",
+      "note": "Read in the text passed by both Houses, at Parliament's own site. The Finance Act, 2026 (Act No. 4 of 2026), read there the same day, changes neither section. Its section 127 takes out of Schedule XI the separate charge on an employer's provident fund contribution above 12% of salary, from 1 April 2026."
+    },
+    "sections": {
+      "pct": { "where": "section 124(1) and (2), read with section 202(1)", "was": "80CCD(2)", "says": "the employer's contribution up to 14% of salary where the employer is the Central or a State Government and 10% where it is any other; 14% for every employer where the employee is taxed under section 202(1)" },
+      "salary": { "where": "section 124(13)(b)", "says": "salary includes dearness allowance, if the terms of employment so provide, but no other allowance or perquisite" },
+      "ceiling": { "where": "section 17(1)(h) and (i)", "was": "17(2)(vii) and (viia)", "says": "the employer's contributions to a recognised provident fund, to this scheme and to an approved superannuation fund, together above ₹7,50,000 in a tax year, are a perquisite, and so is the yearly growth on that excess" }
+    }
+  }
+}

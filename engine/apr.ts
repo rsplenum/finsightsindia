@@ -1,6 +1,6 @@
 /**
  * What a loan costs a year with its fees counted: the annual percentage rate (APR) a lender must print in the Key Facts Statement
- * (RBI/2024-25/18, engine/data/lending.json `kfs`; the method and RBI's own worked figure are in engine/data/loans.json `apr`).
+ * (paragraph 348 of RBI's Responsible Business Conduct Directions, 2025, engine/data/lending.json `kfs`; the method and RBI's own worked figure are in engine/data/loans.json `apr`).
  *
  * The fees come off the money received and every instalment is still paid on the whole loan, so the rate those instalments amount to on the
  * money received is above the rate quoted. It is a monthly rate × 12, on the instalment before it is rounded, as RBI's illustration is.

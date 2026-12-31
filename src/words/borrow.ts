@@ -12,7 +12,7 @@ import { bands, bars, curve, stacks, timeline } from './visuals';
 const FOIR_WORDS = ['Available EMI capacity = Income × FOIR − Existing EMIs', 'Loan = EMI × ((1 + r)<sup>n</sup> − 1) ÷ (r × (1 + r)<sup>n</sup>)'];
 const FOIR_WHERE: [string, string][] = [['FOIR', 'share of income a lender lets all EMIs take'], ['r', 'monthly rate (annual rate ÷ 12)'], ['n', 'number of months']];
 const loanOf = (c: { r: { split?: { value: number }[] } }) => c.r.split![0]!.value;
-/** RBI's own worked example in the Key Facts Statement circular. */
+/** RBI's own worked example of the APR in a Key Facts Statement. */
 const RBI_CASE = aprOf({ amount: 20000, ratePct: 15, months: 24, feePct: 0, fee: 400, gstPct: 0, other: 0 })!;
 
 export const BORROW: Record<string, Words> = {

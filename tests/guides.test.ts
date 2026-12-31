@@ -74,12 +74,12 @@ describe('what search engines and the search box are told', () => {
       expect(nodes[2]!.mainEntity.map((q: any) => q.name)).toEqual(g.faqs.map((f) => f.q));
       expect(JSON.stringify(nodes)).not.toContain(SITE.maker.name);
     }
-    expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":8');
+    expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":10');
   });
   it('a guide is found by its subject, and never stands before the calculator someone asked for', () => {
     const calcs = searchIndex(), all = [...calcs, ...guideIndex()], moved = [...TOOLS.flatMap((s) => [s.name, ...(WORDS[s.slug]?.also ?? [])])].filter((q) => find(all, q)[0]!.s !== find(calcs, q)[0]!.s);
     expect(moved).toEqual([]);
-    for (const [q, part] of [['gold loan rules', 'rbi-gold'], ['marginal relief', 'tax-regime'], ['rent to parents', 'hra'], ['small savings interest rate', 'small-savings'], ['key fact statement', 'flat-rate'], ['loan protection insurance', 'compare-loan-offers'], ['mpbf', 'working-capital'], ['home loan ltv', 'home-loan-ltv']]) expect(find(all, q!).slice(0, 3).map((e) => e.s).join(), q).toContain(part);
+    for (const [q, part] of [['gold loan rules', 'rbi-gold'], ['marginal relief', 'tax-regime'], ['rent to parents', 'hra'], ['small savings interest rate', 'small-savings'], ['key fact statement', 'flat-rate'], ['loan protection insurance', 'compare-loan-offers'], ['mpbf', 'working-capital'], ['home loan ltv', 'home-loan-ltv'], ['save tax 30 lakh', 'save-tax'], ['employer nps', 'save-tax'], ['life insurance return', 'insurance-policy-return'], ['trop return', 'insurance-policy-return']]) expect(find(all, q!).slice(0, 3).map((e) => e.s).join(), q).toContain(part);
   });
 });
 
@@ -107,6 +107,12 @@ describe('how to compare loan offers', () => {
     expect(said).toContain(`the EMI rises by ₹${rise} per month`);
     const printed = num(said.match(/that is (₹[\d,]+) of interest on top/)![1]!); expect(Math.abs(printed - more)).toBeLessThan(200);
     expect(num(said.match(/policy costs (₹[\d,]+) in all/)![1]!)).toBe(100000 + printed);
+  });
+  it('RBI’s illustration, and one fee on a short loan and on a long one', () => {
+    const pays = (net: number, emi: number, k: number) => { let lo = 0, hi = 0.05; for (let j = 0; j < 200; j++) { const i = (lo + hi) / 2; let worth = 0; for (let m = 1; m <= k; m++) worth += emi / (1 + i) ** m; if (worth > net) lo = i; else hi = i; } return lo * 1200; }, over = (p: number, r: number, k: number) => (p * r) / 1200 / (1 - (1 + r / 1200) ** -k), said = body(g);
+    expect(pays(19600, over(20000, 15, 24), 24).toFixed(2)).toBe('17.07'); expect(said).toContain('The borrower receives ₹19,600 and pays ₹970 per month, so the APR is 17.07%');
+    const rows = table(g, 'processing fee on three loans').rows;
+    [[500000, 11, 36], [1000000, 9, 60], [4000000, 8.45, 240]].forEach(([p, r, k], i) => { const worked = pays(p! * (1 - 0.02 * 1.18), over(p!, r!, k!), k!); expect(num(rows[i]![1]!)).toBe(p! * 0.0236); near(rows[i]![3]!, worked); expect(Math.abs(num(rows[i]![4]!) - (worked - r!))).toBeLessThan(0.0051); });
   });
   it('the cost by the year the loan is closed, the cheaper offer, and where the two meet', () => {
     for (const r of table(g, 'year the loan is closed').rows) {
@@ -189,6 +195,62 @@ describe('new vs old tax regime', () => {
     const rows = table(g, 'In-hand pay').rows;
     for (const r of rows) expect(Math.abs(num(r[2]!) - hand(num(r[0]!))), r[0]).toBeLessThan(3);
     expect(hand(1440000)).toBeLessThan(hand(num(rows[0]![0]!)));
+  });
+});
+
+describe('saving tax on a salary', () => {
+  const g = guide('save-tax'), said = body(g);
+  /** The same hand-made slabs with the surcharge of 10% above ₹50 lakh of taxable income; ₹1 crore of salary is ₹99.25 lakh, below the next line. */
+  const full = (regime: 'new' | 'old', salary: number, off = 0) => { const taxable = salary - off - (regime === 'new' ? 75000 : 50000); if (taxable <= 5e6) return regime === 'old' ? tax('old', salary, off) : tax('new', salary - off);
+    const base = (x: number) => (regime === 'new' ? 300000 + (x - 24e5) * 0.3 : 112500 + (x - 10e5) * 0.3); return Math.round((Math.min(base(taxable) * 1.1, base(5e6) + taxable - 5e6) * 1.04) / 10) * 10; };
+  it('new-regime tax, what the employer’s 14% saves at a basic of 40% and 50%, and the old-regime deductions that match it', () => {
+    const rows = table(g, 'what reduces it').rows; expect(rows.map((r) => num(r[0]!))).toEqual([12e5, 15e5, 20e5, 30e5, 50e5, 1e7]);
+    for (const [name, now, low, high, need] of rows as [string, string, string, string, string][]) {
+      const s = num(name); expect(num(now)).toBe(full('new', s)); expect(num(low)).toBe(full('new', s) - full('new', s - 0.14 * 0.4 * s)); expect(num(high)).toBe(full('new', s) - full('new', s - 0.14 * 0.5 * s));
+      if (s === 12e5) { expect(need).toBe('No amount'); expect(tax('new', s)).toBe(0); continue; }
+      expect(full('old', s, num(need))).toBeLessThanOrEqual(full('new', s) + 20); expect(full('old', s, num(need) - 200)).toBeGreaterThan(full('new', s));
+    }
+    // The least that anyone would check on paper: ₹2.1 lakh at 30% and 4% cess; ₹7 lakh at 30%, 10% and 4%.
+    expect(num(rows[3]![3]!)).toBe(210000 * 0.3 * 1.04); expect(num(rows[5]![3]!)).toBe(Math.round((700000 * 0.3 * 1.1 * 1.04) / 10) * 10);
+  });
+  it('the ₹30 lakh case and the ₹1 crore question, to the rupee', () => { for (const x of ['falls from ₹4,75,800 to ₹4,10,280', 'You save ₹65,520 in tax', 'falls by ₹1,44,480 for the year']) expect(said).toContain(x); expect(g.faqs.find((f) => /1 crore/.test(f.q))!.a).toContain(`₹${full('new', 1e7).toLocaleString('en-IN')}`); });
+  it('just above ₹12.75 lakh: the tax with and without, the fall in pay, and where the tax stops being nil', () => {
+    for (const r of table(g, 'Employer NPS at').rows) { const s = num(r[0]!), nps = 0.07 * s; expect(num(r[1]!)).toBe(tax('new', s)); expect(num(r[2]!)).toBe(Math.round(nps)); expect(num(r[3]!)).toBe(tax('new', s - nps)); expect(num(r[4]!)).toBe(Math.round(nps) - tax('new', s) + tax('new', s - nps)); }
+    // ₹12.75 lakh ÷ (1 − 7%) is ₹13,70,968; ÷ (1 − 5.6%) it is ₹13,50,636.
+    expect(said).toContain('up to a salary of about ₹13.7 lakh if basic pay is 50% of it, and about ₹13.5 lakh if it is 40%'); expect(tax('new', 13.7e5 * 0.93)).toBe(0); expect(tax('new', 13.72e5 * 0.93)).toBeGreaterThan(0); expect(tax('new', 13.5e5 * 0.944)).toBe(0); expect(tax('new', 13.52e5 * 0.944)).toBeGreaterThan(0);
+  });
+  it('the ₹7.5 lakh ceiling, and what is left of the saving above it', () => {
+    for (const r of table(g, 'Employer contributions').rows) { const basic = num(r[0]!) / 2; expect(num(r[1]!)).toBe(basic * 0.12); expect(num(r[2]!)).toBe(Math.round(basic * 0.14)); expect(num(r[3]!)).toBe(Math.round(basic * 0.26)); expect(num(r[4]!)).toBe(Math.max(0, Math.round(basic * 0.26) - 750000)); }
+    expect(said).toContain(`NPS saves ₹${(full('new', 1e7) - full('new', 1e7 - 700000 + 550000)).toLocaleString('en-IN')} instead of`); expect(Math.floor(750000 / 0.26 / 1000)).toBe(2884); expect(said).toContain('₹28.84 lakh per year'); expect(said).toContain('its share is ₹36,000 per year');
+  });
+});
+/** A yearly return by halving: a premium at the start of each of `pays` years, and what comes back at the end of the years named. */
+const back = (premium: number, pays: number, comes: Record<number, number>) => { let lo = -0.5, hi = 0.5; for (let j = 0; j < 200; j++) { const i = (lo + hi) / 2; let v = 0; for (let k = 0; k < pays; k++) v -= premium / (1 + i) ** k; for (const [y, c] of Object.entries(comes)) v += c / (1 + i) ** Number(y); if (v > 0) lo = i; else hi = i; } return lo * 100; };
+const pot = (yearly: number, pct: number, years: number) => { let b = 0; for (let k = 0; k < years; k++) b = (b + yearly) * (1 + pct / 100); return b; };
+describe('the return on a life insurance policy', () => {
+  const g = guide('life-insurance'), said = body(g), DEPOSIT = (((1 + 0.075 / 4) ** 4 - 1) * 100) * (1 - 0.312);
+  it('the same doubling, by how it is paid; once is the twentieth root of two', () => {
+    for (const r of table(g, 'received at the end of year 20').rows) { const n = /One/.test(r[0]!) ? 1 : parseInt(r[0]!); expect(num(r[1]!)).toBe(1e6 / n); near(r[2]!, back(1e6 / n, n, { 20: 2e6 })); }
+    near('3.53%', (2 ** (1 / 20) - 1) * 100); expect(said).toContain('has grown by 3.53% per year');
+  });
+  it('the endowment policy against PPF and a taxed deposit', () => {
+    const [policy, ppf, fd] = table(g, '₹50,000 per year for 20 years').rows; near(policy![1]!, back(50000, 20, { 20: 1840000 })); expect(num(policy![2]!)).toBe(1000000 + 42 * 1000 * 20);
+    expect(Math.abs(num(ppf![2]!) - pot(47000, 7.1, 20))).toBeLessThan(2); near(fd![1]!, DEPOSIT); expect(Math.abs(num(fd![2]!) - pot(47000, DEPOSIT, 20))).toBeLessThan(2);
+    near(said.match(/investment earns above ([\d.]+%) per year after tax/)![1]!, back(47000, 20, { 20: 1840000 }));
+  });
+  it('the money-back policy, and the same money all at the end', () => {
+    const rows = table(g, 'money-back policy').rows, sum = (j: number) => rows.slice(0, -1).reduce((s, r) => s + num(r[j]!), 0); expect(sum(1)).toBe(num(rows.at(-1)![1]!)); expect(sum(2)).toBe(num(rows.at(-1)![2]!)); expect(sum(2)).toBe(200000 * 3 + 400000 + 38 * 1000 * 20);
+    near(said.match(/The IRR is ([\d.]+%) per year\. If the same/)![1]!, back(65000, 20, { 5: 200000, 10: 200000, 15: 200000, 20: 1160000 })); near(said.match(/only at the end, the IRR would be ([\d.]+%)/)![1]!, back(65000, 20, { 20: 1760000 }));
+  });
+  it('return of premium: the extra ₹13,000 per year', () => {
+    const [plan, fd, ppf] = table(g, 'The extra').rows; expect(num(plan![2]!)).toBe(25000 * 30); near(plan![1]!, back(13000, 30, { 30: 750000 }));
+    expect(Math.abs(num(fd![2]!) - pot(13000, DEPOSIT, 30))).toBeLessThan(2); expect(Math.abs(num(ppf![2]!) - pot(13000, 7.1, 30))).toBeLessThan(2);
+  });
+  it('the limits of Schedule II as the Act prints them, the deduction at source, and the return after tax', () => {
+    // Read by hand in the Act: 20% to March 2012, 10% after it; ₹2.5 lakh a year for a ULIP from February 2021, ₹5 lakh for any other policy from April 2023; 2% above ₹1 lakh.
+    expect(table(g, 'Premium limits').rows.map((r) => r.slice(1))).toEqual([['Up to 20%', 'No limit'], ['Up to 10%', 'No limit'], ['Up to 10%', 'Up to ₹5 lakh'], ['Up to 10%', 'Up to ₹2.5 lakh']]);
+    expect(said).toContain('above ₹1 lakh, the insurer deducts TDS at 2% of the gain'); expect(said).toContain('The insurer deducts ₹10,000.'); expect(said).toContain('₹1,56,000');
+    near(said.match(/from 3\.53% to ([\d.]+%) per year/)![1]!, ((844000 / 500000) ** (1 / 20) - 1) * 100);
   });
 });
 

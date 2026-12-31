@@ -1,4 +1,4 @@
-/** The decisions that take more than one calculator, in the order a person meets them. A page on one says where the reader is ("Step 2 of 4 · Home buying
+/** The decisions that take more than one calculator, in the order a person meets them. A page on one says where the reader is ("Step 2 of 5 · Home buying
  * journey") and leads on to the steps after it, with the figures carried by src/data/next-steps.ts.
  *
  * A stop with no page yet is a place kept: it is not counted, drawn or linked until its `at` names one. A stop may stand for two pages that answer the same
@@ -11,7 +11,8 @@ const JOURNEYS: Journey[] = [
     { name: 'Eligibility', at: ['home-loan-eligibility-calculator'] },
     { name: 'EMI', at: ['home-loan-emi-calculator'] },
     { name: 'Compare offers', at: ['loan-offer-comparison-calculator'] },
-    { name: 'Transfer or prepay', at: ['home-loan-balance-transfer-calculator', 'loan-prepayment-calculator'] },
+    { name: 'Prepay', at: ['loan-prepayment-calculator'] },
+    { name: 'Transfer', at: ['home-loan-balance-transfer-calculator'] },
   ] },
   { name: 'Salary and tax journey', stops: [
     { name: 'In-hand salary', at: ['salary-calculator'] },

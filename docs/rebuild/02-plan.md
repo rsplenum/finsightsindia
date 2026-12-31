@@ -81,6 +81,7 @@ factory. Nothing was deleted; anything in `legacy/` can be brought back.
 49 calculators and 35 worked-case pages, 97 pages in all. On 23 December four more calculators came: purchasing power (first in Money basics), insurance policy return, HRA and capital gains. That makes 53 calculators and 101 pages. The shared frame also took a seam for a second country (`src/kit/locale.ts`); no page for another country is built.
 On 28 December nine more came, and the balance transfer page was rebuilt at a new address: gold loan, personal loan eligibility, car loan eligibility, loan against property, APR, DSCR, IRR and XIRR, net worth and daily interest. That makes 62 calculators and 110 pages.
 On 30 December the loan offer comparison (2 to 4 quotes by true APR, total cost and break-even) and working capital with the cash conversion cycle came, each with a guide. That makes 64 calculators and 8 guides.
+On 1 January 2027 two more guides came: the return on a life insurance policy, and saving tax on a salary. The home buying journey is now five steps, with prepayment and balance transfer apart. That makes 64 calculators and 10 guides.
 
 - **Loans (12):** EMI, home loan EMI, home loan eligibility (from Finance_tools: the least of salary, RBI's
   limit and cash), personal, car and education loan EMI, prepayment, flat against reducing rate, loan

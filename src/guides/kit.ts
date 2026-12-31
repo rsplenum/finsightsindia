@@ -11,7 +11,7 @@ import type { Block, GuideTable, Quoted } from './types';
 
 export { RULES };
 type DocName = keyof typeof RULES.documents;
-export const source = (doc: DocName): Source => { const d = RULES.documents[doc]; return { label: d.label, href: d.url, date: d.read }; };
+export const source = (doc: DocName, read?: string): Source => { const d = RULES.documents[doc]; return { label: d.label, href: d.url, date: read ?? d.read }; };
 
 const known = (slug: string) => { const s = bySlug(slug); if (!s) throw new Error(`A guide links to ${slug}, which is no calculator`); return s; };
 /** A link to a calculator, in the sentence's own words. */
@@ -29,7 +29,7 @@ export const list = (names: string[]) => (names.length < 2 ? names.join('') : `$
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** A column of figures alone stands to the right, so its digits line up; a column of words reads from the left. */
-const FIGURE = /^(Nil|−?₹?[\d,.]+( ?%| lakh| crore)?)$/;
+const FIGURE = /^(Nil|No amount|−?₹?[\d,.]+( ?%| lakh| crore)?)$/;
 
 export function tableHtml(t: GuideTable): string {
   const L = IN_LOCALE, RUPEES = moneyHead(L), over = rupeesSaid(t.head, t.rows, L) === 'over';
@@ -46,7 +46,7 @@ export function tableHtml(t: GuideTable): string {
 
 const quoteHtml = (q: Quoted) => {
   const d = RULES.documents[q.doc as DocName];
-  return `<blockquote><p>“${esc(q.words)}”</p><footer><a href="${esc(d.url)}" rel="noopener">${esc(d.label)}</a>, ${esc(q.where)}. Read ${showDate(d.read)}.</footer></blockquote>`;
+  return `<blockquote><p>“${esc(q.words)}”</p><footer><a href="${esc(d.url)}" rel="noopener">${esc(d.label)}</a>, ${esc(q.where)}. Read ${showDate(q.read ?? d.read)}.</footer></blockquote>`;
 };
 
 /** An amount never parts at a line's end: "₹12.75" and "lakh" stay together. */

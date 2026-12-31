@@ -118,7 +118,7 @@ const spec: Spec = {
   ],
   sources: [
     { label: 'RBI, Commercial Banks - Credit Facilities Directions 2025, paragraphs 61 and 66 (the 50% cap on EMIs that applies to microfinance loans)', href: LENDING_READ.household.url, date: LENDING_READ.household.read },
-    { label: 'RBI, Key Facts Statement for Loans & Advances, RBI/2024-25/18 (the APR and every charge, disclosed before you sign)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraph 348 (the Key Facts Statement: the APR and every charge, disclosed before you sign)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
   ],
   checked: '2026-12-28',
   related: ['car-loan-emi-calculator', 'personal-loan-eligibility-calculator', 'flat-vs-reducing-rate-calculator', 'home-loan-eligibility-calculator'],

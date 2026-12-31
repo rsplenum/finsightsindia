@@ -150,7 +150,7 @@ const spec: Spec = {
     ]);
   },
   title: () => 'Home Loan Eligibility Calculator Based on Salary (RBI LTV)',
-  description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for ${an(r.headline.value)} home loan. Check all three limits: income, RBI's LTV and down payment.`,
+  description: (r) => `${r.caseLine.split(' in hand')[0]} in hand qualifies for ${an(r.headline.value)} home loan. See which limit decides your loan: income (FOIR), RBI's LTV or down payment.`,
   quick(v) {
     // Each row is a whole case: the salary, the home and the cash it needs, so a tap sets all three.
     return {

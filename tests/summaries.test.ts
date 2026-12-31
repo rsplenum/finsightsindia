@@ -89,6 +89,7 @@ const LIMITS: Record<string, string[]> = {
 const LIMITS_OF_GUIDES: Record<string, string[]> = {
   'new-vs-old-tax-regime-fy-2026-27': ['2026', '27', '80', '₹12.75 lakh', '₹75,000', '₹12.75 lakh', '₹12 lakh', '₹12.75 lakh'], 'rbi-gold-loan-rules-2026': [...BANDS_GOLD, '1', '50', '₹5,000'], 'rbi-home-loan-ltv-foir-rules': [...BANDS_HOME, '50%'],
   'hra-exemption-rules-fy-2026-27': ['10%', '50%', '40%', '1', '2026', '50%'], 'post-office-small-savings-rates-2026': [QUARTER, '4', '2026', '27', '31', '2026', '8.2%', '7.4%', '7.7%', '7.5%', '7.1%'], 'flat-rate-vs-reducing-balance-apr': [], 'how-to-compare-loan-offers-true-apr': ['18%'], 'working-capital-cash-conversion-cycle-india': [],
+  'how-to-calculate-life-insurance-policy-return-irr': [], 'how-to-save-tax-on-salary-fy-2026-27': ['₹12.75 lakh', '₹75,000', '₹12 lakh', '14%'],
 };
 describe('no figure of an example is in an answer box', () => {
   for (const { s, text } of tools) it(s.slug, () => expect(figures(text)).toEqual(LIMITS[s.slug] ?? []));

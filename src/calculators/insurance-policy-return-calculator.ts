@@ -91,7 +91,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Life Insurance Policy Return Calculator: ${r.headline.value} per year (IRR)`,
-  description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} per year. A term plan plus investment gives ${r.figures[2]!.value}.`,
+  description: (r) => `${r.caseLine.replace(', ', ' and ')}: an IRR of ${r.headline.value} per year. A term plan plus investment gives ${r.figures[2]!.value}. Check your own policy.`,
   quick(v) {
     const x = input(v), lump = Math.round(x.maturity);
     return {
