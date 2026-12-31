@@ -2,9 +2,9 @@ import type { Result, Spec, Values } from '../kit/types';
 import { LENDING, incomeFor, propertyLoan, type Property } from '../../engine/borrowing';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
 import { emiLoan } from '../../engine/loans';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { choice, percent, rupees, years } from '../kit/parts';
-import { bridge, loanYears, none, plain } from '../kit/lending';
+import { CHOOSE, bridge, incomeRule, loanYears, noRoom, none, plain } from '../kit/lending';
 
 const F = LENDING.foir.property, KINDS: Property[] = ['home', 'shop', 'plot'], NAMES = ['home', 'commercial property', 'residential plot'];
 const ltvOf = (v: Values, kind = v.kind!) => v.ltv! || LENDING.propertyLtv[KINDS[kind]!];
@@ -31,8 +31,8 @@ const spec: Spec = {
   compute(v): Result {
     const x = asked(v), what = NAMES[v.kind!]!, caseLine = `${short(v.value!)} ${what}, ${rs(v.income!)} per month income, ${yrs(v.years!)}`, p = propertyLoan(x);
     if (!p) return none(caseLine, 'These figures do not make a case. Check the property value and the income.');
-    if (p.room <= 0) return none(caseLine, `Your existing EMIs leave no capacity for a new loan within ${pct(v.foir!)} of income.`);
-    if (p.eligible <= 0 || !p.schedule) return none(caseLine, 'The limits are too small for a loan. Check the LTV limit, the income and existing EMIs.');
+    if (p.room <= 0) return none(caseLine, noRoom('Banks and NBFCs', v.foir!, p.share, v.other!));
+    if (p.eligible <= 0 || !p.schedule) return none(caseLine, noRoom('Banks and NBFCs', v.foir!, p.share, v.other!));
     const g = p.gap, s = p.schedule, income = p.sets === 'income';
     return {
       caseLine,
@@ -47,9 +47,9 @@ const spec: Spec = {
       ],
       split: g ? [{ label: 'Eligible loan', value: p.eligible, shown: short(p.eligible) }, { label: 'Shortfall', value: g.shortfall, shown: short(g.shortfall) }]
         : [{ label: 'Loan', value: p.eligible, shown: short(p.eligible) }, { label: 'Total interest', value: s.interest, shown: short(s.interest) }],
-      insight: g ? g.emiGap > 0 ? `Your income supports an EMI of ${rs(p.room)}. A ${short(g.target)} loan needs ${rs(g.emiNeeded)}.` : `At ${pct(x.ltvPct)} LTV, this property supports ${short(p.byValue)}, whatever your income.`
+      insight: g ? g.emiGap > 0 ? `Your income supports an EMI of ${rs(p.room)}. ${an(short(g.target), 'A')} loan needs ${rs(g.emiNeeded)}.` : `The property limits the loan to ${short(p.byValue)}, ${pct(x.ltvPct)} of its value. More income would not raise it.`
         : v.want! > 0 ? `You qualify for the ${short(v.want!)} you need.`
-        : income ? `The property would support ${short(p.byValue)}, but your income supports only ${short(p.eligible)}.` : `Your income supports ${short(p.loan)}, but ${pct(x.ltvPct)} of the value is the limit here.`,
+        : income ? `The property would support ${short(p.byValue)}, but your income supports only ${short(p.eligible)}.` : `Your income supports ${short(p.loan)}, but the lender stops at ${pct(x.ltvPct)} of the property's value.`,
       working: [
         { title: 'Property limit (LTV)', lines: [
           { label: 'Property market value', value: rs(v.value!) }, { op: '×', label: 'Loan-to-value ratio', note: v.ltv! > 0 ? 'your lender\'s limit' : `typical for a ${what}`, value: pct(x.ltvPct) },
@@ -58,9 +58,9 @@ const spec: Spec = {
         { title: 'Income limit (FOIR)', lines: [
           { label: 'Net monthly income', value: rs(v.income!) },
           { op: '×', label: 'FOIR', value: pct(v.foir!) },
-          { op: '=', label: 'Room for all EMIs', value: rs(p.share) },
+          { op: '=', label: 'Max EMI for all loans', value: rs(p.share) },
           { op: '−', label: 'Existing EMIs', value: rs(v.other!) },
-          { op: '=', label: 'Room for a new EMI', value: rs(p.room) },
+          { op: '=', label: 'Available EMI capacity', value: rs(p.room) },
           { op: '×', label: 'Loan per ₹1 of EMI', note: `${pct(v.rate!)} per year over ${yrs(v.years!)}`, value: p.perRupee.toFixed(4) },
           { op: '=', label: 'Income limit (FOIR)', note: 'rounded down to the thousand', value: rs(p.loan) },
         ] },
@@ -80,16 +80,18 @@ const spec: Spec = {
     const x = asked(v), p = propertyLoan(x), g = p?.gap;
     if (!p || !g || p.eligible <= 0) return '';
     const rest = g.needed - g.target;
-    return bridge(short(g.shortfall), `You need ${short(g.needed)} and are eligible for ${short(p.eligible)}. Choose one option, or combine them.`, [
+    const why = p.sets === 'income' ? `${incomeRule('Banks and NBFCs', v.foir!, v.other!)} ${short(p.eligible)}${p.byValue > p.eligible ? `, although this property would support ${short(p.byValue)}` : ''}.`
+      : `Banks and NBFCs lend only a part of a property's market value (${pct(x.ltvPct)} here), so that a sale still covers the loan if prices fall. This limits your loan to ${short(p.eligible)}${p.loan > p.eligible ? `, although your income supports ${short(p.loan)}` : ''}.`;
+    return bridge(short(g.shortfall), `${why} You need ${short(g.needed)}, ${CHOOSE}`, [
       p.valueNeeded ? ['Offer more property', `${short(p.valueNeeded - v.value!)} more value`, `Property worth ${short(p.valueNeeded)} in all supports ${short(g.needed)} at ${pct(x.ltvPct)} LTV${g.emiGap > 0 ? ', if your income supports the EMI' : ''}.`]
-        : ['Offer more property', 'Not needed', `This property already supports ${short(p.byValue)}. The limit here is your income.`],
-      g.emiGap > 0 ? ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `Income of at least this much supports a ${short(g.target)} loan at ${pct(v.foir!)} FOIR.${rest > 0 ? ` The property's value still leaves ${short(rest)} uncovered.` : ''}`]
-        : ['Add an earning co-applicant', 'Not needed for income', `Your income already supports ${short(p.loan)}.`],
-      ['Borrow less', short(p.eligible), `This is the largest loan both limits allow, with an EMI of ${rs(p.schedule!.first)}.`],
+        : ['Offer more property', 'Not needed', `This property already supports ${short(p.byValue)}, so more property would not raise the loan. Your income sets the limit here.`],
+      g.emiGap > 0 ? ['Add an earning co-applicant', `${rs(g.extraIncome)}/month`, `The lender adds a co-applicant's income to yours. With at least this much more, together you qualify for ${short(g.target)} at ${pct(v.foir!)} FOIR.${rest > 0 ? ` This property supports no more than that, so the other ${short(rest)} needs more property or your own funds.` : ''}`]
+        : ['Add an earning co-applicant', 'Not needed for income', `Your income already supports ${short(p.loan)}, so more income would not raise the loan. The property's value sets the limit here.`],
+      ['Borrow less', short(p.eligible), `This is the largest loan that your income and the property both support, with an EMI of ${rs(p.schedule!.first)}.`],
     ]);
   },
   title: () => 'Loan Against Property (LAP) & Plot Loan Calculator',
-  description: (r) => `A ${r.caseLine.split(',')[0]!.replace(/^₹/, '₹')} can support a loan of up to ${r.headline.value} over ${r.caseLine.split(', ')[2]}. Check the LTV limit, the income limit, the EMI and total interest.`,
+  description: (r) => `${an(r.caseLine.split(',')[0]!.replace(/^₹/, '₹'), 'A')} can support a loan of up to ${r.headline.value} over ${r.caseLine.split(', ')[2]}. Check the LTV limit, the income limit, the EMI and total interest.`,
   quick(v) {
     const on = (value: number, kind: number) => {
       const loan = Math.floor((value * ltvOf(v, kind)) / 100 / 1000 + 1e-9) * 1000, emi = emiLoan({ amount: loan, ratePct: v.rate!, months: v.years! * 12 })?.first ?? 0;

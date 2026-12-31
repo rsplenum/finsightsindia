@@ -4,8 +4,9 @@
 ## apr-calculator
 
 insight
-  EMIs of ₹16,252 are on ₹5 lakh, but you have the use of only ₹4.88 lakh.
+  You repay ₹5 lakh with interest but receive only ₹4.88 lakh, so the APR is higher.
   With no fees, the APR is the same as the interest rate.
+  You pay ₹11,800 of fees on top of the interest, so the APR is higher than the rate.
 
 problem
   The charges are too high for this loan amount. Check the fee and other charges.
@@ -32,32 +33,35 @@ insight
 
 gap
   How to bridge this ₹7.61 lakh gap
-  This ₹12 lakh car needs a loan of ₹10 lakh. You are eligible for ₹2.39 lakh. Choose one option, or combine them.
+  Banks and NBFCs let all your EMIs together take only a share of your income (50% here, called FOIR), so that the rest is left for living expenses. This limits your loan to ₹2.39 lakh, although the lender would finance ₹10.2 lakh of this car's price. You need a ₹10 lakh loan to buy this ₹12 lakh car, so choose one option or combine them.
   1. Increase the down payment
-  A total down payment of ₹9.61 lakh buys this car with a ₹2.39 lakh loan.
+  With a total down payment of ₹9.61 lakh, you need to borrow only ₹2.39 lakh, which you are eligible for.
   2. Choose a lower-priced car
   Your ₹2 lakh and the loan you qualify for buy a car at this on-road price.
   3. Add an earning co-applicant
-  In-hand income of at least this much covers the ₹10 lakh loan at 50% FOIR.
-  In-hand income of at least this much covers the ₹8.5 crore loan at 50% FOIR. The lender's LTV limit still leaves ₹1.48 crore to pay in cash.
-  Your income already supports ₹17 lakh. The gap here is the down payment.
-  The lender finances 85% of any price, so the rest must come from you.
+  The lender adds a co-applicant's in-hand income to yours. With at least this much more, together you qualify for ₹10 lakh at 50% FOIR.
+  The lender adds a co-applicant's in-hand income to yours. With at least this much more, together you qualify for ₹8.5 crore at 50% FOIR. The lender finances no more than that on this car, so you also need ₹1.48 crore more cash.
+  Banks and NBFCs finance only a part of a car's price (85% here), so that the car still covers the loan as its value falls. This limits your loan to ₹17 lakh, although your income supports ₹20.37 lakh. You need an ₹18 lakh loan to buy this ₹20 lakh car, so choose one option or combine them.
+  Your income already supports ₹20.37 lakh, so more income would not raise the loan. The car's price sets the limit here.
+  Banks and NBFCs finance only a part of a car's price (85% here), so that the car still covers the loan as its value falls. This limits your loan to ₹10.2 lakh, although your income supports ₹20.37 lakh. You need a ₹12 lakh loan to buy this ₹12 lakh car, so choose one option or combine them.
+  The lender finances only 85% of any car, so save for the other 15% first.
 
 insight
   You qualify for the ₹10 lakh this car needs. With it, your EMIs take 24.5% of your salary.
   Your income supports an EMI of ₹5,000. A ₹10 lakh loan needs ₹20,856.
   Your cash covers the full price, so this car needs no loan.
-  The lender finances 85% of the price. You need ₹1 lakh more cash.
+  Your income supports an EMI of ₹42,500. An ₹8.5 crore loan needs ₹17,72,723.
+  The lender finances only 85% of the price. You need ₹1 lakh more cash.
 
 problem
-  Your existing EMIs leave no capacity for a new loan within 50% of income.
+  Banks and NBFCs let all your EMIs take at most 50% of your income, so that the rest is left for living expenses. That is ₹42,500 per month for you, and your existing EMIs already come to ₹50,00,000. Close a loan or add an earning co-applicant to qualify.
 
 ## car-loan-emi-calculator
 
 insight
-  After 2 years you still owe ₹6.53 lakh. If you sell the car then, that is cleared first.
+  After 2 years you still owe ₹6.53 lakh. If you sell the car then, you must repay this first.
   The loan closes within a year. Interest adds ₹49,416 to the on-road price.
-  After 1 year you still owe ₹6.96 lakh. If you sell the car then, that is cleared first.
+  After 1 year you still owe ₹6.96 lakh. If you sell the car then, you must repay this first.
 
 problem
   The down payment covers the price of the car, so there is nothing to borrow.
@@ -90,9 +94,10 @@ insight
 ## depreciation-calculator
 
 insight
-  WDV is higher than SLM for the first 2 years. At 45.07% it ends at the scrap value.
-  WDV is lower than SLM from the first year. At 95% it ends at the scrap value.
-  WDV is higher than SLM in the first year. At 63.16% it ends at the scrap value.
+  WDV is higher than SLM for the first 2 years. A 45.07% WDV rate would leave the scrap value.
+  WDV is lower than SLM from the first year. A 95% WDV rate would leave the scrap value.
+  WDV is higher than SLM in the first year. A 63.16% WDV rate would leave the scrap value.
+  WDV is higher than SLM for the first 4 years. An 18.1% WDV rate would leave the scrap value.
   WDV is higher than SLM for the first 2 years.
 
 problem
@@ -125,7 +130,7 @@ insight
 
 insight
   Paying interest during the course would cut the EMI to ₹24,902 and save ₹2.07 lakh.
-  Left unpaid, this interest adds ₹5.25 lakh to the loan and ₹2.07 lakh to its cost.
+  If you leave this interest unpaid, you owe ₹5.25 lakh more and pay ₹2.07 lakh more in total.
 
 ## effective-annual-rate-calculator
 
@@ -149,6 +154,7 @@ insight
 
 insight
   With quarterly compounding, a 7% rate gives an effective yield of 7.19% per year.
+  With quarterly compounding, an 8% rate gives an effective yield of 8.24% per year.
   With monthly compounding, a 7% rate gives an effective yield of 7.23% per year.
   With half-yearly compounding, a 7% rate gives an effective yield of 7.12% per year.
   With yearly compounding, a 7% rate gives an effective yield of 7% per year.
@@ -156,7 +162,8 @@ insight
 ## flat-vs-reducing-rate-calculator
 
 insight
-  A 10% flat rate costs the same as 17.92% on a reducing balance. Compare on that.
+  A 10% flat rate costs the same as 17.92% on a reducing balance. Use this rate to compare loans.
+  An 8% flat rate costs the same as 14.55% on a reducing balance. Use this rate to compare loans.
 
 ## gold-loan-calculator
 
@@ -164,7 +171,7 @@ insight
   Above ₹2.5 lakh, RBI asks the lender for a detailed credit assessment.
   Up to ₹2.5 lakh, RBI does not ask for a detailed credit assessment.
   RBI allows 1 kg of ornaments per borrower, so only 1 kg is counted.
-  Held at ₹5 lakh: a larger loan would fall under RBI's lower LTV limit.
+  The loan stops at ₹5 lakh, because RBI's LTV limit is lower for a larger loan.
 
 ## gratuity-calculator
 
@@ -190,7 +197,7 @@ insight
 
 insight
   You recover the switching costs in month 14.
-  Never breaks even: costs exceed interest saved.
+  You never recover the switching costs. They are more than the interest saved.
   With no switching costs, you save from month 1.
 
 problem
@@ -200,27 +207,27 @@ problem
 
 gap
   How to bridge this ₹15.34 lakh gap
-  This ₹60 lakh home needs a loan of ₹48 lakh. You are eligible for ₹32.66 lakh. Choose one option, or combine them.
+  Banks let all your EMIs together take only a share of your income (50% here, called FOIR), so that the rest is left for living expenses. This limits your loan to ₹32.66 lakh, although RBI's limit would allow ₹48 lakh on this home. You need a ₹48 lakh loan to buy this ₹60 lakh home, so choose one option or combine them.
   1. Increase the down payment
-  A total down payment of ₹27.34 lakh buys this home with a ₹32.66 lakh loan.
+  With a total down payment of ₹27.34 lakh, you need to borrow only the ₹32.66 lakh you are eligible for.
   2. Lower the property budget
-  A ₹32.66 lakh loan plus your ₹12 lakh buys a home at this price, excluding stamp duty and registration.
+  A ₹32.66 lakh loan plus your ₹12 lakh buys a home at this price. Stamp duty and registration are extra.
   3. Add an earning co-applicant
-  A spouse, parent or earning family member with at least this net income, at 50% FOIR, covers the full ₹48 lakh loan.
-  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. At 60%, this rent covers the gap. Test it under More options.
-  A spouse, parent or earning family member with at least this net income, at 50% FOIR, covers the ₹37.5 crore loan. RBI's LTV limit caps the loan on this home at ₹37.5 crore, so you also need ₹12.38 crore more cash.
-  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. At 60%, this rent covers the income for ₹37.5 crore. Test it under More options.
-  Banks may count 50% to 75% of the market rent from this home as income, per lender policy, if you or a co-applicant (spouse, father or mother) already own a house. Test it under More options.
+  A spouse, parent or other family member with at least this in-hand income can join the loan. The bank adds it to yours, so together you qualify for the full ₹48 lakh at 50% FOIR.
+  Banks may count 50% to 75% of the rent this home could earn, to allow for vacancy and upkeep. You or a co-applicant must already own a house to live in, so that this one can be let out. At 60%, this rent raises your income enough for ₹48 lakh. Test it under More options.
+  A spouse, parent or other family member with at least this in-hand income can join the loan. The bank adds it to yours, so together you qualify for ₹37.5 crore at 50% FOIR. RBI's limit on this home is ₹37.5 crore, so you also need ₹12.38 crore more cash.
+  Banks let all your EMIs together take only a share of your income (50% here, called FOIR), so that the rest is left for living expenses. This limits your loan to ₹32.66 lakh, although RBI's limit would allow ₹75 lakh on this home. You need an ₹88 lakh loan to buy this ₹1 crore home, so choose one option or combine them.
+  Banks may count 50% to 75% of the rent this home could earn, to allow for vacancy and upkeep. You or a co-applicant must already own a house to live in, so that this one can be let out. Test it under More options.
 
 insight
   Your income supports an EMI of ₹25,000. A ₹48 lakh loan needs ₹36,738.
   You qualify for the ₹48 lakh this home needs.
   Your down payment covers the full price, so this home needs no loan.
-  The last EMI falls at age 100, past the usual retirement age of 60.
+  You repay until age 100, after salary usually stops. Show the bank a pension or other income.
 
 problem
-  Banks cannot finance the full price of a home. For this ₹60 lakh home you need a down payment of at least ₹27.34 lakh.
-  Your existing EMIs use up the full 50% of income allowed for EMIs, so there is no capacity for a new loan.
+  RBI does not let a bank lend the full price of a home, so that the home still covers the loan if prices fall. The most you can borrow for this ₹60 lakh home is ₹32.66 lakh, so you need a down payment of at least ₹27.34 lakh. Arrange this amount, or choose a lower-priced home.
+  Banks let all your EMIs take at most 50% of your income, so that the rest is left for living expenses. That is ₹25,000 per month for you, and your existing EMIs already come to ₹50,00,000. Close a loan or add an earning co-applicant to qualify.
 
 ## home-loan-emi-calculator
 
@@ -314,19 +321,19 @@ insight
 
 gap
   How to bridge this ₹99.35 crore gap
-  You need ₹100 crore and are eligible for ₹65 lakh. Choose one option, or combine them.
+  Banks and NBFCs lend only a part of a property's market value (65% here), so that a sale still covers the loan if prices fall. This limits your loan to ₹65 lakh, although your income supports ₹70.79 lakh. You need ₹100 crore, so choose one option or combine them.
   Property worth ₹153.85 crore in all supports ₹100 crore at 65% LTV.
   2. Add an earning co-applicant
-  Your income already supports ₹70.79 lakh.
-  This is the largest loan both limits allow, with an EMI of ₹68,859.
+  Your income already supports ₹70.79 lakh, so more income would not raise the loan. The property's value sets the limit here.
+  This is the largest loan that your income and the property both support, with an EMI of ₹68,859.
 
 insight
-  Your income supports ₹70.79 lakh, but 65% of the value is the limit here.
+  Your income supports ₹70.79 lakh, but the lender stops at 65% of the property's value.
   The property would support ₹65 crore, but your income supports only ₹70.79 lakh.
-  At 65% LTV, this property supports ₹65 lakh, whatever your income.
+  The property limits the loan to ₹65 lakh, 65% of its value. More income would not raise it.
 
 problem
-  Your existing EMIs leave no capacity for a new loan within 50% of income.
+  Banks and NBFCs let all your EMIs take at most 50% of your income, so that the rest is left for living expenses. That is ₹75,000 per month for you, and your existing EMIs already come to ₹50,00,000. Close a loan or add an earning co-applicant to qualify.
 
 ## loan-amount-calculator
 
@@ -392,19 +399,19 @@ insight
 
 gap
   How to bridge this ₹9.83 crore gap
-  You need ₹10 crore and are eligible for ₹17.05 lakh. Choose one option, or combine them.
+  You pledge nothing for a personal loan, so your income decides it. Banks and NBFCs let all your EMIs together take only a share of your income (50% here, called FOIR), so that the rest is left for living expenses. This limits your loan to ₹17.05 lakh. You need ₹10 crore, so choose one option or combine them.
   1. Add an earning co-applicant
-  A spouse or parent with at least this in-hand income covers the full ₹10 crore at 50% FOIR.
-  Even over 7 years, the EMI on ₹10 crore is above your ₹37,500 limit.
-  This is the largest loan your present income supports at 11.5% over 5 years.
+  The lender adds a spouse's or parent's in-hand income to yours. With at least this much more, together you qualify for the full ₹10 crore at 50% FOIR.
+  Even over 7 years, the EMI on ₹10 crore is above the ₹37,500 your income allows. Combine this with another option.
+  This is the largest loan your income supports at 11.5% over 5 years.
 
 insight
-  Every ₹1,000 of existing EMI would lower this loan by ₹45,470.
-  Closing your existing EMIs would raise the loan by about ₹2.27 lakh.
+  Every ₹1,000 you already pay in EMIs would lower this loan by ₹45,470.
+  If you close your existing loans, you can borrow about ₹2.27 lakh more.
   Your income supports an EMI of ₹37,500. A ₹10 crore loan needs ₹21,99,261.
 
 problem
-  Your existing EMIs leave no capacity for a new loan within 50% of income.
+  Banks and NBFCs let all your EMIs take at most 50% of your income, so that the rest is left for living expenses. That is ₹37,500 per month for you, and your existing EMIs already come to ₹50,00,000. Close a loan or add an earning co-applicant to qualify.
 
 ## personal-loan-emi-calculator
 
@@ -479,9 +486,9 @@ insight
 ## rent-vs-buy-calculator
 
 insight
-  Buying breaks even only if the home price grows 6.56% per year. You assumed 5%.
-  On these figures, no rate of home price growth makes buying match renting.
-  Buying stays ahead if the home price grows more than 2.37% per year. You assumed 5%.
+  Buying breaks even only if the home's value grows 6.56% per year. You assumed 5%.
+  On these figures, no growth in the home's value makes buying match renting.
+  Buying stays ahead if the home's value grows more than 2.37% per year. You assumed 5%.
 
 ## retirement-calculator
 
@@ -566,7 +573,7 @@ problem
 
 insight
   The corpus runs out early. Withdraw less, slow the yearly increase or start with more.
-  In year 1 the corpus earns more than you withdraw. Rising withdrawals can overtake it.
+  In year 1 the corpus earns more than you withdraw, but rising withdrawals may later exceed it.
   In year 1 the corpus earns more than you withdraw.
 
 ## working-capital-calculator
@@ -578,10 +585,10 @@ beside cut
 gap
   These figures follow common lending practice and are separate from the cash cycle. The bank fixes the actual limit after studying your accounts.
   Cash credit at 25% margin
-  Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit. No RBI rule fixes the margin.
-  25% of the stock and receivables left after unpaid suppliers. This part must be your own money.
+  Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit.
+  25% of the stock and receivables left after unpaid suppliers. You fund this part yourself, so that the limit stays covered if some stock or receivables lose value. No RBI rule fixes the margin.
   Turnover norm: 20% of sales
-  The minimum limit under this norm for a micro or small enterprise, on its projected sales, for limits up to ₹5 crore. It comes from the Nayak Committee.
+  A business with higher sales needs more stock and receivables, so this norm fixes the minimum limit on projected sales. It applies to a micro or small enterprise for limits up to ₹5 crore, and comes from the Nayak Committee.
   Your share in that norm: 5%
   The norm takes the total need as 25% of sales, and the owner brings in this part.
   This is above ₹5 crore, so the norm does not apply.

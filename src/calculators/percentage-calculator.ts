@@ -1,7 +1,7 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { afterChange, percentChange, percentOf, whatPercent } from '../../engine/arithmetic';
 import { inr } from '../../engine/util';
-import { pct, times } from '../kit/format';
+import { an, pct, times } from '../kit/format';
 import { choice, number } from '../kit/parts';
 
 /** A plain figure with Indian commas and up to two decimal places: 1,500 and 37.5. */
@@ -55,8 +55,8 @@ function work(v: Values): Result {
         : c.backPct === undefined
           ? 'A 100% decrease leaves zero, so no percentage increase can reverse it.'
           : up
-            ? `A ${pct(-c.backPct)} decrease reverses this increase, because it applies to the larger value of ${num(y)}.`
-            : `You need a ${pct(c.backPct)} increase to recover, because it applies to the smaller value of ${num(y)}.`,
+            ? `${an(pct(-c.backPct), 'A')} decrease reverses this increase, because it applies to the larger value of ${num(y)}.`
+            : `You need ${an(pct(c.backPct))} increase to recover, because it applies to the smaller value of ${num(y)}.`,
       bars: { title: 'Compared', rows: [{ name: 'X, initial value', value: x, shown: num(x) }, { name: 'Y, final value', value: y, shown: num(y), lit: true }], ledger: { title: `Other changes from ${num(x)}`, rows: [10, 25, 50, -10, -25].map((k) => ({ name: `${pct(Math.abs(k))} ${k > 0 ? 'increase' : 'decrease'}`, shown: num(afterChange(x, k)) })) } },
       working: [{ title: 'Percentage change', lines: [
         { label: up || c.by === 0 ? 'Y, final value' : 'X, initial value', value: num(Math.max(x, y)) },

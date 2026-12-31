@@ -46,7 +46,7 @@ const spec: Spec = {
       insight: ranOut
         ? 'The corpus runs out early. Withdraw less, slow the yearly increase or start with more.'
         : firstYear.growth >= firstYear.withdrawn
-          ? `In year 1 the corpus earns more than you withdraw.${v.rise ? ' Rising withdrawals can overtake it.' : ''}`
+          ? `In year 1 the corpus earns more than you withdraw${v.rise ? ', but rising withdrawals may later exceed it' : ''}.`
           : `You withdraw ${short(firstYear.withdrawn)} in year 1 and earn ${short(firstYear.growth)}, so the balance falls every year.`,
       working: [
         { title: 'Year 1', lines: [

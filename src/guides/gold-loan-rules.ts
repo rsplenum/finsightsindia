@@ -38,11 +38,11 @@ export const GOLD_RULES: Guide = {
     { id: 'bullet', jump: 'Bullet loans', h2: 'Why a bullet loan is smaller', blocks: [
       `In a bullet loan, you pay the principal and interest together at the end. RBI applies the limit to that final amount:`,
       { quote: R.bullet },
-      `So the loan has to leave room for its own interest:`,
+      `So the loan and its interest together must stay within the limit:`,
       { list: [`<b>Largest bullet loan</b> = gold value × LTV limit ÷ (1 + yearly rate × months ÷ 12)`, `${rs(value)} × ${mid.pct}% ÷ (1 + ${pct(D.ratePct)} × ${D.months} ÷ 12) = ${rs(bullet.loan)}`] },
       { table: { caption: `${D.grams} g of ${D.karat}K gold at ${pct(D.ratePct)} for ${D.months} months`, head: ['Repayment', 'Largest loan (₹)', 'Monthly payment (₹)', 'Paid at the end (₹)'], rows: [
         ['Monthly EMI', rs(emi.loan).slice(1), no(emi, 'monthly'), no(emi, 'atEnd')], ['Interest monthly', rs(interest.loan).slice(1), no(interest, 'monthly'), no(interest, 'atEnd')], ['Bullet, all at the end', rs(bullet.loan).slice(1), no(bullet, 'monthly'), no(bullet, 'atEnd')]],
-        note: `24K gold at ${rs(GOLD.price.perGram)} a gram, the IBJA price of ${showDate(GOLD.price.on)}. The rate is an example.` } },
+        note: `24K gold at ${rs(GOLD.price.perGram)} per gram, the IBJA price of ${showDate(GOLD.price.on)}. The rate is an example.` } },
       `A bullet consumption loan can run for ${GOLD.bullet.months} months at most. It can be renewed if you ask, the loan is regular, the accrued interest is paid and the LTV limit is met. Compare the three methods in the ${open('gold-loan-calculator', { grams: D.grams, repay: 2 }, 'gold loan calculator')}.`,
     ] },
     { id: 'pledge', jump: 'What you can pledge', h2: 'Weight limits and gold that is not accepted', blocks: [
@@ -66,7 +66,7 @@ export const GOLD_RULES: Guide = {
     ] },
   ],
   faqs: [
-    { q: 'How much gold loan can I get per gram of 22K gold?', a: `About ${rs(emi.perGram)} a gram on ${D.grams} g repaid by EMI, at the IBJA price of ${showDate(GOLD.price.on)}. That is ${mid.pct}% of its value. A bullet loan for ${D.months} months at ${pct(D.ratePct)} gives about ${rs(bullet.perGram)} a gram. Smaller loans can reach ${low.pct}%.` },
+    { q: 'How much gold loan can I get per gram of 22K gold?', a: `About ${rs(emi.perGram)} per gram on ${D.grams} g repaid by EMI, at the IBJA price of ${showDate(GOLD.price.on)}. That is ${mid.pct}% of its value. A bullet loan for ${D.months} months at ${pct(D.ratePct)} gives about ${rs(bullet.perGram)} per gram. Smaller loans can reach ${low.pct}%.` },
     { q: 'What if the bank does not return my gold after repayment?', a: `Ask for the reason in writing. The gold must be returned within ${R.releaseWorkingDays.value} working days of full repayment. If the bank caused the delay, it must pay you ${rs(R.delayADay.value)} for each day beyond that. Other legal remedies remain open to you.` },
     { q: 'Can I take a loan against gold coins or gold bars?', a: `Coins, yes, up to ${GOLD.weight.coins} g in total across all your loans. Gold bars and bullion are not accepted, nor are units of gold ETFs or gold mutual funds. Ornaments are accepted up to ${kg(GOLD.weight.ornaments)}.` },
     { q: 'Do these gold loan rules apply to NBFCs?', a: `Yes. RBI’s Lending Against Gold and Silver Collateral Directions, 2025 apply to every regulated lender, including NBFCs, and had to be followed from ${showDate(R.from.value)} at the latest. Loans sanctioned before the lender adopted them continue under the earlier rules.` },

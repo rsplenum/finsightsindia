@@ -15,19 +15,19 @@ const STEPS = [
 ---
 <Doc title={`About ${SITE.name}: who makes it and how each figure is checked`} description={`${SITE.name} is a set of free money calculators for India that put the answer first and show the working. Who makes it, how the numbers are checked and how the site earns.`} h1={`About ${SITE.name}`} lede="Free money calculators for India, with every step of the calculation shown." kind="AboutPage" more={[maker()]}>
   <section><h2>What this is</h2><div class="prose">
-    <p>{SITE.name} is a set of {TOOLS.length} free calculators for everyday money sums in India: loans, investing, deposits and savings schemes, income tax and salary, and the basics underneath them. The name joins artha, the Sanskrit word for wealth, and arithmetic.</p>
-    <p>Each page does three things in order. It gives the answer first, for a worked case you can replace with your own figures. It lays out the working the way you would on paper, so you can check it. Then it says in plain words what the figures mean and what they leave out.</p>
+    <p>{SITE.name} is a set of {TOOLS.length} free calculators for everyday money sums in India: loans, investing, deposits and savings schemes, income tax and salary, and basics such as percentages and interest. The name joins artha, the Sanskrit word for wealth, and arithmetic.</p>
+    <p>Each page opens with an example, and you replace its figures with your own. It shows the answer first and the step-by-step calculation after it, so that you can check every step. It also states its assumptions and what the calculation leaves out.</p>
   </div></section>
   <section><h2>Why it exists</h2><div class="prose">
-    <p>A loan, a deposit or a tax bill can be worked to the rupee, yet most of us are shown only the last line. This site is here to show the lines above it: what is charged, on how much, for how long, and what the sum leaves out. With those in hand, a reader can question a quote, a payslip or a policy.</p>
-    <p>Every page's sum can be followed on paper, and the rules it leans on are listed with the official documents they come from. No page recommends a bank, a fund or a policy, and none is written to sell one.</p>
+    <p>A bank, an employer or an insurer usually gives you one final figure, such as the EMI, the tax deducted or the maturity value. This site shows how that figure is calculated: the rate, the amount it applies to, the period and the charges. You can then check a loan quote, a payslip or a policy yourself.</p>
+    <p>Each rule a page uses is listed with the official document it comes from. No page is written to sell a loan, a fund or a policy.</p>
   </div></section>
   <section><h2>How a figure is made</h2>
     <ol class="steps">{STEPS.map((s) => <li><b>{s.h}</b><span>{s.p}</span></li>)}</ol>
     <div class="prose"><p>No AI works out any amount, rate or tax on this site. Where a fact is missing, the page asks for it or states its assumption; it does not guess. <a href="/how-we-check/">Every convention, and how each sum is checked</a>.</p></div>
   </section>
-  <section><h2>Worked the way it happens</h2><div class="prose">
-    <p>A shortcut formula often misses what a bank or a tax officer does in practice. So a loan here is worked month by month, as a lender charges it. A Public Provident Fund deposit made after the 5th earns nothing for that month. Income tax is rounded to the nearest ₹10, as the law asks. Where two honest methods give different answers, the page says which one it uses.</p>
+  <section><h2>Calculated the way lenders and the law do it</h2><div class="prose">
+    <p>Each calculation follows the actual rule and not a shortcut. A loan is calculated month by month, because a lender charges interest on the balance each month. A Public Provident Fund deposit made after the 5th earns nothing for that month. Income tax is rounded to the nearest ₹10, as the law asks. Where two accepted methods give different answers, the page says which one it uses.</p>
   </div></section>
   <section id={M.id} style="scroll-margin-top:5rem"><h2>Who makes it</h2><div class="prose">
     <p>{M.name} makes {SITE.name} and its engine, and reviews its calculations: {M.credential} (<a href={M.bodyUrl} rel="noopener">{M.body}</a>), with {M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.</p>
@@ -35,7 +35,7 @@ const STEPS = [
     <p>{SITE.name} is independent. It is not a bank, a lender, a broker or an adviser, it is not affiliated with any of them, and it sells no financial product.</p>
   </div></section>
   <section><h2>What it is not</h2><div class="prose">
-    <p>These are calculators, not advice. They work out arithmetic on the figures you give. They do not know your income, your debts or your plans, and they cannot tell you what to buy or sell. For a decision that matters, check with a qualified adviser, your lender or a chartered accountant.</p>
+    <p>These are calculators, not advice. They calculate from the figures you enter. They do not know your income, your debts or your plans, and they cannot tell you what to buy or sell. For a decision that matters, check with a qualified adviser, your lender or a chartered accountant.</p>
   </div></section>
   <section><h2>How the site pays for itself</h2><div class="prose">
     <p>The calculators are free. The site is meant to be paid for by advertisements placed under the calculator, never above the answer, never among the boxes you fill in and never styled to look like part of the page. An advertiser has no say in any figure or sentence.</p>

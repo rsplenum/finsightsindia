@@ -2,7 +2,7 @@ import type { Result, Spec } from '../kit/types';
 import { flatLoan } from '../../engine/loan-cases';
 import RULES from '../../engine/data/loans.json';
 import { castRunning, inr } from '../../engine/util';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
@@ -42,7 +42,7 @@ const spec: Spec = {
         { label: `Interest at ${pct(v.flat!)} reducing`, value: f.atQuoted.interest, shown: short(f.atQuoted.interest) },
         { label: 'Extra due to flat rate', value: extra, shown: short(extra) },
       ],
-      insight: `A ${pct(v.flat!)} flat rate costs the same as ${pct(f.truePct)} on a reducing balance. Compare on that.`,
+      insight: `${an(pct(v.flat!), 'A')} flat rate costs the same as ${pct(f.truePct)} on a reducing balance. Use this rate to compare loans.`,
       working: [
         { title: 'Flat-rate EMI', lines: [
           { label: 'Loan amount', value: rs(v.amount!) },
@@ -58,7 +58,7 @@ const spec: Spec = {
           { op: '+', label: 'Principal in month 1', value: p2(paise(f.asReducing.first) - paise(r1.interest)) },
           { op: '=', label: 'Monthly EMI', value: p2(paise(f.asReducing.first)) },
           { label: `Balance after ${months} EMIs`, note: 'interest charged on the reducing balance', value: rs(Math.abs(f.asReducing.rows.at(-1)!.closing)) },
-          { op: '=', label: 'Reducing-balance rate', note: 'solved by iteration', value: pct(f.truePct) },
+          { op: '=', label: 'Reducing-balance rate', note: 'found by repeated trial', value: pct(f.truePct) },
         ] },
       ],
       years: {
@@ -90,7 +90,7 @@ const spec: Spec = {
     'Processing fees and other charges are not included.',
   ],
   sources: [
-    { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the annual percentage rate, worked on the reducing balance)', href: RULES.apr.url, date: RULES.apr.read },
+    { label: 'RBI, Commercial Banks - Responsible Business Conduct Directions 2025, paragraph 348 (the annual percentage rate, calculated on the reducing balance)', href: RULES.apr.url, date: RULES.apr.read },
   ],
   related: ['car-loan-emi-calculator', 'personal-loan-emi-calculator', 'emi-calculator', 'simple-interest-calculator'],
   card: (r) => `${r.caseLine.split(' at ')[1]!.split(' over ')[0]} for ${r.caseLine.split(' over ')[1]}: ${r.headline.value} reducing`,

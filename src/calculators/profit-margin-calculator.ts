@@ -1,7 +1,7 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { margin, priceForMargin, priceForMarkup, type Margin } from '../../engine/arithmetic';
 import { inr, round2 } from '../../engine/util';
-import { pct } from '../kit/format';
+import { an, pct } from '../kit/format';
 import { percent, rupees } from '../kit/parts';
 
 /** Rupees with paise only when there are any. */
@@ -34,12 +34,12 @@ const spec: Spec = {
         : [{ label: 'Loss', value: money(-m.profit), tone: 'bad' }, { label: 'Loss on cost', value: pct(-m.markupPct) }, forTarget],
       split: m.profit > 0 ? [{ label: 'Cost', value: m.cost, shown: money(m.cost) }, { label: 'Profit', value: m.profit, shown: money(m.profit) }] : undefined,
       insight: m.profit > 0
-        ? `To earn a ${pct(m.marginPct)} margin, you need to add ${pct(m.markupPct)} to the cost, not ${pct(m.marginPct)}.`
+        ? `To earn ${an(pct(m.marginPct))} margin, you need to add ${pct(m.markupPct)} to the cost, not ${pct(m.marginPct)}.`
         : m.profit === 0
           ? 'The selling price equals the cost, so there is no profit or loss.'
           : `You lose ${money(-m.profit)} on every sale. Price above ${money(m.cost)} to make a profit.`,
       working: [
-        { title: `Price for a ${pct(v.target!)} margin`, lines: [
+        { title: `Price for ${an(pct(v.target!))} margin`, lines: [
           { label: 'Cost price', value: money(m.cost) },
           { op: '÷', label: 'Cost as % of price', note: `100% − ${pct(v.target!)}`, value: pct(100 - v.target!) },
           { op: '=', label: forTarget.label, value: forTarget.value },
@@ -61,7 +61,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Profit Margin Calculator: ${r.headline.value} margin, ${r.figures[1]!.value} markup`,
-  description: (r) => `${r.caseLine}: profit ${r.figures[0]!.value}, a ${r.headline.value} margin and a ${r.figures[1]!.value} markup. Enter a cost and selling price, or find the price for a target margin.`,
+  description: (r) => `${r.caseLine}: profit ${r.figures[0]!.value}, ${an(r.headline.value)} margin and ${an(r.figures[1]!.value)} markup. Enter a cost and selling price, or find the price for a target margin.`,
   quick(v: Values) {
     // Each row is a selling price: the cost with a markup added, to the paisa. A price past what its box takes is left
     // out; where none fits, the one row left is the price that only covers the cost.

@@ -1,6 +1,6 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { rentVsBuy } from '../../engine/planning';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { percent, rupees, years } from '../kit/parts';
 
 const D: Values = { price: 10000000, rent: 25000, down: 20, stay: 10, loanRate: 8.5, tenure: 20, rentRise: 5, growth: 5, invest: 10, costs: 0 };
@@ -13,14 +13,14 @@ const spec: Spec = {
   h1: 'Rent vs buy calculator',
   lede: 'Compare your net worth after buying a home with renting and investing the difference.',
   fields: [
-    rupees('price', 'Home price', D.price!, 500000, 1000000000, 500000, [5000000, 7500000, 10000000, 20000000]),
+    rupees('price', 'Price of the home', D.price!, 500000, 1000000000, 500000, [5000000, 7500000, 10000000, 20000000]),
     rupees('rent', 'Monthly rent for a similar home', D.rent!, 1000, 10000000, 1000, [15000, 25000, 40000, 60000]),
     percent('down', 'Down payment', D.down!, 5, 100, 5, [10, 20, 30, 40], { half: true, hint: 'As a % of the price. The rest is a home loan.' }),
     years('stay', 'Years you plan to stay', D.stay!, 1, 30, [5, 10, 15, 20], { half: true }),
     percent('loanRate', 'Home loan rate p.a.', D.loanRate!, 1, 20, 0.05, undefined, { more: true, half: true }),
     years('tenure', 'Loan tenure', D.tenure!, 1, 30, undefined, { more: true, half: true }),
     percent('rentRise', 'Annual rent increase', D.rentRise!, 0, 20, 0.5, undefined, { more: true, half: true }),
-    percent('growth', 'Annual home price growth', D.growth!, 0, 20, 0.5, undefined, { more: true, half: true }),
+    percent('growth', 'Annual growth in home value', D.growth!, 0, 20, 0.5, undefined, { more: true, half: true }),
     percent('invest', 'Annual return on investments', D.invest!, 0, 25, 0.5, undefined, { more: true, half: true }),
     percent('costs', 'One-time buying costs', D.costs!, 0, 20, 0.5, undefined, { more: true, half: true, hint: 'Stamp duty, registration and brokerage, as a % of the price. They vary by state, so this starts at 0.' }),
   ],
@@ -40,12 +40,12 @@ const spec: Spec = {
         { label: 'Break-even growth', value: tieSaid },
       ],
       insight: tie === undefined
-        ? 'On these figures, no rate of home price growth makes buying match renting.'
+        ? 'On these figures, no growth in the home\'s value makes buying match renting.'
         : tie < 0
-          ? `Buying stays ahead unless the home price falls by more than ${pct(-tie)} per year.`
+          ? `Buying stays ahead unless the home's value falls by more than ${pct(-tie)} per year.`
           : buy
-            ? `Buying stays ahead if the home price grows more than ${pct(tie)} per year. You assumed ${pct(v.growth!)}.`
-            : `Buying breaks even only if the home price grows ${pct(tie)} per year. You assumed ${pct(v.growth!)}.`,
+            ? `Buying stays ahead if the home's value grows more than ${pct(tie)} per year. You assumed ${pct(v.growth!)}.`
+            : `Buying breaks even only if the home's value grows ${pct(tie)} per year. You assumed ${pct(v.growth!)}.`,
       working: [
         { title: `Buyer's net worth after ${yrs(v.stay!)}`, lines: [
           { label: 'Home value then', note: `${short(v.price!)} growing ${pct(v.growth!)} per year`, value: rs(r.homeValue) },
@@ -72,11 +72,11 @@ const spec: Spec = {
     };
   },
   title: (r) => `Rent vs Buy Calculator: ${r.caseLine.split(' per month')[0]} rent`,
-  description: (r) => `A ${r.caseLine.split(' or ')[0]} against rent of ${r.caseLine.split(' or ')[1]!.split(' rent')[0]}: after ${r.caseLine.split('for ')[1]} the buyer has ${r.figures[0]!.value}, the renter ${r.figures[1]!.value}. Change every growth rate.`,
+  description: (r) => `${an(r.caseLine.split(' or ')[0], 'A')} against rent of ${r.caseLine.split(' or ')[1]!.split(' rent')[0]}: after ${r.caseLine.split('for ')[1]} the buyer has ${r.figures[0]!.value}, the renter ${r.figures[1]!.value}. Change every growth rate.`,
   quick(v) {
     return {
-      caption: `Buy a ${short(v.price!)} home or rent at ${rs(v.rent!)} per month for ${yrs(v.stay!)}, by home price growth`,
-      head: ['Home price growth p.a.', 'Buyer\'s net worth (₹)', 'Renter\'s net worth (₹)', 'Ahead'],
+      caption: `Buy ${an(short(v.price!))} home or rent at ${rs(v.rent!)} per month for ${yrs(v.stay!)}, by growth in home value`,
+      head: ['Growth in home value p.a.', 'Buyer\'s net worth (₹)', 'Renter\'s net worth (₹)', 'Ahead'],
       rows: [3, 4, 5, 6, 7, 8, 10].flatMap((growth) => {
         const r = run({ ...v, growth });
         return r ? [{ cells: [pct(growth), rs(r.buyer).slice(1), rs(r.renter).slice(1), r.ahead === 'same' ? 'Equal' : `${r.ahead === 'buy' ? 'Buying' : 'Renting'}, by ${short(r.by)}`], set: { growth } }] : [];
@@ -86,8 +86,8 @@ const spec: Spec = {
   },
   conventions: [
     'Both households start with the same cash and have the same monthly outgo. Whoever pays less in a month invests the difference.',
-    'Rent and home price rise once a year. Investments earn one-twelfth of the annual return each month.',
-    'The 8.5% loan rate, 5% rent increase, 5% price growth and 10% return are examples, not forecasts. Change them under More options.',
+    'Rent and the home\'s value rise once a year. Investments earn one-twelfth of the annual return each month.',
+    'The 8.5% loan rate, 5% rent increase, 5% growth in home value and 10% return are examples, not forecasts. Change them under More options.',
     'Buying costs start at 0. Maintenance, property tax, selling costs and tax benefits are not included.',
   ],
   related: ['emi-calculator', 'loan-prepayment-calculator', 'sip-calculator', 'lumpsum-calculator'],

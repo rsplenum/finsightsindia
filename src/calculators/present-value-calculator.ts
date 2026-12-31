@@ -1,7 +1,7 @@
 import type { Spec, Values } from '../kit/types';
 import { whatPercent, worthToday } from '../../engine/arithmetic';
 import { grow } from '../../engine/everyday';
-import { pct, rs, short, yrs } from '../kit/format';
+import { an, pct, rs, short, yrs } from '../kit/format';
 import { choice, percent, rupees, years } from '../kit/parts';
 
 const spec: Spec = {
@@ -29,7 +29,7 @@ const spec: Spec = {
         ? [
           { label: 'Discount for time', value: short(w.less) },
           { label: 'Value of each ₹100', value: `₹${whatPercent(w.today, w.due)!.toFixed(2)}` },
-          { label: `At a ${pct(v.rate! + 2)} discount rate`, value: short(higher.today) },
+          { label: `At ${an(pct(v.rate! + 2))} discount rate`, value: short(higher.today) },
         ]
         : [
           { label: 'Total payments', value: short(w.due) },

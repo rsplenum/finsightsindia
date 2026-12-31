@@ -1,6 +1,6 @@
 import type { Result, Spec } from '../kit/types';
 import { prepayOrInvest } from '../../engine/loan-cases';
-import { pct, rs, short, span } from '../kit/format';
+import { an, pct, rs, short, span } from '../kit/format';
 import { months, percent, rupees } from '../kit/parts';
 
 const none = (caseLine: string, problem: string): Result => ({ caseLine, problem, headline: { label: '', value: '' }, figures: [], working: [] });
@@ -25,7 +25,7 @@ const spec: Spec = {
     percent('tax', 'Tax on investment gains', D.tax, 0, 50, 0.5, [0, 12.5, 20, 30], { more: true, half: true, hint: 'Applied once, at the end, on the gains.' }),
   ],
   compute(v) {
-    const caseLine = `${short(v.lump!)} on a ${short(v.owed!)} loan at ${pct(v.rate!)} for ${span(v.left!)}; investing at ${pct(v.ret!)}, ${pct(v.tax!)} tax`;
+    const caseLine = `${short(v.lump!)} on ${an(short(v.owed!))} loan at ${pct(v.rate!)} for ${span(v.left!)}; investing at ${pct(v.ret!)}, ${pct(v.tax!)} tax`;
     const p = run(v);
     if (!p) return none(caseLine, `Only ${short(v.owed!)} is outstanding, so ${short(v.lump!)} would leave little or no loan to compare. Enter a smaller lump sum.`);
     const n = p.effect.without.count, e = p.effect, lead = p.prepay.leaves - p.invest.leaves;
@@ -64,7 +64,7 @@ const spec: Spec = {
             { label: `Prepaying, with returns at ${pct(p.evenPct!)}`, value: rs(p.even.prepay.leaves) },
             { label: `Investing at ${pct(p.evenPct!)}`, value: rs(p.even.invest.leaves) },
           ] : []),
-          { op: '=', label: 'Break-even investment return', note: 'solved by iteration, up to 60% per year', value: p.evenPct !== undefined ? pct(p.evenPct) : 'no return in that range' },
+          { op: '=', label: 'Break-even investment return', note: 'found by repeated trial, up to 60% per year', value: p.evenPct !== undefined ? pct(p.evenPct) : 'no return in that range' },
         ] },
       ],
       years: {
@@ -84,7 +84,7 @@ const spec: Spec = {
         const p = run({ ...v, tax });
         return p ? [{ cells: [pct(tax), p.evenPct !== undefined ? p.evenPct.toFixed(2) : 'none', rs(p.prepay.leaves).slice(1), rs(p.invest.leaves).slice(1)], set: { tax } }] : [];
       }),
-      note: `For ${short(v.lump!)} on a ${short(v.owed!)} loan at ${pct(v.rate!)} with ${span(v.left!)} left. The tax rates are examples, not the rate on any particular investment. Tap one to load it. Other inputs stay the same.`,
+      note: `For ${short(v.lump!)} on ${an(short(v.owed!))} loan at ${pct(v.rate!)} with ${span(v.left!)} left. The tax rates are examples, not the rate on any particular investment. Tap one to load it. Other inputs stay the same.`,
     };
   },
   conventions: [

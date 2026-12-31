@@ -1,7 +1,7 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { YEAR, bankView, cycleOf, freedBy } from '../../engine/working-capital';
 import { marginPct as MARGIN, sources as READ, turnover as NORM } from '../../engine/data/working-capital.json';
-import { pct, rs, short } from '../kit/format';
+import { an, pct, rs, short } from '../kit/format';
 import { number, percent, rupees } from '../kit/parts';
 import { none, plain } from '../kit/lending';
 
@@ -68,13 +68,13 @@ const spec: Spec = {
     if (!b) return '';
     const li = (name: string, figure: string, says: string) => `<li><small>${name}</small><b>${figure}</b><span>${says}</span></li>`, over = 'This is above ₹5 crore, so the norm does not apply.';
     return `<h2>Indicative bank limit</h2><p>These figures follow common lending practice and are separate from the cash cycle. The bank fixes the actual limit after studying your accounts.</p><ol>` +
-      li(`Cash credit at ${pct(v.margin!)} margin`, rs(b.drawing), 'Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit. No RBI rule fixes the margin.') +
-      li('Your margin', rs(b.margin), `${pct(v.margin!)} of the stock and receivables left after unpaid suppliers. This part must be your own money.`) +
-      li(`Turnover norm: ${NORM.bankPct}% of sales`, b.within ? rs(b.bank) : 'Not applied', b.within ? `The minimum limit under this norm for a micro or small enterprise, on its projected sales, for limits up to ${short(NORM.limitUpTo)}. It comes from the Nayak Committee.` : over) +
+      li(`Cash credit at ${pct(v.margin!)} margin`, rs(b.drawing), 'Stock and receivables, less unpaid suppliers, less the margin. This is called drawing power: you can draw only up to this amount, even if the bank has sanctioned a higher limit.') +
+      li('Your margin', rs(b.margin), `${pct(v.margin!)} of the stock and receivables left after unpaid suppliers. You fund this part yourself, so that the limit stays covered if some stock or receivables lose value. No RBI rule fixes the margin.`) +
+      li(`Turnover norm: ${NORM.bankPct}% of sales`, b.within ? rs(b.bank) : 'Not applied', b.within ? `A business with higher sales needs more stock and receivables, so this norm fixes the minimum limit on projected sales. It applies to a micro or small enterprise for limits up to ${short(NORM.limitUpTo)}, and comes from the Nayak Committee.` : over) +
       li(`Your share in that norm: ${NORM.ownPct}%`, b.within ? rs(b.own) : 'Not applied', b.within ? `The norm takes the total need as ${NORM.needPct}% of sales, and the owner brings in this part.` : over) + '</ol>';
   },
   title: () => 'Working Capital Calculator: Cash Conversion Cycle in Days',
-  description: (r) => `${r.caseLine.split(',')[0]} with a ${r.figures[0]!.value.replace(' days', '-day')} cash cycle needs ${r.headline.value} of working capital. Calculate yours from inventory, debtor and creditor days.`,
+  description: (r) => `${r.caseLine.split(',')[0]} with ${an(r.figures[0]!.value.replace(' days', '-day'))} cash cycle needs ${r.headline.value} of working capital. Calculate yours from inventory, debtor and creditor days.`,
   quick(v) {
     return {
       caption: 'Working capital by type of business',

@@ -25,7 +25,7 @@ import { QUARTER } from '../../engine/schemes/quarter';
 import { SCSS } from '../../engine/schemes/scss';
 import { SSA } from '../../engine/schemes/sukanya';
 import { TD } from '../../engine/schemes/time-deposit';
-import { pct, rs, short, span } from '../kit/format';
+import { an, pct, rs, short, span } from '../kit/format';
 
 const FOIR = `${LENDING.foir.personal.min}% to ${LENDING.foir.personal.max}%`;
 const NIL = short(Math.floor(nilUpTo('new') / 1000) * 1000), E = CG.listedEquity, FREE = NPS_DATA.sectors.other, STATE = NPS_DATA.sectors.government;
@@ -95,24 +95,24 @@ Prepaying saves interest at the loan's own rate, and that saving is certain. Inv
 So prepay if the loan rate is higher than the after-tax return you can realistically expect, and invest if it is lower. Build an emergency fund before you do either, because money put into a loan is hard to take back.`,
   'home-loan-eligibility-calculator': `Home loan eligibility is the lowest of three limits: your income, the property's value and your down payment.
 
-- Income: Lenders usually let all your EMIs together, including the new one, take ${FOIR} of your in-hand salary. This share is called FOIR. The less you already pay in EMIs, the larger the home loan you can get.
-- Property value: RBI limits the loan to a share of what the home is worth, called loan-to-value or LTV. The limit is ${LTV.bands[0]!.pct}% for loans up to ${short(LTV.bands[0]!.upTo!)}, ${LTV.bands[1]!.pct}% up to ${short(LTV.bands[1]!.upTo!)} and ${LTV.bands[2]!.pct}% above that.
+- Income: Lenders usually let all your EMIs together, including the new one, take ${FOIR} of your in-hand salary, so that the rest is left for living expenses. This share is called FOIR. The less you already pay in EMIs, the larger the home loan you can get.
+- Property value: RBI limits the loan to a share of what the home is worth, called loan-to-value or LTV, so that the home still covers the loan if prices fall. The limit is ${LTV.bands[0]!.pct}% for loans up to ${short(LTV.bands[0]!.upTo!)}, ${LTV.bands[1]!.pct}% up to ${short(LTV.bands[1]!.upTo!)} and ${LTV.bands[2]!.pct}% above that.
 - Down payment: You pay the remaining ${100 - LTV.bands[0]!.pct}% to ${100 - LTV.bands[2]!.pct}% from your own money, plus stamp duty and registration. If your savings cannot cover this, you need a less expensive home, even if your salary could support the EMI.`,
   'personal-loan-eligibility-calculator': `You pledge nothing for a personal loan, so the lender looks mainly at your income and the EMIs you already pay.
 
-Lenders usually let all your EMIs together take ${FOIR} of your in-hand salary, and each lender sets its own share. Take away your existing EMIs, and what remains is the largest new EMI you can pay. Your loan is the amount that EMI can repay at the lender's rate and tenure.
+Lenders usually let all your EMIs together take ${FOIR} of your in-hand salary, so that the rest is left for living expenses. Each lender sets its own share. Take away your existing EMIs, and what remains is the largest new EMI you can pay. Your loan is the amount that EMI can repay at the lender's rate and tenure.
 
-You can raise it in two ways. Close a small loan that is nearly finished, which frees its whole EMI. Or choose a longer tenure, which gets you a larger loan but costs more interest.`,
+You can raise it in two ways. Close a small loan that is nearly finished, so that the lender no longer deducts its EMI. Or choose a longer tenure, which gets you a larger loan but costs more interest.`,
   'car-loan-eligibility-calculator': `Car loan eligibility is the lower of two limits: what your income can repay, and how much of the car's price the lender will finance.
 
-- Income: The lender allows a share of your salary for EMIs and takes off the ones you already pay. Your loan is what the remaining EMI can repay.
-- Car price: Lenders often finance about ${LENDING.carLtv.pct}% of the on-road price. You pay the rest yourself, however high your salary is.
+- Income: The lender allows a share of your salary for EMIs and deducts the ones you already pay. Your loan is what the remaining EMI can repay.
+- Car price: Lenders often finance about ${LENDING.carLtv.pct}% of the on-road price, because a car loses value every year. You pay the rest yourself, however high your salary is.
 
 Find out which limit is lower before you try to raise the loan. A longer tenure helps only when income is the limit. When the price is the limit, you need a larger down payment or a less expensive car.`,
   'loan-against-property-calculator': `A loan against property is the lower of two limits: a share of the property's market value, and the loan your income can repay.
 
-- Property value: Each lender sets its own share, and it is usually higher for a home than for a shop.
-- Income: The lender allows part of your income for EMIs, takes off what you already pay, and lends what the rest can repay.
+- Property value: Each lender finances only a share of the value, so that a sale still covers the loan if prices fall. It sets its own share, usually higher for a home than for a shop.
+- Income: The lender allows part of your income for EMIs, deducts what you already pay, and lends what the rest can repay.
 
 If you own a valuable property but have a modest income on paper, income is the lower limit. A co-applicant or a longer tenure then raises the loan, and a costlier property does not. The property stays pledged until you repay, and the lender can sell it if you default.`,
   'gold-loan-calculator': `RBI limits a gold loan to a share of your gold's value. The larger the loan, the smaller the share:
@@ -236,7 +236,7 @@ An RD earns less than a fixed deposit of the same total at the same rate, becaus
 Banks usually add the interest every three months, and it is taxed at your slab rate.`,
   'ppf-calculator': `The Public Provident Fund (PPF) is a government savings account that runs for ${PPF.termYears} years. It accepts up to ${short(PPF.maxYear)} per year and pays ${pct(PPF.ratePct)} for ${QUARTER}. The Government reviews the rate every quarter, and a new rate applies to your whole balance.
 
-The date of each deposit matters. Interest for each month is worked on the lowest balance from the 5th to the end of the month, so money deposited after the 5th earns nothing for that month.
+The date of each deposit matters. Interest for each month is calculated on the lowest balance from the 5th to the end of the month, so money deposited after the 5th earns nothing for that month.
 
 If you can, deposit the full year's amount by 5 April. It then earns interest for all twelve months.`,
   'sukanya-samriddhi-calculator': `Sukanya Samriddhi Yojana is a government savings account for a girl, opened by a parent or guardian before she turns ${SSA.maxAgeAtOpening}. It pays ${pct(SSA.ratePct)} for ${QUARTER}, and the Government reviews the rate every quarter.
@@ -244,7 +244,7 @@ If you can, deposit the full year's amount by 5 April. It then earns interest fo
 You deposit up to ${short(SSA.maxYear)} per year for ${SSA.depositYears} years. The account matures ${SSA.termYears} years after opening. For the last ${SSA.termYears - SSA.depositYears} years you deposit nothing, but the whole balance keeps earning interest.
 
 The years are counted from the day you open the account, not from her birthday. The earlier you open it, the younger she is when the money is paid.`,
-  'nsc-calculator': `The National Savings Certificate (NSC) is a ${NSC.termMonths / 12}-year post office deposit that pays ${pct(NSC.ratePct)} for ${QUARTER}. The rate is fixed on the day you buy it and does not change later.
+  'nsc-calculator': `The National Savings Certificate (NSC) is ${an(NSC.termMonths / 12)}-year post office deposit that pays ${pct(NSC.ratePct)} for ${QUARTER}. The rate is fixed on the day you buy it and does not change later.
 
 Interest is added every year but paid only at maturity, together with your deposit. So NSC suits a goal five years away. It does not suit anyone who needs regular income.
 
@@ -288,7 +288,7 @@ It is usually payable after ${GRATUITY_DATA.minYears.value} years, and a part ye
   // Tax and salary
   'income-tax-calculator': `In FY ${TAX.taxYear}, a salary of up to ${NIL} pays zero income tax in the new regime, which applies unless you choose the old one. The ${rs(TAX.new.standardDeduction)} standard deduction brings it down to ${short(TAX.new.rebate.incomeUpTo)}, and a rebate cancels the tax on income up to that level.
 
-On a higher salary, you pay tax slab by slab. Each rate applies only to the income inside its own slab, so moving into a higher slab does not raise the tax on what you earned before. A ${TAX.cessPct}% cess is then added to the tax.
+On a higher salary, you pay tax slab by slab. Each rate applies only to the income inside its own slab, so moving into a higher slab does not raise the tax on what you earned before. ${an(TAX.cessPct, 'A')}% cess is then added to the tax.
 
 The old regime has higher rates but lets you deduct section 80C investments, HRA and home loan interest. It costs less only when those deductions are large enough to outweigh its higher rates.`,
   'salary-calculator': `In-hand salary is lower than CTC because a part of your CTC never reaches your bank account.
@@ -312,7 +312,7 @@ The exemption applies only in the old tax regime. Compare your total tax in both
 - Property and gold: If you held them for over ${CG.holding.otherMonths} months, the tax is ${pct(CG.other.longPct)}. If you sold earlier, the gain is added to your income and taxed at your slab rate.
 
 Check the holding period before you sell. If you are only a few weeks short of it, waiting can lower the tax.`,
-  'gst-calculator': `GST is a tax added to the price of goods and services. Most are taxed at ${LOW}% or ${STANDARD}%, and a select few at ${HIGH}%.
+  'gst-calculator': `GST is a tax added to the price of goods and services. Most are taxed at ${LOW}% or ${STANDARD}%, and a few at ${HIGH}%.
 
 - To add GST: Multiply the price by the rate and add the result. On a sale within one state, half goes to the centre (CGST) and half to the state (SGST). On a sale to another state, all of it is IGST.
 - To remove GST: For ${STANDARD}% GST, divide the total by ${1 + STANDARD / 100}. A price of ₹100 becomes ₹${100 + STANDARD} with the tax, so dividing takes you back to the original price.
@@ -389,7 +389,7 @@ So two deposits with the same quoted rate can pay different amounts. One that ad
 Convert each offer to its effective rate before you compare them. The same applies to loans, where more frequent interest costs you more.`,
   'daily-interest-calculator': `Interest per day is the amount you owe multiplied by the yearly rate and divided by 365.
 
-It builds only on the days you owe the money. If you repay ten days early, you save exactly ten days' interest.
+You pay interest only for the days you owe the money. If you repay ten days early, you save exactly ten days' interest.
 
-This matters most on an overdraft or cash credit account, where interest is worked on each day's balance. Every deposit lowers the balance and cuts the interest from that day, so put customer payments into the account as soon as they arrive, even if you will need the money again next week.`,
+This matters most on an overdraft or cash credit account, where interest is calculated on each day's balance. Every deposit lowers the balance and cuts the interest from that day, so put customer payments into the account as soon as they arrive, even if you will need the money again next week.`,
 };

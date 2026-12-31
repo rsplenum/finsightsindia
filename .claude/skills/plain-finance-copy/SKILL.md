@@ -7,7 +7,84 @@ description: Mandatory writing standard for all user-facing copy on ArthaGanit, 
 
 Every word on a finance website has one job: help an Indian borrower, salaried earner or business owner understand a rule and act on it. Write the way a calm, sharp Indian credit officer explains a rule across a desk. Never like a textbook, a brochure, or a CA's shorthand.
 
-Settled by the owner on 29-12-2026. Rules 1 to 6 bind every page. This file is the only copy standard; change it here, not in a second file.
+Settled by the owner on 29-12-2026, and joined on 31-12-2026 to their **[Indian credit language reference](../../../docs/copy/indian-credit-language-reference.md)**, the authority on banking terms, on why each bank rule exists and on how banks work out a limit. Read its section 3 for the topic you are writing on. This file is how to write; where the two differ on a word, this file wins. Rules 1 to 6 bind every page.
+
+## The voice: a credit officer across the desk
+
+Copy goes wrong in two opposite ways. The third voice is ours.
+
+1. **Clipped machine copy:** "Expected rent a month is counted at ₹40,000 of ₹66,667 a month." It is code turned into words, and it leaves out why.
+2. **Bank-circular English:** "requisite margin to be ensured", "extant guidelines". It is accurate, and nobody speaks it.
+3. **The credit officer across the desk:** the exact banking term in a plain, active sentence that gives the cause, said calmly to an applicant with their file open.
+
+Answer aloud first: *who does what? why? what can I do about it?* Then write those answers, in that order. Start with who (banks, you, RBI), never with a noun pile. Longer and clear beats short and clever: never drop "because", "so", "your" or "the" to save a line.
+
+### Every callout has three parts, in this order
+
+A shortfall, a warning, a limit or a "no loan" message says:
+
+1. **The rule, and its reason:** what banks check, and what goes wrong without it.
+2. **The reader's own figures** put into it.
+3. **What they can do** about it.
+
+> *(rule)* Banks let all your EMIs together take only a share of your income (50% here, called FOIR), *(reason)* so that the rest is left for living expenses. *(figures)* This limits your loan to ₹32.66 lakh, although RBI's limit would allow ₹48 lakh on this home. *(action)* You need a ₹48 lakh loan to buy this ₹60 lakh home, so choose one option or combine them.
+
+**A result is not a reason.** "You must pay 20% yourself, so the bank lends at most 80%" says one thing twice and still leaves the reader asking why. `tests/copy-hygiene.test.ts` reads the gaps and "no loan" messages of the loan pages with their figures in, and fails on one with a part missing. The one line under an answer (`insight`, 98 characters) has no room for all three: it says the figures and the action, and the block under the calculator says the rest.
+
+### Say which limit decides the loan, and give the one that does not
+
+A secured loan is the lowest of what the income supports, what may be lent on the property, and what the buyer needs. Each has its own cure. More savings cannot raise a loan that income limits, and more income cannot raise a loan that the property limits. So never write only "Not needed": write "Your income already supports ₹70.79 lakh, so more income would not raise the loan. The property's value sets the limit here."
+
+### Why each bank rule exists
+
+Take the reason from here, in words that fit the sentence. A rule that is not in this table needs its reason found (the reference, section 3) before it is written about. Never guess one.
+
+| The rule | Its reason |
+|---|---|
+| FOIR, the share of income allowed for all EMIs | so that the rest is left for living expenses |
+| Running EMIs are deducted | your income already pays them |
+| An EMI ending within 12 months is not deducted | it stops soon after the new loan starts |
+| Margin (down payment); RBI's LTV limit | so that the property still covers the loan if prices fall |
+| The full price is arranged before the loan is released | so that the sale is completed |
+| An income is counted only up to retirement or exit age | the EMI is paid from income, so an income counts only while it lasts |
+| Only a part of bonus or variable pay | it can change every year |
+| Only a part of expected rent | to allow for vacancy and upkeep |
+| Business income as the filed ITRs show it, over 2 to 3 years | it changes from year to year |
+| Depreciation is added back | it is not paid out in cash |
+| Interest in the accounts is added back | the full EMI is deducted too, so it would be counted twice |
+| Equal principal gives a smaller loan | the first instalment is the highest, and it must be within your repayment capacity |
+| A floating rate is tested 1 point higher | the rate can rise during the loan |
+| DSCR above 1 | it leaves a cushion for a bad year |
+| Existing loans are counted in the DSCR | the cash that repays the new loan pays them too |
+| Drawings are deducted before the DSCR | living expenses are paid from the same cash |
+| A short moratorium | so that repayment starts soon after the project begins to earn |
+| A working-capital limit is worked out from sales (turnover method) | the stock and debtors a business needs grow with its sales |
+| … or from current assets (second method) | so that it pays only for stock and debtors |
+| Long-term funds pay for a part of the current assets | so that the business does not run only on short-term borrowing |
+| Promoters' loans count as capital only if they stay | money the promoters can take back is still a debt |
+| Security worth more than the loan | assets sell for less when sold in a hurry |
+
+### The banking term, not a foreign or a circular one
+
+| Write | Not (code or US English) | Not (circular English) |
+|---|---|---|
+| maximum eligible loan, eligible loan amount | loan sizing, borrowing ceiling | permissible quantum |
+| FOIR; net take-home pay | DTI, income ratio | NTHP stipulation |
+| margin (down payment), from own sources | equity injection, skin in the game | requisite margin |
+| market value; loan-to-value (LTV) | home price, appraisal guess | EVR RSV |
+| cash profit (PAT + depreciation) | free earnings, net take | net of tax before depreciation |
+| regular monthly salary; one-time payments | paycheck spike, extra pay | bunched receipts |
+| moratorium; pre-EMI interest; notional EMI | grace window, payment pause | holiday period reckoned |
+| entry age, exit age | work-life cutoff | superannuation ceiling |
+| standard EMI, equal principal, step-up EMI | graduated pay, declining pay | negotiated repayment |
+| loan takeover (balance transfer) | refinance swap, loan switch | takeover of borrowal account |
+| Personal loan 1 (₹10,956/month), Existing loan 1 | Loan 1, debt item | existing borrowal liabilities |
+| Legal Scrutiny Report, valuation report, Encumbrance Certificate | house inspection, title check | obtention of LSR, EC |
+
+- **Write** "deduct from", "your income supports", "limits the loan to", "per month". **Not** "comes off", "carries", "caps out at", "room for the EMI", "a month".
+- **"Banks" only where it is true.** Home loan pages follow RBI's rule for banks, so they say "banks". For a personal, car or property loan write "banks and NBFCs". Say "the lender" or "your lender" for the one the reader chooses. Never change such a word by machine.
+- **The article follows the figure as it is said:** "an 8.5% rate", "an ₹80 lakh loan", "a ₹5 lakh loan". Where the figure is a slot, use `an()` (`src/kit/format.ts`).
+- **A bank may be named here.** This site compares banks' products (the owner, 31-12-2026). Take the figure from the bank's own page with its date, and never suggest a connection with the bank. The rule against naming banks is ArthaGanit's.
 
 ## 1. Length: guard the paragraph, never the total
 
@@ -108,6 +185,8 @@ A phrase list does not catch this kind of slop: every word is ordinary, and the 
 14. **Finished, on extreme cases:** run `npm run copy` and read the changed lines of `docs/copy-deck.txt`. A shortfall says all three amounts (what there is, what is needed, the gap). A figure of nil gets a sentence of its own: "You have entered none", never "You entered ₹0".
 15. **A cold reader:** for a new page, give the finished text to a reader who has not seen your reasons, named as one person ("a shop owner who sells on credit"), and rewrite what they had to read twice.
 
+16. **`npm run hygiene`** after the build. It holds rates and periods, loans named by their kind, circular English and the article before a figure, over the source, the deck and every built page.
+
 ### Calibrate before a batch
 
 When one pattern will be repeated over many pages:
@@ -118,7 +197,7 @@ When one pattern will be repeated over many pages:
 
 If the owner flags one page of a batch, the pattern failed: go back to step 1.
 
-## 10. Calibrated examples from this site
+## 10. Calibrated examples
 
 **1. A proof crammed into a Summary** (new vs old tax regime)
 
@@ -143,3 +222,22 @@ If the owner flags one page of a batch, the pattern failed: go back to step 1.
 - **Bad:** "For several payments, such as a SIP, use XIRR, a yearly return that counts the date of each payment."
 - **Why it fails:** it says what to use, not why CAGR cannot do it.
 - **Good:** "In a SIP, the first instalment stays invested for years and the last one for only a few weeks, and CAGR has no way to count that. XIRR does: it works out one yearly return using the amount and date of every payment."
+
+### Twelve pairs on loans
+
+The figures are the reference's examples. Never copy one onto a page: figures come from the engine, and a rule's number from `engine/data/` with its source.
+
+| About | Not this | This |
+|---|---|---|
+| Expected rent | Expected rent a month is counted at ₹40,000 of ₹66,667 a month. | Banks typically count 60% of expected rent (₹40,000 per month out of ₹66,667 per month) to allow for vacancy and upkeep, subject to a valuer's rent estimate. |
+| Retirement | ₹61,42,000 − ₹56,29,000 = ₹5,13,000 less. | Because the loan must end by retirement at age 60 (22 years left instead of 30), your maximum eligible loan drops by ₹5.13 lakh (from ₹61.42 lakh to ₹56.29 lakh). Adding a younger earning co-applicant can extend the tenure. |
+| Running EMIs | Loan 1: ₹10,956 a month. Closing it adds ₹52,86,000. | If you close Personal loan 1 (₹10,956 per month) and Vehicle loan 1 (₹11,152 per month), banks no longer deduct ₹22,108 per month from your repayment capacity, so your home loan can be up to ₹25.56 lakh larger, subject to the property's LTV limit. |
+| Closing a loan | Loan closure net benefit positive. | If you pay ₹7 lakh to close Personal loan 1, its EMI is no longer deducted and your home loan can be ₹17.35 lakh larger over 20 years. After paying the ₹7 lakh, you have ₹10.35 lakh more for the purchase. |
+| An EMI about to end | Loan 2 ends in 9 months. | Vehicle loan 1 (₹8,500 per month) has only 9 EMIs left. Most banks do not deduct an EMI that ends within 12 months, so you may not need to close it before applying. |
+| Bonus | Bonus averaged at 50% a year. | Your average annual bonus is ₹2,40,000. Banks typically count 50% of a regular bonus, which adds ₹10,000 per month to your eligible income. |
+| Depreciation | Net of tax before depreciation reckoned. | We add back annual depreciation (₹3.5 lakh) to your net profit because it is not paid out in cash, so your cash profit available for EMIs is higher. |
+| Interest in the accounts | Interest added back to avoid double count. | Your profit is already after ₹1.8 lakh per year of loan interest. We add that interest back before deducting your full EMIs, so it is not counted twice. |
+| Equal principal | ₹39,101 → ₹13,808/month (−₹10.79 L). | Starts at ₹39,101 per month and drops every month to ₹13,808. Saves ₹22.71 lakh in interest, but reduces your eligible loan by ₹10.79 lakh because banks test the first and highest payment against FOIR. |
+| No headroom | Interest rate rise: +0.0% Very low. | At the maximum eligible loan, your FOIR is already at its limit. Any rise in the interest rate or fall in income reduces the eligible loan. |
+| Moratorium | Holiday period interest added to principal. | Adding 12 months of moratorium interest to the loan raises the balance and leaves fewer months to repay it, so banks test eligibility on the higher EMI. |
+| Stamp duty | Left out. A loan above ₹10 lakh does not cover them. | You pay stamp duty and registration charges from your own funds. RBI allows banks to add them to the project cost only when the house costs ₹10 lakh or less. |

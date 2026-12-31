@@ -6,7 +6,7 @@ import { none, plain } from '../kit/lending';
 
 const T = READING.target, x2 = (n: number) => `${(Math.floor(n * 100 + 1e-9) / 100).toFixed(2)}×`;
 const at = (v: Values, set: Values = {}) => { const x = { ...v, ...set }; return dscr({ profit: x.profit!, depreciation: x.depreciation!, interest: x.interest!, repay: x.repay!, loan: x.loan!, ratePct: x.rate!, months: x.years! * 12, target: x.target! }); };
-const SAYS: Record<string, string> = { Shortfall: 'cash does not cover the payments', Tight: 'little room if income falls', Acceptable: 'within the usual benchmark', Comfortable: 'room to spare after every payment' };
+const SAYS: Record<string, string> = { Shortfall: 'cash does not cover the payments', Tight: 'little cash is left if income falls', Acceptable: 'within the usual benchmark', Comfortable: 'cash to spare after every payment' };
 
 const spec: Spec = {
   slug: 'dscr-calculator',
@@ -23,7 +23,7 @@ const spec: Spec = {
     rupees('loan', 'Proposed new loan', 4000000, 0, 10000000000, 100000, [2000000, 4000000, 6000000, 10000000]),
     percent('rate', 'Proposed loan rate', 11.5, 1, 30, 0.25, [10, 11.5, 13, 15], { more: true, half: true }),
     years('years', 'Proposed tenure', 7, 1, 20, [3, 5, 7, 10], { more: true, half: true }),
-    number('target', 'Target DSCR', T.value, T.min, T.max, 0.05, '×', [1.15, 1.25, 1.35, 1.5], { more: true, hint: 'The lender\'s benchmark. 1.25× is common; ask your bank for its own.' }),
+    number('target', 'Target DSCR', T.value, T.min, T.max, 0.05, '×', [1.15, 1.25, 1.35, 1.5], { more: true, hint: 'The lender\'s benchmark. 1.25× is common. Ask your bank for its own.' }),
   ],
   compute(v): Result {
     const caseLine = `${short(v.profit! + v.depreciation! + v.interest!)} of cash per year, ${short(v.loan!)} new loan over ${yrs(v.years!)}`, d = at(v);
@@ -52,7 +52,7 @@ const spec: Spec = {
         { title: 'DSCR', lines: [{ label: 'Cash available', value: rs(d.cash) }, { op: '÷', label: 'Total loan payments', value: rs(d.due) }, { op: '=', label: 'DSCR', note: 'rounded down to two decimals', value: x2(d.ratio) }] },
         ...(d.room > 0 ? [{ title: `Largest new loan at ${aim}`, lines: [
           { label: 'Cash available', value: rs(d.cash) }, { op: '÷' as const, label: 'Target DSCR', value: aim }, { op: '=' as const, label: 'Payments that cash can cover', value: rs(d.cash / v.target!) },
-          { op: '−' as const, label: 'Existing repayments', value: rs(v.repay!) }, { op: '=' as const, label: 'Annual room for new EMIs', value: rs(Math.round(d.cash / v.target!) - v.repay!) },
+          { op: '−' as const, label: 'Existing repayments', value: rs(v.repay!) }, { op: '=' as const, label: 'Cash left for new EMIs', value: rs(Math.round(d.cash / v.target!) - v.repay!) },
           { op: '=' as const, label: 'Largest new loan', note: `${pct(v.rate!)} over ${yrs(v.years!)}, rounded down`, value: rs(d.most) },
         ] }] : []),
       ],
@@ -85,7 +85,7 @@ const spec: Spec = {
     'This is a one-year check, with 12 full EMIs on the new loan. A moratorium, or a loan drawn part-way through the year, is not considered.',
     'Existing repayments are principal and interest together, so interest on those term loans is added back to the profit. Interest on working capital, such as cash credit, is not added back separately.',
     'Profit after tax is used as entered, and is taken to be before any interest on the proposed loan. That interest will lower the profit once the loan is drawn, so test a lower profit too.',
-    `${T.value.toFixed(2)}× is an indicative bank norm, not a guarantee of sanction. Each bank sets its own benchmark.`,
+    `${T.value.toFixed(2)}× is an indicative bank norm, set above 1.00× so that a weaker year still covers the repayments. Each bank sets its own benchmark, and meeting it does not guarantee a sanction.`,
   ],
   aside: { says: 'Need a year-by-year DSCR statement with moratorium, existing loan schedules, and lowest-year bank checks?', does: 'Build a bank-ready DSCR statement at ArthaGanit', href: 'https://arthaganit.com/dscr/' },
   checked: '2026-12-28',

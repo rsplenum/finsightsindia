@@ -1,6 +1,6 @@
 import type { Spec, Values } from '../kit/types';
 import { NPS_DATA, npsExit, npsGrowth, type NpsSector } from '../../engine/schemes/nps';
-import { pct, rs, short } from '../kit/format';
+import { an, pct, rs, short } from '../kit/format';
 import { choice, growthYears, number, percent, rupees } from '../kit/parts';
 import { noAnswer } from '../kit/scheme';
 
@@ -69,7 +69,7 @@ const spec: Spec = {
   description: (r) => `NPS at ${r.caseLine.split(' from ')[0]} builds ${r.headline.value} by ${EXIT_AGE}: a lump sum of ${r.figures[0]!.value} and a pension of ${r.figures[2]!.value} per month under the 2026 exit rules.`,
   quick(v) {
     return {
-      caption: `NPS corpus and pension at ${EXIT_AGE}, starting at age ${v.age} with a ${pct(v.rate!)} return${v.rise ? ` and a ${pct(v.rise)} yearly increase` : ''}`,
+      caption: `NPS corpus and pension at ${EXIT_AGE}, starting at age ${v.age} with ${an(pct(v.rate!))} return${v.rise ? ` and ${an(pct(v.rise))} yearly increase` : ''}`,
       head: [v.rise ? 'Monthly contribution, year 1' : 'Monthly contribution', `Corpus at ${EXIT_AGE} (₹)`, 'Lump sum (₹)', 'Monthly pension (₹)'],
       rows: [1000, 2000, 5000, 10000, 20000, 50000].map((monthly) => {
         const { g, e } = run(v, monthly);
