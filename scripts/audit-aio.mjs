@@ -113,6 +113,8 @@ function alone(said, say) {
  * search engines, an Article by the site with its reviewer and its date as the page prints them, its sources on the page, its links on into calculators that are built. */
 let guides = 0;
 const GUIDES = join(DIST, 'guides');
+const PERSON = [...readFileSync(join(DIST, ABOUT, 'index.html'), 'utf8').matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1])].flat()).find((d) => d['@type'] === 'Person');
+if (PERSON?.name !== MAKER || PERSON.url !== `${SITE}/${ABOUT}/`) faults.push(`/${ABOUT}/ does not describe ${MAKER} to search engines at its own address`);
 for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true }) : []) {
   if (!dir.isDirectory()) continue;
   const html = readFileSync(join(GUIDES, dir.name, 'index.html'), 'utf8'), path = `/guides/${dir.name}/`, say = (m) => faults.push(`${path} ${m}`), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
@@ -147,7 +149,8 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   if (!shown.length || JSON.stringify(shown) !== JSON.stringify((a.citation ?? []).map((c) => c.url))) say('cites other documents than it lists');
   if (!/<a href="\/how-we-check\/">Verified against primary sources<\/a> · Checked \d/.test(main)) say('does not say it was verified, with its date');
   const who = main.match(/Reviewed by <a href="\/about\/#rahul-sharma">([^<]+)<\/a><span class="dot"> · <\/span>Updated <time datetime="([^"]+)">\d/), by = a.mainEntityOfPage?.reviewedBy;
-  if (who?.[1] !== MAKER || who[2] !== a.dateModified || by?.name !== MAKER || by.url !== `${SITE}/about/#rahul-sharma`) say('does not name its reviewer and the day it was updated, alike on the page and to search engines');
+  // The reviewer is the very Person that About describes, by the same @id, name and address.
+  if (who?.[1] !== MAKER || who[2] !== a.dateModified || by?.name !== MAKER || ['@type', '@id', 'name', 'url'].some((k) => by[k] !== PERSON?.[k])) say('does not name its reviewer and the day it was updated, alike on the page and to search engines');
   const jumps = [...(inside(main, /<nav\b[^>]*data-here[^>]*>/) ?? '').matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   if (jumps.length < 5 || jumps.some((id) => (html.match(new RegExp(`\\sid="${id}"`, 'g')) ?? []).length !== 1)) say(`has these links under "On this page": ${jumps.join(', ')}`);
   const cards = [...(inside(main, /<section\b[^>]*class="block related"[^>]*>/) ?? '').matchAll(/<a class="tool" href="\/([^"]+)\/"/g)].map((m) => m[1]);
@@ -155,7 +158,11 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   // The other way: each of those calculators leads back to the guide.
   for (const c of cards) if (existsSync(join(DIST, c, 'index.html')) && !inside(readFileSync(join(DIST, c, 'index.html'), 'utf8'), /<section\b[^>]*id="summary"[^>]*>/)?.includes(`href="${path}"`)) say(`is not linked from /${c}/`);
 }
-if (guides !== 10) faults.push(`${guides} guides were read: the site has 8`);
+if (guides !== 10) faults.push(`${guides} guides were read: the site has 10`);
+// The site map, which is also what `npm run indexnow` sends: every calculator and every guide as built, each once at its clean address.
+const mapped = [...readFileSync(join(DIST, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+for (const u of mapped) if (!/^https:\/\/arthametic\.com\/(?:[a-z0-9-]+\/)*$/.test(u) || mapped.indexOf(u) !== mapped.lastIndexOf(u)) faults.push(`the site map lists ${u}, which is not a clean address listed once`);
+for (const path of titles.values()) if (!mapped.includes(SITE + path)) faults.push(`the site map leaves out ${path}`);
 const labels = {};
 (function walk(dir) {
   for (const f of readdirSync(dir, { withFileTypes: true })) {
