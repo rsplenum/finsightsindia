@@ -66,13 +66,16 @@ describe('what every guide keeps to', () => {
 });
 
 describe('what search engines and the search box are told', () => {
-  it('an Article by the site, its questions and its sources as the page shows them', () => {
+  it('an Article by the site with its reviewer, its questions and its sources as the page shows them', () => {
     for (const g of GUIDES) {
       const nodes = guidePage(g) as Record<string, any>[];
       expect(nodes.map((n) => n['@type'])).toEqual(['Article', 'BreadcrumbList', 'FAQPage']);
       expect(nodes[0]!.author['@type']).toBe('Organization'); expect(nodes[0]!.citation).toHaveLength(g.sources.length);
       expect(nodes[2]!.mainEntity.map((q: any) => q.name)).toEqual(g.faqs.map((f) => f.q));
-      expect(JSON.stringify(nodes)).not.toContain(SITE.maker.name);
+      // The reviewer is named once, by name and by the place on About that says who they are; the credential stays there.
+      expect(nodes[0]!.mainEntityOfPage).toMatchObject({ lastReviewed: g.checked, reviewedBy: { '@type': 'Person', '@id': `${SITE.url}/about/#${SITE.maker.id}`, name: SITE.maker.name } });
+      expect(JSON.stringify(nodes).split(SITE.maker.name)).toHaveLength(2); expect(JSON.stringify(nodes)).not.toContain(SITE.maker.credential);
+      expect(g.published <= g.checked && g.checked <= nodes[0]!.dateModified, g.slug).toBe(true);
     }
     expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":10');
   });

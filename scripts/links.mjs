@@ -82,6 +82,13 @@ for (const [way, act] of [['Ctrl and a click', () => card.click({ modifiers: ['C
   const [tab] = await Promise.all([ctx.waitForEvent('page', { timeout: 8000 }), act()]);
   await arrived(tab, way); await tab.close();
 }
+// A card's figure may arrive while it is pressed. The press still opens it: it was lost for good when it had landed on the words replaced (the run on main of 01-01-2027).
+await card.scrollIntoViewIfNeeded();
+const spot = await card.locator('[data-gives] b').boundingBox(); await from.mouse.move(spot.x + 8, spot.y + 8);
+await from.keyboard.down('ControlOrMeta'); await from.mouse.down();
+await card.locator('[data-gives]').evaluate((g) => { g.innerHTML = g.innerHTML; });
+const late = ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null); await from.mouse.up(); await from.keyboard.up('ControlOrMeta');
+const opened = await late; if (opened) { await arrived(opened, 'a press while the figure changes'); await opened.close(); } else fault('a press on a card whose figure changes meanwhile opens nothing');
 await card.focus(); await Promise.all([from.waitForURL((u) => u.pathname + u.search === target, { timeout: 8000 }).catch(() => {}), from.keyboard.press('Enter')]);
 await arrived(from, 'the Enter key');
 await from.goBack(); await ready(from);

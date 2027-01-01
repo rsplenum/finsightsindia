@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Phrases taken off the site for good (the owner, 27-12-2026), looked for in all a page prints and tells, and the one page that names its maker.
+// Phrases taken off the site for good (the owner, 27-12-2026), looked for in all a page prints and tells, and who may be named: the maker, on About in full and on each guide as its reviewer.
 const BANNED = ['what it rests on', 'owns the question', 'in the boxes', 'can carry', 'carries a', 'another tenth', 'joins the certificate', 'put aside now', 'line by line, on the figures', 'every year in figures', 'how this is worked', 'in short', 'the least of the three', 'first principles'];
 const MAKER = 'Rahul Sharma', ABOUT = 'about';
 
@@ -110,7 +110,7 @@ function alone(said, say) {
   if (place) say(`points at another part of the page in its short answer: "${place[0]}"`);
 }
 /** The guides: the answer first in short paragraphs, two tables of rules or more, four questions or more as told to
- * search engines, an Article by the site and never by a person, its sources on the page, its links on into calculators that are built. */
+ * search engines, an Article by the site with its reviewer and its date as the page prints them, its sources on the page, its links on into calculators that are built. */
 let guides = 0;
 const GUIDES = join(DIST, 'guides');
 for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true }) : []) {
@@ -146,6 +146,8 @@ for (const dir of existsSync(GUIDES) ? readdirSync(GUIDES, { withFileTypes: true
   if (a.author?.['@type'] !== 'Organization' || a.publisher?.['@type'] !== 'Organization') say('is not said to be written and published by the site');
   if (!shown.length || JSON.stringify(shown) !== JSON.stringify((a.citation ?? []).map((c) => c.url))) say('cites other documents than it lists');
   if (!/<a href="\/how-we-check\/">Verified against primary sources<\/a> · Checked \d/.test(main)) say('does not say it was verified, with its date');
+  const who = main.match(/Reviewed by <a href="\/about\/#rahul-sharma">([^<]+)<\/a><span class="dot"> · <\/span>Updated <time datetime="([^"]+)">\d/), by = a.mainEntityOfPage?.reviewedBy;
+  if (who?.[1] !== MAKER || who[2] !== a.dateModified || by?.name !== MAKER || by.url !== `${SITE}/about/#rahul-sharma`) say('does not name its reviewer and the day it was updated, alike on the page and to search engines');
   const jumps = [...(inside(main, /<nav\b[^>]*data-here[^>]*>/) ?? '').matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
   if (jumps.length < 5 || jumps.some((id) => (html.match(new RegExp(`\\sid="${id}"`, 'g')) ?? []).length !== 1)) say(`has these links under "On this page": ${jumps.join(', ')}`);
   const cards = [...(inside(main, /<section\b[^>]*class="block related"[^>]*>/) ?? '').matchAll(/<a class="tool" href="\/([^"]+)\/"/g)].map((m) => m[1]);
@@ -162,7 +164,7 @@ const labels = {};
     if (!/\.(html|txt|xml)$/.test(f.name)) continue;
     const raw = readFileSync(at, 'utf8'), page = at.slice(DIST.length), low = read(raw).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
     for (const p of BANNED) if (low.includes(p)) faults.push(`${page} says "${p}"`);
-    if (raw.includes(MAKER) !== (page === `/${ABOUT}/index.html`)) faults.push(`${page} ${raw.includes(MAKER) ? 'names' : 'does not name'} ${MAKER}: About alone does`);
+    if (raw.includes(MAKER) !== (page === `/${ABOUT}/index.html` || /^\/guides\/[^/]+\/index\.html$/.test(page))) faults.push(`${page} ${raw.includes(MAKER) ? 'names' : 'does not name'} ${MAKER}: About and each guide do, no other page`);
     if (raw.includes('data-calc=')) {
       // Two labels: a page that cites a law, a scheme or a regulator was verified against those documents; the rest is arithmetic.
       const label = raw.match(/<a href="\/how-we-check\/[^"]*">(Verified against primary sources|Formula verified)<\/a> · Checked \d/)?.[1], cites = !raw.includes('This is arithmetic on your own figures.');

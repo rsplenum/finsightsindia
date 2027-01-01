@@ -81,5 +81,5 @@ The list of cities grew on 1 April 2026. ${list(added)} now get the ${cityPct(tr
   related: ['hra-calculator', 'salary-calculator', 'income-tax-calculator'],
   sources: [source('rules'), source('act')],
   also: ['hra rules', 'house rent allowance', 'metro cities hra', 'rent to parents', 'landlord pan', 'form 124', 'rule 279', 'section 134', '80gg', '10(13a)'],
-  published: '2026-12-28', checked: '2026-12-28',
+  published: '2026-12-28', checked: '2026-12-28', modified: '2026-12-30',
 };

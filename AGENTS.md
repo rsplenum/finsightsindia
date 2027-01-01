@@ -273,7 +273,7 @@ Ten reference guides, and `/guides/` which lists them. A calculator answers "how
 
 - **Figures.** As on a calculator: every one is asked of `engine/` or a dated file when the page is built, never typed. A rule only a guide needs is in `engine/data/guide-rules.json`, with the
   document, its paragraph and the words quoted. `tests/guides.test.ts` works each figure a second time and holds every quotation to that file. A guide whose worked case no longer shows what its words say stops the build.
-- **Order.** Title; summary with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four questions or more; related calculators; sources. No limit on the words of the whole: only 75 to a paragraph, bullet or step (`tests/guides.test.ts`).
+- **Order.** Title, with its reviewer and the day it was updated; summary with "Verified against primary sources" and its date; "On this page"; the parts, with two tables or more; four questions or more; related calculators; sources. No limit on the words of the whole: only 75 to a paragraph, bullet or step (`tests/guides.test.ts`).
 - **Said by whom.** Policy is said to be policy: RBI fixes the LTV, and no FOIR; the share of rent counted is the lender's own. What could not be read at a primary source is left out.
 - **Links both ways.** Each calculator in a guide's `related` links back to it under its short answer (`guidesFor`). A guide is in the search, and never stands before the calculator someone asked for.
 - **Adding one.** Its file, its line in `src/guides/index.ts`, its documents in `guide-rules.json`, its second working in the tests, and the count of guides in `scripts/audit-aio.mjs`. The hub, the sitemap, `llms.txt` and the search find it. The footer names the first six and the hub, and never grows (the owner, 30-12-2026).
@@ -337,7 +337,7 @@ What it asks of this site, and what holds it:
 
 Labels are those of a bank's own papers: Summary, Sources, Key assumptions, Step-by-step calculation, Year-by-year schedule, Income limit (FOIR), RBI LTV limit,
 Eligible loan amount. Phrases taken off the site for good are listed in `scripts/audit-aio.mjs` (every built page) and `tests/copy.test.ts` (every page's words).
-The maker is named on About alone; every calculator says one of two things with its date, linked to "How we check": "Verified against
+The maker is described on About alone, and named on each guide as its reviewer, under the title: "Reviewed by … · Updated …", linked to About (the owner, 01-01-2027). No calculator names them. Give a guide its `modified` date whenever its words change. Every calculator says one of two things with its date, linked to "How we check": "Verified against
 primary sources" where the page cites a law, a scheme's rules or a regulator (33 of them), "Formula verified" where it is arithmetic alone (31). Which one follows from the
 sources the page cites (`src/components/Rules.astro`), and `scripts/audit-aio.mjs` holds the two together.
 
