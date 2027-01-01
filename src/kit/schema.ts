@@ -50,7 +50,7 @@ export const aboveGuide: Step[] = [{ name: 'Home', path: '/' }, { name: 'Guides'
 export function guidePage(g: Guide): Node[] {
   const url = at(`/guides/${g.slug}/`), site = { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: at('/apple-touch-icon.png'), width: 180, height: 180 } };
   return [
-    node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: g.checked, inLanguage: IN_LOCALE.tag,
+    node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: g.modified ?? g.checked, inLanguage: IN_LOCALE.tag,
       author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
     breadcrumbs([...aboveGuide, { name: g.h1, path: `/guides/${g.slug}/` }]),
     ...faq(g.faqs),

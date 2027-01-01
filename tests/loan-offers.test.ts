@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { compareOffers, costAt, offerOf, type OfferIn } from '../engine/loan-offers';
 import { rateOf } from '../engine/irr';
 import apr from '../src/calculators/apr-calculator';
+import page from '../src/calculators/loan-offer-comparison-calculator';
 import { defaults } from '../src/kit/registry';
 
 const emiOf = (P: number, pct: number, n: number) => { if (pct === 0) return P / n; const i = pct / 1200, g = (1 + i) ** n; return (P * i * g) / (g - 1); };
@@ -21,7 +22,7 @@ const A: OfferIn = { ratePct: 8.45, feePct: 0.5, other: 25000, months: 240 }, B:
 const C: OfferIn = { ratePct: 8.55, feePct: 0.25, other: 10000, months: 240 }, D: OfferIn = { ratePct: 9.1, feePct: 0, other: 0, months: 180 };
 
 describe('one offer', () => {
-  for (const [P, x] of [[4000000, A], [4000000, B], [500000, { ratePct: 10.99, feePct: 2.5, other: 12000, months: 36 }], [800000, { ratePct: 8.75, feePct: 1, other: 9500, months: 60 }], [100000, { ratePct: 0, feePct: 2, other: 0, months: 12 }]] as [number, OfferIn][]) {
+  for (const [P, x] of [[4000000, A], [4000000, B], [500000, { ratePct: 10.99, feePct: 2.5, other: 12000, months: 36 }], [1000000, { ratePct: 8.75, feePct: 1, other: 9500, months: 60 }], [100000, { ratePct: 0, feePct: 2, other: 0, months: 12 }]] as [number, OfferIn][]) {
     it(`₹${P} at ${x.ratePct}% over ${x.months} months agrees with a second working`, () => {
       const o = offerOf(P, x)!, own = ledger(P, x.ratePct, x.months), cost = charges(P, x), interest = own.interest.reduce((s, i) => s + i, 0);
       expect(o.emi).toBe(own.emi); expect(o.charges).toBe(cost); expect(o.net).toBe(P - cost); expect(o.interest).toBe(interest); expect(o.cost).toBe(interest + cost);
@@ -64,6 +65,14 @@ describe('offers compared', () => {
       if (c.evenAt > 1) expect(costAt(w, c.evenAt - 1)).toBeGreaterThan(low(c.evenAt - 1));
       expect(c.saved).toBeGreaterThanOrEqual(0);
     }
+  });
+  it('charges taken from the loan and charges paid in cash the same day come to one APR, with 18% GST on the fee alone; only the cash credited differs', () => {
+    const opens = defaults(page), taken = page.compute({ ...opens, how: 0 }), paid = page.compute({ ...opens, how: 1 });
+    // By hand: ₹20,000 of fee, ₹3,600 of GST on it, ₹25,000 of other charges. Taken from the loan: ₹39,51,400 comes in on day one. In cash: ₹40,00,000 comes in and ₹48,600 goes out.
+    const flows = (first: number[]) => [...first.map((amount) => ({ t: 0, amount })), ...Array.from({ length: 240 }, (_, k) => ({ t: k + 1, amount: -emiOf(4000000, 8.45, 240) }))];
+    const [a, b] = [rateOf(flows([3951400]))!.ratePct * 12, rateOf(flows([4000000, -48600]))!.ratePct * 12];
+    expect(a).toBeCloseTo(b, 9); expect(taken.figures[0]!.value).toBe(`${a.toFixed(2)}%`); expect(paid.figures[0]!.value).toBe(taken.figures[0]!.value); expect(paid.figures[1]!.value).toBe(taken.figures[1]!.value);
+    expect(taken.bars!.ledger!.rows.map((r) => r.shown)).toEqual(['₹39,51,400', '₹39,95,000']); expect(paid.bars!.ledger!.rows.map((r) => r.shown)).toEqual(['₹48,600', '₹5,000']);
   });
   it('two equal offers tie on both counts and save nothing', () => {
     const c = compareOffers(4000000, [A, { ...A }])!;

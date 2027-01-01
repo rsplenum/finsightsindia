@@ -82,7 +82,7 @@ const spec: Spec = {
     'The rate stays the same for the whole tenure.',
     'Processing fees and insurance are not included.',
   ],
-  related: ['loan-prepayment-calculator', 'sip-calculator', 'fd-calculator'],
+  related: ['home-loan-eligibility-calculator', 'home-loan-emi-calculator', 'personal-loan-emi-calculator', 'car-loan-eligibility-calculator', 'loan-offer-comparison-calculator', 'loan-prepayment-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} per month`,
 };
 export default spec;

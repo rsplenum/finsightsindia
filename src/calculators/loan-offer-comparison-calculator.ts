@@ -2,7 +2,7 @@ import type { Field, Line, Result, Spec, Values } from '../kit/types';
 import { FEE_GST_PCT as GST } from '../../engine/apr';
 import { compareOffers, costAt, type Compared, type OfferIn } from '../../engine/loan-offers';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
-import { prepaymentCharges as PREPAY } from '../../engine/data/loans.json';
+import { nbfc as NBFC } from '../../engine/data/loans.json';
 import { pct, rs, short, span, yrs } from '../kit/format';
 import { choice, number, percent, rupees, years } from '../kit/parts';
 import { none, plain } from '../kit/lending';
@@ -104,22 +104,24 @@ const spec: Spec = {
   conventions: [
     'APR is the monthly rate that repays the net money received, multiplied by 12, on the EMI before it is rounded. This is the method in RBI\'s own illustration, and the one the APR calculator uses.',
     `GST is taken at ${GST}% of the processing fee. Other charges are entered as billed, with any GST already in them.`,
-    'Break-even counts the charges and the interest paid up to each month. It assumes the rates stay as quoted and that closing the loan costs nothing, as RBI requires of banks for a floating-rate loan to an individual that is not for business.',
+    'Break-even counts the charges and the interest paid up to each month. It assumes the rates stay as quoted and that closing the loan costs nothing, as RBI requires of banks, NBFCs and housing finance companies for a floating-rate loan to an individual that is not for business.',
     'Two offers tie when their total cost is the same to the rupee and their APR is the same to two decimals.',
   ],
   sources: [
-    { label: 'RBI, Key Facts Statement for Loans & Advances, RBI/2024-25/18, paragraphs 6 to 8 and Annex B (what the APR counts, and a worked example)', href: LENDING_READ.kfs.url, date: '2026-12-30' },
-    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraph 353 (no charge for closing a floating-rate loan early)', href: PREPAY.url, date: '2026-12-30' },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraphs 348 and 353 (the Key Facts Statement: what the APR counts, with a worked example, first issued as RBI/2024-25/18 of 15 April 2024; and no charge for closing a floating-rate personal loan early)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
+    { label: 'RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, paragraphs 29 and 34(1) (the same two rules)', href: NBFC.url, date: NBFC.read },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/115), paragraphs 85V and 85W (insurance sold with a loan, from 1 January 2027)', href: LENDING_READ.bundling.url, date: LENDING_READ.bundling.read },
+    { label: 'RBI, NBFCs (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/123), paragraphs 101V and 101W (the same rule for NBFCs and housing finance companies)', href: LENDING_READ.bundling.nbfcUrl, date: LENDING_READ.bundling.read },
   ],
   checked: '2026-12-30',
-  related: ['apr-calculator', 'home-loan-emi-calculator', 'home-loan-balance-transfer-calculator', 'flat-vs-reducing-rate-calculator'],
+  related: ['apr-calculator', 'home-loan-emi-calculator', 'personal-loan-emi-calculator', 'car-loan-emi-calculator', 'home-loan-balance-transfer-calculator', 'flat-vs-reducing-rate-calculator'],
   card: (r) => `${r.caseLine}: ${r.headline.value} at ${r.figures[0]!.value} APR`,
 };
 const START: Values = Object.fromEntries(spec.fields.map((f) => [f.id, f.value]));
 const TRAPS: [string, Values][] = [
   ['Home loan, ₹40 lakh, 20 years', { amount: 4000000, years: 20, rateA: 8.45, feeA: 0.5, otherA: 25000, rateB: 8.65, feeB: 0, otherB: 5000 }],
   ['Personal loan, ₹5 lakh, 3 years', { amount: 500000, years: 3, rateA: 10.99, feeA: 2.5, otherA: 12000, rateB: 12.5, feeB: 0, otherB: 0 }],
-  ['Car loan, ₹8 lakh, 5 years', { amount: 800000, years: 5, rateA: 8.75, feeA: 1, otherA: 9500, rateB: 9.25, feeB: 0, otherB: 2000 }],
+  ['Car loan, ₹10 lakh, 5 years', { amount: 1000000, years: 5, rateA: 8.75, feeA: 1, otherA: 9500, rateB: 9.25, feeB: 0, otherB: 2000 }],
   ['Home loan, 15 years or 20', { amount: 4000000, years: 15, rateA: 8.6, feeA: 0.25, otherA: 10000, rateB: 8.45, feeB: 0.25, otherB: 10000, own: 1, yearsB: 20 }],
 ];
 export default spec;

@@ -6,14 +6,18 @@
     "ppfScheme": { "label": "Public Provident Fund Scheme, 2019", "url": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/PublicProvidentFundScheme2019English.pdf", "read": "2026-12-28" },
     "tdScheme": { "label": "National Savings Time Deposit Scheme, 2019", "url": "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/NationalSavingsTimeDepositScheme2019English.pdf", "read": "2026-12-28" },
     "credit": { "label": "RBI, Commercial Banks (Credit Facilities) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13156", "read": "2026-12-28" },
-    "conduct": { "label": "RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", "read": "2026-12-28" },
-    "goldAll": { "label": "RBI, Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47), for every regulated lender", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859&Mode=0", "read": "2026-12-28" },
-    "kfs": { "label": "RBI, Key Facts Statement for Loans and Advances (RBI/2024-25/18), 15 April 2024", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0", "read": "2026-12-28" },
+    "conduct": { "label": "RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140", "read": "2027-01-01" },
+    "nbfc": { "label": "RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, as updated to 1 July 2026", "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/362MD26CA543937BA439A97E1BCFC08CF5808.PDF", "read": "2027-01-01" },
+    "selling": { "label": "RBI, Commercial Banks (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/115), 15 June 2026", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13485&Mode=0", "read": "2027-01-01" },
+    "sellingNbfc": { "label": "RBI, NBFCs (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/123), 15 June 2026: the same rules for NBFCs, and through RBI/2026-27/124 for housing finance companies", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13493&Mode=0", "read": "2027-01-01" },
+    "goldAll": { "label": "RBI, Lending Against Gold and Silver Collateral Directions, 2025 (RBI/2025-26/47), 6 June 2025: the rules as first issued for every regulated lender", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12859&Mode=0", "read": "2026-12-28" },
+    "kfs": { "label": "RBI, Key Facts Statement for Loans and Advances (RBI/2024-25/18), 15 April 2024, since moved into the Responsible Business Conduct Directions, 2025", "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/CIRCULARKFS1504242AE2500BAF494C2A82442B0B642705C1.PDF", "read": "2027-01-01" },
     "msmeFaq": { "label": "RBI, FAQs on MSMEs, updated 29 July 2025", "url": "https://www.rbi.org.in/scripts/FAQDisplay.aspx?Id=84", "read": "2026-12-30" },
     "msme": { "label": "RBI, Master Direction, Lending to MSME Sector, updated 9 February 2026", "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11060", "read": "2026-12-30" },
     "ucb": { "label": "RBI, Urban Co-operative Banks (Credit Facilities) Directions, 2025, as updated to 1 October 2026", "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13028&Mode=0", "read": "2026-12-30" },
     "advances": { "label": "RBI, Master Circular on Management of Advances (RBI/2005-06/112), since replaced", "url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=2430", "read": "2026-12-30" },
     "act": { "label": "Income-tax Act, 2025 (Act No. 30 of 2025)", "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/Income828202553007PM.pdf?source=legislation", "read": "2026-12-28" },
+    "finance": { "label": "Finance Act, 2026 (Act No. 4 of 2026)", "url": "https://sansad.in/getFile/BillsTexts/LSBillTexts/PassedBothHouses/finance47202624824PM.pdf?source=legislation", "read": "2027-01-01" },
     "rules": { "label": "Income-tax Rules, 2026 (CBDT Notification No. 22/2026, 20 March 2026)", "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf", "read": "2026-12-28" },
     "bill": { "label": "Finance Bill, 2026 (Bill No. 3 of 2026): old-regime slabs", "url": "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf", "read": "2026-12-28" },
     "rates": { "label": "India Post: interest rates on small savings schemes", "url": "https://www.indiapost.gov.in/banking-services/savings", "read": "2027-01-01" },
@@ -42,12 +46,18 @@
     "papersDelayADay": { "value": 5000, "doc": "conduct", "where": "paragraph 358", "words": "it shall compensate the borrower at the rate of ₹5,000 for each day of delay" }
   },
   "kfs": {
-    "from": { "value": "2024-10-01", "doc": "kfs", "where": "paragraph 11" },
-    "validWorkingDays": { "value": 3, "doc": "kfs", "where": "paragraph 5", "words": "shall have a validity period of at least three working days for loans having tenor of seven days or more" },
-    "apr": { "doc": "kfs", "where": "paragraph 3(c)", "words": "the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility" },
-    "unlisted": { "doc": "kfs", "where": "paragraph 8", "words": "Any fees, charges, etc. which are not mentioned in the KFS, cannot be charged by the REs to the borrower at any stage during the term of the loan, without explicit consent of the borrower." },
-    "insurance": { "doc": "kfs", "where": "paragraph 7", "words": "Charges recovered from the borrowers by the REs on behalf of third-party service providers on actual basis, such as insurance charges, legal charges etc., shall also form part of the APR and shall be disclosed separately." },
-    "illustration": { "amount": 20000, "ratePct": 15, "months": 24, "charges": 400, "emi": 970, "aprPct": 17.07, "doc": "kfs", "where": "Annex B" }
+    "from": { "value": "2024-10-01", "doc": "conduct", "where": "paragraph 348" },
+    "validWorkingDays": { "value": 3, "doc": "conduct", "where": "paragraph 348(2)", "words": "shall have a validity period of at least three working days for loans having tenor of seven days or more" },
+    "apr": { "doc": "conduct", "where": "paragraph 4(3)", "words": "the annual cost of credit to the borrower which includes interest rate and all other charges associated with the credit facility" },
+    "unlisted": { "doc": "conduct", "where": "paragraph 348(5)", "words": "Any fees, charges, etc. which are not mentioned in the KFS, cannot be charged by the bank to the borrower at any stage during the term of the loan, without explicit consent of the borrower." },
+    "insurance": { "doc": "conduct", "where": "paragraph 348(4)", "words": "Charges recovered from the borrowers by the bank on behalf of third-party service providers on actual basis, such as insurance charges, legal charges etc., shall also form part of the APR and shall be disclosed separately." },
+    "illustration": { "amount": 20000, "ratePct": 15, "months": 24, "charges": 400, "emi": 970, "aprPct": 17.07, "doc": "conduct", "where": "paragraph 348(3)" }
+  },
+  "selling": {
+    "from": { "value": "2027-01-01", "doc": "selling", "where": "paragraph 3(2)" },
+    "anyProvider": { "doc": "selling", "where": "paragraph 85V", "words": "if the sale of the bank’s own product / service is contingent on purchase of a TPPS as a risk mitigant, the customer shall be provided the option to purchase the same from any TPPS Provider" },
+    "consent": { "doc": "selling", "where": "paragraph 85W", "words": "A bank shall not fund the purchase of a product / service by a customer, whether of its own or of a third-party, out of any loan facility sanctioned to the customer without her / his explicit consent." },
+    "refund": { "doc": "selling", "where": "paragraph 85Z", "words": "In cases where mis-selling of a financial product / service is established, the bank shall refund the entire amount paid by the customer for purchase of the financial product / service" }
   },
   "capital": {
     "turnover": { "doc": "msmeFaq", "where": "question 7", "words": "working capital limits to SSI units is computed on the basis of minimum 20% of their estimated turnover up to credit limit of Rs.5 crore" },
@@ -57,6 +67,7 @@
   },
   "tax": {
     "marginal": { "doc": "act", "where": "section 156(2)(b)", "old": "section 87A", "words": "an amount equal to the amount by which the income-tax payable on such total income is in excess of the amount by which the total income exceeds twelve lakh rupees" },
+    "employerNps": { "doc": "act", "read": "2027-01-01", "where": "section 124(2)", "old": "section 80CCD(2)", "words": "the provisions of sub-section (1) shall have effect as if for “10%” referred to in clause (b) of that sub-section, “14%” had been substituted" },
     "old": {
       "savings": { "value": 150000, "where": "section 123", "was": "80C" },
       "npsMore": { "value": 50000, "where": "section 124(3)", "was": "80CCD(1B)" },
@@ -66,6 +77,19 @@
       "rentNoHra": { "capAMonth": 5000, "where": "section 134", "was": "80GG" },
       "deposit": { "value": 10000, "senior": 50000, "where": "section 153", "was": "80TTA and 80TTB" }
     }
+  },
+  "life": {
+    "exempt": { "doc": "act", "read": "2027-01-01", "where": "section 11 and Schedule II (Table: Sl. No. 2)", "old": "section 10(10D)", "words": "except where such sum is received on the death of a person",
+      "issued": [
+        { "from": "2003-04-01", "to": "2012-03-31", "premiumPct": 20 },
+        { "from": "2012-04-01", "to": "2013-03-31", "premiumPct": 10 },
+        { "from": "2013-04-01", "to": "2023-03-31", "premiumPct": 10, "specialPct": 15 },
+        { "from": "2023-04-01", "premiumPct": 10, "specialPct": 15, "yearlyUpTo": 500000 }
+      ],
+      "unitLinked": { "from": "2021-02-01", "yearlyUpTo": 250000 } },
+    "taxed": { "doc": "act", "read": "2027-01-01", "where": "section 92(2)(l)", "words": "the sum exceeding the aggregate of the premium paid, during the term of such life insurance policy, and not claimed as a deduction under this Act" },
+    "taxedUnitLinked": { "doc": "act", "read": "2027-01-01", "where": "section 67(5)" },
+    "tds": { "pct": 2, "above": 100000, "doc": "act", "read": "2027-01-01", "where": "section 393(1) [Table: Sl. No. 8(i)]", "old": "section 194DA", "words": "2% on income comprised in such sum" }
   },
   "hra": {
     "least": { "doc": "rules", "where": "rule 279(1)", "words": "shall be the least of the following" },

@@ -78,7 +78,7 @@ const spec: Spec = {
     };
   },
   title: (r) => `Present Value Calculator: ${r.caseLine.split(', ')[0]!.replace(' due', '')} = ${r.headline.value}`,
-  description: (r) => `${r.caseLine.split(', ')[0]} is worth ${r.headline.value} today at a discount rate of ${r.caseLine.split('at ')[1]}. Present value of a one-time or yearly payment.`,
+  description: (r) => `${r.caseLine.split(', ')[0]} is worth ${r.headline.value} today at a discount rate of ${r.caseLine.split('at ')[1]}. Find the present value of one payment or of a yearly payment.`,
   quick(v: Values) {
     const once = v.kind !== 2;
     return {

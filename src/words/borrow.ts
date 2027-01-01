@@ -12,7 +12,7 @@ import { bands, bars, curve, stacks, timeline } from './visuals';
 const FOIR_WORDS = ['Available EMI capacity = Income × FOIR − Existing EMIs', 'Loan = EMI × ((1 + r)<sup>n</sup> − 1) ÷ (r × (1 + r)<sup>n</sup>)'];
 const FOIR_WHERE: [string, string][] = [['FOIR', 'share of income a lender lets all EMIs take'], ['r', 'monthly rate (annual rate ÷ 12)'], ['n', 'number of months']];
 const loanOf = (c: { r: { split?: { value: number }[] } }) => c.r.split![0]!.value;
-/** RBI's own worked example in the Key Facts Statement circular. */
+/** RBI's own worked example of the APR in a Key Facts Statement. */
 const RBI_CASE = aprOf({ amount: 20000, ratePct: 15, months: 24, feePct: 0, fee: 400, gstPct: 0, other: 0 })!;
 
 export const BORROW: Record<string, Words> = {
@@ -107,7 +107,7 @@ export const BORROW: Record<string, Words> = {
       { q: 'Should I choose the loan with the lower interest rate?', a: `Yes, if the interest you save is more than the extra charges. On ${short(c.v.amount!)} over ${yrs(c.v.years!)}, ${pct(c.v.rateA!)} with ${offerFees(c, 0)} of charges costs ${c.fig('Saved')} less than ${pct(c.v.rateB!)} with ${offerFees(c, 1)}. If the same loan is taken for 5 years instead, ${five.main} is cheaper by ${five.fig('Saved')}.` },
       { q: 'How do I compare loans if I plan to close early?', a: `Compare what each has cost by the month you expect to close: its charges, plus the interest paid until then. In the example, the lower rate needs ${c.fig('Break-even')} to recover its extra charges. Banks cannot charge an individual for closing a floating-rate home loan early, so no closing charge needs to be added.` },
       { q: 'How much GST is added to a loan processing fee?', a: `GST is added at 18% of the fee. A 0.5% fee on ${short(c.v.amount!)} is ${rs(c.v.amount! * 0.005)}, and GST makes it ${rs(c.v.amount! * 0.005 * 1.18)}. Lenders often quote the fee as "plus GST", so ask for the full amount in rupees and check it against the Key Facts Statement.` },
-      { q: 'Is loan insurance counted when comparing offers?', a: 'Yes. RBI counts insurance the lender collects for an insurer as part of the APR. Enter the premium under other charges for the offer that asks for it. Also ask for a quote without the cover, because a separate policy may cost less and stays with you if you move the loan.' },
+      { q: 'Is loan insurance counted when comparing offers?', a: 'Yes. RBI counts insurance the lender collects for an insurer as part of the APR. Enter the premium under other charges for the offer that asks for it. From 1 January 2027, a lender cannot insist on a policy from the insurer it works with. If it needs cover for the loan, you can buy that from any provider. A separate policy may cost less, and it stays with you if you move the loan.' },
       { q: 'What if one offer has a lower APR but a higher total cost?', a: 'This happens when the tenures differ. A longer loan can charge less per year and still cost more in all, because interest runs for more years. The longer loan has the smaller EMI, so take it if you cannot afford the larger one. If you may close early, compare the interest and charges up to that month.' },
     ]; },
   },

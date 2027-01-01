@@ -89,7 +89,7 @@ const spec: Spec = {
       },
     };
   },
-  title: (r) => `Credit Card Interest: ${r.caseLine.split(' at ')[0]} takes ${r.headline.value}`,
+  title: (r) => `Credit Card Interest Calculator: ${r.caseLine.split(', ')[0]}`,
   description: (r) => `${r.caseLine}: cleared in ${r.headline.value} with ${r.figures[0]!.value} of interest. Compare a fixed payment with the minimum due.`,
   quick(v) {
     // A row is a way of paying: the minimum due, or a fixed amount. One that never clears the balance is left out.

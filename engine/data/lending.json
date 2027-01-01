@@ -46,9 +46,16 @@
     },
     "kfs": {
       "what": "Every new retail and MSME term loan comes with a Key Facts Statement showing its APR, which counts every charge the lender levies and those it collects for others, such as insurance and legal charges.",
-      "source": "Reserve Bank of India, Key Facts Statement (KFS) for Loans & Advances, RBI/2024-25/18, 15 April 2024, paragraphs 6 to 8 and 11",
-      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12663&Mode=0",
-      "read": "2026-12-28"
+      "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Directions, 2025 (updated as on October 1, 2026), paragraph 348. First issued as Key Facts Statement (KFS) for Loans & Advances, RBI/2024-25/18, 15 April 2024, paragraphs 6 to 8 and 11; that circular is stamped Withdrawn (the RBI's own PDF, read 2027-01-01), because its rules moved into the Directions for each kind of lender in November 2025",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13140",
+      "read": "2027-01-01"
+    },
+    "bundling": {
+      "what": "From 1 January 2027 a lender may not make a loan depend on another company's product that it sells. Where it needs cover for the risk on the loan, the borrower may buy that cover from any provider, and the premium may not be paid out of the loan without the borrower's explicit consent.",
+      "source": "Reserve Bank of India (Commercial Banks - Responsible Business Conduct) Second Amendment Directions, 2026, RBI/2026-27/115, 15 June 2026, paragraphs 85V and 85W. The same for NBFCs in RBI/2026-27/123, paragraphs 101V and 101W, which RBI/2026-27/124 applies to housing finance companies",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13485&Mode=0",
+      "nbfcUrl": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13493&Mode=0",
+      "read": "2027-01-01"
     }
   }
 }

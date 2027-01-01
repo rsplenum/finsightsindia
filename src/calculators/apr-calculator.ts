@@ -1,6 +1,7 @@
 import type { Result, Spec, Values } from '../kit/types';
 import { FEE_GST_PCT as GST, aprOf } from '../../engine/apr';
 import { sources as LENDING_READ } from '../../engine/data/lending.json';
+import { nbfc as NBFC } from '../../engine/data/loans.json';
 import { pct, rs, short, yrs } from '../kit/format';
 import { choice, percent, rupees, years } from '../kit/parts';
 import { none } from '../kit/lending';
@@ -88,7 +89,8 @@ const spec: Spec = {
     'Late-payment and foreclosure charges depend on what you do later, so they are not part of the APR.',
   ],
   sources: [
-    { label: 'RBI, Key Facts Statement for Loans & Advances, RBI/2024-25/18, paragraphs 6 to 8 and Annex B (what the APR counts, and a worked example)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraph 348 (the Key Facts Statement: what the APR counts, with a worked example; first issued as RBI/2024-25/18 of 15 April 2024)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
+    { label: 'RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, paragraph 29 (the same rule on the Key Facts Statement)', href: NBFC.url, date: NBFC.read },
   ],
   checked: '2026-12-28',
   related: ['loan-offer-comparison-calculator', 'flat-vs-reducing-rate-calculator', 'personal-loan-emi-calculator', 'home-loan-balance-transfer-calculator'],

@@ -4,7 +4,7 @@ import type { Source } from '../kit/types';
 /** `head` ends a rupee heading in "(₹)", as every table on the site does; the renderer decides where the sign is printed (`rupeesSaid`). */
 export interface GuideTable { caption: string; head: string[]; rows: string[][]; note?: string }
 /** The words of a rule as its source prints them, with where they stand (engine/data/guide-rules.json). */
-export interface Quoted { words: string; where: string; doc: string }
+export interface Quoted { words: string; where: string; doc: string; /** The day these words were read, where that is later than the document's. */ read?: string }
 /** A plain string is a paragraph, and may hold links made with `to` and `open` (src/guides/kit.ts). */
 export type Block = string | { list: string[] } | { /** Steps in order, numbered. */ steps: string[] } | { table: GuideTable } | { quote: Quoted };
 export interface Section { id: string; /** Its name in the strip "On this page". */ jump: string; h2: string; blocks: Block[] }
@@ -30,4 +30,6 @@ export interface Guide {
   /** The day it was first published, and the day its rules were last read against their sources. */
   published: string;
   checked: string;
+  /** The day its words last changed, where that is later than `checked`: what a search engine is told. */
+  modified?: string;
 }
