@@ -6,8 +6,8 @@ import GOLD from '../engine/data/gold-loan.json';
 import { GUIDES, guidesFor } from '../src/guides';
 import { blockHtml, tableHtml } from '../src/guides/kit';
 import type { Guide, GuideTable } from '../src/guides';
-import { SPECS, TOOLS, bySlug, defaults } from '../src/kit/registry';
-import { guidePage, guidesHub, plain } from '../src/kit/schema';
+import { SPECS, TOOLS, bySlug, defaults, worked } from '../src/kit/registry';
+import { calculatorPage, guidePage, guidesHub, maker, plain, updated } from '../src/kit/schema';
 import { MOST_IN_ONE, piecesOf } from '../src/kit/summary';
 import { find } from '../src/kit/search';
 import { guideIndex, searchIndex } from '../src/kit/search-index';
@@ -78,6 +78,19 @@ describe('what search engines and the search box are told', () => {
       expect(g.published <= g.checked && g.checked <= nodes[0]!.dateModified, g.slug).toBe(true);
     }
     expect(JSON.stringify(guidesHub('a', 'b', GUIDES))).toContain('"numberOfItems":10');
+  });
+  it('the reviewer of all ten guides is the Person on About, each is dated as its page prints, and no calculator names them', () => {
+    const { '@type': type, '@id': id, name, url } = maker();
+    expect({ type, id, name, url }).toEqual({ type: 'Person', id: 'https://arthametic.com/about/#rahul-sharma', name: SITE.maker.name, url: 'https://arthametic.com/about/' });
+    expect(GUIDES).toHaveLength(10);
+    for (const g of GUIDES) {
+      const a = guidePage(g)[0] as Record<string, any>;
+      // schema.org has `reviewedBy` on a WebPage alone, so it stands on the article's page. The page prints `updated(g)` too; scripts/audit-aio.mjs compares the two as built.
+      expect(a.reviewedBy, g.slug).toBeUndefined(); expect(a.mainEntityOfPage.reviewedBy, g.slug).toEqual({ '@type': type, '@id': id, name, url });
+      expect(a.dateModified, g.slug).toBe(updated(g)); expect(a.dateModified).toMatch(/^\d{4}-\d\d-\d\d$/);
+      expect(a.mainEntityOfPage['@id']).toBe(a.url); expect([a.headline, a.description, a.datePublished]).toEqual([g.h1, g.description, g.published]);
+    }
+    for (const s of SPECS) expect(JSON.stringify([calculatorPage(s, s.description(worked(s)), wordsOf(s).faqs, s.under ? bySlug(s.under) : undefined), wordsOf(s)]), s.slug).not.toMatch(/Rahul|reviewedBy|about\/#/);
   });
   it('a guide is found by its subject, and never stands before the calculator someone asked for', () => {
     const calcs = searchIndex(), all = [...calcs, ...guideIndex()], moved = [...TOOLS.flatMap((s) => [s.name, ...(WORDS[s.slug]?.also ?? [])])].filter((q) => find(all, q)[0]!.s !== find(calcs, q)[0]!.s);
@@ -232,6 +245,17 @@ const back = (premium: number, pays: number, comes: Record<number, number>) => {
 const pot = (yearly: number, pct: number, years: number) => { let b = 0; for (let k = 0; k < years; k++) b = (b + yearly) * (1 + pct / 100); return b; };
 describe('the return on a life insurance policy', () => {
   const g = guide('life-insurance'), said = body(g), DEPOSIT = (((1 + 0.075 / 4) ** 4 - 1) * 100) * (1 - 0.312);
+  // Income-tax Act, 2025, section 92(2): clause (l), the letter after k, is a life insurance payout (rule 59 of the 2026 Rules is headed by it); clause (i) is
+  // interest on compensation. The two look alike in some letters, and some copies of the Act on other sites print one for the other. Section 67(5), with rule 49, is the ULIP.
+  it('cites clause (l) of section 92(2) for the taxable gain, never clause (i), and section 67(5) for a ULIP', () => {
+    const wrong = /92\s*\(2\)\s*\((?:i|I|1)\)/, tax = JSON.stringify(g.sections.find((s) => s.id === 'tax'));
+    expect(RULES.life.taxed.where).toBe('section 92(2)(l)'); expect(RULES.life.taxedUnitLinked.where).toBe('section 67(5)');
+    expect(tax.match(/section 92\(2\)\(l\)/g)).toHaveLength(2); // the sentence, and the line under the quotation
+    expect(plain(body(g))).toContain('The gain on a taxable ULIP is taxed as a capital gain under section 67(5).');
+    for (const x of GUIDES) expect(JSON.stringify(x), x.slug).not.toMatch(wrong);
+    for (const s of SPECS) expect(JSON.stringify([s.compute(defaults(s)), s.conventions, s.sources, wordsOf(s)]), s.slug).not.toMatch(wrong);
+    expect(JSON.stringify(RULES)).not.toMatch(wrong);
+  });
   it('the same doubling, by how it is paid; once is the twentieth root of two', () => {
     for (const r of table(g, 'received at the end of year 20').rows) { const n = /One/.test(r[0]!) ? 1 : parseInt(r[0]!); expect(num(r[1]!)).toBe(1e6 / n); near(r[2]!, back(1e6 / n, n, { 20: 2e6 })); }
     near('3.53%', (2 ** (1 / 20) - 1) * 100); expect(said).toContain('has grown by 3.53% per year');

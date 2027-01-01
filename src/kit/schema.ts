@@ -9,7 +9,7 @@ type Node = Record<string, unknown>;
 const at = (path: string) => SITE.url + path;
 const node = (type: string, rest: Node): Node => ({ '@context': 'https://schema.org', '@type': type, ...rest });
 /** The site and who stands behind it are described in full on the home page and named by these everywhere else. */
-const ORG = at('/#organization'), WEBSITE = at('/#website'), PERSON = at(`/about/#${SITE.maker.id}`);
+const ORG = at('/#organization'), WEBSITE = at('/#website'), ABOUT = at('/about/'), PERSON = `${ABOUT}#${SITE.maker.id}`;
 
 export interface Step { name: string; path: string }
 export const breadcrumbs = (steps: Step[]) => node('BreadcrumbList', { itemListElement: steps.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, item: at(s.path) })) });
@@ -53,7 +53,7 @@ export function guidePage(g: Guide): Node[] {
   const url = at(`/guides/${g.slug}/`), site = { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: at('/apple-touch-icon.png'), width: 180, height: 180 } };
   return [
     node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: updated(g), inLanguage: IN_LOCALE.tag,
-      author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url, lastReviewed: g.checked, reviewedBy: { '@type': 'Person', '@id': PERSON, name: SITE.maker.name, url: PERSON } }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
+      author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url, lastReviewed: g.checked, reviewedBy: { '@type': 'Person', '@id': PERSON, name: SITE.maker.name, url: ABOUT } }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
     breadcrumbs([...aboveGuide, { name: g.h1, path: `/guides/${g.slug}/` }]),
     ...faq(g.faqs),
   ];
@@ -81,7 +81,7 @@ export const wordsPage = (type: 'WebPage' | 'AboutPage' | 'ContactPage' | 'Colle
 /** The one Person on the site, described on About alone; a guide names them as its reviewer and points there. No employer is ever named. */
 export function maker(): Node {
   const M = SITE.maker;
-  return node('Person', { '@id': PERSON, name: M.name, url: PERSON,
+  return node('Person', { '@id': PERSON, name: M.name, url: ABOUT,
     description: `Makes ${SITE.name} and its calculation engine, and reviews its sums. ${M.credential}, with ${M.years} of practical experience evaluating retail and business loan proposals against public Indian lending norms.`,
     hasCredential: { '@type': 'EducationalOccupationalCredential', name: M.credential, recognizedBy: { '@type': 'Organization', name: M.body, url: M.bodyUrl } } });
 }
