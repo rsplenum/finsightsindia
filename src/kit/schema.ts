@@ -46,12 +46,14 @@ export function hubPage(group: Group, tools: Spec[]): Node[] {
 
 /** The steps above a guide. */
 export const aboveGuide: Step[] = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides/' }];
-/** A guide: an article by the site itself, with the documents it cites, as its page lists them. */
+/** The day a guide last changed, as its page prints it and as search engines are told. */
+export const updated = (g: Guide) => g.modified ?? g.checked;
+/** A guide: an article by the site itself, the person who reviewed it as its page names them, and the documents it cites. schema.org keeps `reviewedBy` for the page, not the article. */
 export function guidePage(g: Guide): Node[] {
   const url = at(`/guides/${g.slug}/`), site = { '@type': 'Organization', '@id': ORG, name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: at('/apple-touch-icon.png'), width: 180, height: 180 } };
   return [
-    node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: g.modified ?? g.checked, inLanguage: IN_LOCALE.tag,
-      author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
+    node('Article', { '@id': `${url}#article`, url, headline: g.h1, description: g.description, image: at('/share.png'), datePublished: g.published, dateModified: updated(g), inLanguage: IN_LOCALE.tag,
+      author: site, publisher: site, mainEntityOfPage: { '@type': 'WebPage', '@id': url, lastReviewed: g.checked, reviewedBy: { '@type': 'Person', '@id': PERSON, name: SITE.maker.name, url: PERSON } }, isPartOf: { '@id': WEBSITE }, citation: g.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.href })) }),
     breadcrumbs([...aboveGuide, { name: g.h1, path: `/guides/${g.slug}/` }]),
     ...faq(g.faqs),
   ];
@@ -76,7 +78,7 @@ export const homePage = (): Node[] => [
 export const wordsPage = (type: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage', path: string, name: string, description: string): Node[] =>
   [node(type, { '@id': at(path), url: at(path), name, description, inLanguage: IN_LOCALE.tag, isPartOf: { '@id': WEBSITE }, publisher: { '@id': ORG } })];
 
-/** The one Person on the site, described on About alone. No employer is ever named. */
+/** The one Person on the site, described on About alone; a guide names them as its reviewer and points there. No employer is ever named. */
 export function maker(): Node {
   const M = SITE.maker;
   return node('Person', { '@id': PERSON, name: M.name, url: PERSON,

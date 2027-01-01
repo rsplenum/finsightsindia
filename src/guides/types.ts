@@ -30,6 +30,6 @@ export interface Guide {
   /** The day it was first published, and the day its rules were last read against their sources. */
   published: string;
   checked: string;
-  /** The day its words last changed, where that is later than `checked`: what a search engine is told. */
+  /** The day its words last changed, where that is later than `checked`: the "Updated" date beside the reviewer, and what a search engine is told. */
   modified?: string;
 }

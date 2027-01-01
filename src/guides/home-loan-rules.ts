@@ -77,5 +77,5 @@ You pay the rest of the price yourself, plus stamp duty and registration.`,
   related: ['home-loan-eligibility-calculator', 'home-loan-emi-calculator', 'loan-offer-comparison-calculator', 'car-loan-eligibility-calculator', 'home-loan-balance-transfer-calculator', 'loan-against-property-calculator'],
   sources: [source('credit'), source('conduct'), source('nbfc')],
   also: ['home loan ltv', 'foir', 'down payment rules', 'home loan eligibility rules', 'co-applicant', 'rental income home loan', 'foreclosure charges'],
-  published: '2026-12-28', checked: '2026-12-28',
+  published: '2026-12-28', checked: '2026-12-28', modified: '2027-01-01',
 };

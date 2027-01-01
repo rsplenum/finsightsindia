@@ -15,6 +15,10 @@
 .guide-body blockquote p { font-size: 1.0625rem; line-height: 1.5; letter-spacing: -0.008em; color: var(--ink); text-wrap: pretty; }
 .guide-body blockquote footer { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.45; color: var(--ink-3); } .guide-body blockquote a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
 .guide-by { margin-top: 0.9rem; }
+/* Who reviewed it and when it last changed, under the title. */
+[data-guide] > .page-head .guide-who { margin-top: 0.75rem; font-size: 0.9375rem; }
+/* A phone has no room for both on one line: the dot becomes the break between them. */
+@media (max-width: 39.99rem) { .guide-who .dot { display: block; height: 0; overflow: hidden; } }
 /* On a desk a part's name stands at the left of its words, as the questions' does. */
 @media (min-width: 64rem) {
   .guide-part { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--desk-gap); }

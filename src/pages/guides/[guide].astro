@@ -12,12 +12,13 @@ import { blockHtml, kept } from '../../guides/kit';
 import { ADS } from '../../kit/build';
 import { toneOf } from '../../kit/icons';
 import { bySlug } from '../../kit/registry';
-import { aboveGuide, guidePage } from '../../kit/schema';
-import { showDate } from '../../kit/site';
+import { aboveGuide, guidePage, updated } from '../../kit/schema';
+import { SITE, showDate } from '../../kit/site';
 import { summaryHtml } from '../../kit/summary';
 
 export const getStaticPaths = () => GUIDES.map((g) => ({ params: { guide: g.slug }, props: { g } }));
 const { g } = Astro.props as { g: Guide };
+const M = SITE.maker;
 const tools = g.related.map((slug) => bySlug(slug)!), tone = toneOf(tools[0]!);
 // The middle advertisement stands after the second part, once the reader has the rule they came for.
 const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]), ['faq', 'Questions']];
@@ -25,7 +26,8 @@ const jumps = [['summary', 'Summary'], ...g.sections.map((s) => [s.id, s.jump]),
 <Base title={g.title} description={g.description} jsonLd={guidePage(g)} ogType="article">
   <article data-guide={g.slug}>
   <nav class="crumbs" aria-label="You are here">{aboveGuide.map((c, i) => <Fragment>{i > 0 && ' / '}<a href={c.path}>{c.name}</a></Fragment>)}</nav>
-  <header class="page-head"><h1>{g.h1}</h1><p>{g.lede}</p></header>
+  <header class="page-head"><h1>{g.h1}</h1><p>{g.lede}</p>
+    <p class="by guide-who">Reviewed by <a href={`/about/#${M.id}`}>{M.name}</a><span class="dot"> · </span>Updated <time datetime={updated(g)}>{showDate(updated(g))}</time></p></header>
   {/* The summary has the whole width: with advertisements on, the rail starts under it. */}
   <div class="under" data-tone={tone}>
   <section id="summary" class="block lead" style="margin-top:0.5rem">

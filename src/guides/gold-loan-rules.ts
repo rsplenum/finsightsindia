@@ -75,5 +75,5 @@ export const GOLD_RULES: Guide = {
   related: ['gold-loan-calculator', 'daily-interest-calculator', 'apr-calculator'],
   sources: [source('credit'), source('conduct'), source('goldAll')],
   also: ['gold loan ltv', 'gold loan rbi guidelines', 'gold loan penalty', 'gold auction rules', 'bullet gold loan', 'jewel loan rules', 'gold return 7 days'],
-  published: '2026-12-28', checked: '2026-12-28',
+  published: '2026-12-28', checked: '2026-12-28', modified: '2026-12-31',
 };

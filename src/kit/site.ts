@@ -3,7 +3,7 @@ export const SITE = {
   name: 'ArthaMetic',
   url: 'https://arthametic.com',
   tagline: 'Loan, tax, SIP and salary calculators for India.',
-  /** Who makes the site and why a reader can trust the sums, said in full on About alone. No employer is ever named. */
+  /** Who makes the site and why a reader can trust the sums, said in full on About alone; a guide gives the name as its reviewer. No employer is ever named. */
   maker: { name: 'Rahul Sharma', id: 'rahul-sharma', credential: 'NIBM certified Credit Management Professional', body: 'National Institute of Bank Management, Pune', bodyUrl: 'https://www.nibmindia.org/', years: '6+ years' },
   /** The maker's other site. */
   sister: { name: 'Arthaganit', url: 'https://arthaganit.com/', what: 'tools that prepare the documents a lender asks for before a loan' },

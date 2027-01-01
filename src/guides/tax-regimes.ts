@@ -123,5 +123,5 @@ Above ${short(free)}, the same salary starts with a higher tax bill in the old r
   related: ['income-tax-calculator', 'salary-calculator', 'hra-calculator', 'capital-gains-tax-calculator'],
   sources: [source('act'), source('bill')],
   also: ['tax slabs', 'old or new regime', '87a rebate', 'section 156', 'section 202', '115bac', 'marginal relief', 'break-even deductions'],
-  published: '2026-12-28', checked: '2026-12-28',
+  published: '2026-12-28', checked: '2026-12-28', modified: '2026-12-31',
 };

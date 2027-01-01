@@ -33,10 +33,10 @@ describe('the voice', () => {
     const all = [...said.map(({ s, text }) => ({ name: s.slug, text })), ...GUIDES.map((g) => ({ name: g.slug, text: JSON.stringify(g) })), ...readdirSync('src/words').map((f) => ({ name: f, text: readFileSync(`src/words/${f}`, 'utf8') }))];
     expect(all.flatMap(({ name, text }) => { const m = text.match(ACTS); return m ? [`${name}: ${m[0]}`] : []; })).toEqual([]);
   });
-  it('names the maker on the About page alone', () => {
+  it('names the maker on the About page and as the reviewer of a guide, never on a calculator', () => {
     const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : [p]; });
     expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && readFileSync(p, 'utf8').includes('Rahul Sharma'))).toEqual(['src/kit/site.ts']);
-    expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && /SITE\.maker|maker\(\)/.test(readFileSync(p, 'utf8'))).sort()).toEqual(['src/kit/schema.ts', 'src/pages/about.astro']);
+    expect(walk('src').filter((p) => /\.(ts|astro)$/.test(p) && /SITE\.maker|maker\(\)/.test(readFileSync(p, 'utf8'))).sort()).toEqual(['src/kit/schema.ts', 'src/pages/about.astro', 'src/pages/guides/[guide].astro']);
   });
   it('the sentence under an answer is short enough to be read whole on a phone, at every figure its page allows', () => {
     const long: string[] = [];

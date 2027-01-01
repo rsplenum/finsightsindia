@@ -66,8 +66,8 @@ None of it is secret.
 ## Three decisions that are yours
 
 **8a. How you are named.** About now carries what arthaganit.com's About carries: your name, the NIBM
-credit-management credential and 6+ years of experience, with no employer named, and each calculator's
-"Reviewed by" line links to it. A tax reader may look for a tax qualification, which this is not; the
+credit-management credential and 6+ years of experience, with no employer named, and each guide's
+"Reviewed by" line links to it (no calculator has one, 01-01-2027). A tax reader may look for a tax qualification, which this is not; the
 pages lean on their sources and their two workings instead. Say if you want the wording changed.
 
 **8b. The old articles.** 58 tax articles (about 115,000 words) sit in `legacy/`. They give the site
