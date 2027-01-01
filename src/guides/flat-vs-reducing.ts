@@ -72,7 +72,7 @@ That is why the same EMI shows a much lower rate when it is quoted flat. To comp
       { list: [
         'Ask whether the quoted rate is flat or reducing, and get the answer in writing.',
         'Compare the APRs of offers with the same amount and the same term.',
-        'Check whether insurance is optional. If the lender collects the premium, it raises the APR.',
+        'Check the insurance. The lender cannot insist on a policy from the insurer it works with, and a premium it collects raises the APR.',
         'Read the charges for early closure and late payment. They are not part of the APR, because they apply only in some cases.',
       ] },
       `Then check that the EMI fits your income. The ${to('personal-loan-eligibility-calculator', 'personal loan eligibility calculator')} shows the loan your pay supports, and the ${to('emi-calculator', 'EMI calculator')} shows how a different term changes the interest.`,
@@ -86,7 +86,7 @@ That is why the same EMI shows a much lower rate when it is quoted flat. To comp
     { q: 'Does a longer loan term reduce the APR?', a: `Usually, when there is a fee, because the fee is spread over more months. With ${rs(charges)} of charges, the APR falls from ${two(short1.aprPct)} over one year to ${two(long5.aprPct)} over five. The total interest still rises, from ${rs(short1.interest)} to ${rs(long5.interest)}.` },
   ],
   related: ['apr-calculator', 'flat-vs-reducing-rate-calculator', 'personal-loan-eligibility-calculator', 'emi-calculator'],
-  sources: [source('conduct'), source('nbfc'), source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
+  sources: [source('conduct'), source('nbfc'), source('kfs'), source('selling'), source('sellingNbfc'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
   also: ['kfs', 'key fact statement', 'key facts statement', 'flat interest rate', 'effective interest rate loan', 'processing fee gst', 'convert flat rate to reducing'],
   published: '2026-12-28', checked: '2026-12-28', modified: '2027-01-01',
 };

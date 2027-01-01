@@ -23,7 +23,8 @@ RBI is the most important primary source of this site. Before a page about a loa
   circular (RBI/2024-25/18) is stamped Withdrawn, and its rules go on in paragraph 348 of the banks' Responsible Business Conduct Directions, 2025, and paragraph 29 of the NBFCs'. Find where a rule went before saying it has ended. An old circular may be cited for its words or its example, and is then said to be the first wording.
 - **Name the lender.** Banks, small finance banks, co-operative banks and NBFCs each have their own Directions, and paragraph numbers differ. A paragraph read in the banks' Directions is cited for banks. A housing finance company is an NBFC here. The ban on charges for prepaying a floating-rate personal loan is paragraph 353 for banks and 34 for NBFCs.
 - **A draft is not a rule.** Its date and words can change before it is final. State nothing from a draft as law.
-- **Where to look:** RBI's Master Directions, Amendment Directions and "Circulars withdrawn" lists. RBI's site refuses this machine on some days: do not go round it. Ask the owner for the PDF, and keep the date of the last true reading until then. The ones the owner has sent are in `docs/rbi/` as text, listed in its `README.md` with what each is worth today.
+- **An amendment is law from its own date**, often before the Directions show it. The rule on insurance sold with a loan (RBI/2026-27/115, in force from 1 January 2027) was in no consolidated Direction on that day. Before quoting a paragraph, look for an amendment after it.
+- **Where to look:** `npm run rbi` prints what RBI has changed since our last look, and downloads any paper. RBI's mobile site answers a phone and sends a desktop browser to its home page (the owner, 01-01-2027), so the script opens it as a phone. Run it before a loan page is written or changed, and at the start of each month. If RBI still refuses, ask the owner for the PDF and never use a copy from another site. The papers our pages lean on are in `docs/rbi/` as text, listed in its `README.md` with what each is worth today.
 
 Everything else here is a lesson, not a law. Set one aside when it blocks a better result, and say so in one line.
 
@@ -46,6 +47,7 @@ Everything else here is a lesson, not a law. Set one aside when it blocks a bett
 | `src/kit/bars.ts`, `src/kit/params-read.ts`, `src/kit/finder.ts` | Parts of the script fetched only where they are used: the bars of a page with no years, an address with figures in it, the search box |
 | `src/kit/params.ts`, `src/kit/params-read.ts` | The figures in an address, written and read. A box answers to its own name; `amount`, `rate`, `years`, `months`, `ctc`, `salary`, `basic` and the like work on every page |
 | `src/kit/chain.ts` | A link that opens another calculator on the reader's figures: the clean address in `href`, the figures beside it in `data-chain-params`, put together at the first touch of the link (see "One address for each page") |
+| `scripts/rbi.mjs`, `docs/rbi/` | `npm run rbi`: RBI's Directions and notifications read as a phone, compared with `docs/rbi/index.json`; the papers our pages lean on, as text |
 | `scripts/links.mjs` | `npm run links`: the live build as plain files in Cloudflare's own runtime |
 | `src/kit/next.ts`, `src/kit/place.ts` | The three cards in the browser, fetched when a box is first touched; where a figure stands on a drawn scale |
 | `src/pages/` | `[slug].astro` is every calculator's page; one hub page for each family (`src/components/Hub.astro`), `all-calculators`, `llms.txt`; the rest are the home and trust pages |
@@ -117,6 +119,7 @@ rules, into `engine/schemes.ts` or `src/kit/`: every scheme page would then carr
 - `npm run check:ads`: the same page check on a build with the advertisement boxes.
 - `npm run audit`: what a crawler reads on every calculator: the short answer, the table of cases, the formula, the questions against their data, the strip, the cards, titles, descriptions, canonical addresses.
 - `npm run hygiene`: the copy check, on the built site.
+- `npm run rbi`: what RBI has changed since our last look (see "RBI first"). It writes nothing without `-- --save`.
 - `npm run links`: a live build (to `dist-live/`) served by `wrangler dev`: that clean addresses are open to search, where old addresses lead, and that a link's figures arrive (about half a minute).
 - `npm run verify`: tests, build, the copy check, the audit, the link check, then the page check. Run it before every push. GitHub runs the same six on every pull
   request to `main` and on `main` (`.github/workflows/ci.yml`): the tests in one job, the build, the copy check, the audit, the link check and the page check in others, the pages parted between two machines (`CHECK_PART=1/2`, `2/2`).
@@ -396,7 +399,7 @@ principles", no sales talk, no promise of returns. Explanations say "a borrower"
 - Read at the RBI's site on 28-12-2026: the gold loan rules in force are in the bank Directions that took in the circular of June 2025, and accept "coins made of gold or silver" up to 50 g without saying
   bank-minted, so the page says "Gold coins, up to 50 g". The gold price is the IBJA close of 24-12-2026; change it in `data/gold-loan.json`.
 - The 25% margin the working capital page opens at is the owner's example (30-12-2026): no RBI rule sets one. The day counts in its table are examples of each trade, not published averages, and the page says so. RBI's MSME Direction does not print the 20% of the turnover norm; its FAQ (question 7) and its Directions for urban co-operative banks (paragraphs 206 to 210) do.
-- Insurance sold with a loan: RBI's draft of 11-02-2026 (the owner's copy) stops a bank from tying another company's product to its own. The final amendment is RBI/2026-27/115 (15 June 2026, in force from 1 January 2027; its paragraph 85V, for commercial banks), known here only from a search engine's extract of RBI's PDF. The draft's date and words changed, so no page states the rule until that PDF is read; until then the pages say only that RBI counts the premium in the APR and that a quote without it should be asked for.
+- Insurance sold with a loan: the final rules (RBI/2026-27/115 for banks, 123 for NBFCs, 124 for housing finance companies) were read on 01-01-2027 and are on the loan offers guide and calculator. What they leave open: "any TPPS Provider" may mean only the insurers a lender works with, so the pages quote RBI's words beside ours.
 - Lender policy, not law, and said so on each page (the owner's brief, 28-12-2026): 50% of income for EMIs, 85% of a car's price, 65%, 55% and 70% of a home, a shop and a plot, and the DSCR readings. GST at 18% on a loan's fee is a stated assumption.
 - No page is built for another country yet. `Spec.locale` and `src/kit/locale.ts` are the seam for it; `tests/locale.test.ts` holds that
   the shared renderer writes no rupee sign or lakh of its own. A page's own words and figures still call India's formatters (`format.ts`).

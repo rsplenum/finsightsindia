@@ -108,8 +108,10 @@ const spec: Spec = {
     'Two offers tie when their total cost is the same to the rupee and their APR is the same to two decimals.',
   ],
   sources: [
-    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraphs 348 and 353 (the Key Facts Statement: what the APR counts, with a worked example, first issued as RBI/2024-25/18 of 15 April 2024; and no charge for closing a floating-rate personal loan early)', href: LENDING_READ.kfs.url, date: '2026-12-30' },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Directions, 2025, paragraphs 348 and 353 (the Key Facts Statement: what the APR counts, with a worked example, first issued as RBI/2024-25/18 of 15 April 2024; and no charge for closing a floating-rate personal loan early)', href: LENDING_READ.kfs.url, date: LENDING_READ.kfs.read },
     { label: 'RBI, NBFCs including housing finance companies (Responsible Business Conduct) Directions, 2025, paragraphs 29 and 34(1) (the same two rules)', href: NBFC.url, date: NBFC.read },
+    { label: 'RBI, Commercial Banks (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/115), paragraphs 85V and 85W (insurance sold with a loan, from 1 January 2027)', href: LENDING_READ.bundling.url, date: LENDING_READ.bundling.read },
+    { label: 'RBI, NBFCs (Responsible Business Conduct) Second Amendment Directions, 2026 (RBI/2026-27/123), paragraphs 101V and 101W (the same rule for NBFCs and housing finance companies)', href: LENDING_READ.bundling.nbfcUrl, date: LENDING_READ.bundling.read },
   ],
   checked: '2026-12-30',
   related: ['apr-calculator', 'home-loan-emi-calculator', 'personal-loan-emi-calculator', 'car-loan-emi-calculator', 'home-loan-balance-transfer-calculator', 'flat-vs-reducing-rate-calculator'],

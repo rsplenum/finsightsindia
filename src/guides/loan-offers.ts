@@ -6,6 +6,7 @@ import { rateOf } from '../../engine/irr';
 import { compareOffers, costAt } from '../../engine/loan-offers';
 import { emiLoan } from '../../engine/loans';
 import { pct, rs, short, span } from '../kit/format';
+import { showDate } from '../kit/site';
 import { RULES, guide, open, source, to } from './kit';
 import type { Guide } from './types';
 
@@ -75,6 +76,9 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
       { quote: RULES.kfs.insurance },
       { table: { caption: `Effect of a single insurance premium on Offer A`, head: ['Premium collected', 'APR', 'Total charges (₹)', 'Total cost of credit (₹)'], rows: COVERS.map((p) => [p ? short(p) : 'No policy', two(cover(p).aprPct), plain(cover(p).charges), plain(cover(p).cost)]), note: `On ${short(LOAN)} at ${two(A.ratePct)} over ${YEARS} years, with a ${pct(A.feePct)} fee and GST. Legal and valuation charges are left out.` } },
       `With only the processing fee and GST, a premium of ${short(COVERS[2]!)} raises the APR from ${two(cover(COVERS[0]!).aprPct)} to ${two(cover(COVERS[2]!).aprPct)}. That is above the ${two(b.aprPct)} on Offer B. Ask the lender for a quote without the policy, and compare the premium with that of a term plan bought separately.`,
+      `From ${showDate(RULES.selling.from.value)}, RBI does not let a bank, an NBFC or a housing finance company make your loan depend on an insurance policy it sells for another company. If the lender needs insurance to reduce the risk on the loan, you can buy it from any provider. RBI calls such a policy a third-party product or service (TPPS), and its rule for banks says:`,
+      { quote: RULES.selling.anyProvider },
+      `The lender also needs your explicit consent before it pays the premium out of your loan. If you were made to buy the policy, complain to the lender in writing. Once mis-selling is established, it must refund the full amount you paid for the policy.`,
     ] },
     { id: 'short-loans', jump: 'Short loans', h2: 'Why a processing fee costs more on a short loan', blocks: [
       `A processing fee is paid once, so its effect on the yearly cost depends on how long you repay the loan. Take the same ${FEE}% fee, with ${GST_PCT}% GST, on a personal loan, a car loan and a home loan:`,
@@ -106,7 +110,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
     { id: 'steps', jump: 'Steps', h2: 'Steps to compare your loan offers', blocks: [
       { steps: [
         'Ask every lender for the Key Facts Statement for the same loan amount and the same tenure.',
-        'Write down the rate, the fee with GST, and each other charge in rupees. Ask for a version without insurance.',
+        'Write down the rate, the fee with GST, and each other charge in rupees. Ask for a version without insurance, or with a policy you choose yourself.',
         'Check whether the rate is fixed or floating, and when a floating rate is reset.',
         `For a home loan, check how much each lender can lend you. Our guide to ${guide('rbi-home-loan-ltv-foir-rules', 'home loan LTV and FOIR rules')} explains the limits.`,
         'Decide how long you are likely to keep the loan, and compare the cost up to that year.',
@@ -122,7 +126,7 @@ If you keep the loan for the full tenure, the offer with the lower APR is usuall
     { q: 'Are stamp duty and registration part of the APR?', a: 'Only what the lender collects for the loan belongs in its APR. Stamp duty and registration on the home itself are part of buying it, whichever lender you choose. Leave them out of the comparison, but keep the cash ready, as the loan normally does not cover them.' },
   ],
   related: ['loan-offer-comparison-calculator', 'apr-calculator', 'personal-loan-emi-calculator', 'home-loan-emi-calculator', 'home-loan-balance-transfer-calculator'],
-  sources: [{ ...source('conduct'), date: '2026-12-30' }, source('nbfc'), source('kfs'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
+  sources: [source('conduct'), source('nbfc'), source('selling'), source('sellingNbfc'), { label: GST.sources[0]!.label, href: GST.sources[0]!.url, date: GST.read }],
   also: ['compare two loans', 'processing fee on personal loan', 'true apr', 'loan protection insurance', 'bundled insurance home loan', 'lower rate or lower processing fee', 'holding period of a loan'],
   published: '2026-12-30', checked: '2026-12-30', modified: '2027-01-01',
 };
